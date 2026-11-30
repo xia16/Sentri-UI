@@ -179,7 +179,7 @@ function countFooter(ui, title, description) {
     ui.heading({kind:'panel',level:3,title,description})+'</div>';
 }
 
-function mapPage(c, unit, bar, {lanes,depth}) {
+function mapPage(c, unit, bar, {layout,key}) {
   const ui = globalThis.SentriUI;
   const observations = c.recount.observations;
   const recordedStock = c.pens.filter(pen => headcount(pen) > 0);
@@ -203,9 +203,10 @@ function mapPage(c, unit, bar, {lanes,depth}) {
   const overview = {done,total:occupied.size,
     label:t('of '+occupied.size+' '+(occupied.size === 1 ? 'pen' : 'pens')+' with pigs counted','/ '+occupied.size+' 个有猪栏位已盘点'),
     detail:t('Started 09:41 · G. Hansen','09:41 开始 · G. Hansen')};
-  const map = ui.penMap({lanes,depth,counts,overview,action:'count-open-pen',key:'inspection-count-map',
+  const map = ui.penMap({...layout,counts,overview,action:'count-open-pen',key,
     entrance:t('Entrance','入口'), labels:{map:t('Pens','栏位'),pen:penLabel,counted:t('Counted','已盘'),
-      notCounted:t('Not counted','未盘'),onRecord:t('On record','账面'),emptyValue:t('Empty','空栏')}});
+      notCounted:t('Not counted','未盘'),whole:t('Whole room','整栋'),byPen:t('Pen by pen','逐栏'),
+      pens:range=>t('Pens '+range,range+' 栏'),onRecord:t('On record','账面'),emptyValue:t('Empty','空栏')}});
   return page(t('Recount','盘点'), unit, map, {
     label:t('Finish recount','结束盘点'), action:'count-finish', waiting:!staged.length
   },bar,countFooter(ui,title,detail));
