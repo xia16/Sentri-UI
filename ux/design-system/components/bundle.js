@@ -1358,7 +1358,7 @@
      current pen is in view; a map more than two screens tall adds Whole room beside Back (see penWhole). */
   const PEN_LEVELS=['act','live','plain','hidden'],PEN_HOLD_MS=350,PEN_SLOP=12,PEN_GAP=8,PEN_TILE=56,PEN_CAP=1.68,PEN_STEPS=[2,5,10,25,50],penPeeks=new Map(),penRooms=new Map();
   let penHold=null,penSwallow=false;
-  const penLabels=o=>Object.assign({map:'Pens',act:'needs you',live:'farrowing',plain:'has sows',empty:'empty',hidden:'no sows match',pen:c=>'Pen '+c,pens:r=>'Pens '+r,whole:'Whole room',byPen:'Pen by pen'},o);
+  const penLabels=o=>Object.assign({map:'Pens',act:'needs you',live:'farrowing',plain:'has sows',empty:'empty',hidden:'no sows match',counted:'Counted',notCounted:'Not counted',onRecord:'On record',emptyValue:'Empty',pen:c=>'Pen '+c,pens:r=>'Pens '+r,whole:'Whole room',byPen:'Pen by pen'},o);
   /* A pen's size says what it is: a tile is as tall as its pen is long along the lane, against the room's other pens. The
      room's shortest pen is 56px and nothing is smaller; the longest is at most PEN_CAP times that (94px: on a 390 × 844 phone,
      four of the biggest pens fit in a lane under the letters). Within that the ratios are true;
@@ -1368,14 +1368,37 @@
     const lo=Math.min(...s),r=Math.max(...s)/lo,p=r>PEN_CAP?Math.log(PEN_CAP)/Math.log(r):1;
     return v=>v>0?Math.round(PEN_TILE*Math.pow(v/lo,p)):PEN_TILE;
   }
-  function penMap({lanes=['A','B','C','D'],depth=6,rows=[],apart=[],aSide='left',entranceAt='middle',backDoor=null,pens={},current='',selected='',disabled={},action='pen',key='pen-map',entrance='Entrance',labels={},peek=null,className=''}={}){
+  function penCountOverview({done,total,label,detail},L){
+    // Use individual segments while they can be distinguished; larger rooms use a proportional bar.
+    const track=total>24?'<i data-done style="flex:'+done+'"></i><i style="flex:'+(total-done)+'"></i>':
+      '<i data-done></i>'.repeat(done)+'<i></i>'.repeat(Math.max(1,total)-done);
+    const card=panel('<p class="st-pen-count-fig"><strong>'+esc(done)+'</strong> '+esc(label)+'</p>'+
+      '<div class="st-pen-count-track" aria-hidden="true">'+track+'</div>'+
+      (detail?'<p class="st-pen-count-detail">'+esc(detail)+'</p>':''),
+      {className:'st-pen-count-overview'});
+    const key='<p class="st-pen-count-key"><span><i data-done aria-hidden="true"></i>'+esc(L.counted)+'</span>'+
+      '<span><i aria-hidden="true"></i>'+esc(L.notCounted)+'</span></p>';
+    return card+key;
+  }
+  function penMap({lanes=['A','B','C','D'],depth=6,rows=[],apart=[],aSide='left',entranceAt='middle',backDoor=null,pens={},counts,overview,current='',selected='',disabled={},action='pen',key='pen-map',entrance='Entrance',labels={},peek=null,className=''}={}){
     const L=penLabels(labels);
     if(typeof peek==='function')penPeeks.set(key,peek);else penPeeks.delete(key);
     const available=c=>!Object.hasOwn(disabled,c);
-    const level=c=>available(c)&&PEN_LEVELS.includes(pens[c])?pens[c]:'empty';
-    const tile=(c,at='')=>{const l=level(c),off=l==='empty'||l==='hidden',word=available(c)?L[l]:disabled[c];
+    const level=c=>!available(c)?'empty':counts?
+      (counts[c]?.counted?'done':counts[c]?.count?'plain':'empty'):
+      (PEN_LEVELS.includes(pens[c])?pens[c]:'empty');
+    const tile=(c,at='')=>{
+      const l=level(c),off=!available(c)||(!counts&&(l==='empty'||l==='hidden'));
       const picked=selected===c&&!off?' data-selected aria-pressed="true"':'';
-      return `<button type="button" class="st-pen-tile" data-level="${l}" data-pen="${esc(c)}"${at}${picked}${off?' disabled':` data-action="${esc(action)}" data-value="${esc(c)}"`} aria-label="${esc([L.pen(c),word].filter(Boolean).join(', '))}">${esc(c)}</button>`;};;
+      const actions=off?' disabled':` data-action="${esc(action)}" data-value="${esc(c)}"`;
+      if(counts){
+        const value=l==='empty'?L.emptyValue:String(counts[c].count);
+        const label=available(c)?[L.pen(c),l==='done'?L.counted:L.onRecord,value]:[L.pen(c),disabled[c]];
+        return `<button type="button" class="st-pen-tile" data-level="${l}" data-pen-count data-pen="${esc(c)}"${at}${picked}${actions} aria-label="${esc(label.filter(Boolean).join(' · '))}"><span class="st-pen-count-face"><span>${esc(c)}</span><strong>${esc(value)}</strong></span></button>`;
+      }
+      const word=available(c)?L[l]:disabled[c];
+      return `<button type="button" class="st-pen-tile" data-level="${l}" data-pen="${esc(c)}"${at}${picked}${actions} aria-label="${esc([L.pen(c),word].filter(Boolean).join(', '))}">${esc(c)}</button>`;
+    };
     const band=(cls,text,at,extra='')=>`<div class="${cls}"${at==='left'||at==='right'?` data-at="${at}"`:''}${extra}>${sGlyph('arrow-down')}<span>${esc(text)}</span></div>`;
     const letterOf=i=>String.fromCharCode(65+i),runsOf=l=>typeof l==='string'?[]:l.runs||[];
     const sizeOf=penSizes([...lanes.flatMap(l=>runsOf(l).map(r=>r.size)),...rows.flatMap(w=>(w.runs||[]).map(r=>r.size))]);
@@ -1387,7 +1410,7 @@
       const rows=Array.from({length:Math.max(1,depth|0)},(_,i)=>i+1);tall=rows.length>99;
       grid=`<div class="st-pen-grid" style="--pm-lanes:${lanes.length}"><span class="st-pen-col st-pen-row" aria-hidden="true"></span>${lanes.map(c=>`<span class="st-pen-col" aria-hidden="true">${esc(c)}</span>`).join('')}${rows.map(n=>`<span class="st-pen-row" data-row="${n}" aria-hidden="true">${n}</span>${lanes.map(c=>tile(c+n)).join('')}`).join('')}</div>`;
     }else({tall,html:grid}=penPlaced({ls,rs,apart,aSide,backDoor,tile,band}));
-    return `<div class="st-pen-map${className?' '+esc(className):''}" data-ds="PenMap" data-key="${esc(key)}"${current?` data-current="${esc(current)}"`:''}${tall?' data-wide':''}>${band('st-pen-entrance',entrance,entranceAt)}<div class="st-pen-field"><div class="st-pen-scroll" role="group" aria-label="${esc(L.map)}">${grid}</div><div class="st-pen-peek" hidden></div></div></div>`;
+    return `<div class="st-pen-map${className?' '+esc(className):''}" data-ds="PenMap" data-key="${esc(key)}"${current?` data-current="${esc(current)}"`:''}${tall?' data-wide':''}>${counts&&overview?penCountOverview(overview,L):''}${band('st-pen-entrance',entrance,entranceAt)}<div class="st-pen-field"><div class="st-pen-scroll" role="group" aria-label="${esc(L.map)}">${grid}</div><div class="st-pen-peek" hidden></div></div></div>`;
   }
   const penH=h=>h!==PEN_TILE?`min-height:${h}px`:'';
   const penStyle=(...parts)=>{const s=parts.filter(Boolean).join(';');return s?` style="${s}"`:'';};
@@ -1456,7 +1479,7 @@
     const lettered=laneGroups.flat().every(({g})=>g.length<2||colW-12>=range(g).length*8);
     const marks=g=>{const lv=g.map(level);
       if(lv.length<=10)return lv.map(l=>`<i data-level="${l}"></i>`).join('');
-      return PEN_LEVELS.concat('empty').map(l=>[l,lv.filter(x=>x===l).length]).filter(([,n])=>n).map(([l,n])=>`<i data-level="${l}" style="flex:${n}"></i>`).join('');};
+      return PEN_LEVELS.concat('done','empty').map(l=>[l,lv.filter(x=>x===l).length]).filter(([,n])=>n).map(([l,n])=>`<i data-level="${l}" style="flex:${n}"></i>`).join('');};
     const shared=(g,h,lane)=>{if(g.length===1)return tile(g[0],penStyle(penH(h)));const label=range(g);
       return `<button type="button" class="st-pen-tile st-pen-group" data-level="${g.some(c=>level(c)!=='empty')?'plain':'empty'}" data-from="${esc(g[0])}"${penStyle(penH(h))} aria-label="${esc(L.pens(label))}"><span>${esc(lane&&!lettered?label.replace(/^[A-Z]+/,''):label)}</span><span class="st-pen-marks" aria-hidden="true">${marks(g)}</span></button>`;};
     let r=1,out=order.map((c,i)=>`<span class="st-pen-col" style="grid-area:1/${i+1}" aria-hidden="true">${esc(c)}</span>`).join('');

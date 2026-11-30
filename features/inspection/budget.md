@@ -166,3 +166,13 @@ The fact line in every cell and its second vocabulary (`N health`, which also co
 | Confirm / result | Is this where the pig belongs, and did it move? | Ear tag and source → destination on confirmation; destination and selection outcome on the receipt. |
 
 Cut: the repeated Move into this … text below each result, a long stack of radio rows in a drawer, and numbers that restate the list's row count. A rejected or uncertain move retains the selection and does not announce a completed transfer.
+
+## Recount · 2026-11-27
+
+- Inventory and questions: where am I (unit, pen); have I entered the physical total (Stepper); which tagged pigs are confirmed (search or reader, identity row, last known pen when different); which pens are staged (map tiles with observed or recorded number); what will change (observed vs on record, identity differences, unconfirmed tags, unresolved untagged delta); where is the record (pen log).
+- Levels: act now = count and search, Done/Finish/Save at their stage; watch = an unexpected placement or missing tag; settled = staged pen tiles and matching counts; audit = origin, destination and log evidence.
+- Cut: transfer task details, arrival progress, cause selection, and any inferred disposition for animals not observed. Show just the unresolved count when the rule for an unobserved pen is blocked.
+
+- Pen entry fits the reference's four reads in this order: current headcount, confirmed ear tags, recent stock history, and the live untagged tally by Done. The untouched ear-tag panel prompts the worker to scan and shows the number of expected tagged pigs. The history uses a sample record in the preview.
+
+- Read the unit map in order: occupied-pen progress, the counted colour key, physical pen positions and observed or recorded numbers, then the remaining recorded stock beside Finish. Once the occupied pens are counted, the same footer position shows the observed total.
