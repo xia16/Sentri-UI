@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ph_whole_litter">整窝处理</string>
+    <string name="ph_piglets">%1$d 头仔猪</string>
+    <string name="ph_age">%1$d 日龄</string>
+    <string name="ph_sow_died">母猪已死亡，仔猪处理继续。</string>
+    <string name="ph_no_items">没有配置处理项目。</string>
+    <string name="ph_plan_day">计划第 %1$d 天</string>
+    <string name="ph_plan_unknown">计划待核对</string>
+    <string name="ph_progress">%1$d / %2$d</string>
+    <string name="ph_recorded_at">已记录 · %1$s</string>
+    <string name="ph_submit">记录所选项目</string>
+    <string name="ph_info">仔猪资料</string>
+    <string name="ph_identified">有身份 %1$d / %2$d</string>
+    <string name="ph_weight">整窝重量</string>
+    <string name="ph_kg">%1$s kg</string>
+    <string name="ph_not_recorded">未记录</string>
+    <string name="ph_unavailable">当前任务或仔猪状态不可记录。</string>
+    <string name="ph_cancel_warning">撤销这条及其尚未发送的后续仔猪记录。服务器已保存的内容不变。</string>
+    <string name="ph_existing_id_readonly">已有身份资料可查看，暂不在此修改。</string>
+    <string name="ph_male">公仔</string>
+    <string name="ph_female">母仔</string>
+    <string name="ph_sex_total">公母数量合计需为 %1$d 头。</string>
+    <string name="ph_identities">身份仔猪</string>
+    <string name="ph_tag">耳标</string>
+    <string name="ph_notch">耳缺</string>
+    <string name="ph_sex">性别</string>
+    <string name="ph_birth_weight">出生体重</string>
+    <string name="ph_remove_id">移除这条未保存资料</string>
+    <string name="ph_add_id">添加身份仔猪</string>
+</resources>

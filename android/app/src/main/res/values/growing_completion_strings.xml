@@ -1,0 +1,27 @@
+<resources>
+    <string name="ge_open">查看整批结束条件</string>
+    <string name="ge_nursery_title">结束整个保育任务</string>
+    <string name="ge_fattening_title">结束整个育肥任务</string>
+    <string name="ge_scope">整个批次 · 全部单元</string>
+    <string name="ge_progress">任务栏位检查</string>
+    <string name="ge_checked">已检查 %1$d / %2$d 栏</string>
+    <string name="ge_members_unknown">无法核实全部任务栏位</string>
+    <string name="ge_unchecked">未检查</string>
+    <string name="ge_checked_pen">已检查</string>
+    <string name="ge_online">结束任务需要联网核对最新记录。</string>
+    <string name="ge_start_first">任务尚未运行，请先开始任务。</string>
+    <string name="ge_done">整个任务已结束</string>
+    <string name="ge_blocking">还有 %1$d 条相关本机记录未同步，请先处理。</string>
+    <string name="ge_not_sent">尚未发送，请取消这次请求后重新确认。</string>
+    <string name="ge_uncertain">结束结果待核对，不会自动重复提交。</string>
+    <string name="ge_cancel">取消这次结束请求</string>
+    <string name="ge_refresh">重新核对</string>
+    <string name="ge_submit">结束整个任务</string>
+    <string name="ge_confirm">确认结束</string>
+    <string name="ge_confirmation">结束批次 %1$s 的整个任务，涉及全部 %2$d 个有效任务栏位。已有检查记录保留，后续计划由服务端推进；这不代表已完成现场转舍或出栏。</string>
+    <string name="ge_pending">整批结束请求尚未解决，请先核对或取消。</string>
+    <string name="ge_unsaved_title">未保存的检查</string>
+    <string name="ge_keep_editing">继续编辑</string>
+    <string name="ge_discard">放弃修改</string>
+    <string name="ge_unsaved">检查表有未保存修改。要放弃这些修改，查看整批结束条件吗？</string>
+</resources>

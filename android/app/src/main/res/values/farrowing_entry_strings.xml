@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fe_title">记录分娩</string>
+    <string name="fe_no_task">当前批次没有可用的分娩任务。</string>
+    <string name="fe_no_batch">需要加入生产批次</string>
+    <string name="fe_boar">配种公猪</string>
+    <string name="fe_choose_boar">选择公猪</string>
+    <string name="fe_save">加入批次并保存数量</string>
+    <string name="fe_join_state">加入批次 · %1$s</string>
+    <string name="fe_record_state">分娩记录 · %1$s</string>
+    <string name="fe_cancel_warning">撤销尚未执行的入批及后续分娩记录。已经成功的入批不会撤回。</string>
+    <string name="fe_batch_saved">已选批次</string>
+    <string name="fe_boar_saved">已选公猪</string>
+</resources>

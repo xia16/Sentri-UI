@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.Sentri" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#D8DBD4</item>
+    <style name="Theme.Sentri" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

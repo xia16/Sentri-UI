@@ -1,0 +1,31 @@
+query NativeFarrowingHistory($pigId: String!, $farmId: String!, $taskId: String!, $before: timestamptz!) {
+  previous: farm_view_task_farrowing_pig(
+    where: {pig_id: {_eq: $pigId}, status: {_eq: COMPLETED}, first_farrowing_at: {_lt: $before},
+      task_id: {_neq: $taskId}, task: {task_type: {_eq: FARROWING}, batch: {line: {farm_id: {_eq: $farmId}}}}},
+    order_by: [{first_farrowing_at: desc}, {task_id: asc}], limit: 2
+  ) {
+    task_id pig_id first_farrowing_at
+    task { id batch { line { farm_id } } }
+    piglet_statistic { task_id pig_id piglet_type count }
+  }
+  previousCount: farm_view_task_farrowing_pig_aggregate(
+    where: {pig_id: {_eq: $pigId}, status: {_eq: COMPLETED}, first_farrowing_at: {_lt: $before},
+      task_id: {_neq: $taskId}, task: {task_type: {_eq: FARROWING}, batch: {line: {farm_id: {_eq: $farmId}}}}}
+  ) { aggregate { count } }
+}
+
+query NativeFarrowingLedgerHistory($pigId: String!, $farmId: String!, $taskId: String!, $before: timestamptz!) {
+  previous: farm_view_task_farrowing_pig(
+    where: {pig_id: {_eq: $pigId}, status: {_eq: COMPLETED}, first_farrowing_at: {_lt: $before},
+      task_id: {_neq: $taskId}, task: {task_type: {_eq: FARROWING}, batch: {line: {farm_id: {_eq: $farmId}}}}},
+    order_by: [{first_farrowing_at: desc}, {task_id: asc}], limit: 2
+  ) {
+    task_id pig_id first_farrowing_at
+    task { id batch { line { farm_id } } }
+    born_alive_count
+  }
+  previousCount: farm_view_task_farrowing_pig_aggregate(
+    where: {pig_id: {_eq: $pigId}, status: {_eq: COMPLETED}, first_farrowing_at: {_lt: $before},
+      task_id: {_neq: $taskId}, task: {task_type: {_eq: FARROWING}, batch: {line: {farm_id: {_eq: $farmId}}}}}
+  ) { aggregate { count } }
+}

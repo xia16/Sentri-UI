@@ -1,13 +1,12 @@
-# vinext-starter
+# Sentri-UI
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Sentri-UI hosts the Sentri Android app, its product prototypes, and the mobile design system.
 
 ## Sentri for Android
 
-The new Android app is in [`android/`](android/README.md), in Kotlin and
-Jetpack Compose. Features move in one by one; the heat check is the first.
+The Kotlin and Jetpack Compose project is in [`android/`](android/README.md).
+Its main launcher opens the connected app with sign-in, farm selection and the existing workbench.
+Debug builds also include a separate launcher for the heat check prototype.
 
 ## Sentri UX design system
 

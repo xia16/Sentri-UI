@@ -1,0 +1,24 @@
+<resources>
+    <string name="wq_title">Weaning check</string>
+    <string name="wq_piglets">Piglet details</string>
+    <string name="wq_total">Total · %1$d pigs</string>
+    <string name="wq_total_weight">Total weaning weight</string>
+    <string name="wq_existing_weight">Recorded total · %1$s kg. Leave blank to keep it.</string>
+    <string name="wq_kept">%1$d kept for breeding</string>
+    <string name="wq_keep_breeder">Keep for breeding</string>
+    <string name="wq_breeders">Identity and breeding</string>
+    <string name="wq_sow_check">Sow assessment</string>
+    <string name="wq_entered">Entered</string>
+    <string name="wq_litter_summary">%1$d pigs · %2$d female · %3$d male</string>
+    <string name="wq_identity_summary">%1$d identified · %2$d kept for breeding</string>
+    <string name="wq_sow_dead">Sow has died. Record litter details only.</string>
+    <string name="wq_unavailable">The task or litter has changed. Saving is unavailable.</string>
+    <string name="wq_edit">Edit check</string>
+    <string name="wq_save">Save check</string>
+    <string name="wq_confirm_count">Confirm piglet count</string>
+    <string name="wq_system_count">Current record</string>
+    <string name="wq_entered_count">Entered count</string>
+    <string name="wq_count_reason">Adjustment reason (local only, optional)</string>
+    <string name="wq_count_ack">Count checked; save the entered total</string>
+    <string name="wq_reason_local">Count adjustment reason remains on this phone: %1$s</string>
+</resources>

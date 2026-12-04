@@ -1,0 +1,20 @@
+<resources>
+    <string name="bm_started">Started</string>
+    <string name="bm_planning">Planning</string>
+    <string name="bm_current">Current batch</string>
+    <string name="bm_target">Target membership</string>
+    <string name="bm_default">Line default batch</string>
+    <string name="bm_line">Production line</string>
+    <string name="bm_current_tasks">Active tasks</string>
+    <string name="bm_no_active_tasks">No active tasks</string>
+    <string name="bm_join">Add to batch</string>
+    <string name="bm_move">Move to another batch</string>
+    <string name="bm_remove">Remove from production batch</string>
+    <string name="bm_default_missing">Default batch not verified</string>
+    <string name="bm_policy_pending">The production-state rule for batch changes needs confirmation. Viewing and selection are available.</string>
+    <string name="bm_not_enabled">Submission rule pending</string>
+    <string name="bm_confirm">Confirm batch change</string>
+    <string name="bm_preserve">Production state stays the same. Linked tasks follow the batch change; this does not move the pig to another pen.</string>
+    <string name="bm_state_missing">The original production state could not be verified. Submission is unavailable.</string>
+    <string name="bm_synced">Batch membership synced</string>
+</resources>

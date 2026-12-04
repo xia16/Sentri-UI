@@ -1,0 +1,15 @@
+<resources>
+    <string name="gq_pen">栏位 %1$s</string>
+    <string name="gq_members">本任务本栏 %1$d 头</string>
+    <string name="gq_last_total">上次检查总数</string>
+    <string name="gq_last_weight">上次总重</string>
+    <string name="gq_last_check">上次检查</string>
+    <string name="gq_healthy">健仔</string>
+    <string name="gq_weak">弱仔</string>
+    <string name="gq_malformed">畸形仔</string>
+    <string name="gq_weight">本栏总重</string>
+    <string name="gq_scope">按本栏记录检查，不调整存栏或结束任务。总重留空保留已有值；无已有值时记为未称重。</string>
+    <string name="gq_unavailable">任务、栏位或成员已变化，暂不能保存。</string>
+    <string name="gq_confirm">确认栏位检查</string>
+    <string name="gq_confirmation">本次检查 %1$d 头；任务当前本栏 %2$d 头。确认保存本栏检查，已有猪只身份及留种保持不变。</string>
+</resources>

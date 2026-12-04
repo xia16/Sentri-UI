@@ -2,5 +2,13 @@
 .kotlin/
 build/
 local.properties
+sentri.local.properties
+sentri.local.signing.properties
+sentri.signing.properties
+.local-signing/
+verification/private/
+tools/graphql-contract/node_modules/
+*.jks
+*.keystore
 .idea/
 *.iml

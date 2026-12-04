@@ -1,0 +1,8 @@
+mutation NativeUpdatePigIdentity($input: ProductionUpdatePigIdentityCommandStrawberryInput!) {
+  production { update_pig_identity(command_input: $input) { status recordId errors { err_msg } } }
+}
+query NativePigIdentityConflicts($farmId: String!, $pigId: String!, $codes: [String!]!, $breederCodes: [String!]!) {
+  pigs: farm_view_pig(where: {farm_id: {_eq: $farmId}, id: {_neq: $pigId}, lifecycle_status: {_eq: ACTIVE}, _or: [{ear_tag: {_in: $codes}}, {ear_tag_ex: {_in: $codes}}, {ear_notch: {_in: $codes}}, {breeder_code: {_in: $breederCodes}}]}, limit: 1) {
+    id farm_id
+  }
+}

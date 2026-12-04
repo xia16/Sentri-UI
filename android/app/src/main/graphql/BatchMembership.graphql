@@ -1,0 +1,6 @@
+mutation NativeJoinInspectionBatch($input: ProductionJoinBatchCommandStrawberryInput!) {
+  production { join_batch(command_input: $input) { status errors { err_msg } } }
+}
+mutation NativeLeaveInspectionBatch($input: ProductionLeaveBatchCommandStrawberryInput!) {
+  production { leave_batch(command_input: $input) { status errors { err_msg } } }
+}

@@ -1,0 +1,9 @@
+<resources>
+    <string name="tm_title">任务标记</string>
+    <string name="tm_content">标记内容</string>
+    <string name="tm_save">保存标记</string>
+    <string name="tm_delete">删除标记</string>
+    <string name="tm_confirm">确认</string>
+    <string name="tm_delete_confirm">删除当前任务中这头猪的标记？猪只备注和其他任务标记不受影响。</string>
+    <string name="tm_unavailable">任务已结束或猪只已不在任务中，无法修改标记。</string>
+</resources>

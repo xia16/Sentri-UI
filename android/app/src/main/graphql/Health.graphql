@@ -1,0 +1,64 @@
+query NativePigConditions($farmId: String!, $pigId: String!) {
+  pigs: farm_view_pig(where: {farm_id: {_eq: $farmId}, id: {_eq: $pigId}}, limit: 2) {
+    id farm_id lifecycle_status
+    withdrawal { status withdrawal_until administration_count has_unknown }
+    conditions(order_by: [{started_at: desc}, {id: asc}]) {
+      id farm_id pig_id catalogue_id catalogue_kind name_cn name_en care note status version started_at closed_at closure_note
+      created_by_user { farm_id display_name }
+      closed_by_user { farm_id display_name }
+    }
+  }
+  tasks: farm_view_therapy_task(where: {farm_id: {_eq: $farmId}, target_id: {_eq: $pigId}}, order_by: [{scheduled_at: desc}, {task_id: asc}, {times: asc}]) {
+    task_id therapy_id farm_id target_id condition_id prescription_id times status is_removed executed_at scheduled_at dosage unit version
+    medication_name_snapshot lot_name_snapshot inventory_lot_id withdrawal_period_days withdrawal_source withdrawal_started_at withdrawal_until
+    executed_by_user { farm_id display_name }
+    therapy {
+      id farm_id prescription_id status times medication_id medication { id farm_id name_cn name_en }
+      treatment_id treatment { id name_cn name_en } dosage unit
+      inventory_material { material_id farm_id name attributes }
+      prescription { id farm_id status }
+      inventory_plans { farm_id plan_id open_quantity stock { farm_id inventory_id available_quantity on_hand_quantity reserved_quantity } }
+    }
+    inventory_ledger { id farm_id inventory_id on_hand_delta reserved_delta expected_demand_delta }
+  }
+}
+query NativeConditionCatalogue($farmId: String!) {
+  rows: farm_view_condition_catalogue(where: {_or: [{farm_id: {_is_null: true}}, {farm_id: {_eq: $farmId}}]}, order_by: {id: asc}) {
+    id farm_id kind name_cn name_en category_cn category_en source is_active version
+  }
+}
+mutation NativeRecordConditions($input: BiosafetyRecordConditionsInput!) {
+  biosafety { record_conditions(command_input: $input) { success client_operation_id error_code items { condition_id pig_id result version } } }
+}
+mutation NativeEditCondition($input: BiosafetyEditConditionInput!) {
+  biosafety { edit_condition(command_input: $input) { success client_operation_id error_code items { condition_id pig_id result version } } }
+}
+mutation NativeEditConditions($input: BiosafetyEditConditionsInput!) {
+  biosafety { edit_conditions(command_input: $input) { success client_operation_id error_code errors { condition_id error_code } items { condition_id pig_id result version } } }
+}
+query NativeHealthOperation($farmId: String!, $operationId: String!) {
+  rows: farm_view_therapy_operation(where: {farm_id: {_eq: $farmId}, client_operation_id: {_eq: $operationId}}, limit: 2) {
+    farm_id client_operation_id result
+  }
+}
+mutation NativeResolveConditions($input: BiosafetyResolveConditionsInput!) {
+  biosafety { resolve_conditions(command_input: $input) { success client_operation_id error_code items { condition_id pig_id result version } } }
+}
+mutation NativeCreateTherapy($input: BiosafetyCreateTherapyInput!) {
+  biosafety { create_therapy(command_input: $input) { success client_operation_id error_code therapy_id task_ids } }
+}
+mutation NativeAddConditionCatalogueItem($input: BiosafetyAddConditionCatalogueItemInput!) {
+  biosafety { add_condition_catalogue_item(command_input: $input) { success client_operation_id error_code item { id version } } }
+}
+mutation NativeEditConditionCatalogueItem($input: BiosafetyEditConditionCatalogueItemInput!) {
+  biosafety { edit_condition_catalogue_item(command_input: $input) { success client_operation_id error_code item { id version } } }
+}
+mutation NativeArchiveConditionCatalogueItem($input: BiosafetyArchiveConditionCatalogueItemInput!) {
+  biosafety { archive_condition_catalogue_item(command_input: $input) { success client_operation_id error_code item { id version } } }
+}
+# Bounded read-only dev sample; no identifiers are logged by the opt-in test.
+query NativeHealthPigSample($farmId: String!) {
+  pigs: farm_view_pig(where: {farm_id: {_eq: $farmId}, lifecycle_status: {_eq: ACTIVE}}, order_by: {id: asc}, limit: 3) { id }
+  conditions: farm_view_pig(where: {farm_id: {_eq: $farmId}, conditions: {}}, order_by: {id: asc}, limit: 3) { id }
+  tasks: farm_view_therapy_task(where: {farm_id: {_eq: $farmId}}, order_by: [{task_id: asc}, {times: asc}], limit: 3) { target_id }
+}

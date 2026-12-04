@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_revision_scope_pending">范围待补充</string>
+    <string name="home_revision_pigs_in_task">涉及 %1$d 头</string>
+    <string name="home_revision_vaccination_due">%1$d 头待接种</string>
+    <string name="home_revision_treatment_due">%1$d 头待治疗</string>
+    <string name="home_revision_move_to">转入%1$s</string>
+    <string name="home_revision_move_from">来自%1$s</string>
+    <string name="home_revision_no_health">暂无计划健康任务</string>
+    <string name="home_revision_vaccination_conflict">部分接种明细与任务疫苗不一致，当前仅供查看。</string>
+    <string name="home_revision_week">第 %1$d 周</string>
+    <string name="home_revision_previous_week">‹ 上一周</string>
+    <string name="home_revision_next_week">下一周 ›</string>
+    <string name="home_revision_administration">第 %1$d / %2$d 次</string>
+    <string name="home_revision_recorded">已记录</string>
+    <string name="home_revision_skipped">已跳过</string>
+    <string name="home_revision_waiting">待治疗</string>
+    <string name="home_revision_environment_unknown">— °C · — % · — ppm NH₃</string>
+    <string name="home_revision_sample">样例</string>
+    <string name="home_revision_pen">栏位 %1$s</string>
+    <string name="home_revision_to_treat_label">头待治疗</string>
+    <string name="home_revision_to_vaccinate_label">头待接种</string>
+    <string name="home_revision_task_count">共 %1$d 项任务</string>
+    <string name="home_revision_show_more">显示更多 · 还有 %1$d 项</string>
+    <string name="home_revision_show_less">收起 · 保留前 %1$d 项</string>
+    <string name="home_revision_expanded">已展开全部任务</string>
+    <string name="home_revision_collapsed">仅展示前四项任务</string>
+    <string name="home_revision_short_production">生产</string>
+    <string name="home_revision_short_vaccination">疫苗</string>
+    <string name="home_schedule_week_context">第 %1$d 周 · %2$s</string>
+    <string name="home_schedule_week_number">第 %1$d 周</string>
+    <string name="home_schedule_week_next">第 %1$d 周 ›</string>
+    <string name="home_unit_task_pigs">头猪参与任务</string>
+    <string name="home_unit_plan_window">计划周期</string>
+    <string name="home_unit_window_elapsed">计划周期已过</string>
+    <string name="home_unit_group_collapsed">任务已折叠</string>
+    <string name="home_unit_route_from">来源</string>
+    <string name="home_unit_route_to">去向</string>
+    <string name="home_unit_route_unknown">待确认</string>
+    <string name="home_unit_one_task">1 项任务</string>
+    <string name="home_unit_transfer_remaining">头猪待转舍</string>
+</resources>

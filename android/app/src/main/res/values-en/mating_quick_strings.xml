@@ -1,0 +1,28 @@
+<resources>
+    <string name="mq_count">%1$d recorded · %2$d configured</string>
+    <string name="mq_number">Mating %1$d</string>
+    <string name="mq_next_number">Mating %1$d · now</string>
+    <string name="mq_next">This mating</string>
+    <string name="mq_local">Local mating record</string>
+    <string name="mq_choose">Choose boar or semen</string>
+    <string name="mq_search">Search or scan code</string>
+    <string name="mq_semen">Planned semen</string>
+    <string name="mq_boars">Boars</string>
+    <string name="mq_more_boars">Load more boars</string>
+    <string name="mq_empty">No matching boar or semen</string>
+    <string name="mq_no_scanner">No scanner connected · enter a code to search</string>
+    <string name="mq_scan_miss">No unique match · choose from the list</string>
+    <string name="mq_confirm_heat">Also confirm this pig is in heat</string>
+    <string name="mq_save_heat">Confirm heat and record mating</string>
+    <string name="mq_save">Confirm mating · %1$s</string>
+    <string name="mq_confirm">Confirm this mating</string>
+    <string name="mq_extra">Add an extra mating</string>
+    <string name="mq_another">Record another mating</string>
+    <string name="mq_earlier">View earlier records</string>
+    <string name="mq_interval">Less than the configured %1$s hours since the last mating</string>
+    <string name="mq_unavailable">Pig, batch or task state changed · return and refresh</string>
+    <string name="mq_uncertain">Mating result needs checking · do not submit again</string>
+    <string name="mq_error">Could not save. Refresh the pig, mating history and material selection.</string>
+    <string name="mq_cancel_warning">Cancel this local mating and its unsent dependent matings. Sent or uncertain records cannot be cancelled. Server history is kept.</string>
+    <string name="mq_time_gap">The current API records sync time. Offline occurrence time is kept on this phone.</string>
+</resources>

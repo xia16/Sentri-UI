@@ -1,0 +1,11 @@
+<resources>
+    <string name="auth_brand">Sentri</string>
+    <string name="auth_welcome">登录 Sentri</string>
+    <string name="auth_farm_hint">选择本次工作的厂区。</string>
+    <string name="auth_last_farm">上次使用</string>
+    <string name="auth_entering_farm">正在进入 %1$s</string>
+    <string name="auth_loading_farms">正在读取厂区</string>
+    <string name="auth_loading">正在连接</string>
+    <string name="auth_retry">重试</string>
+    <string name="auth_logout_confirm">退出当前账号？</string>
+</resources>

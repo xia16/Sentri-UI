@@ -1,0 +1,49 @@
+mutation NativeFarrowingLedgerSubmit($input: ProductionSubmitFarrowingPigletCommandStrawberryInput!) {
+  production { submit_farrowing_piglet(command_input: $input) { status errors { code err_msg } record } }
+}
+mutation NativeFarrowingLedgerDeath($input: ProductionReportFarrowingPigletDeathInput!) {
+  production { report_farrowing_piglet_death(command_input: $input) { status errors { code err_msg } record } }
+}
+mutation NativeFarrowingLedgerMove($input: ProductionMoveFarrowingPigletsInput!) {
+  production { move_farrowing_piglets(command_input: $input) { status errors { code err_msg } record } }
+}
+mutation NativeFarrowingLedgerReconcile($input: ProductionReconcileFarrowingPigletCountInput!) {
+  production { reconcile_farrowing_piglet_count(command_input: $input) { status errors { code err_msg } record } }
+}
+mutation NativeFarrowingLedgerUndo($input: ProductionUndoFarrowingRecordInput!) {
+  production { undo_farrowing_record(command_input: $input) { status errors { code err_msg } record } }
+}
+mutation NativeFarrowingLedgerOutcome($input: ProductionRecordFarrowingOutcomeInput!) {
+  production { record_farrowing_outcome(command_input: $input) { status errors { code err_msg } record } }
+}
+mutation NativeFarrowingLedgerComplete($input: ProductionCompleteTaskCommandStrawberryInput!) {
+  production { complete_task(command_input: $input) { status errors { code err_msg } farrowing_receipt } }
+}
+query NativeFarrowingLedgerContext($taskId: String!) {
+  production { farrowing_context(task_id: $taskId) }
+}
+query NativeFarrowingFosterCandidates($taskId: String!) {
+  production { farrowing_foster_candidates(task_id: $taskId) }
+}
+query NativeFarrowingOperationReceipt($taskId: String!, $pigId: ProductionPigId!, $operation: String!) {
+  production { farrowing_operation(task_id: $taskId, pig_id: $pigId, client_operation_id: $operation) }
+}
+query NativeFarrowingDashboardTarget($farmId: String!) {
+  dashboard { production_targets(farm_id: $farmId, stage: "Farrowing") { farm_id stage kpi_key target_value } }
+}
+
+query NativeFarrowingFosterReceipt($taskId: String!, $operation: String!) {
+  production { foster_operation(task_id: $taskId, client_operation_id: $operation) }
+}
+
+query NativeFarrowingOperators($farmId: String!, $ids: [String!]!) {
+  farm_view_user(where: {farm_id: {_eq: $farmId}, id: {_in: $ids}}) { id display_name }
+}
+
+query NativeFarrowingSowAudit($entity: ProductionJSON!, $offset: Int!) {
+  production {
+    audit_logs(entity_filter: $entity, event_types: ["PigsWeightRecorded", "PigTemperatureRecorded", "PigDeathReported"], limit: 100, offset: $offset) {
+      id timestamp event_type farm_id data operator_detail { display_name }
+    }
+  }
+}

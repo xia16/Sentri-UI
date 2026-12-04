@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pen_page_note">Note</string>
+    <string name="pen_page_feed">Feed</string>
+    <string name="pen_page_observe">Observe</string>
+    <string name="pen_page_fault">Fault</string>
+    <string name="pen_page_tick">Tick all</string>
+    <string name="pen_page_attention">Needs attention</string>
+    <string name="pen_page_now">Now</string>
+    <string name="pen_page_feed_today">Feed today</string>
+    <string name="pen_page_pigs">Pigs</string>
+    <string name="pen_page_looked">Looked</string>
+    <string name="pen_page_feed_pending">Not connected</string>
+    <string name="pen_page_count_unknown">Headcount unavailable</string>
+    <string name="pen_page_all_tagged">All tagged</string>
+    <string name="pen_page_untagged">%1$d without tags</string>
+    <string name="pen_page_context">%1$d pigs · %2$s</string>
+    <string name="pen_page_note_draft">Local note draft</string>
+    <string name="pen_page_log_hint">Transfers, health and pen activity</string>
+    <string name="pen_page_no_activity">No available activity</string>
+    <string name="pen_page_log_partial">Equipment and local records shown. Full history is not connected.</string>
+    <string name="pen_page_preview">Walk preview · not synced</string>
+    <string name="pen_page_observe_title">Pen observation</string>
+    <string name="pen_page_observe_clear">Nothing unusual</string>
+    <string name="pen_page_observe_save">Save observation</string>
+    <string name="pen_page_cough">Coughing heard</string>
+    <string name="pen_page_scours">Scours on the floor</string>
+    <string name="pen_page_huddling">Huddling or piling</string>
+    <string name="pen_page_eating">Eating or drinking less</string>
+    <string name="pen_page_biting">Tail biting going on</string>
+    <string name="pen_page_targets_pending">Pig roster is incomplete. Refresh before continuing.</string>
+    <string name="pen_page_group_pending">Untagged group selection is not connected.</string>
+    <string name="pen_page_more_looks">%1$s +%2$d</string>
+    <string name="pen_page_log_all">All</string>
+    <string name="pen_page_log_equipment">Equipment</string>
+    <string name="pen_page_log_notes">Notes</string>
+    <string name="pen_page_log_observations">Observations</string>
+    <string name="pen_page_unknown_time">Time unavailable</string>
+    <string name="pen_page_pig_list">View pigs</string>
+</resources>

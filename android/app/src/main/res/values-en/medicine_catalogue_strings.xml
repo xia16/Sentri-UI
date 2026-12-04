@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="med_preview">Local preview · cleared on restart</string>
+    <string name="med_add">Add medicine</string>
+    <string name="med_add_named">Add “%1$s”</string>
+    <string name="med_add_brand">Add brand</string>
+    <string name="med_brand">Brand</string>
+    <string name="med_name">Name</string>
+    <string name="med_category">Category</string>
+    <string name="med_days">Withdrawal period (days, optional)</string>
+    <string name="med_days_inherit">Leave empty to use the medicine’s withdrawal period</string>
+    <string name="med_save">Save</string>
+    <string name="med_add_commit">Add</string>
+    <string name="med_delete">Delete</string>
+    <string name="med_delete_body">Remove from the local preview catalogue. Past treatment records stay unchanged.</string>
+    <string name="med_delete_title">Delete this entry?</string>
+    <string name="med_no_brands">No brands yet. Search a name to add one.</string>
+    <string name="med_no_match">No matching options</string>
+    <string name="med_other_brands">Other brands</string>
+    <string name="med_details">Brand details</string>
+    <string name="med_clear">Clear</string>
+    <string name="med_skip">Skip</string>
+    <string name="med_default_days">Medicine default withdrawal</string>
+    <string name="med_brand_pending">Brand is a local preview, awaiting farm connection</string>
+    <string name="med_duplicate">Name already exists</string>
+</resources>

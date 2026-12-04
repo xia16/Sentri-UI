@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fe_title">Record farrowing</string>
+    <string name="fe_no_task">No available farrowing task in this batch.</string>
+    <string name="fe_no_batch">Join a production batch</string>
+    <string name="fe_boar">Mating boar</string>
+    <string name="fe_choose_boar">Choose boar</string>
+    <string name="fe_save">Join batch and save counts</string>
+    <string name="fe_join_state">Join batch · %1$s</string>
+    <string name="fe_record_state">Farrowing record · %1$s</string>
+    <string name="fe_cancel_warning">Cancel the unsent join and later farrowing records. A successful batch join cannot be undone here.</string>
+    <string name="fe_batch_saved">Batch selected</string>
+    <string name="fe_boar_saved">Boar selected</string>
+</resources>

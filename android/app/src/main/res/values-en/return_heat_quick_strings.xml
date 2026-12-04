@@ -1,0 +1,21 @@
+<resources>
+    <string name="rhq_error">Could not save. Check the pig, task or pending records before retrying.</string>
+    <string name="rhq_saved">Check saved on this phone, waiting to sync</string>
+    <string name="rhq_confirm_queued">Confirmation saved on this phone, waiting to sync</string>
+    <string name="rhq_save">Save check</string>
+    <string name="rhq_confirm">Confirm result</string>
+    <string name="rhq_negative_warning">Confirming a return removes this pig from the current batch for rebreeding. Existing records are kept.</string>
+    <string name="rhq_positive_warning">Confirm this observation. The pig remains in the batch; this does not confirm pregnancy.</string>
+    <string name="rhq_synced">Synced</string>
+    <string name="rhq_uncertain">Checking the save result. Do not submit again.</string>
+    <string name="rhq_review">This record needs attention before another change.</string>
+    <string name="rhq_existing">Recorded check result</string>
+    <string name="rhq_recover">Review local record</string>
+    <string name="rhq_cancel_record">Cancel local record</string>
+    <string name="rhq_recover_warning">Cancel this local record and its unsent confirmations. Synced records and server results are kept. Save again after making changes.</string>
+    <string name="rhq_recover_error">This record has changed or other pending work depends on it. Review those records before continuing.</string>
+    <string name="rhq_not_returned">No return to heat</string>
+    <string name="rhq_returned">Returned to heat</string>
+    <string name="rhq_signs">Signs of return</string>
+    <string name="rhq_another">Record another check</string>
+</resources>

@@ -1,0 +1,29 @@
+<resources>
+    <string name="hrecord_title">记录发情</string>
+    <string name="hrecord_only">只记录</string>
+    <string name="hrecord_join">加入批次</string>
+    <string name="hrecord_return">返情并转待配</string>
+    <string name="hrecord_watched">本次记录按当前批次的查情与配种流程处理</string>
+    <string name="hrecord_choose_batch">选择批次</string>
+    <string name="hrecord_search">搜索批次或生产线</string>
+    <string name="hrecord_no_batches">没有匹配的可选批次</string>
+    <string name="hrecord_more">加载更多批次</string>
+    <string name="hrecord_retry">重新加载</string>
+    <string name="hrecord_join_gap">当前猪只仍在生产批次中，加入新批次需等待后端支持。可先只记录发情。</string>
+    <string name="hrecord_return_gap">当前状态的转待配处理需等待后端支持，可先只记录发情。</string>
+    <string name="hrecord_return_warning">确认返情后，该猪将退出当前生产批次并转入本生产线的待配批次。已有记录保留。</string>
+    <string name="hrecord_save">记录已发情</string>
+    <string name="hrecord_save_join">记录并加入批次</string>
+    <string name="hrecord_save_return">确认返情并转待配</string>
+    <string name="hrecord_queued">已保存到本机，等待同步</string>
+    <string name="hrecord_syncing">同步中</string>
+    <string name="hrecord_synced">已同步</string>
+    <string name="hrecord_uncertain">正在核对结果，请勿重复提交</string>
+    <string name="hrecord_review">记录需要处理，请核对后再操作</string>
+    <string name="hrecord_error">未能保存，请核对猪只、批次和待处理记录后重试</string>
+    <string name="hrecord_process">处理本机记录</string>
+    <string name="hrecord_cancel">撤销本机记录</string>
+    <string name="hrecord_cancelled">本机记录已撤销</string>
+    <string name="hrecord_cancel_warning">仅撤销尚未发送或明确失败的本机记录，不会撤销服务器结果。调整后需重新保存。</string>
+    <string name="hrecord_cancel_error">记录正在发送、结果不明或有其他操作依赖它，暂不能撤销</string>
+</resources>

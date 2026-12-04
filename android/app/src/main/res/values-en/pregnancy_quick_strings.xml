@@ -1,0 +1,21 @@
+<resources>
+    <string name="pq_pregnant">Pregnant</string>
+    <string name="pq_empty">Not pregnant</string>
+    <string name="pq_unsure">Unclear, recheck later</string>
+    <string name="pq_days">Recheck after days</string>
+    <string name="pq_error">Could not save. Check the pig, task or pending records before retrying.</string>
+    <string name="pq_saved">Check saved on this phone, waiting to sync</string>
+    <string name="pq_confirm_queued">Confirmation saved on this phone, waiting to sync</string>
+    <string name="pq_save">Save check</string>
+    <string name="pq_confirm">Confirm result</string>
+    <string name="pq_negative_warning">Confirming not pregnant removes this pig from the current batch. Existing records are kept.</string>
+    <string name="pq_positive_warning">Confirm the pregnancy result. This pig remains in the current batch.</string>
+    <string name="pq_synced">Synced</string>
+    <string name="pq_uncertain">Checking the save result. Do not submit again.</string>
+    <string name="pq_review">This record needs attention before another change.</string>
+    <string name="pq_existing">Recorded check result</string>
+    <string name="pq_recover">Review local record</string>
+    <string name="pq_cancel_record">Cancel local record</string>
+    <string name="pq_recover_warning">Cancel this local record and its unsent confirmations. Synced records and server results are kept. Save again after making changes.</string>
+    <string name="pq_recover_error">This record has changed or other pending work depends on it. Review those records before continuing.</string>
+</resources>

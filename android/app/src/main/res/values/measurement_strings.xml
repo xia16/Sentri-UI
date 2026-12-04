@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inspection_measure_save_failed">未能保存，请重试。</string>
+    <string name="inspection_measure_body_pending">体况记录待接入</string>
+    <string name="fr_batch_result_local">已保存到本机 · 同步状态可在记录中查看</string>
+    <string name="fr_log_queued">待同步</string>
+</resources>

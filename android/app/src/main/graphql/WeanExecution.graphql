@@ -1,0 +1,3 @@
+mutation NativeRecordWeaningBatch($input: ProductionRecordWeaningBatchCommandStrawberryInput!) {
+  production { record_weaning_batch(command_input: $input) { status errors { err_msg } } }
+}

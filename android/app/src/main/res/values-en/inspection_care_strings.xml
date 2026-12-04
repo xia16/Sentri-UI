@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inspection_care_unknown">Health information is incomplete. Refresh before continuing.</string>
+    <string name="inspection_care_inactive">Selection includes pigs no longer in the herd. Adjust the selection.</string>
+    <string name="inspection_care_none">No open conditions. Record a condition first.</string>
+    <string name="inspection_care_no_common">Selected pigs have no common open conditions. Adjust the selection.</string>
+    <string name="inspection_care_mixed">Current care varies. Choose the new care instruction.</string>
+    <string name="inspection_care_save_count">Save · %1$d pigs changed</string>
+    <string name="inspection_care_selected">%1$d pigs selected · go back to change selection</string>
+    <string name="inspection_care_current">Current care: %1$s</string>
+</resources>

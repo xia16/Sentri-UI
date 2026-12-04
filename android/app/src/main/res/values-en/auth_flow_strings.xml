@@ -1,0 +1,11 @@
+<resources>
+    <string name="auth_brand">Sentri</string>
+    <string name="auth_welcome">Sign in to Sentri</string>
+    <string name="auth_farm_hint">Choose the farm to work in.</string>
+    <string name="auth_last_farm">Last used</string>
+    <string name="auth_entering_farm">Opening %1$s</string>
+    <string name="auth_loading_farms">Loading farms</string>
+    <string name="auth_loading">Connecting</string>
+    <string name="auth_retry">Try again</string>
+    <string name="auth_logout_confirm">Sign out of this account?</string>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="pp_farrowed_at">分娩于 %1$s</string>
+    <string name="pp_body">体况评分</string>
+    <string name="pp_mastitis">乳房炎</string>
+    <string name="pp_milk">乳汁产能</string>
+    <string name="pp_discharge">分泌物</string>
+    <string name="pp_feeding">采食情况</string>
+    <string name="pp_activity">活动能力</string>
+    <string name="pp_backfat">背膘</string>
+    <string name="pp_observation">其他观察</string>
+    <string name="pp_cull">淘汰建议</string>
+    <string name="pp_no_cull">不建议</string>
+    <string name="pp_recommend_cull">建议淘汰</string>
+    <string name="pp_cull_reason">建议淘汰原因</string>
+    <string name="pp_recorded_at">检查于 %1$s</string>
+    <string name="pp_unknown">检查资料暂无法读取，请稍后重试。</string>
+    <string name="pp_readonly">已提交的检查暂不支持修改。</string>
+    <string name="pp_unavailable">当前猪只尚不能提交产后检查。</string>
+    <string name="pp_uncertain">提交结果待核对，请勿重复提交。</string>
+    <string name="pp_cancel">撤销这份尚未完成的本机检查，之后可重新填写。后续有依赖或已发送时无法撤销。</string>
+    <string name="pp_prolapse">脱垂</string>
+    <string name="pp_recurred">再次发生</string>
+    <string name="pp_resolved">已恢复</string>
+    <string name="pp_yes">是</string>
+    <string name="pp_no">否</string>
+    <string name="pp_save">保存检查</string>
+</resources>

@@ -1,0 +1,28 @@
+<resources>
+    <string name="mq_count">已记录 %1$d 次 · 配置 %2$d 次</string>
+    <string name="mq_number">第 %1$d 次配种</string>
+    <string name="mq_next_number">第 %1$d 次配种 · 本次</string>
+    <string name="mq_next">本次配种</string>
+    <string name="mq_local">本机配种记录</string>
+    <string name="mq_choose">选择公猪或精液</string>
+    <string name="mq_search">搜索或扫描编码</string>
+    <string name="mq_semen">计划内精液</string>
+    <string name="mq_boars">公猪</string>
+    <string name="mq_more_boars">加载更多公猪</string>
+    <string name="mq_empty">没有匹配的公猪或精液</string>
+    <string name="mq_no_scanner">未连接扫码器，可输入编码搜索</string>
+    <string name="mq_scan_miss">未找到唯一匹配，请从列表选择</string>
+    <string name="mq_confirm_heat">同时确认该猪已发情</string>
+    <string name="mq_save_heat">确认发情并记录配种</string>
+    <string name="mq_save">确认配种 · %1$s</string>
+    <string name="mq_confirm">确认本次配种</string>
+    <string name="mq_extra">追加一次配种</string>
+    <string name="mq_another">记录另一次配种</string>
+    <string name="mq_earlier">查看更早记录</string>
+    <string name="mq_interval">距上次配种未满配置的 %1$s 小时间隔</string>
+    <string name="mq_unavailable">猪只、批次或任务状态已变化，请返回刷新</string>
+    <string name="mq_uncertain">配种结果待核对，请勿重复提交</string>
+    <string name="mq_error">未能保存，请刷新核对猪只、配种记录及材料</string>
+    <string name="mq_cancel_warning">撤销这次本机配种及依赖它的未发送配种。已发送或结果不明的记录不能撤销，服务器历史保留。</string>
+    <string name="mq_time_gap">当前接口按同步时间记账，离线发生时间保留在本机</string>
+</resources>

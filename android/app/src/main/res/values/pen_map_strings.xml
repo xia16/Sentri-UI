@@ -1,0 +1,18 @@
+<resources>
+    <string name="inspection_lens_feed_count">饲喂 %1$d</string>
+    <string name="pen_map_entrance">入口</string>
+    <string name="pen_map_needs_one">%1$d 处需要处理</string>
+    <string name="pen_map_needs_many">%1$d 处需要处理</string>
+    <string name="pen_map_more">另有 %1$d 头</string>
+    <string name="pen_map_whole">全舍</string>
+    <string name="pen_map_by_pen">逐栏查看</string>
+    <string name="pen_map_back_door">后门</string>
+    <string name="pen_map_range_accessibility">栏位 %1$s</string>
+    <string name="pen_map_pen_accessibility">栏位 %1$s，%2$s</string>
+    <string name="pen_map_level_needs">需处理</string>
+    <string name="pen_map_level_progress">进行中</string>
+    <string name="pen_map_level_plain">有猪只</string>
+    <string name="pen_map_level_empty">空栏</string>
+    <string name="pen_map_level_hidden">无匹配猪只</string>
+    <string name="pen_map_signs">%1$d栏有迹象</string>
+</resources>

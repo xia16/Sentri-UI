@@ -1,0 +1,14 @@
+<resources>
+    <string name="pregrecord_title">Pregnancy result</string>
+    <string name="pregrecord_save">Record pregnant</string>
+    <string name="pregrecord_save_join">Record pregnant and join batch</string>
+    <string name="pregrecord_mating_date">Mating date</string>
+    <string name="pregrecord_choose_date">Choose mating date</string>
+    <string name="pregrecord_confirm_date">Mating date checked</string>
+    <string name="pregrecord_date_needed">No reliable mating date · today will not be filled in</string>
+    <string name="pregrecord_no_batch">Does not join a production batch</string>
+    <string name="pregrecord_batch_gap">This pig is in a production batch. Use her pregnancy-check task; the standalone API does not support this case.</string>
+    <string name="pregrecord_outcome_gap">Use a pregnancy-check task for not pregnant or recheck. The standalone API does not support these outcomes.</string>
+    <string name="pregrecord_uncertain">Pregnancy result needs checking · do not submit again</string>
+    <string name="pregrecord_error">Could not save. Check the pig, mating date and batch, then try again.</string>
+</resources>

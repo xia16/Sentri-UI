@@ -1,0 +1,19 @@
+<resources>
+    <string name="ehq_error">保存失败，请核对猪只、任务或待处理记录后重试</string>
+    <string name="ehq_saved">检查结果已保存到本机，等待同步</string>
+    <string name="ehq_confirm_queued">结果确认已保存到本机，等待同步</string>
+    <string name="ehq_save">保存检查结果</string>
+    <string name="ehq_confirm">确认检查结果</string>
+    <string name="ehq_synced">已同步</string>
+    <string name="ehq_uncertain">正在核对保存结果，请勿重复提交</string>
+    <string name="ehq_review">记录需要处理，请核对后再操作</string>
+    <string name="ehq_existing">已记录的检查结果</string>
+    <string name="ehq_recover">处理本机记录</string>
+    <string name="ehq_cancel_record">撤销本机记录</string>
+    <string name="ehq_recover_warning">撤销这条本机待处理记录及依赖它的未上传确认。已同步的记录保留，不会撤销服务器结果。调整后请重新保存。</string>
+    <string name="ehq_recover_error">记录状态已变更，或还有其他待处理操作依赖它。请重新核对后再处理。</string>
+    <string name="ehq_not_in_heat">未发情</string>
+    <string name="ehq_in_heat">已发情</string>
+    <string name="ehq_signs">发情迹象</string>
+    <string name="ehq_confirm_warning">确认已发情后，该猪将进入当前批次的配种任务。已有检查记录保留。</string>
+</resources>

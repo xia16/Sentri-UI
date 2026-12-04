@@ -1,0 +1,24 @@
+<resources>
+    <string name="wq_title">断奶检查</string>
+    <string name="wq_piglets">仔猪资料</string>
+    <string name="wq_total">合计 %1$d 头</string>
+    <string name="wq_total_weight">断奶总重</string>
+    <string name="wq_existing_weight">已有总重 %1$s kg；留空保留原值</string>
+    <string name="wq_kept">留种 %1$d 头</string>
+    <string name="wq_keep_breeder">留作种猪</string>
+    <string name="wq_breeders">身份与留种</string>
+    <string name="wq_sow_check">母猪检查</string>
+    <string name="wq_entered">已填写</string>
+    <string name="wq_litter_summary">%1$d 头 · 母 %2$d · 公 %3$d</string>
+    <string name="wq_identity_summary">已识别 %1$d 头 · 留种 %2$d 头</string>
+    <string name="wq_sow_dead">母猪已死亡；仅记录这窝仔猪资料。</string>
+    <string name="wq_unavailable">当前任务或这窝状态已变化，暂不能保存。</string>
+    <string name="wq_edit">修改检查</string>
+    <string name="wq_save">保存检查</string>
+    <string name="wq_confirm_count">确认仔猪数量</string>
+    <string name="wq_system_count">当前记录</string>
+    <string name="wq_entered_count">本次填写</string>
+    <string name="wq_count_reason">调整原因（仅本机，可不填）</string>
+    <string name="wq_count_ack">已核对，按本次数量保存</string>
+    <string name="wq_reason_local">数量调整原因仅保存在本机：%1$s</string>
+</resources>

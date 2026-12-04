@@ -1,0 +1,3 @@
+mutation NativeJoinFarrowingBatch($input: ProductionJoinBatchCommandStrawberryInput!) {
+  production { join_batch(command_input: $input) { status errors { err_msg } } }
+}

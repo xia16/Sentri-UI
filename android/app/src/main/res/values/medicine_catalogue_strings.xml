@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="med_preview">本机预览 · 重新启动后清除</string>
+    <string name="med_add">添加药物</string>
+    <string name="med_add_named">添加“%1$s”</string>
+    <string name="med_add_brand">添加品牌</string>
+    <string name="med_brand">品牌</string>
+    <string name="med_name">名称</string>
+    <string name="med_category">分类</string>
+    <string name="med_days">休药期（天，可选）</string>
+    <string name="med_days_inherit">留空使用药物的休药期</string>
+    <string name="med_save">保存</string>
+    <string name="med_add_commit">添加</string>
+    <string name="med_delete">删除</string>
+    <string name="med_delete_body">从本机预览目录中移除，既往治疗记录不变。</string>
+    <string name="med_delete_title">删除此条目？</string>
+    <string name="med_no_brands">暂无品牌，搜索名称可添加</string>
+    <string name="med_no_match">没有匹配项</string>
+    <string name="med_other_brands">其他品牌</string>
+    <string name="med_details">品牌详情</string>
+    <string name="med_clear">清除</string>
+    <string name="med_skip">跳过</string>
+    <string name="med_default_days">药物默认休药期</string>
+    <string name="med_brand_pending">品牌为本机预览，尚未接入厂区目录</string>
+    <string name="med_duplicate">名称已存在</string>
+</resources>

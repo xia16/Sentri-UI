@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="arecord_cause">Cause of abortion</string>
+    <string name="arecord_choose_cause">Choose cause</string>
+    <string name="arecord_viral">Viral infection</string>
+    <string name="arecord_bacterial">Bacterial infection</string>
+    <string name="arecord_mixed">Mixed infection</string>
+    <string name="arecord_stress">Stress response</string>
+    <string name="arecord_feed">Feed issue</string>
+    <string name="arecord_other">Other</string>
+    <string name="arecord_note">Note</string>
+    <string name="arecord_required_note">Note (required)</string>
+    <string name="arecord_note_needed">Note required</string>
+    <string name="arecord_leaves_batch">On submission: out of batch %1$s · marked empty.</string>
+    <string name="arecord_empty">On submission: marked empty.</string>
+    <string name="arecord_changed">The pig’s status has changed. Go back to review.</string>
+    <string name="arecord_exit_unavailable">Batch exit is unavailable. Try again later.</string>
+    <string name="arecord_queued">Saved on this phone · not synced yet.</string>
+    <string name="arecord_event_synced">Abortion synced. Cause and note remain on this phone and are not synced.</string>
+    <string name="arecord_uncertain">Submission needs checking. Do not record it again.</string>
+    <string name="arecord_error">Unable to load or save this record. Try again.</string>
+    <string name="arecord_save">Save abortion record</string>
+    <string name="arecord_history">Abortion record</string>
+    <string name="arecord_cause_local">Cause and note remain on this phone and are not synced.</string>
+</resources>

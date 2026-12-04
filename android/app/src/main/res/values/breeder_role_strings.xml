@@ -1,0 +1,16 @@
+<resources>
+    <string name="br_title">留种</string>
+    <string name="br_mark">标记留种</string>
+    <string name="br_cancel">取消留种，转为育肥猪</string>
+    <string name="br_current_role">当前角色</string>
+    <string name="br_target_role">变更后</string>
+    <string name="br_identity_required">留种前需补耳号或耳缺号。</string>
+    <string name="br_identity_pending">身份资料待同步，留种将按顺序处理。</string>
+    <string name="br_sex">选择性别</string>
+    <string name="br_task_count">关联 %1$d 个保育／育肥任务</string>
+    <string name="br_unavailable">当前角色或在群状态不支持此操作。</string>
+    <string name="br_confirm_mark">将这头猪从%1$s标记为%2$s，不代表已成为生产种猪。</string>
+    <string name="br_confirm_cancel">将这头猪从%1$s转为%2$s。编号和批次保留，不代表完成现场转舍。</string>
+    <string name="br_confirm_sex">同时补录性别：%1$s。</string>
+    <string name="br_confirm_tasks">同步更新 %1$d 个关联任务的留种标记，不结束任务。</string>
+</resources>

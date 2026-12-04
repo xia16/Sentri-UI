@@ -1,0 +1,4 @@
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="apk_updates" path="apk-updates/" />
+    <cache-path name="farrowing_mortality_capture" path="farrowing-mortality-capture/" />
+</paths>

@@ -1,0 +1,4 @@
+<resources>
+    <string name="ui_preparing_pig_list">正在准备列表…</string>
+    <string name="ui_preparing_work">正在准备任务…</string>
+</resources>

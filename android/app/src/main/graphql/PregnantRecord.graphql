@@ -1,0 +1,3 @@
+mutation NativeRecordPregnancyBatch($input: ProductionRecordPregnancyBatchCommandStrawberryInput!) {
+  production { record_pregnancy_batch(command_input: $input) { status errors { err_msg } } }
+}

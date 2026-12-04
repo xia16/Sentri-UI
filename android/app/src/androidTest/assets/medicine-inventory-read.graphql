@@ -1,0 +1,13 @@
+query MedicineInventoryContract($farm: String!) {
+  materials: farm_view_inventory_material(where: {farm_id: {_eq: $farm}, material_type_code: {_eq: "VETERINARY_MEDICINE"}}) {
+    material_id name attributes status base_unit unit_conversions
+  }
+  lots: farm_view_inventory_lot(where: {farm_id: {_eq: $farm}}) {
+    lot_id inventory_id material_id lot_display_name brand_name_zh brand_name_en specification dosage_form
+    withdrawal_period_days available_quantity on_hand_quantity expiry_date
+  }
+  methods: farm_view_treatment(order_by: {id: asc}) { id name_cn name_en detail_cn detail_en }
+  materialInput: __type(name: "InventoryMaterialInput") { inputFields { name } }
+  receiveInput: __type(name: "InventoryReceiveLineInput") { inputFields { name } }
+  createTherapyInput: __type(name: "BiosafetyCreateTherapyInput") { inputFields { name } }
+}

@@ -1,0 +1,19 @@
+<resources>
+    <string name="ehq_error">Could not save. Check the pig, task or pending records before retrying.</string>
+    <string name="ehq_saved">Check saved on this phone, waiting to sync</string>
+    <string name="ehq_confirm_queued">Confirmation saved on this phone, waiting to sync</string>
+    <string name="ehq_save">Save check</string>
+    <string name="ehq_confirm">Confirm result</string>
+    <string name="ehq_synced">Synced</string>
+    <string name="ehq_uncertain">Checking the save result. Do not submit again.</string>
+    <string name="ehq_review">This record needs attention before another change.</string>
+    <string name="ehq_existing">Recorded check result</string>
+    <string name="ehq_recover">Review local record</string>
+    <string name="ehq_cancel_record">Cancel local record</string>
+    <string name="ehq_recover_warning">Cancel this local record and its unsent confirmations. Synced records and server results are kept. Save again after making changes.</string>
+    <string name="ehq_recover_error">This record has changed or other pending work depends on it. Review those records before continuing.</string>
+    <string name="ehq_not_in_heat">Not in heat</string>
+    <string name="ehq_in_heat">In heat</string>
+    <string name="ehq_signs">Signs of heat</string>
+    <string name="ehq_confirm_warning">Confirming heat adds this pig to the current batch’s breeding task. Existing observations are kept.</string>
+</resources>

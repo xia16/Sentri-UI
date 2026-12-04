@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inspection_measure_save_failed">Could not save. Try again.</string>
+    <string name="inspection_measure_body_pending">Body condition recording is not connected</string>
+    <string name="fr_batch_result_local">Saved on this phone · See the log for sync status</string>
+    <string name="fr_log_queued">Pending sync</string>
+</resources>

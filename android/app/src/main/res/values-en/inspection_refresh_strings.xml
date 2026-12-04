@@ -1,0 +1,8 @@
+<resources>
+    <string name="inspection_current_history">History</string>
+    <string name="inspection_last_activity_unknown">Last record · time unavailable</string>
+    <string name="inspection_note_show_days">Show for</string>
+    <string name="inspection_note_days_value">%1$d days</string>
+    <string name="inspection_last_activity_local">Last record on this phone · %1$s</string>
+    <string name="sentri_selected_count">%1$d selected</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <string name="gq_pen">Pen %1$s</string>
+    <string name="gq_members">%1$d task pigs in this pen</string>
+    <string name="gq_last_total">Last reported total</string>
+    <string name="gq_last_weight">Last total weight</string>
+    <string name="gq_last_check">Last check</string>
+    <string name="gq_healthy">Healthy</string>
+    <string name="gq_weak">Weak</string>
+    <string name="gq_malformed">Malformed</string>
+    <string name="gq_weight">Pen total weight</string>
+    <string name="gq_scope">Record this pen check without adjusting stock or ending the task. Blank weight keeps the recorded value; if none exists, no weight is recorded.</string>
+    <string name="gq_unavailable">The task, pen or members have changed. Saving is unavailable.</string>
+    <string name="gq_confirm">Confirm pen check</string>
+    <string name="gq_confirmation">Report %1$d pigs; this task currently has %2$d pigs in this pen. Save the pen check and keep existing identities and breeding flags.</string>
+</resources>

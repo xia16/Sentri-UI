@@ -1,0 +1,7 @@
+# Explicit opt-in live diagnosis; never used to bypass the normal ownership scope.
+query NativeProductionOwnershipProbe($taskId: String!, $farmId: String!) {
+  tasks: farm_view_task(where: {id: {_eq: $taskId}, batch: {line: {farm_id: {_eq: $farmId}}}}, limit: 1) {
+    id batch_id
+    batch { id farm_id line { id farm_id } }
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_prepare_title">正在准备离线数据</string>
+    <string name="offline_prepare_detail">缓存任务、猪只和基础资料</string>
+    <string name="offline_prepare_progress">%1$d / %2$d</string>
+    <string name="offline_prepare_partial">部分数据未更新，保留本机数据，可联网后刷新。</string>
+</resources>

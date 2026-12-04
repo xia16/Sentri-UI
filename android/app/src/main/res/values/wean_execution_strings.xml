@@ -1,0 +1,8 @@
+<resources>
+    <string name="we_execute">执行断奶</string>
+    <string name="we_confirm_title">确认执行断奶</string>
+    <string name="we_consequences">母猪将记录断奶、转为空怀并移出当前生产批次。本窝仔猪由后端生成并衔接后续批次或任务；这不代表已经完成现场转舍。确认后无法在本机撤销已发送的断奶。</string>
+    <string name="we_not_ready">须先开始断奶任务，并完成当前批次分娩任务，才能执行。此处不会自动开始任务。</string>
+    <string name="we_event_synced">断奶事件已同步</string>
+    <string name="we_generated_pending">仔猪生成明细及去向待后端提供完整回执，请在后续任务核对。</string>
+</resources>

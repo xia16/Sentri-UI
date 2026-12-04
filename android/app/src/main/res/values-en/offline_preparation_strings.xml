@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="offline_prepare_title">Preparing offline data</string>
+    <string name="offline_prepare_detail">Saving tasks, pigs and reference data</string>
+    <string name="offline_prepare_progress">%1$d / %2$d</string>
+    <string name="offline_prepare_partial">Some data could not be updated. Saved data is retained. Refresh when connected.</string>
+</resources>

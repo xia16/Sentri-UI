@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fq_cached">当前显示本机保存的数据。</string>
+    <string name="fq_counts">累计分娩记录</string>
+    <string name="fq_total">已记录 %1$d 头</string>
+    <string name="fq_healthy">健仔</string>
+    <string name="fq_weak">弱仔</string>
+    <string name="fq_malformed">畸形仔</string>
+    <string name="fq_stillborn">死胎</string>
+    <string name="fq_mummy">木乃伊</string>
+    <string name="fq_recorded_floor">已保存数量不能在此减少。</string>
+    <string name="fq_other">其他（旧记录）· %1$d</string>
+    <string name="fq_unavailable">猪只或任务状态已变化，请返回查看。</string>
+    <string name="fq_error">暂时无法读取或保存，请重试。</string>
+    <string name="fq_save">保存数量</string>
+    <string name="fq_finish">结束分娩</string>
+    <string name="fq_finished">分娩已结束</string>
+    <string name="fq_local_records">本机记录</string>
+    <string name="fq_history">已同步的记录</string>
+    <string name="fq_uncertain">结果待核对，请勿重复提交。</string>
+    <string name="fq_history_counts">累计活产 %1$d · 出生死亡 %2$d</string>
+    <string name="fq_confirm_finish">确认结束</string>
+    <string name="fq_finish_warning">已记录 %1$d 头仔猪。结束后不能继续追加分娩数量。请确认这头母猪已结束分娩。</string>
+    <string name="fq_cancel_warning">撤销这条本机记录及其尚未发送的后续分娩记录。服务器已保存的内容不变。</string>
+</resources>

@@ -1,0 +1,13 @@
+# Read-only capability inspection; invoked only by the opt-in development contract test.
+query NativeFosterContractProbe {
+  unified: __type(name: "ProductionFosterPigletCommandStrawberryInput") {
+    inputFields { name type { kind name ofType { kind name ofType { kind name } } } }
+  }
+  farrowingInput: __type(name: "ProductionFosterFarrowingPigletCommandStrawberryInput") { inputFields { name } }
+  handlingInput: __type(name: "ProductionFosterPigletHandlingCommandStrawberryInput") { inputFields { name } }
+  lactationInput: __type(name: "ProductionFosterLactationPigletCommandStrawberryInput") { inputFields { name } }
+  farrowing: __type(name: "farm_view_task_farrowing_pig") { fields { name } }
+  lactation: __type(name: "farm_view_task_lactation_pig") { fields { name } }
+  handling: __type(name: "farm_view_piglet_task_pig") { fields { name } }
+  identity: __type(name: "farm_view_lactation_piglet_identity") { fields { name } }
+}

@@ -1,0 +1,21 @@
+mutation NativeUpdatePigProperty($input: ProductionUpdatePigPropertyCommandStrawberryInput!) {
+  production { update_pig_property(command_input: $input) { status errors { err_msg } } }
+}
+mutation NativeUpdateBreederRole($input: ProductionUpdateBreederRoleCommandStrawberryInput!) {
+  production { update_breeder_role(command_input: $input) { status errors { err_msg } } }
+}
+mutation NativeChangeInspectionBreederRole($input: ProductionUpdateBreederRoleCommandStrawberryInput!) {
+  production { update_breeder_role(command_input: $input) { status recordIds errors { err_msg } } }
+}
+
+mutation NativeUpdatePigNotes($input: ProductionUpdatePigNotesInput!) {
+  production { update_pig_notes(command_input: $input) { status recordIds errors { err_msg } } }
+}
+
+query NativePigNoteHistory($entity: ProductionJSON!) {
+  production {
+    audit_logs(entity_filter: $entity, event_types: ["PigPropertyUpdated"]) {
+      id timestamp farm_id data operator operator_detail { display_name }
+    }
+  }
+}

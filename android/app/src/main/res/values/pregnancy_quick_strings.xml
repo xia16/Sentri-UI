@@ -1,0 +1,21 @@
+<resources>
+    <string name="pq_pregnant">怀孕</string>
+    <string name="pq_empty">未孕</string>
+    <string name="pq_unsure">不确定，稍后复查</string>
+    <string name="pq_days">几天后复查</string>
+    <string name="pq_error">保存失败，请核对猪只、任务或待处理记录后重试</string>
+    <string name="pq_saved">检查结果已保存到本机，等待同步</string>
+    <string name="pq_confirm_queued">结果确认已保存到本机，等待同步</string>
+    <string name="pq_save">保存检查结果</string>
+    <string name="pq_confirm">确认检查结果</string>
+    <string name="pq_negative_warning">确认未孕后，该猪将退出当前批次。已有记录保留。</string>
+    <string name="pq_positive_warning">确认怀孕结果，该猪继续留在当前批次。</string>
+    <string name="pq_synced">已同步</string>
+    <string name="pq_uncertain">正在核对保存结果，请勿重复提交</string>
+    <string name="pq_review">记录需要处理，请核对后再操作</string>
+    <string name="pq_existing">已记录的检查结果</string>
+    <string name="pq_recover">处理本机记录</string>
+    <string name="pq_cancel_record">撤销本机记录</string>
+    <string name="pq_recover_warning">撤销这条本机待处理记录及依赖它的未上传确认。已同步的记录保留，不会撤销服务器结果。调整后请重新保存。</string>
+    <string name="pq_recover_error">记录状态已变更，或还有其他待处理操作依赖它。请重新核对后再处理。</string>
+</resources>

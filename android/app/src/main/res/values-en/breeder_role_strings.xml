@@ -1,0 +1,16 @@
+<resources>
+    <string name="br_title">Breeding selection</string>
+    <string name="br_mark">Mark for breeding</string>
+    <string name="br_cancel">Cancel breeding selection</string>
+    <string name="br_current_role">Current role</string>
+    <string name="br_target_role">New role</string>
+    <string name="br_identity_required">An ear tag or ear notch is required for breeding selection.</string>
+    <string name="br_identity_pending">Identity details are pending. Breeding selection will follow in order.</string>
+    <string name="br_sex">Select sex</string>
+    <string name="br_task_count">Linked to %1$d nursery / fattening tasks</string>
+    <string name="br_unavailable">The current role or herd status does not support this action.</string>
+    <string name="br_confirm_mark">Change this pig from %1$s to %2$s. This does not promote it to a production breeding animal.</string>
+    <string name="br_confirm_cancel">Change this pig from %1$s to %2$s. Identity numbers and batch stay the same. This does not record a physical transfer.</string>
+    <string name="br_confirm_sex">Also record sex: %1$s.</string>
+    <string name="br_confirm_tasks">Update the breeding flags in %1$d linked tasks. The tasks will stay open.</string>
+</resources>

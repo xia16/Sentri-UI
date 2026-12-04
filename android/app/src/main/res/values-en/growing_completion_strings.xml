@@ -1,0 +1,27 @@
+<resources>
+    <string name="ge_open">Review whole-task completion</string>
+    <string name="ge_nursery_title">End the whole nursery task</string>
+    <string name="ge_fattening_title">End the whole finishing task</string>
+    <string name="ge_scope">Whole batch · all units</string>
+    <string name="ge_progress">Task pen checks</string>
+    <string name="ge_checked">Checked %1$d / %2$d pens</string>
+    <string name="ge_members_unknown">The full task pen set could not be verified</string>
+    <string name="ge_unchecked">Not checked</string>
+    <string name="ge_checked_pen">Checked</string>
+    <string name="ge_online">Connect to verify the latest records before ending the task.</string>
+    <string name="ge_start_first">This task is not running. Start it before ending it.</string>
+    <string name="ge_done">The whole task has ended</string>
+    <string name="ge_blocking">Resolve %1$d related local records before ending the task.</string>
+    <string name="ge_not_sent">Not sent. Cancel this request and confirm again.</string>
+    <string name="ge_uncertain">The ending result needs verification. It will not be submitted again automatically.</string>
+    <string name="ge_cancel">Cancel this ending request</string>
+    <string name="ge_refresh">Check again</string>
+    <string name="ge_submit">End the whole task</string>
+    <string name="ge_confirm">Confirm ending</string>
+    <string name="ge_confirmation">End the whole task for batch %1$s, covering all %2$d active task pens. Checks are retained and the server advances subsequent plans. This does not record a physical transfer or outbound movement.</string>
+    <string name="ge_pending">Resolve or cancel the whole-task ending request before making more task changes.</string>
+    <string name="ge_unsaved_title">Unsaved check</string>
+    <string name="ge_keep_editing">Keep editing</string>
+    <string name="ge_discard">Discard changes</string>
+    <string name="ge_unsaved">This check has unsaved changes. Discard them and review whole-task completion?</string>
+</resources>

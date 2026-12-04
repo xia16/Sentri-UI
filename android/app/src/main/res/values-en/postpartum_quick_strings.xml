@@ -1,0 +1,27 @@
+<resources>
+    <string name="pp_farrowed_at">Farrowed · %1$s</string>
+    <string name="pp_body">Body condition score</string>
+    <string name="pp_mastitis">Mastitis</string>
+    <string name="pp_milk">Milk production</string>
+    <string name="pp_discharge">Discharge</string>
+    <string name="pp_feeding">Feed intake</string>
+    <string name="pp_activity">Mobility</string>
+    <string name="pp_backfat">Backfat</string>
+    <string name="pp_observation">Other observations</string>
+    <string name="pp_cull">Cull recommendation</string>
+    <string name="pp_no_cull">No</string>
+    <string name="pp_recommend_cull">Recommend</string>
+    <string name="pp_cull_reason">Reason for recommendation</string>
+    <string name="pp_recorded_at">Checked · %1$s</string>
+    <string name="pp_unknown">Assessment details are unavailable. Please try again later.</string>
+    <string name="pp_readonly">Submitted checks cannot be edited yet.</string>
+    <string name="pp_unavailable">This sow is not eligible for a postpartum check.</string>
+    <string name="pp_uncertain">Submission result needs checking. Do not submit again.</string>
+    <string name="pp_cancel">Cancel this unfinished local check before recording again. Cancellation is blocked after sending or when later work depends on it.</string>
+    <string name="pp_prolapse">Prolapse</string>
+    <string name="pp_recurred">Recurred</string>
+    <string name="pp_resolved">Resolved</string>
+    <string name="pp_yes">Yes</string>
+    <string name="pp_no">No</string>
+    <string name="pp_save">Save check</string>
+</resources>

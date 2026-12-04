@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pen_page_note">备注</string>
+    <string name="pen_page_feed">饲喂</string>
+    <string name="pen_page_observe">观察</string>
+    <string name="pen_page_fault">报障</string>
+    <string name="pen_page_tick">全选</string>
+    <string name="pen_page_attention">需要关注</string>
+    <string name="pen_page_now">当前概况</string>
+    <string name="pen_page_feed_today">今日饲喂</string>
+    <string name="pen_page_pigs">猪只</string>
+    <string name="pen_page_looked">最近观察</string>
+    <string name="pen_page_feed_pending">待接入</string>
+    <string name="pen_page_count_unknown">存栏待核对</string>
+    <string name="pen_page_all_tagged">均有标识</string>
+    <string name="pen_page_untagged">%1$d头无标识</string>
+    <string name="pen_page_context">%1$d头 · %2$s</string>
+    <string name="pen_page_note_draft">本机备注草稿</string>
+    <string name="pen_page_log_hint">转舍、健康与栏位记录</string>
+    <string name="pen_page_no_activity">暂无可用记录</string>
+    <string name="pen_page_log_partial">显示设备记录及本机记录，完整历史待接入</string>
+    <string name="pen_page_preview">本次巡检预览，尚未同步</string>
+    <string name="pen_page_observe_title">栏位观察</string>
+    <string name="pen_page_observe_clear">未见异常</string>
+    <string name="pen_page_observe_save">保存观察</string>
+    <string name="pen_page_cough">听到咳嗽</string>
+    <string name="pen_page_scours">地面有稀便</string>
+    <string name="pen_page_huddling">扎堆</string>
+    <string name="pen_page_eating">采食饮水减少</string>
+    <string name="pen_page_biting">有咬尾</string>
+    <string name="pen_page_targets_pending">猪只名单未完整，请刷新后再操作</string>
+    <string name="pen_page_group_pending">无标识群体选择待接入</string>
+    <string name="pen_page_more_looks">%1$s 等%2$d项</string>
+    <string name="pen_page_log_all">全部</string>
+    <string name="pen_page_log_equipment">设备</string>
+    <string name="pen_page_log_notes">备注</string>
+    <string name="pen_page_log_observations">观察</string>
+    <string name="pen_page_unknown_time">时间未知</string>
+    <string name="pen_page_pig_list">查看猪只</string>
+</resources>

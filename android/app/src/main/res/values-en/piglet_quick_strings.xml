@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ph_whole_litter">Whole-litter care</string>
+    <string name="ph_piglets">%1$d piglets</string>
+    <string name="ph_age">Age %1$d days</string>
+    <string name="ph_sow_died">The sow has died. Piglet care continues.</string>
+    <string name="ph_no_items">No care items configured.</string>
+    <string name="ph_plan_day">Planned day %1$d</string>
+    <string name="ph_plan_unknown">Plan needs checking</string>
+    <string name="ph_progress">%1$d / %2$d</string>
+    <string name="ph_recorded_at">Recorded · %1$s</string>
+    <string name="ph_submit">Record selected items</string>
+    <string name="ph_info">Piglet details</string>
+    <string name="ph_identified">Identified %1$d / %2$d</string>
+    <string name="ph_weight">Litter weight</string>
+    <string name="ph_kg">%1$s kg</string>
+    <string name="ph_not_recorded">Not recorded</string>
+    <string name="ph_unavailable">This task or litter cannot be recorded now.</string>
+    <string name="ph_cancel_warning">Cancel this record and its unsent later piglet records. Server records stay as saved.</string>
+    <string name="ph_existing_id_readonly">Existing identity details can be viewed here. Editing is unavailable.</string>
+    <string name="ph_male">Male piglets</string>
+    <string name="ph_female">Female piglets</string>
+    <string name="ph_sex_total">Male and female counts must total %1$d.</string>
+    <string name="ph_identities">Identified piglets</string>
+    <string name="ph_tag">Ear tag</string>
+    <string name="ph_notch">Ear notch</string>
+    <string name="ph_sex">Sex</string>
+    <string name="ph_birth_weight">Birth weight</string>
+    <string name="ph_remove_id">Remove this unsaved entry</string>
+    <string name="ph_add_id">Add identified piglet</string>
+</resources>

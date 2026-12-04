@@ -1,0 +1,26 @@
+<resources>
+    <string name="pm_title">Match a piglet ear tag</string>
+    <string name="pm_open">Scan / match an ear tag</string>
+    <string name="pm_code">Ear tag</string>
+    <string name="pm_continue">Continue</string>
+    <string name="pm_ready">Ready to scan, or enter the tag manually.</string>
+    <string name="pm_no_scanner">No scanner connected. Enter the tag manually.</string>
+    <string name="pm_choose_scanner">Choose a scanner, or enter the tag manually.</string>
+    <string name="pm_checking">Checking the tag</string>
+    <string name="pm_unverified">Not verified online. The tag will be checked again before syncing.</string>
+    <string name="pm_in_use">An active pig already uses this tag. Scan or enter another tag.</string>
+    <string name="pm_lookup_failed">The tag could not be checked. Try again.</string>
+    <string name="pm_in_litter">This code is already in this litter and cannot be assigned to another piglet.</string>
+    <string name="pm_identity_row">Identity record %1$d in this litter</string>
+    <string name="pm_add_unidentified">Assign to an unidentified piglet</string>
+    <string name="pm_unidentified_count">%1$d piglets in this litter are unidentified</string>
+    <string name="pm_invalid">The tag is empty, too long or contains invalid characters.</string>
+    <string name="pm_duplicate">The code is duplicated in this litter. Review the existing records first.</string>
+    <string name="pm_capacity">The litter count or sex allocation has no room. Review the litter data first.</string>
+    <string name="pm_sex_required">Select this piglet’s sex.</string>
+    <string name="pm_invalid_weight">Enter a valid birth weight, or leave it blank.</string>
+    <string name="pm_replace_title">Replace the existing ear tag</string>
+    <string name="pm_replace">Replace ear tag %1$s with %2$s? Ear notch, sex, weight and breeding selection stay the same. Save the check afterward to submit it.</string>
+    <string name="pm_rescan">Scan / enter again</string>
+    <string name="pm_apply">Match in the litter draft</string>
+</resources>

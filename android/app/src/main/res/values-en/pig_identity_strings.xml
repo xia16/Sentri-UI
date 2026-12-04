@@ -1,0 +1,12 @@
+<resources>
+    <string name="pi_title">Identity details</string>
+    <string name="pi_tag">Ear tag</string>
+    <string name="pi_notch">Ear notch</string>
+    <string name="pi_extended">Extended ear tag</string>
+    <string name="pi_breeder">Breeding number</string>
+    <string name="pi_confirm_title">Confirm identity details</string>
+    <string name="pi_preserve">Only the identity numbers will change. Role, production status and batch stay the same.</string>
+    <string name="pi_no_clear">An existing number cannot be left blank. Clearing a number requires backend support.</string>
+    <string name="pi_inactive">This pig is no longer active. Identity details cannot be changed.</string>
+    <string name="pi_scan_field">Scan %1$s</string>
+</resources>

@@ -1,0 +1,3 @@
+mutation NativeRecordEstrusBatch($input: ProductionRecordEstrusBatchCommandStrawberryInput!) {
+  production { record_estrus_batch(command_input: $input) { status errors { err_msg } } }
+}

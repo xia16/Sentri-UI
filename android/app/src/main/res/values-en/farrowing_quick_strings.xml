@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fq_cached">Showing data saved on this phone.</string>
+    <string name="fq_counts">Cumulative farrowing counts</string>
+    <string name="fq_total">%1$d piglets recorded</string>
+    <string name="fq_healthy">Healthy</string>
+    <string name="fq_weak">Weak</string>
+    <string name="fq_malformed">Deformed</string>
+    <string name="fq_stillborn">Stillborn</string>
+    <string name="fq_mummy">Mummified</string>
+    <string name="fq_recorded_floor">Saved counts cannot be reduced here.</string>
+    <string name="fq_other">Other (legacy record) · %1$d</string>
+    <string name="fq_unavailable">The pig or task has changed. Go back to review.</string>
+    <string name="fq_error">Unable to load or save. Try again.</string>
+    <string name="fq_save">Save counts</string>
+    <string name="fq_finish">Finish farrowing</string>
+    <string name="fq_finished">Farrowing finished</string>
+    <string name="fq_local_records">Records on this phone</string>
+    <string name="fq_history">Synced records</string>
+    <string name="fq_uncertain">Result needs checking. Do not submit again.</string>
+    <string name="fq_history_counts">Cumulative born alive %1$d · born dead %2$d</string>
+    <string name="fq_confirm_finish">Confirm finish</string>
+    <string name="fq_finish_warning">%1$d piglets recorded. Finishing closes further birth counts. Confirm that this sow has finished farrowing.</string>
+    <string name="fq_cancel_warning">Cancel this local record and its unsent later farrowing records. Server records stay as saved.</string>
+</resources>

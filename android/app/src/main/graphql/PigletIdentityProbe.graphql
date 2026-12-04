@@ -1,0 +1,5 @@
+query NativePigletIdentityProbe($farmId: String!, $codes: [String!]!) {
+  pigs: farm_view_pig(where: {farm_id: {_eq: $farmId}, lifecycle_status: {_eq: ACTIVE}, _or: [{ear_tag: {_in: $codes}}, {ear_notch: {_in: $codes}}, {ear_tag_ex: {_in: $codes}}]}, limit: 1) {
+    id farm_id
+  }
+}

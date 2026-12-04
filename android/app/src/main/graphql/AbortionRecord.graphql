@@ -1,0 +1,3 @@
+mutation NativeRecordAbortionBatch($input: ProductionRecordAbortionBatchCommandStrawberryInput!) {
+  production { record_abortion_batch(command_input: $input) { status errors { err_msg } } }
+}

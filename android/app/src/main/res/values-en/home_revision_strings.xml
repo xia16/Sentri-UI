@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_revision_scope_pending">Scope to confirm</string>
+    <string name="home_revision_pigs_in_task">%1$d pigs in task</string>
+    <string name="home_revision_vaccination_due">%1$d pigs to vaccinate</string>
+    <string name="home_revision_treatment_due">%1$d pigs to treat</string>
+    <string name="home_revision_move_to">Move to %1$s</string>
+    <string name="home_revision_move_from">From %1$s</string>
+    <string name="home_revision_no_health">No planned health work</string>
+    <string name="home_revision_vaccination_conflict">Some doses differ from the task vaccine. Read only.</string>
+    <string name="home_revision_week">Week %1$d</string>
+    <string name="home_revision_previous_week">‹ Previous week</string>
+    <string name="home_revision_next_week">Next week ›</string>
+    <string name="home_revision_administration">Administration %1$d / %2$d</string>
+    <string name="home_revision_recorded">Recorded</string>
+    <string name="home_revision_skipped">Skipped</string>
+    <string name="home_revision_waiting">To treat</string>
+    <string name="home_revision_environment_unknown">— °C · — % · — ppm NH₃</string>
+    <string name="home_revision_sample">Sample</string>
+    <string name="home_revision_pen">Pen %1$s</string>
+    <string name="home_revision_to_treat_label">to treat</string>
+    <string name="home_revision_to_vaccinate_label">to vaccinate</string>
+    <string name="home_revision_task_count">%1$d tasks</string>
+    <string name="home_revision_show_more">Show more · %1$d remaining</string>
+    <string name="home_revision_show_less">Show less · first %1$d</string>
+    <string name="home_revision_expanded">All tasks expanded</string>
+    <string name="home_revision_collapsed">Showing the first four tasks</string>
+    <string name="home_revision_short_production">Prod.</string>
+    <string name="home_revision_short_vaccination">Vaccines</string>
+    <string name="home_schedule_week_context">Week %1$d · %2$s</string>
+    <string name="home_schedule_week_number">Week %1$d</string>
+    <string name="home_schedule_week_next">Week %1$d ›</string>
+    <string name="home_unit_task_pigs">pigs in task</string>
+    <string name="home_unit_plan_window">Plan window</string>
+    <string name="home_unit_window_elapsed">Window elapsed</string>
+    <string name="home_unit_group_collapsed">Tasks collapsed</string>
+    <string name="home_unit_route_from">From</string>
+    <string name="home_unit_route_to">To</string>
+    <string name="home_unit_route_unknown">To confirm</string>
+    <string name="home_unit_one_task">1 task</string>
+    <string name="home_unit_transfer_remaining">pigs remaining to move</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="pm_title">匹配仔猪耳号</string>
+    <string name="pm_open">扫描／匹配耳号</string>
+    <string name="pm_code">耳号</string>
+    <string name="pm_continue">继续</string>
+    <string name="pm_ready">可以扫码，也可手动输入。</string>
+    <string name="pm_no_scanner">未连接扫码器，可手动输入。</string>
+    <string name="pm_choose_scanner">选择扫码器，或手动输入。</string>
+    <string name="pm_checking">正在核对编号</string>
+    <string name="pm_unverified">暂未联网核实，保存后会在同步前再次核对。</string>
+    <string name="pm_in_use">编号已被在群猪只使用，请重新扫描或输入。</string>
+    <string name="pm_lookup_failed">编号核对失败，请重试。</string>
+    <string name="pm_in_litter">这个编号已在本窝，不能匹配到另一头。</string>
+    <string name="pm_identity_row">本窝第 %1$d 条身份记录</string>
+    <string name="pm_add_unidentified">为一头无编号仔猪补号</string>
+    <string name="pm_unidentified_count">本窝还有 %1$d 头未编号</string>
+    <string name="pm_invalid">编号为空、过长或包含无效字符。</string>
+    <string name="pm_duplicate">编号在本窝重复，请先核对已有记录。</string>
+    <string name="pm_capacity">数量或公母名额不足，请先核对本窝数据。</string>
+    <string name="pm_sex_required">请选择这头仔猪的性别。</string>
+    <string name="pm_invalid_weight">出生体重无效，请填写有效数值或留空。</string>
+    <string name="pm_replace_title">替换已有耳号</string>
+    <string name="pm_replace">将耳号 %1$s 替换为 %2$s？耳缺、性别、体重和留种选择保持不变；仍需返回保存检查。</string>
+    <string name="pm_rescan">重新扫描／输入</string>
+    <string name="pm_apply">匹配到本窝草稿</string>
+</resources>

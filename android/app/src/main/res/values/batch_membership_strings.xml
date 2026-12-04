@@ -1,0 +1,20 @@
+<resources>
+    <string name="bm_started">已开始</string>
+    <string name="bm_planning">计划中</string>
+    <string name="bm_current">当前批次</string>
+    <string name="bm_target">目标归属</string>
+    <string name="bm_default">生产线默认批次</string>
+    <string name="bm_line">生产线</string>
+    <string name="bm_current_tasks">活动任务</string>
+    <string name="bm_no_active_tasks">暂无活动任务</string>
+    <string name="bm_join">加入批次</string>
+    <string name="bm_move">移动到其他批次</string>
+    <string name="bm_remove">移出生产批次</string>
+    <string name="bm_default_missing">默认批次尚未核实</string>
+    <string name="bm_policy_pending">批次变更是否改变生产状态仍待确认，当前仅可查看和选择。</string>
+    <string name="bm_not_enabled">提交规则待确认</string>
+    <string name="bm_confirm">确认批次变更</string>
+    <string name="bm_preserve">保留原生产状态；相关任务随批次调整，不代表转舍。</string>
+    <string name="bm_state_missing">原生产状态尚未核实，暂不能提交。</string>
+    <string name="bm_synced">批次归属已同步</string>
+</resources>

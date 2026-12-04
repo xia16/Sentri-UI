@@ -1,0 +1,29 @@
+<resources>
+    <string name="hrecord_title">Record heat</string>
+    <string name="hrecord_only">Just record</string>
+    <string name="hrecord_join">Join a batch</string>
+    <string name="hrecord_return">Confirm return and move to rebreeding</string>
+    <string name="hrecord_watched">This record follows the current batch’s heat and breeding workflow</string>
+    <string name="hrecord_choose_batch">Choose batch</string>
+    <string name="hrecord_search">Search batch or production line</string>
+    <string name="hrecord_no_batches">No matching batches available</string>
+    <string name="hrecord_more">Load more batches</string>
+    <string name="hrecord_retry">Reload</string>
+    <string name="hrecord_join_gap">This pig is still in a production batch. Joining another batch needs backend support. You can still record heat.</string>
+    <string name="hrecord_return_gap">Moving this state to rebreeding needs backend support. You can still record heat.</string>
+    <string name="hrecord_return_warning">Confirming return removes this pig from the current production batch and moves her to this line’s rebreeding batch. Existing records are kept.</string>
+    <string name="hrecord_save">Record in heat</string>
+    <string name="hrecord_save_join">Record and join batch</string>
+    <string name="hrecord_save_return">Confirm return and move</string>
+    <string name="hrecord_queued">Saved on this phone · waiting to sync</string>
+    <string name="hrecord_syncing">Syncing</string>
+    <string name="hrecord_synced">Synced</string>
+    <string name="hrecord_uncertain">Checking the result · do not submit again</string>
+    <string name="hrecord_review">This record needs review before continuing</string>
+    <string name="hrecord_error">Could not save. Check the pig, batch and pending records, then try again.</string>
+    <string name="hrecord_process">Review local record</string>
+    <string name="hrecord_cancel">Cancel local record</string>
+    <string name="hrecord_cancelled">Local record cancelled</string>
+    <string name="hrecord_cancel_warning">Only cancel an unsent or explicitly failed local record. This does not undo a server result. Save again after making changes.</string>
+    <string name="hrecord_cancel_error">The record is sending, uncertain or has dependent work and cannot be cancelled</string>
+</resources>

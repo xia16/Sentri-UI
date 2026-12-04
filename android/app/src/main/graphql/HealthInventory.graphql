@@ -1,0 +1,20 @@
+query NativeHealthInventory($farmId: String!) {
+  materials: farm_view_inventory_material(where: {farm_id: {_eq: $farmId}, material_type_code: {_eq: "VETERINARY_MEDICINE"}, status: {_eq: "ACTIVE"}}, order_by: {material_id: asc}) {
+    material_id farm_id name attributes base_unit unit_conversions status
+  }
+  lots: farm_view_inventory_lot(where: {farm_id: {_eq: $farmId}, inventory_id: {_eq: "MAIN"}}, order_by: [{received_at: desc}, {lot_id: asc}]) {
+    lot_id farm_id material_id lot_display_name brand_name_zh brand_name_en specification dosage_form
+    withdrawal_period_days expiry_date available_quantity on_hand_quantity
+  }
+}
+
+# Brand shortcut uses a zero-balance registration (quantity/unit/location deliberately omitted).
+mutation NativeRegisterHealthBrand($at: InventoryDateTime!, $inventoryId: String!, $line: InventoryReceiveLineInput!) {
+  inventory { receiveInventory(effectiveAt: $at, inventoryId: $inventoryId, lines: [$line]) { success errors lotIds } }
+}
+# A lost registration response is confirmed by its original operationLineId; never blindly replay receiveInventory.
+query NativeHealthBrandReceipt($farmId: String!, $inventoryId: String!, $materialId: String!, $lineId: String!) {
+  rows: farm_view_inventory_receipt_line(where: {farm_id: {_eq: $farmId}, inventory_id: {_eq: $inventoryId}, material_id: {_eq: $materialId}, receipt_line_id: {_eq: $lineId}}, limit: 2) {
+    farm_id inventory_id material_id receipt_line_id lot_id input_quantity
+  }
+}

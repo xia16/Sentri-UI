@@ -1,0 +1,12 @@
+<resources>
+    <string name="pi_title">身份资料</string>
+    <string name="pi_tag">耳号</string>
+    <string name="pi_notch">耳缺号</string>
+    <string name="pi_extended">扩展耳号</string>
+    <string name="pi_breeder">育种编号</string>
+    <string name="pi_confirm_title">确认身份资料</string>
+    <string name="pi_preserve">本次只修改身份编号，不改变角色、生产状态或批次。</string>
+    <string name="pi_no_clear">已有编号不能留空；清除编号需等待接口支持。</string>
+    <string name="pi_inactive">这头猪已不在群，不能修改身份资料。</string>
+    <string name="pi_scan_field">扫描%1$s</string>
+</resources>

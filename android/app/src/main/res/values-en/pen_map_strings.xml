@@ -1,0 +1,18 @@
+<resources>
+    <string name="inspection_lens_feed_count">Feed %1$d</string>
+    <string name="pen_map_entrance">Entrance</string>
+    <string name="pen_map_needs_one">%1$d needs you</string>
+    <string name="pen_map_needs_many">%1$d need you</string>
+    <string name="pen_map_more">+%1$d more</string>
+    <string name="pen_map_whole">Whole room</string>
+    <string name="pen_map_by_pen">Pen by pen</string>
+    <string name="pen_map_back_door">Back door</string>
+    <string name="pen_map_range_accessibility">Pens %1$s</string>
+    <string name="pen_map_pen_accessibility">Pen %1$s, %2$s</string>
+    <string name="pen_map_level_needs">needs you</string>
+    <string name="pen_map_level_progress">in progress</string>
+    <string name="pen_map_level_plain">has pigs</string>
+    <string name="pen_map_level_empty">empty</string>
+    <string name="pen_map_level_hidden">no pigs match</string>
+    <string name="pen_map_signs">%1$d with signs</string>
+</resources>

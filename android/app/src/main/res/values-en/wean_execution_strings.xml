@@ -1,0 +1,8 @@
+<resources>
+    <string name="we_execute">Wean</string>
+    <string name="we_confirm_title">Confirm weaning</string>
+    <string name="we_consequences">Record this sow as weaned, not in estrus, and move her out of the current production batch. The backend creates the litter pigs and handles the next batch or tasks. This does not confirm a physical transfer. A sent weaning event cannot be undone on this phone.</string>
+    <string name="we_not_ready">Start the weaning task and complete the batch farrowing task first. This screen does not start tasks automatically.</string>
+    <string name="we_event_synced">Weaning event synced</string>
+    <string name="we_generated_pending">Generated pig details and destinations need the backend receipt. Check the follow-up tasks.</string>
+</resources>
