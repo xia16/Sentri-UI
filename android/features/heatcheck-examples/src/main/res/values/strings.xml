@@ -1,0 +1,17 @@
+<resources>
+    <string name="trial_scan">Which tag is being scanned?</string>
+    <string name="t_here">The sow you are at</string>
+    <string name="t_next">The next one along</string>
+    <string name="t_stall">A sow from another stall</string>
+    <string name="t_loose">A loose sow from this pen</string>
+    <string name="t_pen">A loose sow from another pen</string>
+    <string name="t_room">A sow from another room</string>
+    <string name="t_lost">A sow not found earlier</string>
+    <string name="t_sold">A sow that was sold</string>
+    <string name="t_unknown">A tag not on the farm</string>
+    <string name="move">Move</string>
+    <string name="treat">Treat</string>
+    <string name="note">Note</string>
+    <string name="death">Record dead</string>
+    <string name="not_in_trial">Not in this trial</string>
+</resources>

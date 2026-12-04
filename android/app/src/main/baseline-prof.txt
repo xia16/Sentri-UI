@@ -1,0 +1,3 @@
+# Compiled when the app is installed, so the first tap is as quick as the tenth.
+HSPLcom/sentri/**->**(**)**
+Lcom/sentri/**;
