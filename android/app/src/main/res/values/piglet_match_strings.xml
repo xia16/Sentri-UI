@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="pm_title">匹配仔猪耳号</string>
     <string name="pm_open">扫描／匹配耳号</string>
     <string name="pm_code">耳号</string>

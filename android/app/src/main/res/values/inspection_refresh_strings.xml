@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="inspection_current_history">操作记录</string>
     <string name="inspection_last_activity_unknown">最近记录 · 暂无可用时间</string>
     <string name="inspection_note_show_days">展示天数</string>

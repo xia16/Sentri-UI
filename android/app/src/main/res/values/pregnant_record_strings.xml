@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="pregrecord_title">妊娠结果</string>
     <string name="pregrecord_save">记录已怀孕</string>
     <string name="pregrecord_save_join">记录怀孕并加入批次</string>

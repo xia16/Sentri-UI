@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="fq_cached">当前显示本机保存的数据。</string>
     <string name="fq_counts">累计分娩记录</string>
     <string name="fq_total">已记录 %1$d 头</string>

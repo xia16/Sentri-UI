@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="integration_title">Sentri 原生接入验证</string>
     <string name="environment">环境：%1$s</string>
     <string name="signed_out">尚未登录</string>

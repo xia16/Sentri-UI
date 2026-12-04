@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="hu_optional_brand">品牌 · 可选</string>
     <string name="hu_search_brands">搜索品牌</string>
     <string name="hu_no_usable_lots">没有可用的品牌批次</string>

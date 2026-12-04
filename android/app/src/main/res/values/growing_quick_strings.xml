@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="gq_pen">栏位 %1$s</string>
     <string name="gq_members">本任务本栏 %1$d 头</string>
     <string name="gq_last_total">上次检查总数</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="med_preview">本机预览 · 重新启动后清除</string>
     <string name="med_add">添加药物</string>
     <string name="med_add_named">添加“%1$s”</string>

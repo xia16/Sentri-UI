@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="mq_count">已记录 %1$d 次 · 配置 %2$d 次</string>
     <string name="mq_number">第 %1$d 次配种</string>
     <string name="mq_next_number">第 %1$d 次配种 · 本次</string>

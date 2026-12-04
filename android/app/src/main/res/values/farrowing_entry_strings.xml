@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="fe_title">记录分娩</string>
     <string name="fe_no_task">当前批次没有可用的分娩任务。</string>
     <string name="fe_no_batch">需要加入生产批次</string>

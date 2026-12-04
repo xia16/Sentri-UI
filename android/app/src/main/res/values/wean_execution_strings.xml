@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="we_execute">执行断奶</string>
     <string name="we_confirm_title">确认执行断奶</string>
     <string name="we_consequences">母猪将记录断奶、转为空怀并移出当前生产批次。本窝仔猪由后端生成并衔接后续批次或任务；这不代表已经完成现场转舍。确认后无法在本机撤销已发送的断奶。</string>

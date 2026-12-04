@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="pq_pregnant">怀孕</string>
     <string name="pq_empty">未孕</string>
     <string name="pq_unsure">不确定，稍后复查</string>

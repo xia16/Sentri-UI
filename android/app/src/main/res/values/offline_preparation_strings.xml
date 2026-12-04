@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="offline_prepare_title">正在准备离线数据</string>
     <string name="offline_prepare_detail">缓存任务、猪只和基础资料</string>
     <string name="offline_prepare_progress">%1$d / %2$d</string>

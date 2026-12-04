@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="sentri_field_optional">选填</string>
     <string name="sentri_field_disabled">当前不可编辑</string>
     <string name="sentri_stepper_minimum">最低为 %1$d</string>

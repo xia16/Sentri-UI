@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="wq_title">断奶检查</string>
     <string name="wq_piglets">仔猪资料</string>
     <string name="wq_total">合计 %1$d 头</string>

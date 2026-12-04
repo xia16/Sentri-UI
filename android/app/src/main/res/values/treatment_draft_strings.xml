@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="treatment_draft_title">记录临时治疗</string>
     <string name="treatment_draft_preview_warning">表单预览，暂不支持保存。离开后填写内容不会保留。</string>
     <string name="treatment_draft_targets">治疗对象 · %1$d 头</string>

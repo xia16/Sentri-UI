@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="br_title">留种</string>
     <string name="br_mark">标记留种</string>
     <string name="br_cancel">取消留种，转为育肥猪</string>

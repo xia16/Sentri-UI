@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="pi_title">身份资料</string>
     <string name="pi_tag">耳号</string>
     <string name="pi_notch">耳缺号</string>

@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="inspection_lens_feed_count">饲喂 %1$d</string>
     <string name="pen_map_entrance">入口</string>
     <string name="pen_map_needs_one">%1$d 处需要处理</string>

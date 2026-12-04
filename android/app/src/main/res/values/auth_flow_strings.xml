@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="auth_brand">Sentri</string>
     <string name="auth_welcome">登录 Sentri</string>
     <string name="auth_farm_hint">选择本次工作的厂区。</string>

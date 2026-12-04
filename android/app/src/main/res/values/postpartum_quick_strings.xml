@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="pp_farrowed_at">分娩于 %1$s</string>
     <string name="pp_body">体况评分</string>
     <string name="pp_mastitis">乳房炎</string>

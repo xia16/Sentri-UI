@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="hrecord_title">记录发情</string>
     <string name="hrecord_only">只记录</string>
     <string name="hrecord_join">加入批次</string>

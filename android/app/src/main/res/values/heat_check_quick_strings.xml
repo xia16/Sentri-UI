@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="ehq_error">保存失败，请核对猪只、任务或待处理记录后重试</string>
     <string name="ehq_saved">检查结果已保存到本机，等待同步</string>
     <string name="ehq_confirm_queued">结果确认已保存到本机，等待同步</string>

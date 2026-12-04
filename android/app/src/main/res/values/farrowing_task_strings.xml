@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="fr_removed_from_batch">已移出批次</string>
     <string name="fr_batch_transfer_pending">此任务暂不支持转舍。</string>
     <string name="fr_piglet_ids_need_check">记录的编号多于剩余活仔。请先核对编号，再寄养或移栏。</string>

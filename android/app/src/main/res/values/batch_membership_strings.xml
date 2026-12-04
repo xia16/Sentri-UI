@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="bm_started">已开始</string>
     <string name="bm_planning">计划中</string>
     <string name="bm_current">当前批次</string>

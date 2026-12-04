@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="ge_open">查看整批结束条件</string>
     <string name="ge_nursery_title">结束整个保育任务</string>
     <string name="ge_fattening_title">结束整个育肥任务</string>

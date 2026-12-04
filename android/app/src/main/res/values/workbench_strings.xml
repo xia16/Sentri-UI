@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="wb_production">生产任务</string><string name="wb_health">健康</string><string name="wb_other">其他</string>
     <string name="wb_schedule_link">日程 ›</string><string name="wb_closed_today">今日已结束</string><string name="wb_closed_count">%1$d 项今日已结束</string>
     <string name="wb_nothing_open">暂无进行中的工作</string><string name="wb_loading">正在读取任务</string><string name="wb_loading_detail">请稍候</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="connected_choose_section">选择分区</string>
     <string name="connected_refresh">刷新首页</string>
     <string name="connected_loading_places">正在读取分区和单元…</string>

@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="ht_title">查情</string>
     <string name="ht_refresh">刷新</string>
     <string name="ht_record_now">逐条记录</string>

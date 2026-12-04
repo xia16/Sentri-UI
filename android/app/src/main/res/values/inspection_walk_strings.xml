@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="inspection_walk_title">巡检</string>
     <string name="inspection_refresh">刷新巡检名单</string>
     <string name="inspection_pigs">猪只名单</string>

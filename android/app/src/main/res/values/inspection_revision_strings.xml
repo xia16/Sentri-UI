@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh">
     <string name="ir_general">基本信息</string>
     <string name="ir_age">日龄</string>
     <string name="ir_type">类型</string>
