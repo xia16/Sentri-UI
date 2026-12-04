@@ -105,6 +105,9 @@ android {
         }
     }
     sourceSets.getByName("main").resources.srcDir(certificateResources)
+    if (!publishDebug) {
+        sourceSets.getByName("debug").setRoot("src/localDebug")
+    }
     productFlavors {
         listOf("dev", "demo", "prod").forEach { environment ->
             create(environment) {
@@ -148,7 +151,7 @@ tasks.named("preBuild") { dependsOn(prepareEnterpriseCertificate) }
 
 androidComponents {
     beforeVariants(selector().withBuildType("debug")) { variant ->
-        variant.minSdk = libs.versions.minSdk.get().toInt()
+        if (!publishDebug) variant.minSdk = libs.versions.minSdk.get().toInt()
     }
 }
 
@@ -192,9 +195,11 @@ apollo {
     }
 }
 dependencies {
-    debugImplementation(project(":core:design"))
-    debugImplementation(project(":features:heatcheck"))
-    debugImplementation(project(":features:heatcheck-examples"))
+    if (!publishDebug) {
+        debugImplementation(project(":core:design"))
+        debugImplementation(project(":features:heatcheck"))
+        debugImplementation(project(":features:heatcheck-examples"))
+    }
     // The same USB HID reader SDK as the read-only legacy Android host.
     implementation(files("libs/reader.jar"))
     implementation(platform(libs.compose.bom))

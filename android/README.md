@@ -1,8 +1,8 @@
 # Sentri for Android
 
-Sentri-UI 的 Kotlin + Jetpack Compose 工程。用 Android Studio 打开本目录，选择 `devDebug`。命令行需 Android SDK 36、JDK 21（可用 Android Studio 的 JBR）和 Node.js 22。应用字节码以 Java 17 为目标。发布变体最低支持 API 24，包含查情原型的 Debug 变体最低支持 API 26。
+Sentri-UI 的 Kotlin + Jetpack Compose 工程。用 Android Studio 打开本目录，选择 `devDebug`。命令行需 Android SDK 36、JDK 21（可用 Android Studio 的 JBR）和 Node.js 22。应用字节码以 Java 17 为目标。发布变体最低支持 API 24，包含查情原型的普通本地 Debug 变体最低支持 API 26。
 
-Debug 包安装后有两个入口。「Sentri (dev)」运行真实 Dev App，登录和选厂后进入首页，可沿原路径打开巡检、分娩以及旧 App 已接入的其他任务。「查情原型」直接运行产品维护的 Compose 原型，使用样例场景、内存数据和模拟扫码，供产品调试。真实任务继续使用迁入的业务实现。
+本地 Debug 包安装后有两个入口。「Sentri (dev)」运行真实 Dev App，登录和选厂后进入首页，可沿原路径打开巡检、分娩以及旧 App 已接入的其他任务。「查情原型」直接运行产品维护的 Compose 原型，使用样例场景、内存数据和模拟扫码，供产品调试。真实任务继续使用迁入的业务实现。
 
 ## 本地构建和模拟器登录
 

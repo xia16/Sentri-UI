@@ -6,7 +6,7 @@ Sentri-UI hosts the Sentri Android app, its product prototypes, and the mobile d
 
 The Kotlin and Jetpack Compose project is in [`android/`](android/README.md).
 Its main launcher opens the connected app with sign-in, farm selection and the existing workbench.
-Debug builds also include a separate launcher for the heat check prototype.
+Local Debug builds also include a separate launcher for the heat check prototype.
 
 ## Sentri UX design system
 
