@@ -50,4 +50,4 @@ Dev、Demo、Prod 沿用各自的认证和 GraphQL 配置。普通 Debug 禁用 
 ./scripts/gradle.sh :app:assembleDevDebugAndroidTest
 ```
 
-`verify.sh` 检查中英文资源、GraphQL 契约、Dev 构建、Lint 和 JVM 测试。若机器的 Gradle 全局代理不可用，可临时设置 `SENTRI_GRADLE_DIRECT=1`。保留已登录的设备会话时，用 `adb install -r` 安装应用及测试包，再用 `adb shell am instrument` 定向执行设备测试。真实后端测试按测试类的参数显式开启。
+`verify.sh` 检查中英文资源、GraphQL 契约、Dev 构建、Lint 和 JVM 测试。若机器的 Gradle 全局代理不可用，可临时设置 `SENTRI_GRADLE_DIRECT=1`。依赖已经缓存时，可运行 `./scripts/verify.sh --offline` 跳过 Gradle 和 Lint 的远端依赖版本查询。保留已登录的设备会话时，用 `adb install -r` 安装应用及测试包，再用 `adb shell am instrument` 定向执行设备测试。真实后端测试按测试类的参数显式开启。

@@ -9,4 +9,4 @@ fi
 node tools/graphql-contract/check.cjs
 node tools/graphql-contract/test.cjs
 ./scripts/gradle.sh :app:assembleDevDebug :app:testDevDebugUnitTest :app:lintDevDebug \
-  :features:heatcheck:testDebugUnitTest --console=plain
+  :features:heatcheck:testDebugUnitTest --console=plain "$@"
