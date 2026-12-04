@@ -1,0 +1,482 @@
+{
+ "room": "Gestation 6",
+ "target": 5,
+ "lanes": [
+  "P"
+ ],
+ "pens": [
+  {
+   "code": "P1",
+   "lane": "P",
+   "index": 1,
+   "type": "group"
+  }
+ ],
+ "pigs": [
+  {
+   "id": "005005",
+   "pen": "P1",
+   "status": "Weaned · 6d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 35
+  },
+  {
+   "id": "005012",
+   "pen": "P1",
+   "status": "Gilt · 2nd heat · 230d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 54
+  },
+  {
+   "id": "005020",
+   "pen": "P1",
+   "status": "Pregnant · 33d",
+   "inHeatCheck": false,
+   "answer": null
+  },
+  {
+   "id": "005026",
+   "pen": "P1",
+   "status": "Bred · 14d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 46
+  },
+  {
+   "id": "005031",
+   "pen": "P1",
+   "status": "Pregnant · 38d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 56
+  },
+  {
+   "id": "005036",
+   "pen": "P1",
+   "status": "Bred · 20d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 30
+  },
+  {
+   "id": "005038",
+   "pen": "P1",
+   "status": "Gilt · 2nd heat · 229d",
+   "inHeatCheck": true,
+   "answer": "In heat",
+   "stall": 43
+  },
+  {
+   "id": "005047",
+   "pen": "P1",
+   "status": "Weaned · 4d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 14
+  },
+  {
+   "id": "005053",
+   "pen": "P1",
+   "status": "Bred · 23d",
+   "inHeatCheck": true,
+   "answer": null
+  },
+  {
+   "id": "005062",
+   "pen": "P1",
+   "status": "Pregnant · 62d",
+   "inHeatCheck": false,
+   "answer": null
+  },
+  {
+   "id": "005067",
+   "pen": "P1",
+   "status": "Pregnant · 47d",
+   "inHeatCheck": false,
+   "answer": null
+  },
+  {
+   "id": "005076",
+   "pen": "P1",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 20
+  },
+  {
+   "id": "005081",
+   "pen": "P1",
+   "status": "Weaned · 8d",
+   "inHeatCheck": true,
+   "answer": null
+  },
+  {
+   "id": "005083",
+   "pen": "P1",
+   "status": "Pregnant · 39d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 51
+  },
+  {
+   "id": "005087",
+   "pen": "P1",
+   "status": "Pregnant · 71d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 38
+  },
+  {
+   "id": "005092",
+   "pen": "P1",
+   "status": "Weaned · 6d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 3
+  },
+  {
+   "id": "005100",
+   "pen": "P1",
+   "status": "Pregnant · 96d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 18
+  },
+  {
+   "id": "005107",
+   "pen": "P1",
+   "status": "Bred · 22d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 27
+  },
+  {
+   "id": "005115",
+   "pen": "P1",
+   "status": "Pregnant · 64d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 47
+  },
+  {
+   "id": "005121",
+   "pen": "P1",
+   "status": "Gilt · 234d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 6
+  },
+  {
+   "id": "005127",
+   "pen": "P1",
+   "status": "Bred · 12d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 29
+  },
+  {
+   "id": "005134",
+   "pen": "P1",
+   "status": "Weaned · 9d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 25
+  },
+  {
+   "id": "005139",
+   "pen": "P1",
+   "status": "Pregnant · 102d",
+   "inHeatCheck": false,
+   "answer": null
+  },
+  {
+   "id": "005141",
+   "pen": "P1",
+   "status": "Bred · 16d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 31
+  },
+  {
+   "id": "005148",
+   "pen": "P1",
+   "status": "Pregnant · 53d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 48
+  },
+  {
+   "id": "005152",
+   "pen": "P1",
+   "status": "Pregnant · 73d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 37
+  },
+  {
+   "id": "005156",
+   "pen": "P1",
+   "status": "Bred · 22d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 55
+  },
+  {
+   "id": "005163",
+   "pen": "P1",
+   "status": "Pregnant · 48d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 12
+  },
+  {
+   "id": "005171",
+   "pen": "P1",
+   "status": "Gilt · 184d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 4
+  },
+  {
+   "id": "005175",
+   "pen": "P1",
+   "status": "Gilt · 225d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 24
+  },
+  {
+   "id": "005179",
+   "pen": "P1",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 28
+  },
+  {
+   "id": "005188",
+   "pen": "P1",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "answer": "Signs",
+   "stall": 26
+  },
+  {
+   "id": "005191",
+   "pen": "P1",
+   "status": "Pregnant · 85d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 60
+  },
+  {
+   "id": "005194",
+   "pen": "P1",
+   "status": "Pregnant · 74d",
+   "inHeatCheck": false,
+   "answer": null
+  },
+  {
+   "id": "005202",
+   "pen": "P1",
+   "status": "Pregnant · 52d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 15
+  },
+  {
+   "id": "005204",
+   "pen": "P1",
+   "status": "Gilt · 173d",
+   "inHeatCheck": true,
+   "answer": "Signs",
+   "stall": 11
+  },
+  {
+   "id": "005206",
+   "pen": "P1",
+   "status": "Weaned · 9d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 9
+  },
+  {
+   "id": "005212",
+   "pen": "P1",
+   "status": "Weaned · 9d",
+   "inHeatCheck": true,
+   "answer": null
+  },
+  {
+   "id": "005216",
+   "pen": "P1",
+   "status": "Weaned · 4d",
+   "inHeatCheck": true,
+   "answer": null
+  },
+  {
+   "id": "005219",
+   "pen": "P1",
+   "status": "Pregnant · 88d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 1
+  },
+  {
+   "id": "005226",
+   "pen": "P1",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 32
+  },
+  {
+   "id": "005229",
+   "pen": "P1",
+   "status": "Weaned · 8d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 42
+  },
+  {
+   "id": "005237",
+   "pen": "P1",
+   "status": "Pregnant · 71d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 13
+  },
+  {
+   "id": "005240",
+   "pen": "P1",
+   "status": "Gilt · 2nd heat · 205d",
+   "inHeatCheck": true,
+   "answer": "Signs",
+   "stall": 39
+  },
+  {
+   "id": "005249",
+   "pen": "P1",
+   "status": "Bred · 21d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 21
+  },
+  {
+   "id": "005256",
+   "pen": "P1",
+   "status": "Pregnant · 77d",
+   "inHeatCheck": false,
+   "answer": null
+  },
+  {
+   "id": "005264",
+   "pen": "P1",
+   "status": "Pregnant · 30d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 44
+  },
+  {
+   "id": "005268",
+   "pen": "P1",
+   "status": "Pregnant · 44d",
+   "inHeatCheck": false,
+   "answer": null
+  },
+  {
+   "id": "005274",
+   "pen": "P1",
+   "status": "Pregnant · 103d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 5
+  },
+  {
+   "id": "005283",
+   "pen": "P1",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "answer": "Signs"
+  },
+  {
+   "id": "005290",
+   "pen": "P1",
+   "status": "Pregnant · 44d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 19
+  },
+  {
+   "id": "005297",
+   "pen": "P1",
+   "status": "Gilt · 227d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 33
+  },
+  {
+   "id": "005300",
+   "pen": "P1",
+   "status": "Pregnant · 54d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 41
+  },
+  {
+   "id": "005302",
+   "pen": "P1",
+   "status": "Pregnant · 89d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 58
+  },
+  {
+   "id": "005309",
+   "pen": "P1",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 59
+  },
+  {
+   "id": "005311",
+   "pen": "P1",
+   "status": "Pregnant · 98d",
+   "inHeatCheck": false,
+   "answer": null,
+   "stall": 34
+  },
+  {
+   "id": "005319",
+   "pen": "P1",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "answer": null
+  },
+  {
+   "id": "005321",
+   "pen": "P1",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "answer": null,
+   "stall": 23
+  }
+ ],
+ "penStalls": {
+  "P1": {
+   "north": 30,
+   "south": 30
+  }
+ },
+ "noId": {},
+ "doors": [
+  {
+   "name": "Gestation 5",
+   "edge": "Near",
+   "to": "gestation5"
+  }
+ ]
+}

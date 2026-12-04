@@ -4,6 +4,11 @@ A clean full-stack starter running on
 [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
 Drizzle support.
 
+## Sentri for Android
+
+The new Android app is in [`android/`](android/README.md), in Kotlin and
+Jetpack Compose. Features move in one by one; the heat check is the first.
+
 ## Sentri UX design system
 
 The `ux/` directory holds the Sentri design system and product research as

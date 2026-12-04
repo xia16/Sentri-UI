@@ -1,0 +1,1100 @@
+{
+ "room": "Gestation 4",
+ "target": 7,
+ "lanes": [
+  "A",
+  "B",
+  "C",
+  "D"
+ ],
+ "pens": [
+  {
+   "code": "A1",
+   "lane": "A",
+   "index": 1,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A2",
+   "lane": "A",
+   "index": 2,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A3",
+   "lane": "A",
+   "index": 3,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A4",
+   "lane": "A",
+   "index": 4,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A5",
+   "lane": "A",
+   "index": 5,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A6",
+   "lane": "A",
+   "index": 6,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A7",
+   "lane": "A",
+   "index": 7,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A8",
+   "lane": "A",
+   "index": 8,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A9",
+   "lane": "A",
+   "index": 9,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A10",
+   "lane": "A",
+   "index": 10,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A11",
+   "lane": "A",
+   "index": 11,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A12",
+   "lane": "A",
+   "index": 12,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A13",
+   "lane": "A",
+   "index": 13,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A14",
+   "lane": "A",
+   "index": 14,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A15",
+   "lane": "A",
+   "index": 15,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A16",
+   "lane": "A",
+   "index": 16,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A17",
+   "lane": "A",
+   "index": 17,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "A18",
+   "lane": "A",
+   "index": 18,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B1",
+   "lane": "B",
+   "index": 1,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B2",
+   "lane": "B",
+   "index": 2,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B3",
+   "lane": "B",
+   "index": 3,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B4",
+   "lane": "B",
+   "index": 4,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B5",
+   "lane": "B",
+   "index": 5,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B6",
+   "lane": "B",
+   "index": 6,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B7",
+   "lane": "B",
+   "index": 7,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B8",
+   "lane": "B",
+   "index": 8,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B9",
+   "lane": "B",
+   "index": 9,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B10",
+   "lane": "B",
+   "index": 10,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B11",
+   "lane": "B",
+   "index": 11,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B12",
+   "lane": "B",
+   "index": 12,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B13",
+   "lane": "B",
+   "index": 13,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B14",
+   "lane": "B",
+   "index": 14,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B15",
+   "lane": "B",
+   "index": 15,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B16",
+   "lane": "B",
+   "index": 16,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B17",
+   "lane": "B",
+   "index": 17,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "B18",
+   "lane": "B",
+   "index": 18,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C1",
+   "lane": "C",
+   "index": 1,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C2",
+   "lane": "C",
+   "index": 2,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C3",
+   "lane": "C",
+   "index": 3,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C4",
+   "lane": "C",
+   "index": 4,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C5",
+   "lane": "C",
+   "index": 5,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C6",
+   "lane": "C",
+   "index": 6,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C7",
+   "lane": "C",
+   "index": 7,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C8",
+   "lane": "C",
+   "index": 8,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C9",
+   "lane": "C",
+   "index": 9,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C10",
+   "lane": "C",
+   "index": 10,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C11",
+   "lane": "C",
+   "index": 11,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C12",
+   "lane": "C",
+   "index": 12,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C13",
+   "lane": "C",
+   "index": 13,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C14",
+   "lane": "C",
+   "index": 14,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C15",
+   "lane": "C",
+   "index": 15,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C16",
+   "lane": "C",
+   "index": 16,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C17",
+   "lane": "C",
+   "index": 17,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "C18",
+   "lane": "C",
+   "index": 18,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D1",
+   "lane": "D",
+   "index": 1,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D2",
+   "lane": "D",
+   "index": 2,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D3",
+   "lane": "D",
+   "index": 3,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D4",
+   "lane": "D",
+   "index": 4,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D5",
+   "lane": "D",
+   "index": 5,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D6",
+   "lane": "D",
+   "index": 6,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D7",
+   "lane": "D",
+   "index": 7,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D8",
+   "lane": "D",
+   "index": 8,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D9",
+   "lane": "D",
+   "index": 9,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D10",
+   "lane": "D",
+   "index": 10,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D11",
+   "lane": "D",
+   "index": 11,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D12",
+   "lane": "D",
+   "index": 12,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D13",
+   "lane": "D",
+   "index": 13,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D14",
+   "lane": "D",
+   "index": 14,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D15",
+   "lane": "D",
+   "index": 15,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D16",
+   "lane": "D",
+   "index": 16,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D17",
+   "lane": "D",
+   "index": 17,
+   "type": "stall",
+   "lengthCm": 65
+  },
+  {
+   "code": "D18",
+   "lane": "D",
+   "index": 18,
+   "type": "stall",
+   "lengthCm": 65
+  }
+ ],
+ "pigs": [
+  {
+   "id": "003003",
+   "pen": "A1",
+   "status": "Pregnant · 91d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003006",
+   "pen": "A2",
+   "status": "Weaned · 7d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003008",
+   "pen": "A3",
+   "status": "Weaned · 7d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003012",
+   "pen": "A4",
+   "status": "Pregnant · 63d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003014",
+   "pen": "A5",
+   "status": "Pregnant · 63d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003019",
+   "pen": "A6",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003026",
+   "pen": "A7",
+   "status": "Weaned · 7d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003034",
+   "pen": "A8",
+   "status": "Gilt · 192d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003040",
+   "pen": "A9",
+   "status": "Weaned · 7d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003042",
+   "pen": "A10",
+   "status": "Pregnant · 103d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003048",
+   "pen": "A11",
+   "status": "Pregnant · 95d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003056",
+   "pen": "A12",
+   "status": "Bred · 12d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003061",
+   "pen": "A13",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003067",
+   "pen": "A15",
+   "status": "Gilt · 230d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003071",
+   "pen": "A16",
+   "status": "Pregnant · 55d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003080",
+   "pen": "A18",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003087",
+   "pen": "B1",
+   "status": "Bred · 9d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003090",
+   "pen": "B2",
+   "status": "Pregnant · 59d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003095",
+   "pen": "B3",
+   "status": "Weaned · 4d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003097",
+   "pen": "B4",
+   "status": "Weaned · 8d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003103",
+   "pen": "B6",
+   "status": "Pregnant · 71d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003107",
+   "pen": "B8",
+   "status": "Pregnant · 82d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003110",
+   "pen": "B9",
+   "status": "Weaned · 4d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003116",
+   "pen": "B10",
+   "status": "Weaned · 6d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003120",
+   "pen": "B11",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003129",
+   "pen": "B12",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003132",
+   "pen": "B13",
+   "status": "Bred · 19d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003137",
+   "pen": "B14",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003141",
+   "pen": "B16",
+   "status": "Bred · 14d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003146",
+   "pen": "B17",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003152",
+   "pen": "B18",
+   "status": "Pregnant · 82d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003157",
+   "pen": "C1",
+   "status": "Gilt · 200d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003166",
+   "pen": "C2",
+   "status": "Weaned · 6d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003174",
+   "pen": "C3",
+   "status": "Pregnant · 93d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003176",
+   "pen": "C4",
+   "status": "Weaned · 4d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003181",
+   "pen": "C5",
+   "status": "Bred · 20d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003183",
+   "pen": "C6",
+   "status": "Pregnant · 70d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003191",
+   "pen": "C7",
+   "status": "Pregnant · 35d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003194",
+   "pen": "C8",
+   "status": "Bred · 24d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003198",
+   "pen": "C9",
+   "status": "Weaned · 8d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003205",
+   "pen": "C10",
+   "status": "Pregnant · 97d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003211",
+   "pen": "C11",
+   "status": "Weaned · 6d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003214",
+   "pen": "C12",
+   "status": "Pregnant · 65d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003219",
+   "pen": "C13",
+   "status": "Weaned · 7d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003225",
+   "pen": "C14",
+   "status": "Pregnant · 37d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003234",
+   "pen": "C15",
+   "status": "Bred · 12d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003239",
+   "pen": "C16",
+   "status": "Pregnant · 57d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003241",
+   "pen": "C17",
+   "status": "Bred · 10d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003249",
+   "pen": "D1",
+   "status": "Pregnant · 100d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003253",
+   "pen": "D3",
+   "status": "Pregnant · 72d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003262",
+   "pen": "D4",
+   "status": "Pregnant · 86d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003271",
+   "pen": "D7",
+   "status": "Bred · 10d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003275",
+   "pen": "D8",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003277",
+   "pen": "D9",
+   "status": "Weaned · 5d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003280",
+   "pen": "D10",
+   "status": "Pregnant · 88d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003286",
+   "pen": "D11",
+   "status": "Bred · 24d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003294",
+   "pen": "D12",
+   "status": "Weaned · 3d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003301",
+   "pen": "D13",
+   "status": "Gilt · 225d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003310",
+   "pen": "D14",
+   "status": "Weaned · 4d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003319",
+   "pen": "D15",
+   "status": "Bred · 24d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003326",
+   "pen": "D16",
+   "status": "Pregnant · 52d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003333",
+   "pen": "D17",
+   "status": "Gilt · 213d",
+   "inHeatCheck": true,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  },
+  {
+   "id": "003335",
+   "pen": "D18",
+   "status": "Pregnant · 30d",
+   "inHeatCheck": false,
+   "expect": null,
+   "answer": null,
+   "ago": null
+  }
+ ],
+ "penStalls": {},
+ "noId": {},
+ "doors": [
+  {
+   "name": "Gestation 3",
+   "edge": "Side",
+   "at": 0.42,
+   "to": "gestation3"
+  },
+  {
+   "name": "Gestation 5",
+   "edge": "Far",
+   "to": "gestation5"
+  }
+ ]
+}
