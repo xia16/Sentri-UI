@@ -14,8 +14,10 @@ import com.sentri.heatcheck.HeatCheckViewModel
 import com.sentri.heatcheck.examples.ExampleActions
 import com.sentri.heatcheck.examples.ExampleHeatCheckApi
 import com.sentri.heatcheck.examples.ExampleScanner
+import com.sentri.home.examples.ExampleFarm
+import com.sentri.home.ui.HomeScreen
 
-/** Opens the heat check at once: it is the only feature here so far. */
+/** Opens Home. Started with a "room" (the heat check's test scripts do), it opens the heat check instead. */
 class MainActivity : ComponentActivity() {
     private val heatCheck by viewModels<HeatCheckViewModel> {
         viewModelFactory {
@@ -37,6 +39,12 @@ class MainActivity : ComponentActivity() {
             actions = { sow, onClose -> ExampleActions(sow, onClose) },
             scanner = { check, onClose, onScan -> ExampleScanner(check, onClose, onScan) },
         )
-        setContent { SentriTheme { HeatCheckRoute(heatCheck, doors) } }
+        val heatCheckFirst = intent.hasExtra("room")
+        setContent {
+            SentriTheme {
+                // waiting for the day's plan from the scheduler: the example farm stands in
+                if (heatCheckFirst) HeatCheckRoute(heatCheck, doors) else HomeScreen(ExampleFarm.day())
+            }
+        }
     }
 }
