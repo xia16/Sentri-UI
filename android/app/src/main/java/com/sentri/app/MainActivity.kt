@@ -17,7 +17,10 @@ import com.sentri.heatcheck.examples.ExampleScanner
 import com.sentri.home.examples.ExampleFarm
 import com.sentri.home.ui.HomeScreen
 
-/** Opens Home. Started with a "room" (the heat check's test scripts do), it opens the heat check instead. */
+/**
+ * Opens Home. Started with a "room" (the heat check's test scripts do), it opens the heat check instead. Started with
+ * a "home" moment ([ExampleFarm.day]: "free", "open:3:1", "room:F4", ...), Home opens there; "farm" opens pinched out.
+ */
 class MainActivity : ComponentActivity() {
     private val heatCheck by viewModels<HeatCheckViewModel> {
         viewModelFactory {
@@ -43,8 +46,17 @@ class MainActivity : ComponentActivity() {
         setContent {
             SentriTheme {
                 // waiting for the day's plan from the scheduler: the example farm stands in
-                if (heatCheckFirst) HeatCheckRoute(heatCheck, doors) else HomeScreen(ExampleFarm.day())
+                val moment = intent.getStringExtra("home")
+                if (heatCheckFirst) HeatCheckRoute(heatCheck, doors)
+                else HomeScreen(homeAt(moment), farmView = moment == "farm")
             }
         }
     }
+}
+
+/** The example day at a moment the canvas board shows; none = a new day. */
+private fun homeAt(moment: String?) = when (moment) {
+    null, "" -> ExampleFarm.day()
+    "farm" -> ExampleFarm.day("free")
+    else -> ExampleFarm.day(moment)
 }

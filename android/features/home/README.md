@@ -1,44 +1,62 @@
 # Home
 
-Home opens the app. The top half is the farm map, the bottom half is your day. The map only helps you find your way: tap a room to see what's in it. It doesn't try to show everything at once.
+Home opens the app: the farm map, and the daily plan in a drawer at the bottom. It is built from the canvas board "Home round 14" (HomeThirdDrawer, on the [phone canvas](https://claude.ai/artifact/UNXAnopBzeWSC5jTNFTm28#page-home)). The board and this code show the same farm and the same day, so they can be compared phone by phone.
 
-It runs on [`ExampleFarm`](src/main/java/com/sentri/home/examples/ExampleFarm.kt): five buildings and 42 rooms, made big on purpose to check the map at farm size. The scheduler will send the real day.
+It runs on [`ExampleFarm`](src/main/java/com/sentri/home/examples/ExampleFarm.kt): five buildings, 42 rooms and a six-step plan, made big on purpose to check the map at farm size. The console will send the farm's layout and the scheduler the day's plan.
 
-## Steps
+## Two ways to work
 
-The day is a list of **steps**, in order. A step is grouped in one of two ways:
-
-| Grouped | What it is | Inside the step |
+| | The map | The drawer |
 |---|---|---|
-| By task | One job across several rooms (Heat check in S1, G1, G2) | The rooms in walking order, numbered 1, 2, 3. A room appears once per step |
-| By room | Several jobs in one room (Farrowing 5: wean, treat, water) | The jobs as a checklist, in any order |
+| **On the plan** (every new day starts here) | The step's rooms numbered in the order to walk them (rounded squares: blue for the next room, a tick once done). Who else is working shows on rooms and, pinched out, by building names | "Daily plan" with ✕. The step you're on is open |
+| **Plan closed** (✕) | The map is the page. Each of your rooms shows how many jobs it has today (a circle); small rooms and the farm view show a dot. Nobody else is shown | No drawer. One button, **Follow daily plan**, says what's next and brings the plan back, opened on it |
 
-The day list sets the order of the steps. Each step sets the order of its own rooms. A room can come up again in a later step (Farrowing 4 has the morning check, Amoxicillin and the afternoon check), but never twice within one step. So the map never needs "1, 3, 1".
+## The plan
 
-## What the map shows
+- **Steps**, in order, under the name of the building they're in. One rail runs down the day in each building's colour and breaks into dots where you walk between buildings.
+- **Steps have no number.** On the rail a step is a tick once done, blue while you're on it, an empty square ahead. The only number is a room's place within its step: 1, 2, 3 on the map, on the walk and on the room cards.
+- A step is grouped **by task** (one job through several rooms: Heat check in S1, G1, G2) or **by room** ("Room jobs": each room's own jobs).
+  - By task, opened: the rooms on a dotted route, with who's working with you. **Start** sits under the room you'd walk into: green on the step you're on, quiet on a step opened ahead.
+  - Room jobs, opened: a strip of room cards. A card is a glance: the name and stage, the daily check-in's marks (four at most, then +n), and the jobs in a white tray. One job says its name; several always say how many, side by side while two fit, else stacked (three at most, then +n). A finished room greys and keeps its tick; an empty room is hatched. The strip rests on the next room with the edge of the one before showing.
+- "Room jobs" is a word of the plan only. Inside a room every job is its own row.
+- Steps open and close in place. Opening one pulls the drawer to half and brings it up under its building's name.
 
-| State | Map | Sheet |
-|---|---|---|
-| Your day | The next step's rooms have a dashed ring. Rooms that are finished get a tick. No numbers | Good morning: what's done, **Next** with Start, **Then** for the rest |
-| A step opened | The step's rooms stay, others fade. By task: numbers 1, 2, 3. By room: one ring | Rooms in order, or the jobs, with Start |
-| Doing a step, by task | The room you're in is a solid blue 1, the next is dashed, done rooms get a tick | You're in … , then Done in … , which moves to the next room |
-| Doing a step, by room | One ring | The job checklist. The last tick finishes the step |
-| Room tapped | That room has an ink ring | The room, who's there, and every step that visits it today |
+## A room
 
-## Lock-on and panning
+Tap a room on the map, on the walk or its card. The drawer shows the room's page, as high as it needs up to half:
 
-- The camera **locks on** to what the sheet is about: the next step's rooms, the step's rooms, or where you are now and the room after it. When that changes, the map glides there (520 ms).
-- It frames those rooms as close as fits, but never so far out that a room is smaller than a finger (44 dp). If they don't fit, it frames the first room, and an edge mark points to each one off screen. Tap the mark to go there.
-- Dragging or pinching **unlocks** the map. A pill under the search bar, with the step's name, brings it back.
-- Only the map pans. The sheet is a separate surface. Drag its handle up to read the whole day; the map stays where you left it.
-- The building chip names the building in the middle of the view. Tap it for every building with its rooms, colour by kind, a face for who's working there, and a ring on the next step's rooms.
+- One card that is the room's header: code, name, its batches, stage and days on one line ("B42, B37 · Lactating · 18–19d"), who's in, then **only what the check-in has recorded** (a category with nothing is left out; with nothing at all the area is gone), then the readings. Tap it to go in.
+- **Today here**: every job of yours in this room today, each its own row with Start or Done. Only one Start is green: the first job of the room you're on next.
+
+The room on the map gets an ink ring. Back is the round button on the map, just above the drawer.
+
+## The drawer and the map
+
+- The drawer sits at a **third** of the screen and doesn't scroll there; swipe up (or tap or drag the handle) for **half**, where it scrolls. At the top of the list, a swipe down lets it back.
+- The map **locks on** to what the drawer is about (the rooms still to do in the step, the room you're at, a room's page) and glides there (520 ms). It never frames rooms smaller than a fingertip (44 dp); if a step's rooms don't fit, it frames the first.
+- Dragging or pinching **unlocks** it. The place pill (the building in the middle, or the farm's name) and Back on the map bring it back.
+- Pinched all the way out is the **farm view**: the whole farm, short building names where the full name doesn't fit (FB2), people by building names on the plan. A tap there goes in to that building.
 
 ## Code
 
 | Package | What goes in |
 |---|---|
-| `model` | `Farm` (buildings, rooms), `Step`, `Day` (state and events) and `Camera` (framing). No Android code: see the tests |
-| `ui` | `HomeScreen` (sheet, lock-on, overlays), `FarmMap`, `Sheet`, `BuildingList`, `Paint` |
-| `examples` | The example farm and day |
+| `model` | `Farm` (buildings, rooms, people), `Plan` (steps, jobs), `RoomState` (the check-in's counts, readings, batches), `Home` (the whole state, what the map shows, and the events) and `Camera` (framing, the farm view, pinch). No Android code: see the tests |
+| `ui` | `HomeScreen` (map, top bar, Back, drawer, glide), `FarmMap`, `Plan` (the drawer's plan and the Follow button), `RoomPage`, `Paint` (colours, icons, faces) |
+| `examples` | The example farm and day, and the moments the board shows |
 
-To open the heat check instead of Home (until there is navigation): `adb shell am start -n com.sentri.app/.MainActivity --es room S1`.
+`HomeScreen(start, doors)`: `HomeDoors.start` gets a Start (a step and a room), `HomeDoors.goIn` a tap on a room's card. Until those are connected, Start ticks the room done for that step and going in says the room would open.
+
+## Try a moment
+
+The board's phones, on the emulator:
+
+    adb shell am start -n com.sentri.app/.MainActivity --es home free
+
+`free` (plan closed), `open:3` (Heat check opened ahead), `open:3:1` (on Heat check, Service 1 done), `open:2:2` (room jobs, two rooms done), `open:4:0` (an empty room), `room:F4`, `room:F3`, `later:free`, `farm` (pinched out). Nothing = a new day. To open the heat check instead: `--es room S1`.
+
+## Not here yet
+
+- Custom checks inside the morning and afternoon checks (sample N pigs, water and equipment) will live on the unit page, not on Home.
+- The unit page itself, and what Start opens for each kind of job.
+- Real data: the farm's layout, the plan, the check-in's counts and who works where.

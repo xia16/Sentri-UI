@@ -10,9 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -21,192 +20,269 @@ import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
-import com.sentri.design.Mono
+import androidx.compose.ui.text.style.TextOverflow
 import com.sentri.design.text
 import com.sentri.home.model.Box
-import com.sentri.home.model.Day
 import com.sentri.home.model.Decor
-import com.sentri.home.model.Focus
-import com.sentri.home.model.Grouping
+import com.sentri.home.model.Home
+import com.sentri.home.model.MapMark
+import com.sentri.home.model.Person
 import com.sentri.home.model.Room
+import com.sentri.home.model.Stage
 import com.sentri.home.model.View
+import com.sentri.home.model.Window
+import com.sentri.home.model.Zoom
 
-/** How a room is marked on the map for what is in focus. */
-internal sealed interface Badge {
-    data object None : Badge
-    data object Tick : Badge
-    data class Number(val n: Int, val now: Boolean = false) : Badge
-}
-
-internal data class RoomLook(val faded: Boolean, val ring: Color?, val dashed: Boolean, val badge: Badge)
+/** Below this width a room's job count is just a dot: the number would crowd the code. */
+private const val DOT_BELOW = 60f
 
 /**
- * What the map shows on a room. At rest: no numbers anywhere, the next step's rooms outlined, a tick on rooms
- * whose visits are all done. A step chosen or started: only that step's rooms, numbered in walking order.
+ * The farm, drawn as the farm laid it out, never turned. One finger pans, two zoom, a tap opens a room. Pinched all
+ * the way out is the farm view: the whole farm, short names, people by building; a tap there goes in to a building.
+ *
+ * What a room carries comes from [Home.mark]: with the plan closed, how many jobs it has (a dot when small); on the
+ * plan, its place within the step. People show only on the plan.
  */
-internal fun Day.look(r: Room): RoomLook {
-    val f = focus
-    return when (f) {
-        Focus.Day, is Focus.InRoom -> {
-            val inNext = next?.rooms?.contains(r.id) == true
-            val sel = f is Focus.InRoom && f.room == r.id
-            RoomLook(false, if (sel) Hue.ink else if (inNext) Hue.blue else null, inNext && !sel,
-                if (roomFinished(r.id)) Badge.Tick else Badge.None)
-        }
-        is Focus.Chosen, is Focus.Doing -> {
-            val s = step(if (f is Focus.Chosen) f.step else (f as Focus.Doing).step)
-            val i = s.rooms.indexOf(r.id)
-            if (i < 0) return RoomLook(true, null, false, Badge.None)
-            val doing = f is Focus.Doing
-            when {
-                s.grouping == Grouping.ByRoom -> RoomLook(false, Hue.blue, false, Badge.None)
-                roomDone(s, r.id) -> RoomLook(false, null, false, Badge.Tick)
-                doing && here(s) == r.id -> RoomLook(false, Hue.blue, false, Badge.Number(i + 1, now = true))
-                doing && after(s) == r.id -> RoomLook(false, Hue.blue, true, Badge.Number(i + 1))
-                else -> RoomLook(false, null, false, Badge.Number(i + 1))
-            }
-        }
-    }
-}
-
-/** The farm, drawn as the farm laid it out, never turned. One finger pans, two zoom, a tap picks a room. */
 @Composable
 internal fun FarmMap(
-    day: Day,
+    home: Home,
     view: View,
+    win: Window,
     modifier: Modifier,
-    labelsFrom: Float,
     onMove: (pan: Offset, zoom: Float, at: Offset) -> Unit,
-    onRoom: (String) -> Unit,
+    onTap: (fx: Float, fy: Float) -> Unit,
 ) {
-    val measurer = rememberTextMeasurer(240)
+    val measurer = rememberTextMeasurer(400)
     val now by rememberUpdatedState(view)
     val move by rememberUpdatedState(onMove)
-    val tap by rememberUpdatedState(onRoom)
+    val tap by rememberUpdatedState(onTap)
     Canvas(
         modifier
             .pointerInput(Unit) {
                 detectTransformGestures { at, pan, zoom, _ -> move(pan / density, zoom, at / density) }
             }
-            .pointerInput(day.farm) {
-                detectTapGestures { p ->
-                    val fx = now.toFarmX(p.x / density)
-                    val fy = now.toFarmY(p.y / density)
-                    day.farm.rooms.firstOrNull { it.box.contains(fx, fy) }?.let { tap(it.id) }
-                }
-            }
+            .pointerInput(Unit) {
+                detectTapGestures { p -> tap(now.toFarmX(p.x / density), now.toFarmY(p.y / density)) }
+            },
     ) {
         drawRect(Hue.ground)
         val d = density
-        fun rect(b: Box) = Offset(view.toScreenX(b.x) * d, view.toScreenY(b.y) * d) to Size(b.w * view.scale * d, b.h * view.scale * d)
+        val far = Zoom.isFarmView(view, home.farm)
+        fun rect(b: Box) =
+            Offset(view.toScreenX(b.x) * d, view.toScreenY(b.y) * d) to
+                Size(b.w * view.scale * d, b.h * view.scale * d)
         fun visible(b: Box) = view.toScreenX(b.right) * d > -40 && view.toScreenX(b.x) * d < size.width + 40 &&
             view.toScreenY(b.bottom) * d > -40 && view.toScreenY(b.y) * d < size.height + 40
         val s = view.scale * d
-        // around the farm: fields and trees, nothing that could mislead
-        day.farm.decor.forEach { dec ->
+        // round the farm: fields and trees, nothing that could mislead
+        home.farm.decor.forEach { dec ->
             when (dec) {
                 is Decor.Field -> if (visible(dec.box)) {
-                    val (o, sz) = rect(Box(dec.box.x + 8, dec.box.y + 8, dec.box.w - 16, dec.box.h - 16))
-                    drawRoundRect(Hue.field, o, sz, CornerRadius(14 * s))
+                    val (o, sz) = rect(dec.box)
+                    drawRoundRect(Hue.field, o, sz, CornerRadius(10 * s))
                     clipRect(o.x, o.y, o.x + sz.width, o.y + sz.height) {
-                        val step = 18 * s
+                        val step = maxOf(6 * d, 16 * s)
                         if (dec.across) {
-                            var y = o.y
-                            while (y < o.y + sz.height) { drawRect(Hue.stripe, Offset(o.x, y), Size(sz.width, step / 2)); y += step }
+                            var y = o.y + step
+                            while (y < o.y + sz.height) {
+                                drawRect(Hue.stripe, Offset(o.x, y), Size(sz.width, step))
+                                y += 2 * step
+                            }
                         } else {
-                            var x = o.x
-                            while (x < o.x + sz.width) { drawRect(Hue.stripe, Offset(x, o.y), Size(step / 2, sz.height)); x += step }
+                            var x = o.x + step
+                            while (x < o.x + sz.width) {
+                                drawRect(Hue.stripe, Offset(x, o.y), Size(step, sz.height))
+                                x += 2 * step
+                            }
                         }
                     }
                 }
                 is Decor.Tree -> {
                     val c = Offset(view.toScreenX(dec.x) * d, view.toScreenY(dec.y) * d)
-                    val r = dec.r * s
-                    drawCircle(Hue.shade, r, c + Offset(2 * s, 5 * s))
-                    drawCircle(Brush.radialGradient(listOf(Hue.leafLight, Hue.leaf), c - Offset(r * .3f, r * .35f), r * 1.3f), r, c)
+                    drawCircle(Hue.shade, dec.r * s, c + Offset(0f, 2 * s))
+                    drawCircle(Hue.leaf, dec.r * s, c)
                 }
             }
         }
         // buildings: raised white boxes; the gaps between rooms are the corridors
-        day.farm.buildings.forEach { b ->
+        home.farm.buildings.forEach { b ->
             if (!visible(b.box)) return@forEach
             val (o, sz) = rect(b.box)
-            val cr = CornerRadius(minOf(10 * s, 14 * d))
+            val cr = CornerRadius(maxOf(6 * d, 12 * s))
             drawRoundRect(Hue.buildingFoot, o + Offset(0f, 3 * d), sz, cr)
             drawRoundRect(Hue.building, o, sz, cr)
-            drawRoundRect(Hue.buildingEdge, o, sz, cr, style = Stroke(1.5f * d))
+            drawRoundRect(Hue.buildingEdge, o, sz, cr, style = Stroke(1 * d))
         }
-        day.farm.rooms.forEach { r -> if (visible(r.box)) room(r, day.look(r), view, measurer) }
-        // building names, above each box; kept on screen while the box is
-        day.farm.buildings.forEach { b ->
-            if (!visible(b.box)) return@forEach
-            val x = maxOf(view.toScreenX(b.box.x) * d, 12 * d)
-            val y = view.toScreenY(b.box.y) * d - 22 * d
-            if (y < labelsFrom * d) return@forEach
-            val l = measurer.measure(b.name, text(13.0, 600, Hue.ink), softWrap = false, maxLines = 1)
-            if (x + l.size.width < minOf(view.toScreenX(b.box.right) * d, size.width - 8 * d)) drawText(l, topLeft = Offset(x, y))
-        }
+        home.farm.rooms.forEach { r -> if (visible(r.box)) room(r, home, view, far, measurer) }
+        buildingLabels(home, view, win, far, measurer)
     }
 }
 
-private fun DrawScope.room(r: Room, look: RoomLook, view: View, measurer: TextMeasurer) {
+private fun DrawScope.room(r: Room, home: Home, view: View, far: Boolean, measurer: TextMeasurer) {
     val d = density
-    val s = view.scale * d
-    val o = Offset(view.toScreenX(r.box.x) * d + 2 * d, view.toScreenY(r.box.y) * d + 2 * d)
-    val sz = Size(r.box.w * s - 4 * d, r.box.h * s - 4 * d)
+    val o = Offset(view.toScreenX(r.box.x) * d, view.toScreenY(r.box.y) * d)
+    val w = r.box.w * view.scale
+    val h = r.box.h * view.scale
+    val sz = Size(w * d, h * d)
     val t = if (r.mine) r.kind.tint() else Other
-    val alpha = if (look.faded) .38f else 1f
-    val cr = CornerRadius(minOf(8 * s, 10 * d))
+    val alpha = if (home.faded(r)) .38f else 1f
+    val cr = CornerRadius((if (far) 4 else 8) * d)
     drawRoundRect(t.fill.copy(alpha = alpha), o, sz, cr)
-    drawRoundRect(t.edge.copy(alpha = alpha), o, sz, cr, style = Stroke(1f * d))
-    look.ring?.let { c ->
-        val w = if (c == Hue.ink) 3f * d else 2.5f * d
-        drawRoundRect(c, o, sz, cr, style = Stroke(w, pathEffect = if (look.dashed) PathEffect.dashPathEffect(floatArrayOf(7 * d, 5 * d)) else null))
+    drawRoundRect(
+        t.edge.copy(alpha = alpha), o + Offset(.5f * d, .5f * d), Size(sz.width - d, sz.height - d), cr,
+        style = Stroke(1 * d)
+    )
+    // the room whose page is open: an ink ring round it
+    if (home.room == r.code) {
+        drawRoundRect(
+            Hue.ink, o - Offset(3.5f * d, 3.5f * d), Size(sz.width + 7 * d, sz.height + 7 * d),
+            CornerRadius(cr.x + 3 * d), style = Stroke(3 * d)
+        )
     }
     // the name: the code when the room is narrow, the full name when it fits
-    val full = sz.width >= 116 * d
-    val label = if (full) r.name else r.code
-    drawText(measurer, label, o + Offset(8 * d, 6 * d), text(13.0, 600, t.ink.copy(alpha = alpha)), maxLines = 1,
-        size = Size(maxOf(sz.width - 12 * d, 1f), 20 * d))
-    // someone else's room: their face, bottom right
-    r.worker?.let { p ->
-        val pt = p.tint()
-        val fs = 24 * d
-        if (sz.width > 52 * d && sz.height > 52 * d) {
-            val fo = o + Offset(sz.width - fs - 5 * d, sz.height - fs - 5 * d)
-            drawRoundRect(pt.fill.copy(alpha = alpha), fo, Size(fs, fs), CornerRadius(8 * d))
-            val l = measurer.measure(p.initials, text(11.0, 700, pt.ink.copy(alpha = alpha)))
-            drawText(l, topLeft = fo + Offset((fs - l.size.width) / 2, (fs - l.size.height) / 2))
-        }
+    val showLabel = if (far) w >= 24 && h >= 18 else w >= 30
+    if (showLabel) {
+        val label = if (w >= 116 && !far) r.name else r.code
+        val lp = if (far) Offset(4 * d, 3 * d) else Offset(8 * d, 6 * d)
+        drawText(measurer, label, o + lp, text(if (far) 11.0 else 13.0, 500, t.ink.copy(alpha = alpha)), maxLines = 1,
+            overflow = TextOverflow.Clip, size = Size(maxOf(sz.width - lp.x - 4 * d, 1f), 20 * d))
     }
-    // the badge: a tick, or the room's number inside the chosen step
-    val bs = 26 * d
-    // bottom right: the corner a face takes on someone else's room, and badges are only ever on yours
-    val bc = o + Offset(sz.width - bs / 2 - 6 * d, sz.height - bs / 2 - 6 * d)
-    when (val b = look.badge) {
-        Badge.None -> {}
-        Badge.Tick -> {
-            drawCircle(Color.White, bs / 2 + 2 * d, bc)
-            drawCircle(Hue.done, bs / 2, bc)
-            drawTick(bc, bs * .42f)
+    // who else is in: only on the plan, and only where it fits
+    if (home.showPeople && !far && r.people.isNotEmpty() && w >= 60 && h >= 52) {
+        val max = if (w >= (if (r.mine) 72 else 64)) 2 else 1
+        faces(r.people, max, r.mine, measurer, o + Offset(sz.width - 6 * d, sz.height - 6 * d), 24f)
+    }
+    when (val m = home.mark(r)) {
+        MapMark.None -> {}
+        is MapMark.Count -> if (home.room != r.code) {
+            if (far || w < DOT_BELOW) {
+                val c = o + Offset(sz.width - (if (far) 8 else 11) * d, (if (far) 8 else 11) * d)
+                drawCircle(Color.White, 6 * d, c)
+                drawCircle(Hue.ink, 4 * d, c)
+            } else {
+                val c = o + Offset(sz.width - 18 * d, 18 * d)
+                drawCircle(Color.White, 12 * d, c)
+                drawCircle(Hue.hollow, 11.25f * d, c, style = Stroke(1.5f * d))
+                centred(measurer, "${m.jobs}", c, text(13.0, 500, Hue.ink))
+            }
         }
-        is Badge.Number -> {
-            if (b.now) drawCircle(Hue.blueSoft, bs / 2 + 6 * d, bc)
-            drawCircle(if (b.now) Color.White else Hue.ink, bs / 2 + 2 * d, bc)
-            drawCircle(if (b.now) Hue.blue else Color.White, bs / 2, bc)
-            val l = measurer.measure(b.n.toString(), TextStyle(color = if (b.now) Color.White else Hue.ink,
-                fontSize = text(13.0).fontSize, fontFamily = Mono))
-            drawText(l, topLeft = bc - Offset(l.size.width / 2f, l.size.height / 2f))
+        is MapMark.Order -> {
+            val z = (if (far) 18 else 26) * d
+            val tl = o + Offset(sz.width - z - (if (far) 3 else 6) * d, (if (far) 3 else 6) * d)
+            val c = tl + Offset(z / 2, z / 2)
+            val rr = CornerRadius(7 * d)
+            when (m.at) {
+                Stage.Done -> {
+                    drawRoundRect(Hue.done, tl, Size(z, z), CornerRadius(z * .28f))
+                    glyph(Glyph.Tick, z * .55f, Hue.doneInk, c.x - z * .275f, c.y - z * .275f, 3f)
+                }
+                Stage.Now -> {
+                    drawRoundRect(Hue.halo, tl - Offset(4 * d, 4 * d), Size(z + 8 * d, z + 8 * d), CornerRadius(11 * d))
+                    drawRoundRect(Hue.you, tl, Size(z, z), rr)
+                    centred(measurer, "${m.n}", c, text(if (far) 11.0 else 13.0, 500, Color.White))
+                }
+                Stage.Later -> {
+                    drawRoundRect(Hue.ink, tl - Offset(2 * d, 2 * d), Size(z + 4 * d, z + 4 * d), CornerRadius(9 * d))
+                    drawRoundRect(Color.White, tl, Size(z, z), rr)
+                    centred(measurer, "${m.n}", c, text(if (far) 11.0 else 13.0, 500, Hue.ink))
+                }
+            }
         }
     }
 }
 
-private fun DrawScope.drawTick(c: Offset, w: Float) {
-    val p = androidx.compose.ui.graphics.Path().apply {
-        moveTo(c.x - w * .5f, c.y)
-        lineTo(c.x - w * .12f, c.y + w * .38f)
-        lineTo(c.x + w * .5f, c.y - w * .36f)
+private fun DrawScope.centred(measurer: TextMeasurer, s: String, c: Offset, style: TextStyle) {
+    val l = measurer.measure(s, style)
+    drawText(l, topLeft = c - Offset(l.size.width / 2f, l.size.height / 2f))
+}
+
+/** Faces drawn right to left from [br] (bottom right). You first in a shared room of yours; past [max], a count. */
+private fun DrawScope.faces(
+    people: List<Person>, max: Int, withYou: Boolean, measurer: TextMeasurer, br: Offset, sizeDp: Float
+) {
+    val d = density
+    val z = sizeDp * d
+    val all: List<Person?> = (if (withYou) listOf(null) else emptyList<Person?>()) + people
+    val shown = if (all.size > max) all.take(max - 1) else all
+    val more = all.size - shown.size
+    val items = shown.map { p -> p?.initials ?: "You" } +
+        if (more > 0) listOf(if (shown.isEmpty()) "${all.size}" else "+$more") else emptyList()
+    val styles = shown.map { p -> if (p == null) text(11.0, 500, Color.White) else text(11.0, 500, p.tint().ink) } +
+        if (more > 0) listOf(text(11.0, 500, if (withYou) Hue.blueInk else Hue.ink)) else emptyList()
+    val layouts = items.zip(styles).map { (s, st) -> measurer.measure(s, st) }
+    val widths = layouts.mapIndexed { i, l -> if (items[i] == "You") maxOf(z, l.size.width + 12 * d) else z }
+    var x = br.x - (widths.sum() + 3 * d * (widths.size - 1))
+    val y = br.y - z
+    layouts.forEachIndexed { i, l ->
+        val w = widths[i]
+        val p = shown.getOrNull(i)
+        val isMore = i >= shown.size
+        val fill = when {
+            isMore -> Color.White
+            p == null -> Hue.you
+            else -> p.tint().fill
+        }
+        drawRoundRect(fill, Offset(x, y), Size(w, z), CornerRadius(8 * d))
+        if (isMore) {
+            drawRoundRect(
+                if (withYou) Hue.you else Hue.buildingEdge, Offset(x + .75f * d, y + .75f * d),
+                Size(w - 1.5f * d, z - 1.5f * d), CornerRadius(8 * d), style = Stroke(1.5f * d)
+            )
+        }
+        drawText(l, topLeft = Offset(x + (w - l.size.width) / 2, y + (z - l.size.height) / 2))
+        x += w + 3 * d
     }
-    drawPath(p, Hue.doneInk, style = Stroke(2.6f * density, cap = androidx.compose.ui.graphics.StrokeCap.Round,
-        join = androidx.compose.ui.graphics.StrokeJoin.Round))
+}
+
+/**
+ * Building names, above each box, drawn last so rooms never cover them. A name never runs into the next building on
+ * its row. In the farm view the people working in a building follow its name (on the plan); they give way first,
+ * then the name takes its short form.
+ */
+private fun DrawScope.buildingLabels(home: Home, view: View, win: Window, far: Boolean, measurer: TextMeasurer) {
+    val d = density
+    val style = text(13.0, 500, Hue.label).copy(shadow = Shadow(Hue.ground, Offset.Zero, 6f))
+    home.farm.buildings.forEach { b ->
+        val x = view.toScreenX(b.box.x)
+        val y = view.toScreenY(b.box.y)
+        val w = b.box.w * view.scale
+        if (x + w < 0 || x > win.w || y - 22 > size.height / d) return@forEach
+        if (y - 22 < win.top + 38 && !far) return@forEach   // under the place pill: hidden, the pill already names it
+        val right = (listOf(win.w - 6) + home.farm.buildings
+            .filter { o -> o != b && o.box.x > b.box.x && o.box.y < b.box.y + 40 && o.box.bottom > b.box.y }
+            .map { o -> view.toScreenX(o.box.x) - 8 }).min()
+        val room = right - maxOf(6f, if (far) x - 36 else x)
+        val people = if (home.showPeople) home.farm.roomsIn(b.name).flatMap { it.people }.distinct() else emptyList()
+        // the name first, people after it; people give way first (3, then 1 and a count, then none), then the short
+        // name
+        var name = b.name
+        var max = 0
+        var fitW = room
+        val names = if (far) listOf(b.name, b.short) else listOf(b.name)
+        val maxes = if (far) listOf(3, 2, 0) else listOf(0)
+        run search@{
+            names.forEach { n ->
+                maxes.forEach { m ->
+                    val nw = measurer.measure(n, style).size.width / d
+                    val fw = if (m > 0 && people.isNotEmpty()) minOf(people.size, m) * 23f + 5 else 0f
+                    if (nw + fw <= room) {
+                        name = n
+                        max = if (people.isEmpty()) 0 else m
+                        fitW = nw + fw
+                        return@search
+                    }
+                }
+            }
+            name = names.last(); max = 0
+        }
+        val lx = if (far) maxOf(6f, minOf(x, right - fitW)) else maxOf(6f, x)
+        val l = measurer.measure(name, style, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            constraints = androidx.compose.ui.unit.Constraints(maxWidth = maxOf(1, ((right - lx) * d).toInt())))
+        val top = (y - 21) * d
+        drawText(l, topLeft = Offset(lx * d, top))
+        if (max > 0) {
+            val fx = lx + l.size.width / d + 5 + (minOf(people.size, max).let { n -> n * 23f - 3 })
+            faces(people, max, false, measurer, Offset(fx * d, top + 19 * d), 20f)
+        }
+    }
 }

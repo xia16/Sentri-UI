@@ -16,7 +16,7 @@ Judge speed on the release build. A debug build of Compose is much slower.
 |---|---|
 | `app` | Starts the app. `Connections.kt` is the one place where features get their API, database and sign-in |
 | `core/design` | What every feature looks like: colours, text, icons, buttons, drawers |
-| `features/home` | [Home: the farm map and your day's steps](features/home/README.md) |
+| `features/home` | [Home: the farm map and the daily plan](features/home/README.md) |
 | `features/heatcheck` | [The heat check](features/heatcheck/README.md) |
 | `features/heatcheck-examples` | Made-up rooms and stand-ins, for the app until the backend is there, and for the tests |
 
