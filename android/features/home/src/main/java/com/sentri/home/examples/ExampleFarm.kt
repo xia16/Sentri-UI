@@ -180,28 +180,39 @@ object ExampleFarm {
 
     /**
      * The same moments the canvas board shows, for screenshots and for trying things out:
-     * "" a new day on the plan; "free" the plan closed; "open:N" step N opened ahead; "open:N:K" on step N with K of
-     * its rooms done; "room:CODE" a room's page; "later" after the heat check. Add ":free" for the plan closed.
-     * (Pinched all the way out is the screen's to do, not the day's.)
+     * "" a new day on the plan; "min" the plan minimised; "open:N" step N opened ahead; "open:N:K" on step N with K
+     * of its rooms done; "done:N" steps up to N just finished; "end" the day done; "room:CODE" a room's page.
+     * Add ":min" for the plan minimised. (Pinched all the way out is the screen's to do, not the day's.)
      */
     fun day(moment: String): Home {
-        val closed = moment.endsWith(":free")
-        val m = moment.removeSuffix(":free")
+        val min = moment.endsWith(":min")
+        val m = moment.removeSuffix(":min")
         var done = morning
         fun finish(ns: List<Int>) {
             ns.forEach { n -> done = done + steps.first { it.n == n }.rooms.map { Visit(n, it) } }
         }
-        if (m == "later") finish(listOf(2, 3))
         var home: Home
-        if (m.startsWith("open:")) {
-            val p = m.removePrefix("open:").split(":").map(String::toInt)
-            if (p.size > 1) {
-                finish(steps.filter { it.n < p[0] }.map { it.n })
-                done = done + steps.first { it.n == p[0] }.rooms.take(p[1]).map { Visit(p[0], it) }
+        when {
+            m.startsWith("open:") -> {
+                val p = m.removePrefix("open:").split(":").map(String::toInt)
+                if (p.size > 1) {
+                    finish(steps.filter { it.n < p[0] }.map { it.n })
+                    done = done + steps.first { it.n == p[0] }.rooms.take(p[1]).map { Visit(p[0], it) }
+                }
+                home = Home(farm, steps, states, done, open = setOf(p[0]), focus = p[0])
             }
-            home = Home(farm, steps, states, done, open = setOf(p[0]), focus = p[0], half = true)
-        } else home = Home.newDay(farm, steps, states, done)
+            m.startsWith("done:") -> {
+                val n = m.removePrefix("done:").toInt()
+                finish(steps.filter { it.n <= n }.map { it.n })
+                home = Home.newDay(farm, steps, states, done).copy(justDone = n)
+            }
+            m == "end" -> {
+                finish(steps.map { it.n })
+                home = Home.newDay(farm, steps, states, done)
+            }
+            else -> home = Home.newDay(farm, steps, states, done)
+        }
         if (m.startsWith("room:")) home = home.openRoom(m.removePrefix("room:"))
-        return if (closed || m == "free") home.close() else home
+        return if (min || m == "min") home.minimise() else home
     }
 }

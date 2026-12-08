@@ -1,6 +1,8 @@
 package com.sentri.home.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.runtime.Composable
@@ -15,6 +17,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -51,13 +54,25 @@ internal fun FarmMap(
     modifier: Modifier,
     onMove: (pan: Offset, zoom: Float, at: Offset) -> Unit,
     onTap: (fx: Float, fy: Float) -> Unit,
+    onRelease: () -> Unit = {},
 ) {
     val measurer = rememberTextMeasurer(400)
     val now by rememberUpdatedState(view)
     val move by rememberUpdatedState(onMove)
     val tap by rememberUpdatedState(onTap)
+    val release by rememberUpdatedState(onRelease)
     Canvas(
         modifier
+            .pointerInput(Unit) {
+                // every finger lifted: the drawer comes back from its fade
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    do {
+                        val e = awaitPointerEvent(PointerEventPass.Initial)
+                    } while (e.changes.any { it.pressed })
+                    release()
+                }
+            }
             .pointerInput(Unit) {
                 detectTransformGestures { at, pan, zoom, _ -> move(pan / density, zoom, at / density) }
             }
@@ -158,12 +173,15 @@ private fun DrawScope.room(r: Room, home: Home, view: View, far: Boolean, measur
             if (far || w < DOT_BELOW) {
                 val c = o + Offset(sz.width - (if (far) 8 else 11) * d, (if (far) 8 else 11) * d)
                 drawCircle(Color.White, 6 * d, c)
-                drawCircle(Hue.ink, 4 * d, c)
+                drawCircle(if (m.next) Hue.you else Hue.ink, 4 * d, c)
             } else {
                 val c = o + Offset(sz.width - 18 * d, 18 * d)
-                drawCircle(Color.White, 12 * d, c)
-                drawCircle(Hue.hollow, 11.25f * d, c, style = Stroke(1.5f * d))
-                centred(measurer, "${m.jobs}", c, text(13.0, 500, Hue.ink))
+                // the next room you'd walk into: blue
+                if (m.next) drawCircle(Hue.you, 12 * d, c) else {
+                    drawCircle(Color.White, 12 * d, c)
+                    drawCircle(Hue.hollow, 11.25f * d, c, style = Stroke(1.5f * d))
+                }
+                centred(measurer, "${m.jobs}", c, text(13.0, 500, if (m.next) Color.White else Hue.ink))
             }
         }
         is MapMark.Order -> {

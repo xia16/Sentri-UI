@@ -1,24 +1,29 @@
 package com.sentri.home.model
 
 /**
- * Following the daily plan, or working freely. A new day opens on the plan. ✕ closes it: the map is the page, each
- * room says how many jobs it has, nobody else is shown, and one button brings the plan back on what's next.
+ * The daily plan up at half, or minimised to a bar. Minimised is still the plan: the bar keeps its progress and
+ * what's next, and the map is given the screen to look around: each room of yours says how many jobs it has (the
+ * next one in blue), nobody else is shown. A tap on the bar puts the plan back as it was.
  */
-enum class Mode { Plan, Free }
+enum class Mode { Plan, Min }
 
 /** What a room shows on the map. */
 sealed interface MapMark {
     data object None : MapMark
-    /** Plan closed: how many jobs the room still has today. Small rooms (or the farm view) show a dot instead. */
-    data class Count(val jobs: Int) : MapMark
+    /**
+     * Plan minimised: how many jobs the room still has today; [next] = the room you'd walk into next (blue). Small
+     * rooms (or the farm view) show a dot instead.
+     */
+    data class Count(val jobs: Int, val next: Boolean = false) : MapMark
     /** On the plan: the room's place within the step (1, 2, 3). Steps themselves are never numbered. */
     data class Order(val n: Int, val at: Stage) : MapMark
 }
 
 /**
  * The whole of Home's state. Progress is [done]: one [Visit] per room finished in a step. A room's page ([room])
- * opens over the day and remembers how high the drawer was. [open] = steps opened in the plan; [focus] = the last
- * one opened, which the map shows. [half] = the drawer pulled up to half; at a third it doesn't scroll.
+ * opens over the plan (or over the bar). [open] = steps opened in the plan; [focus] = the last one opened, which the
+ * map shows. [justDone] = a step just finished: the plan rests on it, ticked, with the next one open under it, until
+ * the next room is finished. Done steps stay in the plan where they were.
  */
 data class Home(
     val farm: Farm,
@@ -29,8 +34,7 @@ data class Home(
     val room: String? = null,
     val open: Set<Int> = emptySet(),
     val focus: Int? = null,
-    val half: Boolean = false,
-    val halfBefore: Boolean = false,
+    val justDone: Int? = null,
 ) {
     init {
         require(steps.map { it.n }.distinct().size == steps.size) { "every step has its own number" }
@@ -68,11 +72,15 @@ data class Home(
      * room open.
      */
     val walk: Step?
-        get() = if (room != null || mode == Mode.Free) null else focus?.let(::step) ?: current
+        get() = if (room != null || mode == Mode.Min) null else focus?.let(::step) ?: current
+
+    /** The room you'd walk into next: in the step you're on. */
+    val nextRoom get() = current?.let(::hereIn)
 
     fun mark(r: Room): MapMark {
-        if (mode == Mode.Free) {
-            return if (r.mine && openJobs(r.code) > 0) MapMark.Count(openJobs(r.code)) else MapMark.None
+        if (mode == Mode.Min) {
+            val n = openJobs(r.code)
+            return if (r.mine && n > 0) MapMark.Count(n, r.code == nextRoom) else MapMark.None
         }
         val s = walk ?: return MapMark.None
         val i = s.rooms.indexOf(r.code)
@@ -94,12 +102,14 @@ data class Home(
     /** The rooms the map frames for what the drawer is about. Empty = the whole farm (the day is done). */
     fun subject(): List<String> {
         room?.let { return listOf(it) }
-        focus?.let { return step(it).rooms }
-        val s = current ?: return emptyList()
-        if (mode == Mode.Free) {
-            val inBuilding = farm.roomsIn(s.building)
+        val s0 = current
+        // minimised: your rooms with something to do in the building you're next in
+        if (mode == Mode.Min && s0 != null) {
+            val inBuilding = farm.roomsIn(s0.building)
             return inBuilding.filter { it.mine && openJobs(it.code) > 0 }.ifEmpty { inBuilding }.map { it.code }
         }
+        focus?.let { return step(it).rooms }
+        val s = current ?: return emptyList()
         return if (s.byTask) listOfNotNull(hereIn(s)) else s.rooms.filter { !roomDone(s, it) }
     }
 
@@ -108,36 +118,47 @@ data class Home(
     /** Follow the plan: the drawer at half, the next step open. A new day starts here. */
     fun follow(): Home {
         val s = current
-        return copy(mode = Mode.Plan, half = true, focus = s?.n, open = setOfNotNull(s?.n), room = null)
+        return copy(mode = Mode.Plan, focus = s?.n, open = setOfNotNull(s?.n), room = null, justDone = null)
     }
 
-    /** ✕: close the plan and work freely. */
-    fun close() = copy(mode = Mode.Free, half = false, focus = null, open = emptySet(), room = null)
+    /** Minimise: the plan to its bar, still followed, so you can look around the map. */
+    fun minimise() = copy(mode = Mode.Min, justDone = null)
 
-    /** A step opens in place, or closes. Opening brings the drawer up to half, so it can scroll. */
+    /** The bar tapped (or swiped up): the plan as you left it. */
+    fun restore() = copy(mode = Mode.Plan)
+
+    /** A step opens in place, or closes. */
     fun toggle(n: Int): Home = if (n in open) {
         val left = open - n
         copy(open = left, focus = if (focus == n) left.lastOrNull() else focus)
-    } else copy(open = open + n, focus = n, half = true)
+    } else copy(open = open + n, focus = n)
 
-    /** Pull the drawer to half or let it back to a third. With the plan closed, pulling it up follows the plan. */
+    /**
+     * The drawer has two stops. Down: a room's page closes; the plan minimises. Up: the bar opens the plan again.
+     */
     fun pull(up: Boolean): Home = when {
-        room == null && mode == Mode.Free -> if (up) follow() else this
-        else -> copy(half = up)
+        room != null -> if (up) this else leaveRoom()
+        mode == Mode.Min -> if (up) restore() else this
+        else -> if (up) this else minimise()
     }
 
-    /** A room's page, over the day. */
-    fun openRoom(code: String) = copy(room = code, half = true, halfBefore = if (room == null) half else halfBefore)
+    /** A room's page, over the plan or the bar. */
+    fun openRoom(code: String) = copy(room = code)
 
-    /** Back from a room's page to the day, the drawer as it was. */
-    fun leaveRoom() = copy(room = null, half = halfBefore)
+    /** ✕ on a room's page: back to the plan, or the bar, as you left it. */
+    fun leaveRoom() = copy(room = null)
 
-    /** A room finished for a step. A finished step closes; from a room's page you go back to the day. */
+    /**
+     * A room finished for a step. A finished step closes and stays where it is, ticked; the plan rests on it with the
+     * next step open under it ([justDone]) until the next room is finished. From a room's page you go back.
+     */
     fun finish(n: Int, code: String): Home {
-        val d = copy(done = done + Visit(n, code))
-        val s = step(n)
-        val closed = if (d.stepDone(s)) d.copy(open = d.open - n, focus = if (d.focus == n) null else d.focus) else d
-        return if (closed.room != null) closed.leaveRoom() else closed
+        var d = copy(done = done + Visit(n, code), justDone = null)
+        if (d.stepDone(step(n))) {
+            val next = d.current
+            d = d.copy(open = d.open - n + setOfNotNull(next?.n), focus = next?.n, justDone = n)
+        }
+        return if (d.room != null) d.leaveRoom() else d
     }
 
     companion object {

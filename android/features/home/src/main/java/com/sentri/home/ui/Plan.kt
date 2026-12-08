@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -54,8 +55,8 @@ import com.sentri.home.model.Step
 
 /** How the plan's lines look: the sizes the board agreed on. */
 internal object PlanLook {
-    /** The "Daily plan" header. */
-    val HELLO = 44.dp
+    /** The "Daily plan" header, with its ring. */
+    val HELLO = 52.dp
     /** A building's name over its steps. */
     val BUILDING = 36.dp
     /** A room card in a room-jobs step. */
@@ -81,19 +82,49 @@ internal class PlanActions(
 /** A building's rail: its kind's ink, half way to the drawer's colour. */
 internal fun Home.rail(building: String) = lerp(farm.kindOf(building).tint().ink, Hue.sheet, .5f)
 
-/** The plan closed: the map is the page, and this one button brings the plan back, opened on what's next. */
+/**
+ * Progress: one ring in one colour, how many steps are done out of all in the middle; a tick once the day is done.
+ */
 @Composable
-internal fun FollowButton(home: Home, modifier: Modifier, onClick: () -> Unit) {
+internal fun Ring(home: Home, size: Dp = 44.dp) {
+    val all = home.steps.size
+    val n = home.steps.count(home::stepDone)
+    Box(
+        Modifier.size(size).semantics { contentDescription = "$n of $all done" }.drawBehind {
+            val sw = 4.5.dp.toPx()
+            val r = size.toPx() / 2 - 6.dp.toPx()
+            val tl = Offset(this.size.width / 2 - r, this.size.height / 2 - r)
+            val box = androidx.compose.ui.geometry.Size(2 * r, 2 * r)
+            drawArc(Hue.ringTrack, 0f, 360f, false, tl, box, style = Stroke(sw))
+            if (n > 0) drawArc(Hue.go, -90f, 360f * n / all, false, tl, box, style = Stroke(sw))
+        },
+        Alignment.Center,
+    ) {
+        if (home.current == null) GlyphIcon(Glyph.Tick, 18.dp, Hue.go, 3f)
+        else Row(verticalAlignment = Alignment.Bottom) {
+            Text("$n", style = text(13.0, 600, Hue.ink))
+            Text("/$all", style = text(11.0, 500, Hue.quiet))
+        }
+    }
+}
+
+/**
+ * The plan minimised: still the plan, as one bar under the map: its ring and what's next. A tap (or a swipe up)
+ * puts it back as it was.
+ */
+@Composable
+internal fun MinBar(home: Home, modifier: Modifier, onClick: () -> Unit) {
     val next = home.current
     Row(
         modifier.fillMaxWidth().height(64.dp).shadow(10.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp))
-            .background(Color.White).clickable(onClick = onClick).padding(start = 12.dp, end = 16.dp),
+            .background(Color.White).clickable(onClick = onClick).semantics { contentDescription = "Open the daily plan" }
+            .padding(start = 12.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Tile(Glyph.Plan, Hue.youSoft, Hue.you, 40.dp)
-        Spacer(Modifier.width(12.dp))
+        Ring(home)
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-            Text("Follow daily plan", style = text(16.0, 400, Hue.ink), maxLines = 1)
+            Text("Daily plan", style = text(16.0, 400, Hue.ink), maxLines = 1)
             Text(
                 if (next == null) "All done today" else "Next: ${next.title}",
                 style = text(13.0, 400, Hue.quiet), maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -103,18 +134,20 @@ internal fun FollowButton(home: Home, modifier: Modifier, onClick: () -> Unit) {
     }
 }
 
-/** The drawer's top line on the plan: its name, and ✕ to close the plan. */
+/** The drawer's top line on the plan: its ring, its name, and a chevron that minimises it (it stays the plan). */
 @Composable
-internal fun PlanHeader(onClose: () -> Unit) = Row(
-    Modifier.fillMaxWidth().height(PlanLook.HELLO).padding(start = 18.dp, end = 16.dp, bottom = 6.dp),
+internal fun PlanHeader(home: Home, onMinimise: () -> Unit) = Row(
+    Modifier.fillMaxWidth().height(PlanLook.HELLO).padding(start = 16.dp, end = 16.dp, bottom = 6.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
+    Ring(home)
+    Spacer(Modifier.width(12.dp))
     Text("Daily plan", Modifier.weight(1f), style = text(20.0, 500, Hue.ink))
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).clickable(onClick = onClose)
-            .semantics { contentDescription = "Close the daily plan" },
+        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).clickable(onClick = onMinimise)
+            .semantics { contentDescription = "Minimise the daily plan" },
         Alignment.Center,
-    ) { Icon(Ico.Close, 20.dp, Hue.ink) }
+    ) { Icon(Ico.Down, 22.dp, Hue.ink) }
 }
 
 /** Where each line of the plan sits in its list, so the drawer can rest on a step. */
@@ -132,6 +165,7 @@ internal fun Home.planIndex(): Map<Int, Int> {
 /**
  * The plan, building by building, down one rail in each building's colour; the rail breaks to dots where you walk
  * between buildings. Steps carry no number: a tick once done, blue while you're on it, an empty square ahead.
+ * Done steps stay where they were, keeping their icon, greyed.
  * A step opens in place: a walk of rooms (by task) or a strip of room cards (room jobs).
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -184,7 +218,7 @@ internal fun PlanList(
                         }.padding(bottom = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        StepMark(stage, Modifier.padding(start = 4.dp, top = if (stage == Stage.Done) 14.dp else 27.dp))
+                        StepMark(stage, Modifier.padding(start = 4.dp, top = 27.dp))
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(Color.White)) {
                             StepBlock(home, s, s.n in home.open, act)
                         }
@@ -241,11 +275,16 @@ internal fun OrderMark(n: Int, at: Stage) {
     }
 }
 
-/** What a step is at a glance: a job's tile by task; the room-jobs tile (four rooms) in its building's colour. */
+/**
+ * What a step is at a glance: a job's tile by task; the room-jobs tile (four rooms) in its building's colour. A done
+ * step keeps its icon, greyed: green is already Production's colour.
+ */
 @Composable
-internal fun StepTile(home: Home, s: Step) =
-    if (s.byTask) MarkTile(s.mark, s.area, 36.dp)
-    else home.farm.room(s.rooms.first()).kind.tint().let { Tile(Glyph.Rooms, it.fill, it.ink, 36.dp, 1.9f) }
+internal fun StepTile(home: Home, s: Step, done: Boolean = false) = when {
+    done -> Tile(if (s.byTask) s.mark.glyph else Glyph.Rooms, Hue.grey, Hue.muted, 36.dp, if (s.byTask) 2f else 1.9f)
+    s.byTask -> MarkTile(s.mark, s.area, 36.dp)
+    else -> home.farm.room(s.rooms.first()).kind.tint().let { Tile(Glyph.Rooms, it.fill, it.ink, 36.dp, 1.9f) }
+}
 
 @Composable
 private fun StepBlock(home: Home, s: Step, open: Boolean, act: PlanActions) {
@@ -253,11 +292,18 @@ private fun StepBlock(home: Home, s: Step, open: Boolean, act: PlanActions) {
     val toggle = Modifier.clickable { act.change { toggle(s.n) } }
         .semantics { contentDescription = "${s.title}, ${if (open) "open" else "closed"}" }
     if (stage == Stage.Done) Row(
-        toggle.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 14.dp),
+        toggle.fillMaxWidth().heightIn(min = 74.dp).padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(s.title, Modifier.weight(1f), style = text(14.0, 400, Hue.soft), maxLines = 1)
-        Text(if (s.rooms.size == 1) "1 room" else "${s.rooms.size} rooms", style = text(13.0, 400, Hue.quiet))
+        StepTile(home, s, done = true)
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+            Text(s.title, style = text(16.0, 400, Hue.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                "Done · " + if (s.rooms.size == 1) "1 room" else "${s.rooms.size} rooms",
+                style = text(13.0, 400, Hue.doneInk), maxLines = 1
+            )
+        }
         Spacer(Modifier.width(10.dp))
         Icon(if (open) Ico.Up else Ico.Down, 20.dp, Hue.muted)
     } else Row(

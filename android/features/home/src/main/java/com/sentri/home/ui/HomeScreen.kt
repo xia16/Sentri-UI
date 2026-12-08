@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
@@ -78,17 +80,21 @@ class HomeDoors(val start: ((Step, String) -> Unit)? = null, val goIn: ((String)
 private object Size {
     /** Above the map's window: the search bar and the place pill. */
     val ABOVE = 66.dp
-    /** The plan closed: the Follow button and the space under it. */
+    /** The plan minimised: its bar and the space under it. */
     val BAR = 80.dp
+    /** The round map button, and its gap above the drawer. */
+    val MAP_BTN = 52.dp
+    val MAP_BTN_ABOVE = 66.dp
     val GRAB = 19.dp
     val GLIDE = 520
     val SHEET_EASE = CubicBezierEasing(.2f, .8f, .2f, 1f)
 }
 
 /**
- * Home: the farm map, and the daily plan in a drawer at a third of the screen (pull it to half to scroll it). A new
- * day opens on the plan, the next step open; ✕ closes the plan and the map becomes the page. The map locks on to
- * what the drawer is about and glides there; move it yourself and it lets go, with Back on the map to bring it back.
+ * Home: the farm map, and the daily plan in a drawer at half the screen. A new day opens on the plan, the next step
+ * open. The drawer has two stops: half, or the plan minimised to a bar (still the plan) to look around the map. The
+ * map locks on to what the drawer is about and glides there; move it yourself and it lets go, and the drawer fades
+ * while your finger is on the map. One round button zooms out to the whole farm and back onto the plan.
  *
  * [farmView] starts pinched all the way out (for screenshots).
  */
@@ -106,12 +112,11 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
         val scope = rememberCoroutineScope()
         // a room's page fits what it holds, up to half
         var roomFit by remember { mutableStateOf<Dp?>(null) }
-        val free = home.room == null && home.mode == Mode.Free
+        val bar = home.room == null && home.mode == Mode.Min
         val sheetTarget = when {
-            free -> Size.BAR + bottomInset
-            home.room != null && home.half -> roomFit?.coerceIn(third, half) ?: half
-            home.half -> half
-            else -> third
+            bar -> Size.BAR + bottomInset
+            home.room != null -> roomFit?.coerceIn(third, half) ?: half
+            else -> half
         }
         val sheetH by animateDpAsState(sheetTarget, tween(280, easing = Size.SHEET_EASE), label = "drawer")
         val top = (topInset + Size.ABOVE).value
@@ -136,7 +141,7 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
         val relock = { glideTo(frame(home), true) }
         // what the drawer is about changed: the map follows it, if it's locked on
         LaunchedEffect(home.subject(), sheetTarget) { if (locked) glideTo(frame(home), true) }
-        // following the plan, or closing it, puts the map back on what the drawer is about
+        // minimising the plan, or opening it again, puts the map back on what the drawer is about
         val change: (Home.() -> Home) -> Unit = { f ->
             val next = home.f()
             if (next.mode != home.mode) locked = true
@@ -148,13 +153,16 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
         val goIn: (String) -> Unit = { code ->
             doors.goIn?.invoke(code) ?: run { toast = "${home.farm.room(code).name} opens" }
         }
-        BackHandler(home.room != null || !locked) { if (home.room != null) home = home.leaveRoom() else relock() }
+        BackHandler(home.room != null) { home = home.leaveRoom() }
+        // a finger moving the map: the drawer fades so the farm shows through, and comes back when it lifts
+        var moving by remember { mutableStateOf(false) }
 
         FarmMap(
             home, view, win, Modifier.fillMaxSize(),
             onMove = { pan, zoom, at ->
                 glide?.cancel()
                 locked = false
+                moving = true
                 val z = if (zoom != 1f) Zoom.pinch(view, zoom, at.x, at.y, home.farm, win) else view
                 view = Zoom.clamp(View(z.scale, z.x - pan.x / z.scale, z.y - pan.y / z.scale), home.farm, win)
             },
@@ -165,6 +173,7 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
                     glideTo(Zoom.frame(home.farm.roomsIn(b.name).map { it.box }, goal, home.farm), false)
                 } else home.farm.roomAt(fx, fy)?.let { r -> home = home.openRoom(r.code) }
             },
+            onRelease = { moving = false },
         )
 
         // the top: search, and where you are (the building in the middle of the view, or the farm). A tap goes back.
@@ -205,21 +214,38 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
             }
         }
 
-        // Back sits on the map, just above the drawer: out of a room, or back from browsing
-        if (home.room != null || !locked) Box(
-            Modifier.offset(x = 14.dp, y = screenH - sheetH - 66.dp).size(52.dp).shadow(8.dp, CircleShape)
-                .clip(CircleShape)
-                .background(Color.White).clickable { if (home.room != null) home = home.leaveRoom() else relock() }
-                .semantics { contentDescription = "Back to your day" },
+        // the zoom button, right, in thumb reach just above the drawer. Two stops, one hand: out to the whole farm from
+        // wherever you are; in again onto the plan, which also recentres it. The day done: in to where it ended
+        val far = Zoom.isFarmView(view, home.farm)
+        Box(
+            Modifier.offset(x = maxWidth - 14.dp - Size.MAP_BTN, y = screenH - sheetH - Size.MAP_BTN_ABOVE)
+                .size(Size.MAP_BTN).shadow(8.dp, CircleShape).clip(CircleShape).background(Color.White)
+                .clickable {
+                    val last = home.steps.last()
+                    when {
+                        !far -> glideTo(Zoom.farmView(home.farm, goal), false)
+                        home.room == null && home.current == null ->
+                            glideTo(Zoom.frame(last.rooms.map { home.farm.room(it).box }, goal, home.farm), false)
+                        else -> relock()
+                    }
+                }
+                .semantics { contentDescription = if (far) "Back to the plan" else "Whole farm" },
             Alignment.Center,
-        ) { Icon(Ico.Left, 24.dp, Hue.ink, 2.2f) }
+        ) { GlyphIcon(if (far) Glyph.Collapse else Glyph.Expand, 22.dp, Hue.ink, 2.2f) }
 
-        if (free) FollowButton(
+        if (bar) MinBar(
             home,
             Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottomInset)
+                .pointerInput(Unit) {
+                    var moved = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { moved = 0f },
+                        onDragEnd = { if (moved < -24.dp.toPx()) change { restore() } }
+                    ) { _, dy -> moved += dy }
+                }
         ) {
-            change { follow() }
-        } else Drawer(home, sheetH, bottomInset, act, goIn, onFit = { roomFit = it }, change)
+            change { restore() }
+        } else Drawer(home, sheetH, bottomInset, moving, act, goIn, onFit = { roomFit = it }, change)
 
         toast?.let { t ->
             LaunchedEffect(t) { delay(1400); toast = null }
@@ -234,33 +260,41 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
 }
 
 /**
- * The drawer: a third of the screen, where it doesn't scroll (a swipe up brings it to half), or half, where it
- * scrolls (a swipe down at the top lets it back). The day rests on the step you're on, under its building's name.
+ * The drawer at half: the plan, scrolling, or a room's page. A swipe down from the top of it (or on its handle)
+ * minimises the plan, or closes the room. The plan rests on the step you're on, under its building's name, the done
+ * ones above it; a step just finished stays in view, with the next one open under it. [faded]: a finger is moving
+ * the map, so only a ghost of the drawer is left.
  */
 @Composable
 private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.Drawer(
-    home: Home, height: Dp, bottomInset: Dp, act: PlanActions, goIn: (String) -> Unit,
+    home: Home, height: Dp, bottomInset: Dp, faded: Boolean, act: PlanActions, goIn: (String) -> Unit,
     onFit: (Dp) -> Unit, change: (Home.() -> Home) -> Unit,
 ) {
     val density = LocalDensity.current
     val swipe = with(density) { 24.dp.toPx() }
     val list = rememberLazyListState()
-    // the day keeps your place: it rests on the step opened last, else the one you're on, under its building's name.
-    // Closing a step leaves the list where it is.
+    val ghost by animateFloatAsState(if (faded) 1f else 0f, tween(200), label = "ghost")
+    // closing a step leaves the list where it is
     var openBefore by remember { mutableStateOf(home.open) }
     var placed by remember { mutableStateOf(false) }
-    LaunchedEffect(home.focus, home.current?.n, home.half, home.mode, home.room) {
+    LaunchedEffect(home.focus, home.current?.n, home.mode, home.room, home.justDone) {
         val closed = home.open.size < openBefore.size
         openBefore = home.open
-        if (home.room != null || home.mode == Mode.Free || closed) return@LaunchedEffect
-        val n = home.focus ?: home.current?.n
-        val at = n?.let { home.planIndex()[it] } ?: (list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+        if (home.room != null || home.mode == Mode.Min) return@LaunchedEffect
+        val n = home.justDone ?: home.focus ?: home.current?.n
+        if (n == null) {   // the day done: every step, ticked, from the top
+            if (placed) list.animateScrollToItem(0) else list.scrollToItem(0)
+            placed = true
+            return@LaunchedEffect
+        }
+        if (closed && home.justDone == null) return@LaunchedEffect
+        val at = home.planIndex()[n] ?: 0
         val under = -with(density) { PlanLook.BUILDING.roundToPx() }
         if (placed) list.animateScrollToItem(at, under) else list.scrollToItem(at, under)
         placed = true
     }
-    // at half, a swipe down from the top of the list lets the drawer back to a third
-    val down = remember(home.half) {
+    // a swipe down from the top of the list: the plan minimises, a room closes
+    val down = remember(home.room, home.mode) {
         object : NestedScrollConnection {
             var pulled = 0f
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
@@ -273,12 +307,13 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.Drawer(
             override suspend fun onPreFling(available: Velocity): Velocity { pulled = 0f; return Velocity.Zero }
         }
     }
+    val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     Column(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(height)
-            .shadow(16.dp, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .background(Hue.sheet, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)),
+            .shadow(16.dp * (1 - ghost), shape)
+            .background(Hue.sheet.copy(alpha = 1f - .6f * ghost), shape),
     ) {
-        // the handle: drag it up for half, down for a third; a tap does the same
+        // the handle: drag it down, or tap it, to minimise the plan (or close the room)
         Box(
             Modifier.fillMaxWidth().height(Size.GRAB).pointerInput(Unit) {
                 var moved = 0f
@@ -286,28 +321,20 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.Drawer(
                     onDragStart = { moved = 0f },
                     onDragEnd = { if (kotlin.math.abs(moved) > 6) change { pull(moved < 0) } }
                 ) { _, dy -> moved += dy }
-            }.clickable { change { pull(!this.half) } }.semantics { contentDescription = "Drawer: a third or half" },
+            }.clickable { change { pull(false) } }.semantics { contentDescription = "Drag down to minimise" },
             Alignment.Center,
         ) { Box(Modifier.size(40.dp, 5.dp).background(Hue.handle, RoundedCornerShape(3.dp))) }
-        // at a third the drawer doesn't scroll: a swipe up brings it to half
-        val peek = Modifier.pointerInput(home.half) {
-            if (home.half) return@pointerInput
-            var moved = 0f
-            detectVerticalDragGestures(
-                onDragStart = { moved = 0f },
-                onDragEnd = { if (moved < -swipe) change { pull(true) } }
-            ) { _, dy -> moved += dy }
-        }
         val room = home.room
-        if (room != null) Box(Modifier.weight(1f).then(peek).nestedScroll(down)) {
-            Column(Modifier.verticalScroll(rememberScrollState(), enabled = home.half)
+        val content = Modifier.weight(1f).alpha(1f - ghost)
+        if (room != null) Box(content.nestedScroll(down)) {
+            Column(Modifier.verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp + bottomInset)
                 .onSizeChanged { onFit(with(density) { Size.GRAB + it.height.toDp() }) }) {
-                RoomPage(home, room, act, goIn)
+                RoomPage(home, room, act, goIn) { change { leaveRoom() } }
             }
-        } else Column(Modifier.weight(1f).then(peek)) {
-            PlanHeader { change { close() } }
-            PlanList(home, list, home.half, 24.dp + bottomInset, act, Modifier.weight(1f).nestedScroll(down))
+        } else Column(content) {
+            PlanHeader(home) { change { minimise() } }
+            PlanList(home, list, true, 24.dp + bottomInset, act, Modifier.weight(1f).nestedScroll(down))
         }
     }
 }

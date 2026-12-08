@@ -61,6 +61,7 @@ internal object Hue {
     val go = Color(0xFF276640)
     val done = Color(0xFFD6EAD0)
     val doneInk = Color(0xFF285A35)
+    val ringTrack = Color(0xFFDDE2D6)
 }
 
 /** A colour family: the fill, its edge, and the ink drawn on it. */
@@ -121,6 +122,8 @@ internal enum class Glyph(d: String) {
     Rooms("M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"),
     Plan("M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"),
     Tick("M5 12.5l4.5 4.5L19 7"),
+    Expand("M14 4h6v6M20 4l-6 6M10 20H4v-6M4 20l6-6"),
+    Collapse("M20 10h-6V4M14 10l6-6M4 14h6v6M10 14l-6 6"),
     Place("M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11zM12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"),
     ;
     val path: Path = PathParser().parsePathString(d).toPath()

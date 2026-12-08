@@ -40,43 +40,47 @@ private fun Modifier.lineAbove(inset: Float = 0f) = drawBehind {
 }
 
 /**
- * A room's page, over the day: one card that is its header (who's in, how it is now; tap it to go in), then what's
- * to do here today, each job its own row. "Room jobs" is only how the plan groups a walk: it never shows in a room.
+ * A room's page, over the plan: its name with ✕ level with it (as map apps close a place), then one card of how it
+ * is now (tap it to go in), then what's to do here today, each job its own row. "Room jobs" is only how the plan
+ * groups a walk: it never shows in a room.
  */
 @Composable
-internal fun RoomPage(home: Home, code: String, act: PlanActions, goIn: (String) -> Unit) {
+internal fun RoomPage(home: Home, code: String, act: PlanActions, goIn: (String) -> Unit, onClose: () -> Unit) {
     val r = home.farm.room(code)
     val state = home.stateOf(code)
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val t = r.kind.tint()
+            Box(Modifier.size(44.dp).background(t.fill, RoundedCornerShape(13.dp)), Alignment.Center) {
+                Text(r.code, style = text(14.0, 500, t.ink))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(r.name, style = text(19.0, 500, Hue.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    if (r.kind.name == "Quarantine") r.about else state.summary(r.about),
+                    style = text(13.0, 400, Hue.quiet), maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
+            Faces(r.people, 28.dp, 3, r.mine)
+            Spacer(Modifier.width(12.dp))
+            Box(
+                Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).clickable(onClick = onClose)
+                    .semantics { contentDescription = "Close ${r.name}" },
+                Alignment.Center,
+            ) { Icon(Ico.Close, 20.dp, Hue.ink) }
+        }
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).clickable { goIn(code) }
                 .semantics { contentDescription = "Go in to ${r.name}" },
         ) {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 72.dp)
-                    .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val t = r.kind.tint()
-                Box(Modifier.size(44.dp).background(t.fill, RoundedCornerShape(13.dp)), Alignment.Center) {
-                    Text(r.code, style = text(14.0, 500, t.ink))
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(r.name, style = text(19.0, 500, Hue.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        if (r.kind.name == "Quarantine") r.about else state.summary(r.about),
-                        style = text(13.0, 400, Hue.quiet), maxLines = 1, overflow = TextOverflow.Ellipsis
-                    )
-                }
-                Faces(r.people, 28.dp, 3, r.mine)
-                Spacer(Modifier.width(8.dp))
-                Icon(Ico.Right, 18.dp, Hue.muted)
-            }
             // only what's there: categories with nothing recorded are left out; with nothing at all, so is the area
             val cells = state.recorded
             if (cells.isNotEmpty()) Column(
-                Modifier.padding(horizontal = 12.dp).lineAbove().padding(top = 12.dp, start = 2.dp, end = 2.dp),
+                Modifier.padding(horizontal = 12.dp).padding(top = 14.dp, start = 2.dp, end = 2.dp),
                 Arrangement.spacedBy(6.dp),
             ) {
                 cells.chunked(2).forEach { pair ->
@@ -93,11 +97,20 @@ internal fun RoomPage(home: Home, code: String, act: PlanActions, goIn: (String)
                     }
                 }
             }
-            if (state.readings.isNotEmpty()) Row(
-                Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp).lineAbove()
-                    .padding(start = 4.dp, end = 4.dp, top = 11.dp, bottom = 13.dp),
-                Arrangement.SpaceBetween,
-            ) { state.readings.forEach { Text(it, style = text(13.0, 500, Color(0xFF3F4A3D), Mono)) } }
+            // the readings, and the way in
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                    .padding(start = 12.dp, end = 12.dp, top = if (cells.isEmpty()) 0.dp else 12.dp)
+                    .then(if (cells.isEmpty()) Modifier else Modifier.lineAbove())
+                    .padding(start = 4.dp, top = if (cells.isEmpty()) 0.dp else 11.dp, bottom = if (cells.isEmpty()) 0.dp else 13.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(Modifier.weight(1f), Arrangement.SpaceBetween) {
+                    state.readings.forEach { Text(it, style = text(13.0, 500, Color(0xFF3F4A3D), Mono)) }
+                }
+                Spacer(Modifier.width(8.dp))
+                Icon(Ico.Right, 18.dp, Hue.muted)
+            }
         }
         Text(
             "Today here", Modifier.padding(top = 14.dp, start = 4.dp).height(30.dp).padding(top = 7.dp),

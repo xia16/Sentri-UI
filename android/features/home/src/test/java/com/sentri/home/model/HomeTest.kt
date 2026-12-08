@@ -15,7 +15,6 @@ class HomeTest {
         assertEquals(Mode.Plan, day.mode)
         assertEquals(2, day.current?.n)
         assertEquals(setOf(2), day.open)
-        assertTrue(day.half)
     }
 
     @Test fun onThePlanRoomsCarryTheirOrderWithinTheStep() {
@@ -28,35 +27,42 @@ class HomeTest {
         assertEquals(MapMark.Order(2, Stage.Now), after.mark(farm.room("F4")))
     }
 
-    @Test fun closingThePlanCountsJobsAndHidesPeople() {
-        val free = day.close()
-        assertEquals(Mode.Free, free.mode)
-        assertFalse(free.showPeople)
+    @Test fun minimisingCountsJobsHidesPeopleAndMarksTheNextRoom() {
+        val min = day.pull(false)
+        assertEquals(Mode.Min, min.mode)
+        assertFalse(min.showPeople)
+        assertNull(min.walk)
         // F6: five room jobs and the afternoon check
-        assertEquals(MapMark.Count(6), free.mark(farm.room("F6")))
+        assertEquals(MapMark.Count(6), min.mark(farm.room("F6")))
+        // F5 is the room you'd walk into next
+        assertTrue((min.mark(farm.room("F5")) as MapMark.Count).next)
         // someone else's room shows nothing
-        assertEquals(MapMark.None, free.mark(farm.room("F9")))
+        assertEquals(MapMark.None, min.mark(farm.room("F9")))
     }
 
-    @Test fun pullingUpWithThePlanClosedFollowsItAgain() {
-        val back = day.close().pull(true)
-        assertEquals(Mode.Plan, back.mode)
-        assertEquals(setOf(2), back.open)
+    @Test fun theBarPutsThePlanBackAsItWas() {
+        val looked = day.toggle(4).pull(false).pull(true)
+        assertEquals(Mode.Plan, looked.mode)
+        assertEquals(setOf(2, 4), looked.open)
+        assertEquals(4, looked.focus)
     }
 
-    @Test fun aFinishedStepClosesAndTheNextIsCurrent() {
+    @Test fun aFinishedStepStaysInViewWithTheNextOpenUnderIt() {
         val d = listOf("F5", "F4", "F6").fold(day) { h, r -> h.finish(2, r) }
         assertEquals(3, d.current?.n)
-        assertFalse(2 in d.open)
-        assertNull(d.focus)
+        assertEquals(setOf(3), d.open)
+        assertEquals(3, d.focus)
+        assertEquals(2, d.justDone)
+        // the next room finished: the plan moves on
+        assertNull(d.finish(3, "S1").justDone)
     }
 
-    @Test fun aRoomRemembersHowHighTheDrawerWas() {
-        val low = day.pull(false)
-        val inRoom = low.openRoom("F4")
-        assertTrue(inRoom.half)
-        assertFalse(inRoom.leaveRoom().half)
-        assertNull(inRoom.walk)
+    @Test fun aRoomClosesBackToWhereYouWere() {
+        val fromBar = day.minimise().openRoom("F4")
+        assertNull(fromBar.walk)
+        assertEquals(Mode.Min, fromBar.pull(false).mode)
+        assertNull(fromBar.leaveRoom().room)
+        assertEquals(Mode.Plan, day.openRoom("F4").leaveRoom().mode)
     }
 
     @Test fun theMapFramesWhatTheDrawerIsAbout() {

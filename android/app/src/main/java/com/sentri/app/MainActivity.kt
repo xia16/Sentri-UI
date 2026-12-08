@@ -19,7 +19,7 @@ import com.sentri.home.ui.HomeScreen
 
 /**
  * Opens Home. Started with a "room" (the heat check's test scripts do), it opens the heat check instead. Started with
- * a "home" moment ([ExampleFarm.day]: "free", "open:3:1", "room:F4", ...), Home opens there; "farm" opens pinched out.
+ * a "home" moment ([ExampleFarm.day]: "min", "open:3:1", "room:F4", ...), Home opens there; "farm" opens pinched out.
  */
 class MainActivity : ComponentActivity() {
     private val heatCheck by viewModels<HeatCheckViewModel> {
@@ -57,6 +57,6 @@ class MainActivity : ComponentActivity() {
 /** The example day at a moment the canvas board shows; none = a new day. */
 private fun homeAt(moment: String?) = when (moment) {
     null, "" -> ExampleFarm.day()
-    "farm" -> ExampleFarm.day("free")
+    "farm" -> ExampleFarm.day("min")
     else -> ExampleFarm.day(moment)
 }
