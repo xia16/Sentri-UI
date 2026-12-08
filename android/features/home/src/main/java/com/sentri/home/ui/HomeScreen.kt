@@ -136,7 +136,12 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
         val relock = { glideTo(frame(home), true) }
         // what the drawer is about changed: the map follows it, if it's locked on
         LaunchedEffect(home.subject(), sheetTarget) { if (locked) glideTo(frame(home), true) }
-        val change: (Home.() -> Home) -> Unit = { f -> home = home.f() }
+        // following the plan, or closing it, puts the map back on what the drawer is about
+        val change: (Home.() -> Home) -> Unit = { f ->
+            val next = home.f()
+            if (next.mode != home.mode) locked = true
+            home = next
+        }
         val act = PlanActions(change) { s, code ->
             doors.start?.invoke(s, code) ?: run { home = home.finish(s.n, code) }
         }
@@ -213,7 +218,7 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
             home,
             Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 16.dp + bottomInset)
         ) {
-            home = home.follow()
+            change { follow() }
         } else Drawer(home, sheetH, bottomInset, act, goIn, onFit = { roomFit = it }, change)
 
         toast?.let { t ->
