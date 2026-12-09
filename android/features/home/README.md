@@ -8,24 +8,26 @@ It runs on [`ExampleFarm`](src/main/java/com/sentri/home/examples/ExampleFarm.kt
 
 | | The map | The drawer |
 |---|---|---|
-| **Plan up** (every new day starts here) | The step's rooms numbered in the order to walk them (rounded squares: blue for the next room, a tick once done). Who else is working shows on rooms and, pinched out, by building names | At half: a progress ring, "Daily plan" and a chevron that minimises it. The step you're on is open |
-| **Plan minimised** (chevron, or a swipe down) | Still the plan, given the screen to look around. Each of your rooms shows how many jobs it has today (a circle, the next room's in blue); small rooms and the farm view show a dot. Nobody else is shown | One bar: the ring and what's next. A tap (or a swipe up) puts the plan back as it was |
+| **Plan up** (every new day starts here) | The picked step's rooms numbered in the order to walk them; the room in view (its card in the middle of the row) is blue and ringed, done rooms ticked, rooms outside the step faded. Who else is working shows on rooms where a face fits | At half: a progress ring, "Daily plan" and a chevron that minimises it. One step open at a time; tap any step to pick it, in any order, and the map frames its rooms |
+| **Plan minimised** (chevron, or a swipe down) | Exactly what the plan showed: minimising only gives the map the screen | One bar: the ring and the step and room in view ("Heat check · Gestation 1"). A tap (or a swipe up) puts the plan back as it was |
+| **Free flow** (close the open step) | Not following the plan: each of your rooms with work shows how many jobs it has left (a circle; small rooms a dot), no order, nothing blue, nobody else shown | Every step closed. The bar reads "Any order · 10 rooms with work". Finishing a room keeps you free; tap any step to follow the plan again |
 
 ## The plan
 
 - **Steps**, in order, under the name of the building they're in. One rail runs down the day in each building's colour and breaks into dots where you walk between buildings.
 - **Progress** is one ring beside "Daily plan": steps done out of all, in one colour; a tick once the day is done.
 - **Steps have no number.** On the rail a step is a tick once done, blue while you're on it, an empty square ahead.
-- **Done steps stay where they were**, keeping their icon (greyed) and saying "Done · 3 rooms". The plan rests on the step you're on with the done ones above it; scroll up to see them. A step just finished stays in view, with the next one open under it, until the next room is done. The only number is a room's place within its step: 1, 2, 3 on the map, on the walk and on the room cards.
+- **Done steps stay where they were**, keeping their icon (greyed) and saying what done means: "Done · 3 rooms", "Round 1 done · next 14:00" (a task done more than once a day), "Done for today · back tomorrow" (a task that runs over days: farrowing watch, heat check). The plan never ends a task; its days do. A step just finished stays in view, with the next one open under it, until the next room is done. The only number is a room's place within its step: 1, 2, 3 on the map and on the cards.
 - A step is grouped **by task** (one job through several rooms: Heat check in S1, G1, G2) or **by room** ("Room jobs": each room's own jobs).
-  - By task, opened: the rooms on a dotted route, with who's working with you. **Start** sits under the room you'd walk into: green on the step you're on, quiet on a step opened ahead.
-  - Room jobs, opened: a strip of room cards. A card is a glance: the name and stage, the daily check-in's marks (four at most, then +n), and the jobs in a white tray. One job says its name; several always say how many, side by side while two fit, else stacked (three at most, then +n). A finished room greys and keeps its tick; an empty room is hatched. The strip rests on the next room with the edge of the one before showing.
+  - Opened, either kind: one row of cards, one card wide with its neighbours peeking. Swipe it: the card that settles in the middle is the room in view, and the map moves to that room. Finishing a room slides the next one in.
+  - A task card (every task, one look, one height): the room and its place in the step; one big figure, what this round still has for you there ("9 to check", "10 pens left"), the other counts small beside a dot of their status's colour (red late, amber keep an eye, green through); a progress bar once started; Start or Continue, green on the room in view of the step you're on. Done for the round: a tick and what it means ("Checked", "All 9 in heat") and what comes next ("Next round 14:00", "Back tomorrow, day 3", "Off the heat check from tomorrow"). A task step's line carries its day and round ("Day 2 of 5 · round 1 · 08:30").
+  - A room-jobs card is a glance: the name and stage, the daily check-in's marks (four at most, then +n), and the jobs in a white tray. One job says its name; several always say how many, side by side while two fit, else stacked (three at most, then +n). A finished room greys and keeps its tick; an empty room is hatched.
 - "Room jobs" is a word of the plan only. Inside a room every job is its own row.
 - Steps open and close in place. Opening one pulls the drawer to half and brings it up under its building's name.
 
 ## A room
 
-Tap a room on the map, on the walk or its card. The drawer shows the room's page, as high as it needs up to half:
+Tap a room on the map or its card. The drawer shows the room's page, as high as it needs up to half:
 
 - On top: code, name, its batches, stage and days on one line ("B42, B37 · Lactating · 18–19d"), who's in, and **✕**, which puts back the plan (or the bar) as you left it. A swipe down does the same.
 - One card: **only what the check-in has recorded** (a category with nothing is left out; with nothing at all the area is gone), then the readings. Tap it to go in.
@@ -58,7 +60,7 @@ The board's phones, on the emulator:
 
     adb shell am start -n com.sentri.app/.MainActivity --es home min
 
-`min` (plan minimised), `done:2` (room jobs just finished), `end` (the day done), `open:3` (Heat check opened ahead), `open:3:1` (on Heat check, Service 1 done), `open:2:2` (room jobs, two rooms done), `open:4:0` (an empty room), `room:F4`, `room:F3`, `room:F4:min` (a room over the bar), `farm` (pinched out). Nothing = a new day. To open the heat check instead: `--es room S1`.
+`open:4:0` (Heat check, round 1, picked), `swipe:4:G1` (swiped to Gestation 1), `fin:4:G2` (Gestation 2 done for the round), `done:4` (round 1 done), `dawn:F4` (the morning check still on), `free` / `free:min` (free flow), `end` (the day done), `last/fin:6:S1` (the heat check's last day), any moment + `:min` (minimised), `room:F4`, `room:F3`, `room:F4:min` (a room over the bar), `farm` (pinched out). Nothing = a new day. To open the heat check instead: `--es room S1`.
 
 ## Not here yet
 
