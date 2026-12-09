@@ -16,6 +16,9 @@ import com.sentri.home.model.Person
 import com.sentri.home.model.Room
 import com.sentri.home.model.RoomState
 import com.sentri.home.model.Step
+import com.sentri.home.model.TaskCount
+import com.sentri.home.model.TaskHere
+import com.sentri.home.model.Tier
 import com.sentri.home.model.Visit
 
 /**
@@ -100,32 +103,34 @@ object ExampleFarm {
 
     private fun job(m: Mark, a: Area, name: String, detail: String, at: String = "") = Job(m, a, name, detail, at)
 
-    /** The day's plan, in order. Every step sits in one building; the plan walks building by building. */
-    val steps: List<Step> by lazy {
-        listOf(
+    /**
+     * The day's plan, in order. Every step sits in one building; the plan walks building by building. Farrowing watch
+     * and Heat check run over days (day 3 of 6, day 2 of 5); Heat check is done twice today, each round its own step.
+     * [last]: the heat check's last day.
+     */
+    private fun plan(last: Boolean): List<Step> {
+        val hc = if (last) 5 to 5 else 2 to 5
+        return listOf(
             Step(
                 1, Grouping.ByTask, FB, listOf("F3", "F4", "F5", "F6"), "Morning check", Mark.Check, Area.Routine,
-                "From 06:30"
+                "06:30", unit = "pens", at = "06:30"
             ),
-            Step(2, Grouping.ByRoom, FB, listOf("F5", "F4", "F6"), jobs = mapOf(
+            Step(
+                2, Grouping.ByTask, FB, listOf("F6"), "Farrowing watch", Mark.Farrow, Area.Production, unit = "sows",
+                window = 3 to 6, at = "08:00"
+            ),
+            Step(3, Grouping.ByRoom, FB, listOf("F5", "F4"), jobs = mapOf(
                 "F5" to listOf(
                     job(Mark.Wean, Area.Production, "Wean", "11 sows · 128 piglets"),
                     job(Mark.Treat, Area.Health, "Treat", "2 sows · Amoxicillin")
                 ),
                 "F4" to listOf(job(Mark.Treat, Area.Health, "Amoxicillin", "Dose 2 · 4 pigs")),
-                "F6" to listOf(
-                    job(Mark.Farrow, Area.Production, "Farrowing watch", "9 of 12 farrowed"),
-                    job(Mark.Piglets, Area.Production, "Piglet processing", "6 litters"),
-                    job(Mark.Treat, Area.Health, "Amoxicillin", "Dose 1 · 1 sow"),
-                    job(Mark.Foster, Area.Production, "Fostering", "Even out litters"),
-                    job(Mark.Health, Area.Health, "Sow check", "After farrowing"),
-                ),
             )),
             Step(
-                3, Grouping.ByTask, GB, listOf("S1", "G1", "G2"), "Heat check", Mark.Heat, Area.Production,
-                "From 08:00"
+                4, Grouping.ByTask, GB, listOf("S1", "G1", "G2"), "Heat check", Mark.Heat, Area.Production,
+                unit = "sows", window = hc, round = 1, at = "08:30"
             ),
-            Step(4, Grouping.ByRoom, "Nursery", listOf("N3", "N6"), jobs = mapOf(
+            Step(5, Grouping.ByRoom, "Nursery", listOf("N3", "N6"), jobs = mapOf(
                 "N3" to listOf(job(Mark.Treat, Area.Health, "Amoxicillin", "Dose 2 · 2 pigs")),
                 "N6" to listOf(
                     job(Mark.Wash, Area.Routine, "Wash", "Soak, wash, dry", "13:00"),
@@ -133,12 +138,42 @@ object ExampleFarm {
                 ),
             )),
             Step(
-                5, Grouping.ByTask, FB, listOf("F6", "F5", "F4", "F3"), "Afternoon check", Mark.Check, Area.Routine,
-                "From 14:00"
+                6, Grouping.ByTask, GB, listOf("S1", "G1"), "Heat check", Mark.Heat, Area.Production, unit = "sows",
+                window = hc, round = 2, at = "14:00"
             ),
-            Step(6, Grouping.ByRoom, "Quarantine", listOf("Q1"), detail = "Last, for biosecurity", jobs = mapOf(
+            Step(
+                7, Grouping.ByTask, FB, listOf("F6", "F5", "F4", "F3"), "Afternoon check", Mark.Check, Area.Routine,
+                "15:00", unit = "pens", at = "15:00"
+            ),
+            Step(8, Grouping.ByRoom, "Quarantine", listOf("Q1"), detail = "Last, for biosecurity", jobs = mapOf(
                 "Q1" to listOf(job(Mark.Health, Area.Health, "Health check", "12 new gilts")),
             )),
+        )
+    }
+
+    val steps: List<Step> by lazy { plan(last = false) }
+
+    /** What each task has in each room: the round's size and progress, and what's there now (urgent first). */
+    val tasks: Map<Int, Map<String, TaskHere>> by lazy {
+        fun pens(n: Int, treat: Int, eye: Int, checked: Int = 0) = TaskHere(
+            n, listOfNotNull(
+                TaskCount(Tier.Urgent, treat, "to treat").takeIf { treat > 0 },
+                TaskCount(Tier.Watch, eye, "monitoring").takeIf { eye > 0 }), checked
+        )
+        fun c(t: Tier, n: Int, w: String) = TaskCount(t, n, w)
+        mapOf(
+            1 to mapOf("F3" to pens(24, 0, 0), "F4" to pens(20, 2, 3, 10), "F5" to pens(22, 1, 0), "F6" to pens(12, 0, 2)),
+            2 to mapOf("F6" to TaskHere(3, listOf(c(Tier.Urgent, 1, "overdue"), c(Tier.Now, 2, "due"), c(Tier.Done, 9, "farrowed")))),
+            4 to mapOf(
+                "S1" to TaskHere(9, listOf(c(Tier.Now, 9, "to check"), c(Tier.Done, 3, "in heat"))),
+                "G1" to TaskHere(4, listOf(c(Tier.Now, 2, "to check"), c(Tier.Watch, 1, "signs"), c(Tier.Done, 4, "in heat")), 2),
+                "G2" to TaskHere(1, listOf(c(Tier.Now, 1, "to check"), c(Tier.Done, 8, "in heat")), after = "All 9 in heat"),
+            ),
+            6 to mapOf(
+                "S1" to TaskHere(7, listOf(c(Tier.Now, 7, "to check"), c(Tier.Watch, 2, "signs"), c(Tier.Done, 3, "in heat"))),
+                "G1" to TaskHere(4, listOf(c(Tier.Now, 3, "to check"), c(Tier.Watch, 1, "signs"), c(Tier.Done, 5, "in heat"))),
+            ),
+            7 to mapOf("F6" to pens(12, 0, 2), "F5" to pens(22, 1, 0), "F4" to pens(20, 2, 3), "F3" to pens(24, 0, 0)),
         )
     }
 
@@ -176,43 +211,59 @@ object ExampleFarm {
     private val morning by lazy { steps.first().rooms.map { Visit(1, it) }.toSet() }
 
     /** The day as it stands at 07:40, opened on the plan. */
-    fun day() = Home.newDay(farm, steps, states, morning)
+    fun day() = Home.newDay(farm, steps, states, morning, tasks)
 
     /**
      * The same moments the canvas board shows, for screenshots and for trying things out:
-     * "" a new day on the plan; "min" the plan minimised; "open:N" step N opened ahead; "open:N:K" on step N with K
-     * of its rooms done; "done:N" steps up to N just finished; "end" the day done; "room:CODE" a room's page.
-     * Add ":min" for the plan minimised. (Pinched all the way out is the screen's to do, not the day's.)
+     * "" a new day on the plan; "dawn[:CODE]" the morning check still on (swiped to CODE); "open:N" step N picked
+     * (skipping ahead); "open:N:K" on step N with K of its rooms done; "swipe:N:CODE" swiped to a room; "fin:N:CODE"
+     * one room of step N done; "done:N" steps up to N just finished; "did:N" step N done out of order; "free" free
+     * flow (the open step closed); "end" the day done; "room:CODE" a room's page. Add ":min" for the plan lowered;
+     * start with "last/" for the heat check's last day.
      */
     fun day(moment: String): Home {
+        val lastDay = moment.startsWith("last/")
         val min = moment.endsWith(":min")
-        val m = moment.removeSuffix(":min")
-        var done = morning
+        val m = moment.removePrefix("last/").removeSuffix(":min")
+        val plan = if (lastDay) plan(last = true) else steps
+        val p = m.split(":")
+        var done = if (p[0] == "dawn") emptySet() else morning
         fun finish(ns: List<Int>) {
-            ns.forEach { n -> done = done + steps.first { it.n == n }.rooms.map { Visit(n, it) } }
+            ns.forEach { n -> done = done + plan.first { it.n == n }.rooms.map { Visit(n, it) } }
         }
-        var home: Home
-        when {
-            m.startsWith("open:") -> {
-                val p = m.removePrefix("open:").split(":").map(String::toInt)
-                if (p.size > 1) {
-                    finish(steps.filter { it.n < p[0] }.map { it.n })
-                    done = done + steps.first { it.n == p[0] }.rooms.take(p[1]).map { Visit(p[0], it) }
+        fun before(n: Int) = finish(plan.filter { it.n < n }.map { it.n })
+        val base = { Home(farm, plan, states, done, tasks = tasks) }
+        var home: Home = when (p[0]) {
+            "open" -> {
+                if (p.size > 2) {
+                    before(p[1].toInt())
+                    done = done + plan.first { it.n == p[1].toInt() }.rooms.take(p[2].toInt()).map { Visit(p[1].toInt(), it) }
                 }
-                home = Home(farm, steps, states, done, open = setOf(p[0]), focus = p[0])
+                base().pick(p[1].toInt())
             }
-            m.startsWith("done:") -> {
-                val n = m.removePrefix("done:").toInt()
-                finish(steps.filter { it.n <= n }.map { it.n })
-                home = Home.newDay(farm, steps, states, done).copy(justDone = n)
+            "swipe" -> base().pick(p[1].toInt()).swipeTo(p[2])
+            "fin" -> {
+                before(p[1].toInt())
+                done = done + Visit(p[1].toInt(), p[2])
+                base().pick(p[1].toInt()).swipeTo(p[2])
             }
-            m == "end" -> {
-                finish(steps.map { it.n })
-                home = Home.newDay(farm, steps, states, done)
+            "done" -> {
+                finish(plan.filter { it.n <= p[1].toInt() }.map { it.n })
+                base().follow().copy(justDone = p[1].toInt())
             }
-            else -> home = Home.newDay(farm, steps, states, done)
+            "did" -> {
+                finish(listOf(p[1].toInt()))
+                base().let { h -> h.nextAfter(p[1].toInt())?.let { h.pick(it.n) } ?: h.follow() }.copy(justDone = p[1].toInt())
+            }
+            "end" -> {
+                finish(plan.map { it.n })
+                base().follow()
+            }
+            "dawn" -> base().follow().let { h -> if (p.size > 1) h.swipeTo(p[1]) else h }
+            "free" -> base().follow().let { h -> h.toggle(h.focus!!) }
+            else -> base().follow()
         }
-        if (m.startsWith("room:")) home = home.openRoom(m.removePrefix("room:"))
+        if (p[0] == "room") home = home.openRoom(p[1])
         return if (min || m == "min") home.minimise() else home
     }
 }

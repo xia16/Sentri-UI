@@ -29,6 +29,14 @@ data class Step(
     val area: Area = Area.Routine,
     val detail: String = "",
     val jobs: Map<String, List<Job>> = emptyMap(),
+    /** What a task counts: "sows", "pens". */
+    val unit: String = "sows",
+    /** A task that runs over days (farrowing watch, heat check): (the day it's on, of how many). Null: a one-day job. */
+    val window: Pair<Int, Int>? = null,
+    /** A task done more than once a day: which round this step is (each round is its own step, with its own time). */
+    val round: Int? = null,
+    /** Its time today ("08:30"). */
+    val at: String = "",
 ) {
     init {
         require(rooms.distinct().size == rooms.size) { "a step visits each room once" }
@@ -41,10 +49,34 @@ data class Step(
     fun jobsIn(room: String) = if (byTask) 1 else jobs[room].orEmpty().size
     val jobCount get() = rooms.sumOf(::jobsIn)
 
+    /** The line under a task's name: the day it's on, the round, the time ("Day 2 of 5 · round 1 · 08:30"). */
+    val line: String
+        get() {
+            val w = window ?: return detail
+            val day = if (w.first == w.second) "Last day (${w.first} of ${w.second})" else "Day ${w.first} of ${w.second}"
+            return listOfNotNull(day, round?.let { "round $it" }, at.ifEmpty { null }).joinToString(" · ")
+        }
+
     companion object {
         const val ROOM_JOBS = "Room jobs"
     }
 }
+
+/**
+ * How a count on a task card reads: [Urgent] needs you now and is late (overdue); [Now] is what this round has for you
+ * (to check, due); [Watch] was seen, keep an eye on it (signs, unsure); [Done] the task is through with them (in heat,
+ * farrowed). Each has one colour.
+ */
+enum class Tier { Urgent, Now, Watch, Done }
+
+data class TaskCount(val tier: Tier, val n: Int, val word: String)
+
+/**
+ * What a task has in one room. [due]: what this round has to look at (in the step's unit); [checked]: how many of those
+ * you've done this round; [counts]: what's there now, urgent first, at most three shown; [after]: the room is through
+ * with the task once this round is done ("All 9 in heat"), and leaves it from tomorrow.
+ */
+data class TaskHere(val due: Int, val counts: List<TaskCount>, val checked: Int = 0, val after: String? = null)
 
 /** A room finished for one step. Progress is a set of these. */
 data class Visit(val step: Int, val room: String)

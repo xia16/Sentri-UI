@@ -15,46 +15,79 @@ class HomeTest {
         assertEquals(Mode.Plan, day.mode)
         assertEquals(2, day.current?.n)
         assertEquals(setOf(2), day.open)
+        assertEquals("F6", day.at)
     }
 
-    @Test fun onThePlanRoomsCarryTheirOrderWithinTheStep() {
-        // step 2 (room jobs): F5, F4, F6 in that order; F5 is next
-        assertEquals(MapMark.Order(1, Stage.Now), day.mark(farm.room("F5")))
-        assertEquals(MapMark.Order(2, Stage.Later), day.mark(farm.room("F4")))
-        assertEquals(MapMark.None, day.mark(farm.room("F3")))
-        val after = day.finish(2, "F5")
-        assertEquals(MapMark.Order(1, Stage.Done), after.mark(farm.room("F5")))
-        assertEquals(MapMark.Order(2, Stage.Now), after.mark(farm.room("F4")))
+    @Test fun onAStepRoomsCarryTheirOrderAndTheRoomInViewIsBlue() {
+        val h = day.pick(4)
+        assertEquals(MapMark.Order(1, Stage.Now), h.mark(farm.room("S1")))
+        assertEquals(MapMark.Order(2, Stage.Later), h.mark(farm.room("G1")))
+        assertEquals(MapMark.None, h.mark(farm.room("F3")))
+        assertTrue(h.faded(farm.room("F3")))
+        val swiped = h.swipeTo("G1")
+        assertEquals(MapMark.Order(1, Stage.Later), swiped.mark(farm.room("S1")))
+        assertEquals(MapMark.Order(2, Stage.Now), swiped.mark(farm.room("G1")))
+        assertTrue(swiped.inView(farm.room("G1")))
+        assertEquals(Aim(listOf("S1", "G1", "G2"), "G1"), swiped.aim())
     }
 
-    @Test fun minimisingCountsJobsHidesPeopleAndMarksTheNextRoom() {
-        val min = day.pull(false)
+    @Test fun anyStepCanBePickedOutOfOrder() {
+        val h = day.toggle(4)
+        assertEquals(setOf(4), h.open)
+        assertEquals(4, h.focus)
+        assertEquals(4, h.working?.n)
+        assertEquals(Aim(listOf("S1", "G1", "G2")), h.aim())
+        assertEquals("Gestation barn", h.aimBuilding)
+    }
+
+    @Test fun finishingARoomSlidesTheNextIntoView() {
+        val h = day.pick(4).finish(4, "S1")
+        assertEquals("G1", h.at)
+        assertTrue(h.swiped)
+        // finishing out of order wraps round to the one skipped
+        val skipped = day.pick(4).swipeTo("G1").finish(4, "G1").finish(4, "G2")
+        assertEquals("S1", skipped.at)
+    }
+
+    @Test fun minimisingOnlyLowersThePlan() {
+        val h = day.pick(4).swipeTo("G1")
+        val min = h.pull(false)
         assertEquals(Mode.Min, min.mode)
-        assertFalse(min.showPeople)
-        assertNull(min.walk)
-        // F6: five room jobs and the afternoon check
-        assertEquals(MapMark.Count(6), min.mark(farm.room("F6")))
-        // F5 is the room you'd walk into next
-        assertTrue((min.mark(farm.room("F5")) as MapMark.Count).next)
-        // someone else's room shows nothing
-        assertEquals(MapMark.None, min.mark(farm.room("F9")))
+        assertEquals(h.walk, min.walk)
+        assertEquals(h.aim(), min.aim())
+        assertEquals(h.copy(mode = Mode.Plan), min.pull(true))
     }
 
-    @Test fun theBarPutsThePlanBackAsItWas() {
-        val looked = day.toggle(4).pull(false).pull(true)
-        assertEquals(Mode.Plan, looked.mode)
-        assertEquals(setOf(2, 4), looked.open)
-        assertEquals(4, looked.focus)
+    @Test fun closingTheOpenStepIsFreeFlow() {
+        val free = day.toggle(2)
+        assertTrue(free.free)
+        assertTrue(free.open.isEmpty())
+        assertNull(free.walk)
+        assertFalse(free.showPeople)
+        // F5: two room jobs and the afternoon check; someone else's room shows nothing
+        assertEquals(MapMark.Count(3), free.mark(farm.room("F5")))
+        assertEquals(MapMark.None, free.mark(farm.room("F9")))
+        // finishing in free flow stays free; picking a step follows the plan again
+        assertTrue(free.finish(2, "F6").free)
+        assertFalse(free.toggle(4).free)
     }
 
     @Test fun aFinishedStepStaysInViewWithTheNextOpenUnderIt() {
-        val d = listOf("F5", "F4", "F6").fold(day) { h, r -> h.finish(2, r) }
-        assertEquals(3, d.current?.n)
+        val d = day.finish(2, "F6")
         assertEquals(setOf(3), d.open)
         assertEquals(3, d.focus)
         assertEquals(2, d.justDone)
-        // the next room finished: the plan moves on
-        assertNull(d.finish(3, "S1").justDone)
+        assertNull(d.finish(3, "F5").justDone)
+    }
+
+    @Test fun doneIsForTheRoundOrTheDayNeverTheTask() {
+        val d = listOf("S1", "G1", "G2").fold(day.pick(4)) { h, r -> h.finish(4, r) }
+        val hc = d.step(4)
+        assertEquals("Round 1 done · next 14:00", d.doneLine(hc))
+        assertEquals("Checked" to "Next round 14:00", d.doneFor(hc, "S1"))
+        assertEquals("All 9 in heat" to "Off the heat check from tomorrow", d.doneFor(hc, "G2"))
+        assertEquals("Done for today · back tomorrow", d.doneLine(d.step(2)))
+        assertEquals("Day 3 of 6 · 08:00", d.step(2).line)
     }
 
     @Test fun aRoomClosesBackToWhereYouWere() {
@@ -63,25 +96,20 @@ class HomeTest {
         assertEquals(Mode.Min, fromBar.pull(false).mode)
         assertNull(fromBar.leaveRoom().room)
         assertEquals(Mode.Plan, day.openRoom("F4").leaveRoom().mode)
-    }
-
-    @Test fun theMapFramesWhatTheDrawerIsAbout() {
-        assertEquals(listOf("F5", "F4", "F6"), day.subject())
-        assertEquals(listOf("S1", "G1", "G2"), day.toggle(3).subject())
-        assertEquals(listOf("F4"), day.openRoom("F4").subject())
+        assertEquals(Aim(listOf("F4")), day.openRoom("F4").aim())
     }
 
     @Test fun thePlanGoesBuildingByBuilding() {
         assertEquals(
-            listOf("Farrowing building 2", "Gestation barn", "Nursery", "Farrowing building 2", "Quarantine"),
+            listOf("Farrowing building 2", "Gestation barn", "Nursery", "Gestation barn", "Farrowing building 2", "Quarantine"),
             day.sections.map { it.building }
         )
     }
 
     @Test fun roomJobsOnlyLiveInThePlan() {
-        val s = day.step(2)
+        val s = day.step(3)
         assertEquals(Step.ROOM_JOBS, s.title)
-        assertEquals(8, s.jobCount)
+        assertEquals(3, s.jobCount)
     }
 
     @Test fun aRoomShowsOnlyWhatsRecorded() {

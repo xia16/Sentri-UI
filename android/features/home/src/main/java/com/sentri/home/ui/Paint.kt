@@ -62,6 +62,17 @@ internal object Hue {
     val done = Color(0xFFD6EAD0)
     val doneInk = Color(0xFF285A35)
     val ringTrack = Color(0xFFDDE2D6)
+    /** A task card's status dots: late, keep an eye, through. Urgent words take the darker ink. */
+    val urgent = Color(0xFFC2414F)
+    val urgentInk = Color(0xFF8A2F3A)
+    val watch = Color(0xFFD49A1E)
+    val doneDot = Color(0xFF3D8B52)
+    /** A task card: its edge, and its fill and strip once the room is done for the round. */
+    val taskEdge = Color(0xFFE1E5DB)
+    val finCard = Color(0xFFF7F8F4)
+    val finStrip = Color(0xFFCFD5C7)
+    /** A progress bar's track. */
+    val track = Color(0x1A20291F)
 }
 
 /** A colour family: the fill, its edge, and the ink drawn on it. */

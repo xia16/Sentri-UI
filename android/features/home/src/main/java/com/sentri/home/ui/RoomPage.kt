@@ -117,13 +117,13 @@ internal fun RoomPage(home: Home, code: String, act: PlanActions, goIn: (String)
             style = text(13.0, 400, Hue.soft)
         )
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White)) {
-            val cur = home.current
+            val cur = home.working
             var first = true
             home.stepsIn(code).forEach { s ->
                 val d = home.roomDone(s, code)
                 val now = s == cur && !d
                 val rows = if (s.byTask) {
-                    listOf(Triple(s.mark to s.area, s.title, s.detail))
+                    listOf(Triple(s.mark to s.area, s.title, s.line))
                 } else {
                     s.jobs.getValue(code).map { j -> Triple(j.mark to j.area, j.name, j.at.ifEmpty { j.detail }) }
                 }

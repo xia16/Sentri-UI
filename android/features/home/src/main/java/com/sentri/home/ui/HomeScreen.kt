@@ -79,7 +79,7 @@ class HomeDoors(val start: ((Step, String) -> Unit)? = null, val goIn: ((String)
 /** Home's sizes, in dp, as the board has them on a 390 × 844 phone. */
 private object Size {
     /** Above the map's window: the search bar and the place pill. */
-    val ABOVE = 66.dp
+    val ABOVE = 112.dp
     /** The plan minimised: its bar and the space under it. */
     val BAR = 80.dp
     /** The round map button, and its gap above the drawer. */
@@ -122,8 +122,13 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
         val top = (topInset + Size.ABOVE).value
         val win = Window(maxWidth.value, top, (screenH - sheetH).value)
         val goal = Window(maxWidth.value, top, (screenH - sheetTarget).value)
-        fun frame(h: Home) = h.subject().let { s ->
-            if (s.isEmpty()) Zoom.farmView(h.farm, goal) else Zoom.frame(s.map { h.farm.room(it).box }, goal, h.farm)
+        // the map rests on what the drawer is about: the step's rooms framed, or (swiped) the room in view centred at
+        // that zoom; in free flow your rooms with work; nothing at all, the whole farm
+        fun frame(h: Home) = h.aim().let { a ->
+            if (a.rooms.isEmpty()) return@let Zoom.farmView(h.farm, goal)
+            val fit = Zoom.frame(a.rooms.map { h.farm.room(it).box }, goal, h.farm)
+            val c = a.centre?.let { h.farm.room(it).box } ?: return@let fit
+            Zoom.clamp(Zoom.centre(c.cx, c.cy, fit.scale, goal), h.farm, goal)
         }
         var view by remember { mutableStateOf(if (farmView) Zoom.farmView(start.farm, goal) else frame(start)) }
         var locked by remember { mutableStateOf(!farmView) }
@@ -140,15 +145,17 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
         }
         val relock = { glideTo(frame(home), true) }
         // what the drawer is about changed: the map follows it, if it's locked on
-        LaunchedEffect(home.subject(), sheetTarget) { if (locked) glideTo(frame(home), true) }
-        // minimising the plan, or opening it again, puts the map back on what the drawer is about
+        LaunchedEffect(home.aim(), sheetTarget) { if (locked) glideTo(frame(home), true) }
+        // picking a step, swiping to a room or opening one puts the map back on it; minimising only gives it the screen
         val change: (Home.() -> Home) -> Unit = { f ->
             val next = home.f()
-            if (next.mode != home.mode) locked = true
+            if (next.focus != home.focus || next.at != home.at || next.open != home.open || next.room != home.room) {
+                locked = true
+            }
             home = next
         }
         val act = PlanActions(change) { s, code ->
-            doors.start?.invoke(s, code) ?: run { home = home.finish(s.n, code) }
+            doors.start?.invoke(s, code) ?: run { locked = true; home = home.finish(s.n, code) }
         }
         val goIn: (String) -> Unit = { code ->
             doors.goIn?.invoke(code) ?: run { toast = "${home.farm.room(code).name} opens" }
@@ -176,11 +183,12 @@ fun HomeScreen(start: Home, doors: HomeDoors = HomeDoors(), farmView: Boolean = 
             onRelease = { moving = false },
         )
 
-        // the top: search, and where you are (the building in the middle of the view, or the farm). A tap goes back.
-        val where = if (Zoom.isFarmView(view, home.farm)) {
-            home.farm.name
-        } else {
-            home.farm.buildingAt(view.toFarmX(win.w / 2), view.toFarmY(win.mid)).name
+        // the top: search, and where you are (the building the map is on while it follows the drawer, else the one in
+        // the middle of the view, or the farm). A tap goes back.
+        val where = when {
+            Zoom.isFarmView(view, home.farm) -> home.farm.name
+            locked && home.aimBuilding != null -> home.aimBuilding!!
+            else -> home.farm.buildingAt(view.toFarmX(win.w / 2), view.toFarmY(win.mid)).name
         }
         Column(Modifier.padding(top = topInset + 4.dp, start = 12.dp, end = 12.dp), Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -277,11 +285,11 @@ private fun androidx.compose.foundation.layout.BoxWithConstraintsScope.Drawer(
     // closing a step leaves the list where it is
     var openBefore by remember { mutableStateOf(home.open) }
     var placed by remember { mutableStateOf(false) }
-    LaunchedEffect(home.focus, home.current?.n, home.mode, home.room, home.justDone) {
+    LaunchedEffect(home.focus, home.working?.n, home.mode, home.room, home.justDone) {
         val closed = home.open.size < openBefore.size
         openBefore = home.open
         if (home.room != null || home.mode == Mode.Min) return@LaunchedEffect
-        val n = home.justDone ?: home.focus ?: home.current?.n
+        val n = home.justDone ?: home.focus ?: home.working?.n
         if (n == null) {   // the day done: every step, ticked, from the top
             if (placed) list.animateScrollToItem(0) else list.scrollToItem(0)
             placed = true

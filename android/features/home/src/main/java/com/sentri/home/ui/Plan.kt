@@ -4,8 +4,18 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.geometry.Size
+import com.sentri.home.model.TaskCount
+import com.sentri.home.model.Tier
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -21,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +48,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,12 +67,11 @@ internal object PlanLook {
     val HELLO = 52.dp
     /** A building's name over its steps. */
     val BUILDING = 36.dp
-    /** A room card in a room-jobs step. */
-    val CARD_W = 190.dp
+    /** An opened step's row of cards: one card wide, the next and the last peeking either side. */
+    val CARD_SIDE = 34.dp
     val CARD_GAP = 10.dp
-    val STRIP_PAD = 14.dp
-    /** How much of the room before shows, ticked, when the strip rests on the next room. */
-    val PEEK = 34.dp
+    /** Every task card is this tall, whatever it holds: swiping never makes the drawer jump. */
+    val TASK_CARD = 236.dp
     /** Past this, the check-in's marks on a card end in a count (+2). */
     const val ICONS_SHOWN = 4
     /** Up to this many jobs sit side by side in a card's tray; more stack. */
@@ -114,7 +121,12 @@ internal fun Ring(home: Home, size: Dp = 44.dp) {
  */
 @Composable
 internal fun MinBar(home: Home, modifier: Modifier, onClick: () -> Unit) {
-    val next = home.current
+    val f = home.focus?.let(home::step)
+    val line = when {
+        f != null && home.at != null -> "${f.title} · ${home.farm.room(home.at).name}"
+        home.free -> "Any order · ${home.workRooms.size} rooms with work"
+        else -> "All done today"
+    }
     Row(
         modifier.fillMaxWidth().height(64.dp).shadow(10.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp))
             .background(Color.White).clickable(onClick = onClick).semantics { contentDescription = "Open the daily plan" }
@@ -126,7 +138,7 @@ internal fun MinBar(home: Home, modifier: Modifier, onClick: () -> Unit) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             Text("Daily plan", style = text(16.0, 400, Hue.ink), maxLines = 1)
             Text(
-                if (next == null) "All done today" else "Next: ${next.title}",
+                line,
                 style = text(13.0, 400, Hue.quiet), maxLines = 1, overflow = TextOverflow.Ellipsis
             )
         }
@@ -300,7 +312,7 @@ private fun StepBlock(home: Home, s: Step, open: Boolean, act: PlanActions) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
             Text(s.title, style = text(16.0, 400, Hue.label), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "Done · " + if (s.rooms.size == 1) "1 room" else "${s.rooms.size} rooms",
+                home.doneLine(s),
                 style = text(13.0, 400, Hue.doneInk), maxLines = 1
             )
         }
@@ -316,17 +328,18 @@ private fun StepBlock(home: Home, s: Step, open: Boolean, act: PlanActions) {
             Text(s.title, style = text(16.0, 400, Hue.ink), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    if (s.byTask) s.detail else jobsText(s.jobCount), Modifier.padding(end = 4.dp),
+                    if (s.byTask) s.line else jobsText(s.jobCount), Modifier.padding(end = 4.dp),
                     style = text(13.0, 400, Hue.quiet), maxLines = 1
                 )
-                if (!open) s.rooms.forEach { c -> RoomChip(home, s, c) }
+                // a task that runs over days has its day and round on the line: no room for the chips
+                if (!open && s.window == null) s.rooms.forEach { c -> RoomChip(home, s, c) }
             }
         }
         Spacer(Modifier.width(10.dp))
         Icon(if (open) Ico.Up else Ico.Down, 20.dp, Hue.muted)
     }
     if (!open) return
-    if (s.byTask) Walk(home, s, stage, act) else Strip(home, s, stage, act)
+    CardRow(home, s, act)
 }
 
 internal fun jobsText(n: Int) = if (n == 1) "1 job" else "$n jobs"
@@ -342,58 +355,35 @@ private fun RoomChip(home: Home, s: Step, code: String) {
 }
 
 /**
- * A step by task, opened: its rooms in walking order on a dotted route, each with its place in the step. Start sits
- * under the room you'd walk into: green on the step you're on, quiet on a step opened ahead.
+ * An opened step, either kind: one row of room cards in walking order. Swipe it: the card that settles in the middle
+ * is the room in view, and the map moves to it (its number turns blue). Finishing a room slides the next one in.
  */
 @Composable
-private fun Walk(home: Home, s: Step, stage: Stage, act: PlanActions) {
-    val here = home.hereIn(s)
-    Column(Modifier.padding(bottom = 8.dp)) {
-        s.rooms.forEachIndexed { i, code ->
-            val r = home.farm.room(code)
-            val at = when {
-                home.roomDone(s, code) -> Stage.Done
-                code == here && stage == Stage.Now -> Stage.Now
-                else -> Stage.Later
-            }
-            val first = i == 0
-            val last = i == s.rooms.lastIndex
-            Column(
-                Modifier.fillMaxWidth().clickable { act.change { openRoom(code) } }.drawBehind {
-                    // the route: dotted, from the first room's mark to the last
-                    val x = 32.dp.toPx()
-                    val top = if (first) 30.dp.toPx() else 0f
-                    val end = if (last) 30.dp.toPx() else size.height
-                    if (!(first && last)) drawLine(
-                        Hue.route, Offset(x, top), Offset(x, end), 2.dp.toPx(), StrokeCap.Round,
-                        PathEffect.dashPathEffect(floatArrayOf(.1f, 4.dp.toPx())))
-                },
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(Modifier.width(36.dp), Alignment.Center) { OrderMark(i + 1, at) }
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(r.name, style = text(16.0, 400, Hue.ink), maxLines = 1)
-                        Text(
-                            r.about, style = text(13.0, 400, Hue.quiet), maxLines = 1, overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    if (r.people.isNotEmpty()) Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Text("with", style = text(12.0, 400, Hue.quiet))
-                        Faces(r.people, 24.dp, 2)
-                    }
-                }
-                if (code == here) StartButton(
-                    stage == Stage.Now, Modifier.padding(start = 60.dp, end = 14.dp, bottom = 10.dp).fillMaxWidth(),
-                    "Start ${s.title} in ${r.name}") { act.start(s, code) }
-            }
+private fun CardRow(home: Home, s: Step, act: PlanActions) {
+    val first = s.rooms.indexOf(home.at).coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = first) { s.rooms.size }
+    val at by rememberUpdatedState(home.at)
+    LaunchedEffect(pager, s.n) {
+        snapshotFlow { pager.settledPage }.collect { p ->
+            val code = s.rooms[p]
+            if (code != at) act.change { swipeTo(code) }
         }
+    }
+    LaunchedEffect(home.at) {
+        val i = s.rooms.indexOf(home.at)
+        if (i >= 0 && i != pager.currentPage) pager.animateScrollToPage(i)
+    }
+    val on = home.working == s
+    HorizontalPager(
+        pager, Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(start = PlanLook.CARD_SIDE, end = PlanLook.CARD_SIDE, top = 2.dp, bottom = 14.dp),
+        pageSpacing = PlanLook.CARD_GAP, verticalAlignment = Alignment.Top, key = { s.rooms[it] },
+    ) { i ->
+        val code = s.rooms[i]
+        val fin = home.roomDone(s, code)
+        val lit = code == home.at
+        if (s.byTask) TaskCard(home, s, code, i + 1, fin, lit, on, act)
+        else RoomCard(home, s, code, i + 1, fin, lit) { act.change { openRoom(code) } }
     }
 }
 
@@ -406,36 +396,128 @@ internal fun StartButton(now: Boolean, modifier: Modifier, label: String, onClic
     Alignment.Center,
 ) { Text("Start", style = if (now) text(17.0, 500, Color.White) else text(15.0, 400, Hue.ink)) }
 
-/**
- * Room jobs, opened: a strip of room cards, one per room, in walking order. The strip rests on the next room, with
- * the edge of the one before still showing, ticked. A card is a glance; the room's page has the detail.
- */
+private fun Tier.dot() = when (this) {
+    Tier.Urgent -> Hue.urgent
+    Tier.Now -> Hue.hollow
+    Tier.Watch -> Hue.watch
+    Tier.Done -> Hue.doneDot
+}
+
+/** The rest of a task's counts in a room, small: a dot in its status's colour, the figure, the word. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Strip(home: Home, s: Step, stage: Stage, act: PlanActions) {
-    val scroll = rememberScrollState()
-    val here = home.hereIn(s)
-    val density = LocalDensity.current
-    LaunchedEffect(here) {
-        val i = s.rooms.indexOf(here).coerceAtLeast(0)
-        if (i == 0) scroll.scrollTo(0) else with(density) {
-            val left = (PlanLook.STRIP_PAD + (PlanLook.CARD_W + PlanLook.CARD_GAP) * i - 12.dp - PlanLook.PEEK)
-                .roundToPx()
-            scroll.animateScrollTo(left)
-        }
-    }
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(scroll)
-            .padding(start = PlanLook.STRIP_PAD, end = PlanLook.STRIP_PAD, top = 2.dp, bottom = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(PlanLook.CARD_GAP),
-    ) {
-        s.rooms.forEachIndexed { i, code ->
-            val fin = home.roomDone(s, code)
-            RoomCard(home, s, code, i + 1, fin, code == here, code == here && stage == Stage.Now) {
-                act.change { openRoom(code) }
-            }
+private fun StatusLine(counts: List<TaskCount>) = FlowRow(
+    horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+) {
+    counts.forEach { c ->
+        val ink = if (c.tier == Tier.Urgent) Hue.urgentInk else Hue.label
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).background(c.tier.dot(), CircleShape))
+            Spacer(Modifier.width(5.dp))
+            Text("${c.n}", style = text(14.0, 600, if (c.tier == Tier.Urgent) Hue.urgentInk else Hue.ink))
+            Text(" ${c.word}", style = text(14.0, 400, ink), maxLines = 1)
         }
     }
 }
+
+/**
+ * A room in a step by task: the same card for every task. It says what this task has here and how far you are, never
+ * what else the room holds (that's the room's page and the Room jobs cards). Three rows, one look: the room (name, batch
+ * line, its place in the step); one big figure, what this round still has for you here, the other counts small beside
+ * their status's dot; the action (Start, Continue), or the tick, what it means and what comes next. Done is for this
+ * round or today, never the task's end.
+ */
+@Composable
+private fun TaskCard(
+    home: Home, s: Step, code: String, n: Int, fin: Boolean, lit: Boolean, on: Boolean, act: PlanActions
+) {
+    val r = home.farm.room(code)
+    val edge = r.kind.tint().edge
+    val t = home.taskIn(s, code)
+    val shape = RoundedCornerShape(14.dp)
+    val go = lit && on
+    Column(
+        Modifier.fillMaxWidth().height(PlanLook.TASK_CARD).clip(shape).background(if (fin) Hue.finCard else Color.White)
+            .drawBehind { drawRect(if (fin) Hue.finStrip else edge, size = Size(5.dp.toPx(), size.height)) }
+            .border(if (lit) 2.5.dp else 1.dp, if (lit) Hue.you else Hue.taskEdge, shape)
+            .clickable { act.change { openRoom(code) } }
+            .semantics { contentDescription = "${r.name}, ${s.title}" }
+            .padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f), Arrangement.spacedBy(1.dp)) {
+                Text(r.name, style = text(16.0, 500, Hue.ink), maxLines = 1)
+                Text(home.stateOf(code).stage(r.about), style = text(12.0, 400, Hue.soft), maxLines = 1)
+            }
+            Spacer(Modifier.width(10.dp))
+            OrderMark(n, if (fin) Stage.Done else if (lit) Stage.Now else Stage.Later)
+        }
+        if (t == null) {   // nothing known about the task here: who's in there, and Start
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Faces(r.people, 24.dp, 2)
+                Spacer(Modifier.weight(1f))
+                if (fin) Done("Checked")
+                else GoButton(go, "Start", "Start ${s.title} in ${r.name}", Modifier.width(104.dp)) { act.start(s, code) }
+            }
+            return@Column
+        }
+        // the figure takes the middle; the action (or what was seen) always sits on the bottom edge
+        Column(Modifier.padding(top = 14.dp).weight(1f), Arrangement.spacedBy(6.dp)) {
+            if (fin) {
+                val (said, next) = home.doneFor(s, code)
+                Done(said)
+                if (next.isNotEmpty()) Text(next, style = text(14.0, 400, Hue.soft))
+            } else {
+                val big = t.counts.firstOrNull { it.tier == Tier.Now }
+                val left = t.due - t.checked
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${big?.n ?: left}", style = text(30.0, 600, Hue.ink))
+                    Text(
+                        big?.word ?: if (t.checked > 0) "${s.unit} left" else s.unit,
+                        Modifier.padding(bottom = 4.dp), style = text(16.0, 400, Hue.label)
+                    )
+                }
+                val rest = t.counts.filter { it != big }
+                if (rest.isNotEmpty()) StatusLine(rest)
+            }
+        }
+        if (fin) {
+            val kept = if (t.after != null) emptyList() else t.counts.filter { it.tier == Tier.Watch || it.tier == Tier.Done }
+            if (kept.isNotEmpty()) Box(Modifier.padding(top = 12.dp)) { StatusLine(kept) }
+        } else Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(10.dp)) {
+            if (t.checked > 0) Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Hue.track)
+                        .drawBehind {
+                            drawRect(Hue.go, size = Size(size.width * t.checked / t.due, size.height))
+                        }
+                )
+                Spacer(Modifier.width(10.dp))
+                Text("${t.checked} done", style = text(13.0, 400, Hue.label))
+            }
+            GoButton(
+                go, if (t.checked > 0) "Continue" else "Start", "Start ${s.title} in ${r.name}", Modifier.fillMaxWidth()
+            ) { act.start(s, code) }
+        }
+    }
+}
+
+/** A room ticked for a task: the tick and what it means. */
+@Composable
+private fun Done(said: String) = Row(verticalAlignment = Alignment.CenterVertically) {
+    GlyphIcon(Glyph.Tick, 22.dp, Hue.go, 2.6f)
+    Spacer(Modifier.width(8.dp))
+    Text(said, style = text(18.0, 500, Hue.doneInk))
+}
+
+/** A card's action: green on the room in view of the step you're on, quiet otherwise. */
+@Composable
+private fun GoButton(now: Boolean, word: String, label: String, modifier: Modifier, onClick: () -> Unit) = Box(
+    modifier.height(48.dp).clip(RoundedCornerShape(14.dp)).background(if (now) Hue.go else Hue.grey)
+        .clickable(onClick = onClick).semantics { contentDescription = label },
+    Alignment.Center,
+) { Text(word, style = if (now) text(16.0, 500, Color.White) else text(16.0, 400, Hue.ink)) }
 
 /**
  * A room in room jobs, at a glance: its name and stage, what the daily check-in has recorded there as marks (four
@@ -444,7 +526,7 @@ private fun Strip(home: Home, s: Step, stage: Stage, act: PlanActions) {
  */
 @Composable
 private fun RoomCard(
-    home: Home, s: Step, code: String, n: Int, fin: Boolean, next: Boolean, lit: Boolean, onClick: () -> Unit
+    home: Home, s: Step, code: String, n: Int, fin: Boolean, lit: Boolean, onClick: () -> Unit
 ) {
     val r = home.farm.room(code)
     val t = r.kind.tint()
@@ -459,12 +541,12 @@ private fun RoomCard(
         ), shape,
     ) else Modifier.background(t.fill, shape)
     val edge = when {
-        lit -> Modifier.border(2.dp, Hue.blue, shape)
+        lit -> Modifier.border(2.5.dp, Hue.you, shape)
         fin -> Modifier.border(1.dp, Hue.cardEdge, shape)
         else -> Modifier.border(1.dp, t.edge, shape)
     }
     Box(
-        Modifier.width(PlanLook.CARD_W).heightIn(min = 136.dp).clip(shape).then(fill).then(edge)
+        Modifier.fillMaxWidth().heightIn(min = 136.dp).clip(shape).then(fill).then(edge)
             .clickable(onClick = onClick)
             .semantics { contentDescription = "${r.name}: ${jobs.joinToString { it.name }}" },
     ) {

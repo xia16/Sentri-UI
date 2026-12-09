@@ -37,7 +37,7 @@ import com.sentri.home.model.Window
 import com.sentri.home.model.Zoom
 
 /** Below this width a room's job count is just a dot: the number would crowd the code. */
-private const val DOT_BELOW = 60f
+private const val DOT_BELOW = 44f
 
 /**
  * The farm, drawn as the farm laid it out, never turned. One finger pans, two zoom, a tap opens a room. Pinched all
@@ -162,10 +162,18 @@ private fun DrawScope.room(r: Room, home: Home, view: View, far: Boolean, measur
         drawText(measurer, label, o + lp, text(if (far) 11.0 else 13.0, 500, t.ink.copy(alpha = alpha)), maxLines = 1,
             overflow = TextOverflow.Clip, size = Size(maxOf(sz.width - lp.x - 4 * d, 1f), 20 * d))
     }
-    // who else is in: only on the plan, and only where it fits
+    // the room in view on the step picked (its card in the middle of the row): ringed in blue
+    if (home.inView(r)) {
+        drawRoundRect(
+            Hue.you, o - Offset(1.5f * d, 1.5f * d), Size(sz.width + 3 * d, sz.height + 3 * d),
+            CornerRadius(cr.x + 1.5f * d), style = Stroke(3 * d)
+        )
+    }
+    // who else is in: only on a step, and only where a face fits (a bare count would read as an order number)
     if (home.showPeople && !far && r.people.isNotEmpty() && w >= 60 && h >= 52) {
         val max = if (w >= (if (r.mine) 72 else 64)) 2 else 1
-        faces(r.people, max, r.mine, measurer, o + Offset(sz.width - 6 * d, sz.height - 6 * d), 24f)
+        val all = r.people.size + if (r.mine) 1 else 0
+        if (max > 1 || all <= 1) faces(r.people, max, r.mine, measurer, o + Offset(sz.width - 6 * d, sz.height - 6 * d), 24f)
     }
     when (val m = home.mark(r)) {
         MapMark.None -> {}
@@ -173,15 +181,13 @@ private fun DrawScope.room(r: Room, home: Home, view: View, far: Boolean, measur
             if (far || w < DOT_BELOW) {
                 val c = o + Offset(sz.width - (if (far) 8 else 11) * d, (if (far) 8 else 11) * d)
                 drawCircle(Color.White, 6 * d, c)
-                drawCircle(if (m.next) Hue.you else Hue.ink, 4 * d, c)
+                drawCircle(Hue.ink, 4 * d, c)
             } else {
+                // free flow: how many jobs the room still has, no order, nothing blue
                 val c = o + Offset(sz.width - 18 * d, 18 * d)
-                // the next room you'd walk into: blue
-                if (m.next) drawCircle(Hue.you, 12 * d, c) else {
-                    drawCircle(Color.White, 12 * d, c)
-                    drawCircle(Hue.hollow, 11.25f * d, c, style = Stroke(1.5f * d))
-                }
-                centred(measurer, "${m.jobs}", c, text(13.0, 500, if (m.next) Color.White else Hue.ink))
+                drawCircle(Color.White, 12 * d, c)
+                drawCircle(Hue.hollow, 11.25f * d, c, style = Stroke(1.5f * d))
+                centred(measurer, "${m.jobs}", c, text(13.0, 500, Hue.ink))
             }
         }
         is MapMark.Order -> {
