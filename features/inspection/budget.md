@@ -227,13 +227,15 @@ The morning walk after the feed drop, gloved, sometimes with an ultrasound scann
 | Progress | 3 | L2 | n/n for jobs with a completion | 0/5 | 0/15 |
 | Monitor | 1 | L2 | a number only | 3 | 20 |
 | At a pen: what to do there | 2 | L1 on the card | a row per job here | "Backfat · 2542" | a pen with backfat, a curve step and two to watch |
-| A reading | 2 | L2 | figure with unit | 15 mm | 28 mm (out of range) |
+| A reading | 2 | L2 | figure with unit; the field clears for the next sow | 15 mm | 28 mm (out of range) |
+| A feed step at a pen | 2 | L2 | from → to, with the sows it is for | "2.4 to 2.7 kg a day · 1421, 1422" | a step down, "2.7 to 2.4" |
+| An ask | 1 | L3 | the message; answered by a reply ("Flow restored"), not by opening it | 1 | 2 |
 | Open after Finish | 3 | L2 | "3 open" | 0 | 6 |
 
 ### Test data
 - **Typical:** Service 1: Backfat 0/5 (16 to 18 mm), Feed change 0/3 (thin-sow curve, 3.5 kg a day), Monitor 3 (thin, off feed, lame), one ask from M. Jansen about drinkers.
 - **Crowded:** Gestation 2: Temperature 0/1 (under 39.5 °C), Feed change 0/3 with three curve steps (Batch 34 day 85 · 3.0 kg; Batch 33 day 100 · 3.5 kg; Batch 35 day 70 · 2.6 kg), Monitor 20 (outbreak), Backfat 0/15, two asks, one 200 characters; a pen with four jobs.
-- **Changed:** a colleague sets two feed pens while you walk: 2/3; a backfat sow is sold before you reach her: 0/4.
+- **Changed:** a colleague sets two feed pens while you walk: 2/3; a backfat sow is sold before you reach her: 0/4; a reply to an ask arrives after Finish: the live count drops from "3 open" to "2 open", the finished line keeps 3 at 07:10.
 
 ### Words
 | Slot | Text | Budget | States |
@@ -249,8 +251,9 @@ The room's list (shared with A step's rooms), the walk card, the pen card with a
 Treatment due on the walk (a named pig, a dose); a fault found on the walk (an Action); a pregnancy check on the same walk (a task, not a job).
 
 ### Open
-- Feed change completion depends on whether feeders are set by hand (see A step's rooms, Open).
+- Feed change completion depends on whether feeders are set by hand (see A step's rooms, Open). What proves a change was made: the worker's tick, or a feeder's confirmation where feeders report? Recommendation: the tick, until feeders report.
+- Room temperature (a place, a reading against a limit) and a sow's body temperature (one pig, a fever) are different jobs; the walk carries room temperature, and a sow's fever is a Monitor reason. Recommendation: keep them apart in the words ("Room temperature", "Fever").
 - Does Monitor list pigs from other workers' flags as well as the console's? Recommendation: yes, one list, each with who flagged it.
 
 ### Scan key
-1. The job names. 2. The figure left on each job (or the number for Monitor). 3. The pen to go to next. Dangerous: a Monitor number read as jobs to complete; a target read as a measured value.
+1. The job names. 2. The figure left on each job (or the number for Monitor). 3. The pen to go to next. Dangerous: a Monitor number read as jobs to complete; a target read as a measured value; two sows read as sharing one feed amount; a curve code paired with the wrong sow.

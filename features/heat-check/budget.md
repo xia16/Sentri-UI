@@ -29,8 +29,9 @@ Walking the alley beside the boar, or ahead of him, gloved, often a crayon or sp
 | 3 | As a worker I want to pass a sow with no signs without tapping anything | most sows | S: owner, 30 Nov |
 | 4 | As a worker I want to be sure the answer lands on the sow in front of me, not the next stall's | every sow | I: research 9 |
 | 5 | As a worker I want to see which sows are due (day 4–6 after weaning, returns at 18–24 days) and what they showed last round | every round | S: research 6 |
-| 6 | As a worker I want to correct the sow I just left | a few a round | I |
-| 7 | As a worker I want to Finish this room, and the supervisor to End the check for the batch | every room / once a batch | S: owner, 2 Nov, 12 Dec |
+| 6 | As a worker I want to correct the sow I just left, or clear a mark made by mistake, keeping who marked it first | a few a round | I |
+| 8 | As a worker I want each answer saved the moment I tap it, never twice, and kept if the save fails | every sow | I |
+| 7 | As a worker I want to Finish this room for this round (the afternoon round stays), and the supervisor to End the check for the batch, seeing which rooms are still open | every room / once a batch | S: owner, 2 Nov, 12 Dec |
 | – | Not supported: recording insemination here (Breeding's job); typing times | | S |
 
 ### Questions, in order
@@ -55,13 +56,15 @@ Walking the alley beside the boar, or ahead of him, gloved, often a crayon or sp
 
 ### Test data
 - **Typical:** Service 1, Batch 37 · Day 2 of 3 (day 5 after weaning), 44 sows, 14 in this room, last round: 3 with signs.
-- **Crowded:** 120 sows in one room over four lanes; 30 in heat; 18 with signs; a group pen of gilts (8 stalls); a tag with letters; a sow marked In heat last round still standing.
-- **Changed:** a colleague marks C04 In heat while you are on C05: the map, the counts and C04's card update with their initials; your next arrow skips her.
+- **Crowded:** 120 sows in one room over four lanes; 30 in heat; 18 with signs; a group pen of gilts (8 stalls); a tag with letters; a sow marked In heat last round still standing; a day-3 round with 0 in heat and 19 signs; two stalls never reached at Finish (A31, A32), named as unseen.
+- **Changed:** a colleague marks C04 In heat while you are on C05: the map, the counts and C04's card update with their initials; your next arrow skips her. A colleague's In heat replaces your earlier Signs on a sow; yours stays in her history.
 
 ### Words
 | Slot | Text | Budget | States |
 |---|---|---|---|
 | answers | In heat · Signs | 8 | at rest (both equal) · chosen (filled, with a tick) |
+| never reached at Finish | "2 unseen" ("open" means jobs left on a walk) | 10 | |
+| End | names the batch and the rooms still open; needs a connection | | |
 | sow line | what she showed / why due | 24 | |
 | task card | Heat check - Morning · Batch 37 · Day 2 of 3 | 22 / 26 | running · finished (tick) · ended (flag) |
 
@@ -72,8 +75,9 @@ Task card (the old Job header), the map marks, the sow card, the answer buttons,
 Return-heat check (the same answers on served sows, due by days after service); breeding (In heat hands her to Breeding; timing open); gilt pens (group pens with stalls).
 
 ### Open
-- Breeding handoff: does an In heat sow leave the check at the mark or at the round's end? Recommendation: at the mark, so a second worker doesn't check her again; she stays visible as In heat.
-- What does an unchecked sow mean at Finish? Recommendation: not in heat, as now (stepping on means not in heat), with the count left shown as "open" only for sows never reached.
+- Breeding handoff: does an In heat sow leave the check at the mark or at the round's end? Recommendation: at the mark, once, with its time, so a second worker doesn't check her again; she stays visible as In heat. (The second model reached the same answer blind.)
+- What does an unchecked sow mean at Finish? Recommendation: stepped past means not in heat (ruled); a sow never reached is "unseen", named at Finish, and stays unknown.
+- Which closings work offline? Recommendation: Finish works offline and syncs; End needs a connection.
 
 ### Scan key
-1. "2542" (the sow in front of you). 2. "In heat or Signs" (the two choices, equal). 3. "14 left · 9 in heat". Dangerous: an answer read as already given; the next stall's sow taken for this one.
+1. "2542" (the sow in front of you). 2. "In heat or Signs" (the two choices, equal). 3. "14 left · 9 in heat". Dangerous: an answer read as already given; the next stall's sow taken for this one; "6 checked" read as "6 in heat"; End read as closing only this room.

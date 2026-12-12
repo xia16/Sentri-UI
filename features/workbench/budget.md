@@ -105,12 +105,14 @@ Status: in design · Milestone: 1 · Canvas: [Home page](https://claude.ai/artif
 | 3 | As a worker I want to read a note left for me before I reach the room it is about | most days | S: owner, 11 Dec (notes between rooms) |
 | 4 | As a worker I want to see who else is working the same building, so we don't do a room twice | some days | S: owner, 9 Dec (people while following the plan) |
 | 5 | As a worker I want to leave the plan and go to any room, so an emergency or a call doesn't trap me in the plan | weekly | S: owner, 12 Dec (off-plan entry) |
+| 6 | As a worker I want to know whether work is still on my phone, unsent | when the signal is poor | S: owner, 18 Oct (offline badge) |
 | – | Not supported: reordering or editing the plan on the phone (the console plans) | | S: owner, 3 Nov |
 
 ### Questions, in order
 1. What do I do next?
 2. Where is it?
 3. How much of today is left?
+4. Is any of my work still on the phone?
 
 ### Facts
 | Fact | Answers question | Level | Shown as | Typical value | Rare value |
@@ -122,11 +124,13 @@ Status: in design · Milestone: 1 · Canvas: [Home page](https://claude.ai/artif
 | Steps left today | 3 | L4 | implied by the list | 3 of 5 | 8 steps |
 | A note for a room in the step | 1 | L2 when it is about the next step, else hidden inside the step | a message from a person | "Leave the lights on in lane A" | 200 characters, from the vet |
 | People working with you | 4 | L4 | initials on the map, once per building | 1 | 4 |
+| Saved work (unsent) | 4 | L4, in the header | an upload mark; a red ! only for sign-in or stuck work | none | 23 records, one stuck |
+| A finished step with jobs left | 3 | L3 | time + "3 open"; an ended step a flag, never a tick | | |
 | Batch and Day x of y | — | never on Today | cut: it belongs to the task, one level in | | |
 
 ### Test data
 - **Typical:** 5 steps; step 1 finished 07:42 ("9 in heat"); step 2 next ("Check heat, then walk", Service 1, 3 rooms); one note in step 2; one colleague in Service 1.
-- **Crowded:** 9 steps; a 34-character title; a step over 6 rooms in 2 buildings; three notes, one 200 characters; four colleagues; a step ended early with 3 open.
+- **Crowded:** 9 steps; a 34-character title; a step over 15 rooms in 2 buildings; three notes, one 200 characters, from "María del Carmen Fernández-Santos"; four colleagues; a step ended early with 3 open; 23 records unsent, one stuck.
 - **Changed:** a colleague finishes room 2 of your next step while you watch: its count drops, the step stays next.
 
 ### Words
@@ -150,7 +154,7 @@ Every task type is a step's job: heat check, room walk, pregnancy check, treatme
 - Does a step that someone else finishes leave your list or stay as finished by them? Recommendation: stays, finished, with their initials.
 
 ### Scan key
-1. "Check heat, then walk" (the next step's title). 2. "Service 1" (where). 3. "Step 2 of 5" or "1 done". Dangerous: reading a finished step as next.
+1. "Check heat, then walk" (the next step's title). 2. "Service 1" (where). 3. "Step 2 of 5" or "1 done". Dangerous: reading a finished step as next; a room number read as the step number; "3 open" read as three steps left.
 
 ## Node: A step's rooms (the room's list)
 
@@ -167,6 +171,7 @@ At a room door, gloved, about to go in. One room at a time; 1–3 rooms a step, 
 | 3 | As a worker I want to start a task with one tap | every room | S |
 | 4 | As a worker I want to reopen this list in the middle of a walk | some rooms | S: owner, 12 Dec |
 | 5 | As a worker I want to see a room I finished, what it found and what I left open | end of each room | S: owner, 12 Dec ("3 open") |
+| 6 | As a worker I want to page to the next room of the step without going back to Today, and to read the note for the room I am going into | every step | S: owner, 11 Dec |
 
 ### Questions, in order
 1. What does this room need today?
@@ -177,12 +182,14 @@ At a room door, gloved, about to go in. One room at a time; 1–3 rooms a step, 
 | Fact | Answers question | Level | Shown as | Typical value | Rare value |
 |---|---|---|---|---|---|
 | Room name | 1 | L2 (header) | words | "Gestation 2" | "Farrowing 12 (west)" |
+| Which room of the step | 1 | L3, with the pager | "Room 2 of 3" and previous / next buttons (no swipe needed) | 2 of 3 | 12 of 15 |
+| A room with nothing today | 1 | L2 | "No tasks" | | |
 | Each task or job name | 1 | L1 for the group | words | Heat check, Room walk | 5 jobs |
 | Why it is here | 2 | L3 | words | "Batch 37 · Day 2 of 3", "Off feed 2 days" | two reasons |
 | Target | 2 | L3 | value | "under 39.5 °C", "3.0 kg a pig" | three feed curve steps, each its own target |
 | Progress | 3 | L2 | figure | 0/5 | 14/44 sows |
 | Monitor | 1 | L2 | a number, never a completion | 3 | 8 |
-| A note in the room | 1 | L3 | a message | 1 | 3 |
+| A note for the room you are going into | 1 | L3 | a message between rooms, with its author and time ("Lin · 06:12"), never a room number | 1 | 3 |
 
 ### Test data
 - **Typical:** Service 1: Heat check (Batch 37 · Day 2 of 3, 44 sows) and Room walk (Backfat 0/5 · 16 to 18 mm; Feed change 0/3 · 3.5 kg a day; Monitor 3).
@@ -206,7 +213,7 @@ Pregnancy check (a count with no Finish), treatment (named pigs, a due time), a 
 - Feed change: does the worker set each feeder by hand on a curve-step day, or only check? It decides whether Feed change has a completion. Recommendation: it has one (n/n) only where feeders are set by hand.
 
 ### Scan key
-1. The job names, top to bottom. 2. Which has the most left (the largest remaining figure). 3. "Nothing done yet" / "2 of 3 done". Dangerous: a monitor number read as a progress count; a target read as a reading.
+1. The job names, top to bottom. 2. Which has the most left (the largest remaining figure). 3. "Nothing done yet" / "2 of 3 done". Dangerous: a monitor number read as a progress count; a target read as a reading; "Day 3 of 7" read as a progress fraction; "Room 2 of 3" read as a job's progress.
 
 ## Node: The unit page
 
@@ -223,6 +230,7 @@ Inside the room, walking the alley, gloved, phone in one hand, the other on a ga
 | 3 | As a worker I want to find a pig by its tag or a pen by its code, by typing or scanning | daily | S: find-pig PRD |
 | 4 | As a worker I want to tap any pen without a task, to see who is there and act | weekly | S: owner, 12 Dec |
 | 5 | As a worker I want to know what is off the screen (more places that need me), without scrolling to look | every room wider or longer than the screen | I |
+| 6 | As a worker I want Back to return me to the same lane, facing and task, and browsing, scanning or turning never to record anything | every room | I |
 | – | Not supported: a whole-room overview where pen codes can't be read | | S: owner, 8 Dec |
 
 ### Questions, in order
@@ -243,8 +251,8 @@ Inside the room, walking the alley, gloved, phone in one hand, the other on a ga
 
 ### Test data
 - **Typical:** Service 1, four lanes (A pens, B group pens with stalls, C and D stall rows), 14 sows to check in the C and D lanes, the worker at the door.
-- **Crowded:** 44 sows marked over all four lanes, a group pen with 8 marked stalls, marks on both sides off screen, a long pen code, a tag with letters.
-- **Changed:** a colleague checks 3 sows in lane D while you are in lane C: their marks clear and the count off screen drops.
+- **Crowded:** 44 sows marked over all four lanes, a group pen with 8 marked stalls, marks on both sides off screen, a long pen code, a tag with letters; two sows whose tags end the same (840003123459999 and 840003123469999, both 9999): search shows both pens, and only the full tag records; an empty pen ("Empty"); a room with no layout drawn (search and the pen list still work).
+- **Changed:** a colleague checks 3 sows in lane D while you are in lane C: their marks clear and the count off screen drops; a colleague moves 1421 from C05 to another room: she leaves the map and her new place shows when searched.
 
 ### Words
 Pen codes and tags are values, never shortened beyond the last 4 of a tag. Door names are room names. No instruction text on the map.
@@ -259,14 +267,14 @@ Every task marks places the same way: pregnancy check (sows served 28 days), tre
 - None for the owner; the turn rule and the door names are ruled.
 
 ### Scan key
-1. The marked places (where the filled cards are). 2. "C05" (the next one nearest the worker). 3. "2 more to the left". Dangerous: a done place read as needing you; a door name read as a room title.
+1. The marked places (where the filled cards are). 2. "C05" (the next one nearest the worker). 3. "2 more to the left". Dangerous: a done place read as needing you; a door name read as a room title; two tags ending 9999 taken for one sow.
 
 ## Node: Sow card and pen notes
 
 Status: in design · Milestone: 1
 
 ### The moment
-Standing at one sow or one pen, after tapping it on the map. One hand free at most. A few seconds per sow in a task; longer when something is wrong.
+Standing at one sow or one pen, after tapping it on the map. One hand free at most. A few seconds per sow in a task; longer when something is wrong. In a task the card answers the task (heat check's answers live in its own node); outside a task it says who she is and what is wrong with her.
 
 ### Stories
 | # | As a … I want … so that … | Share | S/I |
@@ -288,7 +296,10 @@ Standing at one sow or one pen, after tapping it on the map. One hand free at mo
 | Tag (last 4) and pen | 1 | L1 | figure + code | 2542 · C05 | a tag with letters; a stall in a group pen |
 | The answer buttons | 2 | L1 | the task's choices | In heat / Signs | a form behind › (backfat) |
 | Why she is here | 3 | L3 | one line | "Signs yesterday" | two reasons |
-| Pen notes | 3 | L3 | messages, newest first, days to show 7 | 1 | 5, one 200 characters |
+| Her main finding (outside a task) | 3 | L2 | the finding and its job, "+2" for more | "Thin · Monitor" | 3 findings |
+| Stage | 1 | L4 | one line | "Gestation · 30d · Parity 2" | |
+| Her feed (outside a task) | 3 | L4 | curve and amount | "G2 · 2.4 kg a day" | "Held" |
+| Pen notes and pig notes | 3 | L3 | messages, newest first, 7 days by default; a pig note follows her when she moves, a pen note stays with the pen | 1 | 5, one 200 characters |
 | Next / previous place | 2 | L2 | arrows at the very bottom | | the last place in the room: Finish |
 
 ### Test data
@@ -326,11 +337,13 @@ At a pen or a sow, when something off-plan comes up: a dead pig, a fault, a sow 
 ### Facts
 | Fact | Answers question | Level | Shown as | Typical value | Rare value |
 |---|---|---|---|---|---|
-| Action names | 1 | L1 | words with an icon | 8 general | 14 in all |
+| Who the action is for | 1 | L2, in the drawer's header | the subject | "1421 · C05" | "24 pigs", a pen code |
+| Action names | 1 | L1 | words with an icon; greyed in place with a quiet reason when it can't apply | 8 general | 14 in all |
 | The stage group's title | 2 | L3 | a subtitle above a box | "Service" | |
 
 ### Test data
-- **Typical:** General (Move, Record dead, Note, Count, Report a fault, Treatment) and Service (Record heat, Serve).
+- **Typical:** General (Move, Record dead, Note, Count, Report a fault, Treatment, Adjust feed) and Service (Record heat, Serve). From a pen: Pen note, Report a fault, Count, Move, Feed.
+- **Changed:** the sow dies ("Died · 07:21", another worker) while the drawer is open: the drawer says so and nothing more can be recorded for her.
 - **Crowded:** 14 actions, the longest name "Record unexpected pregnancy" (27 characters).
 
 ### Scan key
