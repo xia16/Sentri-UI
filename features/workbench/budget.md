@@ -207,3 +207,131 @@ Pregnancy check (a count with no Finish), treatment (named pigs, a due time), a 
 
 ### Scan key
 1. The job names, top to bottom. 2. Which has the most left (the largest remaining figure). 3. "Nothing done yet" / "2 of 3 done". Dangerous: a monitor number read as a progress count; a target read as a reading.
+
+## Node: The unit page
+
+Status: in design · Milestone: 1 · Canvas: [Home page](https://claude.ai/artifact/UNXAnopBzeWSC5jTNFTm28), unit rounds 1–16 and 13
+
+### The moment
+Inside the room, walking the alley, gloved, phone in one hand, the other on a gate, a board or a sow. Looked at every few seconds while moving; the eyes go back to the animals between looks. Rooms of 40–200 places: stalls in rows, group pens with stalls inside, loose pens.
+
+### Stories
+| # | As a … I want … so that … | Share | S/I |
+|---|---|---|---|
+| 1 | As a worker I want to see which places in this room need me for the task I am doing, and which is next from where I stand | every room | S: owner, 8–9 Dec |
+| 2 | As a worker I want the map to read the way I am facing, so left on the screen is left in the room | every room | S: owner, 9 Dec (turn, doors as landmarks) |
+| 3 | As a worker I want to find a pig by its tag or a pen by its code, by typing or scanning | daily | S: find-pig PRD |
+| 4 | As a worker I want to tap any pen without a task, to see who is there and act | weekly | S: owner, 12 Dec |
+| 5 | As a worker I want to know what is off the screen (more places that need me), without scrolling to look | every room wider or longer than the screen | I |
+| – | Not supported: a whole-room overview where pen codes can't be read | | S: owner, 8 Dec |
+
+### Questions, in order
+1. Which places need me for this task?
+2. Which one is next, from where I stand?
+3. Is there more off the screen?
+
+### Facts
+| Fact | Answers question | Level | Shown as | Typical value | Rare value |
+|---|---|---|---|---|---|
+| A place that needs you | 1 | L1 | a mark on the place (a filled card) | 14 sows to check | 44 in one room |
+| The place's code | 2 | L2 | pen code | C05 | B12-3 (a stall in a group pen) |
+| Tag (last 4) | 1 | L2 inside a marked stall | figure | 8380 | a tag with letters, 4 shown, full on the card |
+| What she showed last time | 1 | L3 | a word under the tag | "Signs yesterday" | "Served 28d" |
+| Count off screen, per side | 3 | L3 | a pill at the edge with an arrow and a number | 2 | 12 |
+| Doors | 2 | L4 | the room a door leads to, with an arrow | "Gestation 1" | 3 doors |
+| Colleagues in the room | — | never on the map | cut: shown on Today | | |
+
+### Test data
+- **Typical:** Service 1, four lanes (A pens, B group pens with stalls, C and D stall rows), 14 sows to check in the C and D lanes, the worker at the door.
+- **Crowded:** 44 sows marked over all four lanes, a group pen with 8 marked stalls, marks on both sides off screen, a long pen code, a tag with letters.
+- **Changed:** a colleague checks 3 sows in lane D while you are in lane C: their marks clear and the count off screen drops.
+
+### Words
+Pen codes and tags are values, never shortened beyond the last 4 of a tag. Door names are room names. No instruction text on the map.
+
+### Parts
+The map (lanes, stall rows, group pens, loose pens), the stall card, the off-screen pill, the door tag, the search row, the bottom card.
+
+### Leaves it must hold
+Every task marks places the same way: pregnancy check (sows served 28 days), treatment (named pigs), a move (sows to go). An Action started from a pen uses the same map.
+
+### Open
+- None for the owner; the turn rule and the door names are ruled.
+
+### Scan key
+1. The marked places (where the filled cards are). 2. "C05" (the next one nearest the worker). 3. "2 more to the left". Dangerous: a done place read as needing you; a door name read as a room title.
+
+## Node: Sow card and pen notes
+
+Status: in design · Milestone: 1
+
+### The moment
+Standing at one sow or one pen, after tapping it on the map. One hand free at most. A few seconds per sow in a task; longer when something is wrong.
+
+### Stories
+| # | As a … I want … so that … | Share | S/I |
+|---|---|---|---|
+| 1 | As a worker in a task I want to record this sow's answer in one tap and move on | every sow in a task | S: owner, 30 Nov, 12 Dec |
+| 2 | As a worker I want to see the one fact that makes her due (served 28 days, signs yesterday) | every sow | S |
+| 3 | As a worker I want to read and leave a note on a pen, so the next person knows | daily | S: pen notes ruling, PR 314 |
+| 4 | As a worker I want to go to the next sow without going back to the map | every sow | S: owner, 9 Dec (arrows at the bottom) |
+| 5 | As a worker I want to correct a wrong answer on the sow I just left | a few times a round | I |
+
+### Questions, in order
+1. Which sow is this?
+2. What do I record for her?
+3. What do I need to know about her first?
+
+### Facts
+| Fact | Answers question | Level | Shown as | Typical value | Rare value |
+|---|---|---|---|---|---|
+| Tag (last 4) and pen | 1 | L1 | figure + code | 2542 · C05 | a tag with letters; a stall in a group pen |
+| The answer buttons | 2 | L1 | the task's choices | In heat / Signs | a form behind › (backfat) |
+| Why she is here | 3 | L3 | one line | "Signs yesterday" | two reasons |
+| Pen notes | 3 | L3 | messages, newest first, days to show 7 | 1 | 5, one 200 characters |
+| Next / previous place | 2 | L2 | arrows at the very bottom | | the last place in the room: Finish |
+
+### Test data
+- **Typical:** 2542 in C05, "Signs yesterday", In heat / Signs, next C04.
+- **Crowded:** a stall in a group pen (B12-3), a tag with letters, two reasons, five pen notes, the last place in the room.
+- **Changed:** a colleague marks her In heat a minute before you: the card shows their answer with their initials, and yours replaces it only if you choose.
+
+### Parts
+The task card (the old Job header), the answer buttons, the arrows, the note.
+
+### Leaves it must hold
+Pregnancy check (Pregnant / Not pregnant / Unsure), backfat (a number in a form), treatment (a dose done), monitor (a reason, no answer), an Action from the ··· drawer.
+
+### Scan key
+1. "2542" (her tag). 2. "In heat or Signs" (the choice). 3. "Signs yesterday". Dangerous: recording the previous sow's answer on this one.
+
+## Node: The Actions drawer
+
+Status: in design · Milestone: 1 (the drawer and its list; the action forms are later)
+
+### The moment
+At a pen or a sow, when something off-plan comes up: a dead pig, a fault, a sow to move. Rare per worker, but urgent when it happens.
+
+### Stories
+| # | As a … I want … so that … | Share | S/I |
+|---|---|---|---|
+| 1 | As a worker I want to find the action I need in one look, in a list I recognise | weekly | S: owner, 9–10 Dec |
+| 2 | As a worker I want the actions for this stage (served sows, farrowing) apart from the general ones | weekly | S: owner, 9 Dec (General + stage-gated) |
+| 3 | As a worker I want to pick the pigs for the action after choosing it | each action | S: owner, 30 Nov (action first) |
+
+### Questions, in order
+1. Is the action I need here?
+2. Which group is it in?
+
+### Facts
+| Fact | Answers question | Level | Shown as | Typical value | Rare value |
+|---|---|---|---|---|---|
+| Action names | 1 | L1 | words with an icon | 8 general | 14 in all |
+| The stage group's title | 2 | L3 | a subtitle above a box | "Service" | |
+
+### Test data
+- **Typical:** General (Move, Record dead, Note, Count, Report a fault, Treatment) and Service (Record heat, Serve).
+- **Crowded:** 14 actions, the longest name "Record unexpected pregnancy" (27 characters).
+
+### Scan key
+1. The action's name in the list. Dangerous: an action greyed out read as missing (greyed in place, per PR 315).
