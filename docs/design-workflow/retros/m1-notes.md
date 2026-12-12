@@ -20,3 +20,11 @@ What the rounds before this workflow taught, as the starting baseline for the me
 - **Second model:** GPT 6.3 Astra critiqued the proposal blind (3 minutes). Taken: test cases together (crowded, changed) instead of one rare value at a time; an answer key before the render and a two-part scan test with three fresh reviewers; measured crowding rules on trial; the measure as a share of states needing no detail fix; regression cases replayed first; the node card inside `budget.md`; provisional states for open product rules. Not taken, because the owner asked for them: dropping the owner's review of the specs, dropping versions per part, dropping process notes. Its ten heat check and room walk cases go into the node cards.
 - **Owner caught:** none yet.
 - **Next time:** send the second model the brief at the same moment the driver starts drafting, so both drafts exist before either is read.
+
+### 12 Dec · discover · node cards for milestone 1
+- **Done:** node cards for Today, a step's rooms, the unit page, the sow card and pen notes, the Actions drawer (in `features/workbench/budget.md`), heat check (`features/heat-check/budget.md`) and the room walk (`features/inspection/budget.md`), with sourced farm research for both tasks. The spec check (`prototypes/home-unit/checks/spec.mjs`) is ready for Explore.
+- **Slowed us:** a copied script carried a local machine path into a pushed commit; the branch was replaced within minutes. Copying files into a public repo needs the privacy grep before the commit, not after.
+- **Learned from the research:** rounds are 40–120 sows (300–500 on a heavy day), not 14; the commonest error is the next stall's sow; Monitor is 1–5% of a room and over 10% in an outbreak; feed steps move a whole batch on one day. The crowded test cases now use these numbers.
+- **Spec check, first try:** on a test pair it failed the crowded list only for its bold targets; the gap rule (12px, twice the inner gap) passed it. The gap rule alone may be too loose; it is tried on the real round 13 list in Explore before it is trusted.
+- **Owner caught:** "do not use astra 6.3 that much": the second model now defaults to Codex gpt-6.1-sol. `milestone-loop.md` still names Astra; fixed in the milestone's workflow PR.
+- **Next time:** run the privacy grep as part of every commit that copies files in.
