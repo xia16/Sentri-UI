@@ -176,3 +176,81 @@ Cut: the repeated Move into this … text below each result, a long stack of rad
 - Pen entry fits the reference's four reads in this order: current headcount, confirmed ear tags, recent stock history, and the live untagged tally by Done. The untouched ear-tag panel prompts the worker to scan and shows the number of expected tagged pigs. The history uses a sample record in the preview.
 
 - Read the unit map in order: occupied-pen progress, the counted colour key, physical pen positions and observed or recorded numbers, then the remaining recorded stock beside Finish. Once the occupied pens are counted, the same footer position shows the observed total.
+
+---
+
+# Milestone 1 node card (the new phone app, canvas)
+
+## Research: the gestation room walk (Discover, milestone 1, 12 Dec 2026)
+
+**S** = sourced, **I** = inferred.
+
+1. **Twice a day:** a thorough morning walk after the feed drop, a lighter afternoon walk (comfort, feed, water, air). S: [Levis, The Pig Site](https://thepigsite.com/articles/daily-walking-swine-breedinggestation-and-farrowing-barns).
+2. **The feed-drop window:** about 30 minutes after feeding before sows lie down; a sow that does not get up gets a card with the reason and a second look the same day. S: [National Hog Farmer](https://nationalhogfarmer.com/livestock-management/take-a-practical-approach-to-reduce-sow-mortality).
+3. **What is looked at:** full ration eaten, up at feeding, condition, vulva discharge, shoulder sores, lameness, panting; in groups: lesions, bullying, riding, loners; the barn: thermometers at several places, fans, inlets, drinker flow. S: Levis.
+4. **Backfat:** weekly, the sows bred the week before, at the last rib; the value sets the feed level from a table; at about week 7 the visibly thin (10–15%) are rescanned. Targets: farrowing 16–18 or 18–21 mm; TN70 14–16 mm (parity 1–2). S: [K-State MF2302](https://bookstore.ksre.ksu.edu/pubs/MF2302.pdf), [Topigs Norsvin TN70](https://topigsnorsvin.com/files/downloads/Open-access_GNFRS_Manual-TN70-pages.pdf).
+5. **Feed curves:** three phases (days 0–35, 35–84, 84–115) by parity, with thin and fat variants; a phase step moves a whole batch on one day (day 85, day 100); +2 lb a day from day 100. S: TN70, K-State.
+6. **Handover:** coloured cards over stalls, sow cards, a whiteboard where staff gather. S: [Pig333](https://www.3tres3.com/en/articles/sow-card-accurate-record-keeping-is-essential-to-improve-performance_21297/), [Pipestone](https://www.pipestone.com/resources/boosting-team-communication-the-power-of-a-whiteboard/).
+7. **Sows to watch:** about 1–5% of a room carry a card; over 10% in an outbreak. I.
+
+## Node: Room walk
+
+Status: in design · Milestone: 1 · Canvas: [Home page](https://claude.ai/artifact/UNXAnopBzeWSC5jTNFTm28) (rounds 9–13)
+
+### The moment
+The morning walk after the feed drop, gloved, sometimes with an ultrasound scanner for backfat or a scoop for feed. Every pen passed once, pausing where a job is. 10–25 minutes a room.
+
+### Stories
+| # | As a … I want … so that … | Share | S/I |
+|---|---|---|---|
+| 1 | As a worker I want to know before I enter which jobs this room carries and their targets | every room | S: owner, 12 Dec; research 3 |
+| 2 | As a worker I want the map to show which pens need a look, and the details only when I stop at one | every room | S: owner, 9 Dec (round 15) |
+| 3 | As a worker I want to record a backfat reading for each sow on the list, in mm | weekly, 5–15 sows | S: research 4 |
+| 4 | As a worker I want to see each feed curve step today and tick the pens I have set | a few days a week | S: owner, 12 Dec; research 5 |
+| 5 | As a worker I want to see the pigs to watch and why, without having to "complete" them | daily | S: owner, 12 Dec |
+| 6 | As a worker I want to read a room temperature against its limit | daily | S: research 3 |
+| 7 | As a worker I want to read an ask another worker left for this room, and see what is still open | most days | S: owner, 11 Dec |
+| 8 | As a worker I want to Finish with jobs left, and see "3 open" afterwards | some rooms | S: owner, 12 Dec |
+| – | Not supported: adjusting one pig's feed on the walk (an Action); scoring body condition 1–5 (not asked) | | S: owner, 12 Dec |
+
+### Questions, in order
+1. Which jobs does this room have, and where are they?
+2. At this pen: what do I do, for whom?
+3. What is still open?
+
+### Facts
+| Fact | Answers question | Level | Shown as | Typical value | Rare value |
+|---|---|---|---|---|---|
+| Job name | 1 | L1 in the list | words + icon | Backfat, Feed change, Monitor | 5 jobs and an ask |
+| Why the job is here | 1 | L3 | one line per reason | "First litter, weekly" | three curve steps, one line each |
+| Target | 1 | L3 | value | 16 to 18 mm; 3.0 kg a pig | three targets |
+| Progress | 3 | L2 | n/n for jobs with a completion | 0/5 | 0/15 |
+| Monitor | 1 | L2 | a number only | 3 | 20 |
+| At a pen: what to do there | 2 | L1 on the card | a row per job here | "Backfat · 2542" | a pen with backfat, a curve step and two to watch |
+| A reading | 2 | L2 | figure with unit | 15 mm | 28 mm (out of range) |
+| Open after Finish | 3 | L2 | "3 open" | 0 | 6 |
+
+### Test data
+- **Typical:** Service 1: Backfat 0/5 (16 to 18 mm), Feed change 0/3 (thin-sow curve, 3.5 kg a day), Monitor 3 (thin, off feed, lame), one ask from M. Jansen about drinkers.
+- **Crowded:** Gestation 2: Temperature 0/1 (under 39.5 °C), Feed change 0/3 with three curve steps (Batch 34 day 85 · 3.0 kg; Batch 33 day 100 · 3.5 kg; Batch 35 day 70 · 2.6 kg), Monitor 20 (outbreak), Backfat 0/15, two asks, one 200 characters; a pen with four jobs.
+- **Changed:** a colleague sets two feed pens while you walk: 2/3; a backfat sow is sold before you reach her: 0/4.
+
+### Words
+| Slot | Text | Budget | States |
+|---|---|---|---|
+| job name | Backfat · Feed change · Monitor · Temperature | 14 | not started · part done · done · open after Finish |
+| why | "First litter, weekly", "Batch 34, day 85" | 24 per line | |
+| target | "16 to 18 mm", "3.0 kg a pig" | 14 | |
+
+### Parts
+The room's list (shared with A step's rooms), the walk card, the pen card with a row per job, the reading form, the map marks.
+
+### Leaves it must hold
+Treatment due on the walk (a named pig, a dose); a fault found on the walk (an Action); a pregnancy check on the same walk (a task, not a job).
+
+### Open
+- Feed change completion depends on whether feeders are set by hand (see A step's rooms, Open).
+- Does Monitor list pigs from other workers' flags as well as the console's? Recommendation: yes, one list, each with who flagged it.
+
+### Scan key
+1. The job names. 2. The figure left on each job (or the number for Monitor). 3. The pen to go to next. Dangerous: a Monitor number read as jobs to complete; a target read as a measured value.
