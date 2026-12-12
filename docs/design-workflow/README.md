@@ -86,15 +86,17 @@ Only the owner approves a screen, by saying "approve <screens or feature>" in an
 
 A workflow failure is a retro: a step that stalled, a check that missed, a question the loop should have answered. Anyone files one by hand as a `workflow-retro` issue, and every map close and loop end adds the agents' own reflection. Retros feed the workflow's own backlog.
 
-## The three modes
+## The modes
 
-One entry point drives them all: `/design <feature>` ([.claude/skills/design/](../../.claude/skills/design/SKILL.md)). It reads where the feature stands (`node scripts/feature-state.mjs <feature>`) and runs the next step until a stop condition. Planning a new feature uses Matt Pocock's Wayfinder unchanged: a map of decision tickets on GitHub ([tracker operations](../agents/issue-tracker.md)). A feature's product questions are always grilling tickets on its map.
+One entry point drives the first three: `/design <feature>` ([.claude/skills/design/](../../.claude/skills/design/SKILL.md)). It reads where the feature stands (`node scripts/feature-state.mjs <feature>`) and runs the next step until a stop condition. Planning a new feature uses Matt Pocock's Wayfinder unchanged: a map of decision tickets on GitHub ([tracker operations](../agents/issue-tracker.md)). A feature's product questions are always grilling tickets on its map.
 
 **1 · New feature.** Chart a Wayfinder map for the feature and claim it in the atlas. Then work through references ([build.md](briefs/build.md#1-start-from-what-exists-p1)), research and a PRD draft, and the **scenario framework**. Next come decisions: undecided screens stay provisional. Then design and build. Build screens first; components come from the feature. When it's built, the feature enters the polish loop.
 
 **2 · Polish loop.** An in-design feature whose product scope is settled improves on its own. Agents complete the scenario tree, grade every screen, fix the worst, rerun the walks and leaves, and gate each round. They add no new product work. The loop ends with a review packet for the owner. See [polish-loop.md](briefs/polish-loop.md).
 
 **3 · Freeze.** When every screen is approved, the frozen feature becomes the source the rest of the system is updated from. The freeze publishes only after propagation verifies. See [freeze-checklist.md](freeze-checklist.md).
+
+**Milestone loop (the phone app's redesign).** Where the flow is settled but the screens are not, a slice of the [sitemap](../sitemap.md) is taken through one loop: node cards first (the owner reviews them), then versions of the shared parts from two models judged against the node cards, then the screens, then one milestone board for the owner. A process note follows every step and a retro closes every milestone, so the workflow improves as the work goes. See [milestone-loop.md](milestone-loop.md), [node-card.md](node-card.md) and [retros/](retros/README.md).
 
 ## Order of steps for any change
 
@@ -152,6 +154,7 @@ Every rejected owner example is a fixture each gate must fail ([gate.md](briefs/
 | [briefs/populate.md](briefs/populate.md) | Atlas population. It maps existing screens and designs nothing. |
 | [briefs/review.md](briefs/review.md) | Screen and atlas reviews that feed the backlog |
 | [freeze-checklist.md](freeze-checklist.md) | Freeze and propagation |
+| [milestone-loop.md](milestone-loop.md) | The driver of a milestone of the phone app's redesign, with [node-card.md](node-card.md) and [retros/](retros/README.md) |
 
 The owner's taste, drawn from their rulings, is [taste.md](taste.md): builders aim at it and judges stand in for it.
 
