@@ -1,0 +1,22 @@
+# Milestone 1: process notes
+
+Milestone 1 is "a worker's day on the plan" ([sitemap](../../sitemap.md)). Notes run oldest first.
+
+## Before the loop (rounds 9–13 on the canvas, 11–12 Dec 2026)
+
+What the rounds before this workflow taught, as the starting baseline for the measure.
+
+- **Owner caught (rounds 12–13):** "there might be multiple feed curve changes", "Monitor is just a number, there is no completion", "eww what are these colors? how do we even get into this page, what is it for", "did this pass your UI styling? It's so crammed", "I don't see any clear improvements". Five catches in two rounds.
+- **Slowed us:** most time went to exhaustive state walks and map edge cases after every small change; checks measured text that was cut or overlapping, never crowding or hierarchy. Changes were made one at a time inside the full prototype, so no alternatives were ever compared.
+- **Would have caught it:**
+  - multiple feed changes: the node card's crowded test case, drawn in every version (now the [node card](../node-card.md));
+  - Monitor's completion and the Rounds page: the chain story → question → fact (a fact that answers no question is not shown);
+  - crammed: the spec check and the squint test before the owner sees anything;
+  - no clear improvement: versions side by side against the current screen, from two models.
+- **Next time:** draw versions as plain mockups and only move the winner into the prototype; run the heavy checks once per batch.
+
+### 12 Dec · sitemap · the workflow itself
+- **Done:** the milestone loop, the node card, the sitemap, the phone app words in the glossary, this folder.
+- **Second model:** GPT 6.3 Astra critiqued the proposal blind (3 minutes). Taken: test cases together (crowded, changed) instead of one rare value at a time; an answer key before the render and a two-part scan test with three fresh reviewers; measured crowding rules on trial; the measure as a share of states needing no detail fix; regression cases replayed first; the node card inside `budget.md`; provisional states for open product rules. Not taken, because the owner asked for them: dropping the owner's review of the specs, dropping versions per part, dropping process notes. Its ten heat check and room walk cases go into the node cards.
+- **Owner caught:** none yet.
+- **Next time:** send the second model the brief at the same moment the driver starts drafting, so both drafts exist before either is read.

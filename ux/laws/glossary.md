@@ -230,6 +230,31 @@ Buttons name the act. The register is `ux/laws/strings.json` (`verbs`); an actio
 
 Banned: **Submit**, **Confirm**, **Complete**. The design system README's "Confirm & next" example is superseded by the rulings.
 
+## Phone app words: Home, the unit and tasks in a room (milestone 1)
+
+One word per thing on Today, a step's rooms, the unit page and the tasks inside a room. These come from the owner's rulings on the canvas (December 2026) and are the words the [node cards](../../docs/design-workflow/node-card.md) use. They become law for the atlas when the milestone is agreed; until then a node card that needs a new word adds it here, with the ruling or the reason.
+
+| Word | Means | Not | From |
+|---|---|---|---|
+| **Today** | the worker's plan for the day: numbered steps | the day's tasks as a flat list | owner, 10–11 Dec |
+| **Step** | one numbered piece of Today, titled by what you do ("Check heat, then walk") | a building or room name as a title | owner, 11 Dec |
+| **Room** | one unit inside a step; a step's rooms are paged ("Room 2 of 3") | unit, house, section on screen | owner, 11 Dec |
+| **Pen** | a place in a room, named by lane and number (`C05`, `A14`) | "Pen 14" | owner, 8 Nov |
+| **Stall** | one sow's place inside a stall row or a group pen | crate (farrowing only) | |
+| **Pigs** | the animals in a pen, in counts and buttons | animals, heads (except in a ledger) | owner, 8 Dec |
+| **Tag** | the pig's ID, shown as its last 4 digits on the map and in cards | ear number, ID number | owner, 8 Dec |
+| **Room walk** | the one walk through a room that carries its jobs (backfat, feed change, monitor, temperature, asks) | inspection, round | owner, 11–12 Dec |
+| **In heat** / **Signs** | the two heat check answers; stepping on means not in heat | Standing, Yes/No, Not in heat as a button | owner, 30 Nov and 12 Dec |
+| **Feed change** | a step on a feed curve today, one line per curve change | feed adjustment (a one-pig deviation is an action) | owner, 12 Dec |
+| **Monitor** | pigs to watch on the walk: a number, never a completion | to treat (a treatment is its own task) | owner, 12 Dec |
+| **Finish** | close a task in this room (heat check, room walk) | Done, Complete | owner, 12 Dec. Extends the verb above, which was farrowing only |
+| **End** (a task) | stop a task for the whole batch before every room is done | Cancel, Stop | owner, 2 Nov |
+| **Open** (`3 open`) | jobs on a walk left undone when it was finished | skipped, missed, incomplete | driver, 12 Dec |
+| **Ended** | a task closed for the batch by End; shown with a flag, never a tick | cancelled | driver, 12 Dec |
+| **Back** / **✕** | Back goes up a level; ✕ closes a drawer with levels | | owner, 16 Oct |
+
+"End walk" in the verbs above was retired with the walk header round (PR 314, 3 Nov).
+
 ## Room list (仔猪处理 · 单元)
 
 Slice S1 (`room.html`). Owed, missed, open loss/gain and net drift keep the definitions above. The four lenses partition by the same test on every fixture:
