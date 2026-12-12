@@ -1,0 +1,16 @@
+import {open,snap,show,end,tap,tapL} from './lib.mjs';
+const S=await open('pR1.html','D');
+await snap(S,'list (Gestation 1)');
+await tapL(S,'[data-act=pick][data-a=preg]'); await snap(S,'tap Pregnancy check');
+await S.pg.mouse.click(240,260); await S.pg.waitForTimeout(900); await tapL(S,'[data-act=edge]'); await snap(S,'map B03 click then edge jump to sows');
+await tapL(S,'[data-act=stall][data-pen=C09]'); 
+const pens=await S.pg.evaluate(()=>[...document.querySelectorAll('[data-act=stall]')].filter(e=>/Served/.test(e.innerText)).map(e=>e.dataset.pen)); console.log('served pens',pens.join(','));
+await tapL(S,`[data-act=stall][data-pen=${pens[0]}]`); await snap(S,'tap first Served sow '+pens[0]); show(S);
+await tapL(S,'[data-act=tdo]'); await snap(S,'tap the Pregnancy check row (its form, a placeholder)'); show(S);
+await tapL(S,'.u-steps.low [data-act=next]'); await snap(S,'next');
+await tapL(S,'[data-act=tdo]'); await snap(S,'tap Check on 2nd sow');
+await tapL(S,'.u-steps.low [data-act=next]'); await snap(S,'next');
+await tapL(S,'.u-steps.low [data-act=prev]'); await snap(S,'prev');
+await tapL(S,'[data-act=dismiss]'); await snap(S,'X back to task card'); show(S);
+await tapL(S,'[data-act=close]'); await snap(S,'close task card (x)'); show(S);
+await end(S);
