@@ -128,6 +128,21 @@ function aisleOf(room) {
   if (typeof a === 'number') return { wall: a, between: a };
   return { wall: a.wall != null ? a.wall : AISLE, between: a.between != null ? a.between : AISLE };
 }
+// a lane's name: the letter its pens are numbered with. A lane may be given its own (rowNames keeps them unique);
+// the others take the letters by place, skipping any letter a named lane already holds
+export function rowNames(room) {
+  const rows = (room.lanes || []).concat(room.ends || []);
+  const named = new Set(rows.filter((x) => x && x.name).map((x) => x.name)), used = new Set();
+  return rows.map((x, i) => {
+    if (x && x.name) return x.name;
+    let k = i, t = letter(k);
+    while (named.has(t) || used.has(t)) t = letter(++k);
+    used.add(t);
+    return t;
+  });
+}
+// the corridor in front of lane j, between it and lane j - 1: its own width, or the room's
+const gapOf = (room, al, j) => { const g = ((room.lanes || [])[j] || {}).gap; return num(g) ? Math.max(0, g) : al.between; };
 const quarter = (room) => (((Math.round((room.rot || 0) / 90)) % 4) + 4) % 4;
 const WALLS = { south: 0, east: 1, north: 2, west: 3 };
 export const wallOfRot = (rot) => ['south', 'east', 'north', 'west'][(((Math.round(rot / 90)) % 4) + 4) % 4];
@@ -225,8 +240,9 @@ export function penRanges(codes) {
     return out.join(', ');
   }).join(', ');
 }
-// a pens device's line on the floor: it starts in the cross aisle by the door, runs up the aisles beside the lanes it serves,
-// and sends a short stub to each pen's edge. It stays in the aisles, so it never crosses a pen. Segments are [u1, v1, u2, v2] in cm.
+// a pens device's line on the floor: it starts in the cross aisle by the door, runs up the aisles the pens face (their troughs' side),
+// and sends a short drop to each pen's trough. It stays in the aisles, so it never crosses a pen. Segments are [u1, v1, u2, v2] in cm.
+// A pen turned on its own gets its drop from the aisle behind its lane: the line branches there.
 export function routeOf(codes, pens, cps) {
   const S = codes.map((c) => pens.find((p) => p.code === c)).filter((p) => p && p.shape == null);
   if (!S.length || !cps || !cps.length) return null;
@@ -234,12 +250,13 @@ export function routeOf(codes, pens, cps) {
   const U0 = Math.min(...us), U1 = Math.max(...us), V0 = Math.min(...vs), V1 = Math.max(...vs);
   const lanes = {};
   pens.filter((p) => p.end == null && p.shape == null && p.lane != null).forEach((p) => {
-    const L = lanes[p.lane] || (lanes[p.lane] = { i: p.lane, uc: p.u, half: 0, vmin: Infinity, vmax: -Infinity, first: null, last: null });
-    L.half = Math.max(L.half, p.su / 2 + 7); L.vmin = Math.min(L.vmin, p.v - p.sv / 2); L.vmax = Math.max(L.vmax, p.v + p.sv / 2);
+    const L = lanes[p.lane] || (lanes[p.lane] = { i: p.lane, lo: Infinity, hi: -Infinity, face: 0, first: null, last: null });
+    L.lo = Math.min(L.lo, p.u - p.su / 2 - 7); L.hi = Math.max(L.hi, p.u + p.su / 2 + 7);
+    L.face += p.front ? p.front[0] : 1;
     if (!L.first || p.j < L.first.j) L.first = p;
     if (!L.last || p.j > L.last.j) L.last = p;
   });
-  const LS = Object.values(lanes).sort((a, b) => a.uc - b.uc);
+  const LS = Object.values(lanes).sort((x, y) => x.lo - y.lo);
   const all = pens.filter((p) => p.shape == null);
   const doorLow = LS.length ? LS.every((L) => !L.last || L.first.v <= L.last.v) : true;
   const near = doorLow ? Math.min(...all.map((p) => p.v - p.sv / 2)) : Math.max(...all.map((p) => p.v + p.sv / 2));
@@ -247,49 +264,40 @@ export function routeOf(codes, pens, cps) {
   // the aisles: left of the first lane, between lanes, right of the last; one is there only if it is 40 cm or more
   const n = LS.length, aisles = [];
   for (let k = 0; k <= n; k++) {
-    const lo = k === 0 ? U0 : LS[k - 1].uc + LS[k - 1].half, hi = k === n ? U1 : LS[k].uc - LS[k].half;
+    const lo = k === 0 ? U0 : LS[k - 1].hi, hi = k === n ? U1 : LS[k].lo;
     aisles.push(hi - lo >= 40 ? (lo + hi) / 2 : null);
   }
   const segs = [], use = {}, beside = {};
   const mark = (k, v) => { (beside[k] = beside[k] || []).push(v); };
   const take = (k, v) => { use[k] = use[k] == null ? v : (Math.abs(v - vf) > Math.abs(use[k] - vf) ? v : use[k]); };
-  // lane pens: each lane is served from one aisle beside it; two neighbouring lanes share the aisle between them
-  const servedLanes = [...new Set(S.filter((p) => p.end == null).map((p) => p.lane))].map((i) => LS.findIndex((L) => L.i === i)).filter((x) => x >= 0).sort((a, b) => a - b);
-  const side = {};
-  servedLanes.forEach((pos, q) => {
-    const left = pos, right = pos + 1;
-    let k;
-    if (use[left] != null || side[pos - 1] === left) k = left;
-    else if (servedLanes[q + 1] === pos + 1 && aisles[right] != null) k = right;
-    else k = aisles[right] != null ? right : (aisles[left] != null ? left : null);
-    if (k == null) return;
-    side[pos] = k;
-    use[k] = use[k] == null ? vf : use[k];
-  });
+  // lane pens: from the aisle each pen's trough faces (aisle pos is left of lane pos, pos + 1 right of it)
   S.filter((p) => p.end == null).forEach((p) => {
-    const pos = LS.findIndex((L) => L.i === p.lane), k = side[pos];
-    if (k == null) return;
-    const ua = aisles[k], L = LS[pos], edge = k === pos ? L.uc - L.half + 4 : L.uc + L.half - 4;
+    const pos = LS.findIndex((L) => L.i === p.lane);
+    if (pos < 0) return;
+    const pf = p.front && p.front[0] < 0 ? -1 : 1;
+    let k = pf > 0 ? pos + 1 : pos, reach = true;
+    // no corridor in front of the troughs: the line keeps to the corridor behind, with no drop (a drop there would meet the pen's back)
+    if (aisles[k] == null) { k = pf > 0 ? pos : pos + 1; reach = false; }
+    if (aisles[k] == null) return;
     take(k, p.v); mark(k, p.v);
-    segs.push([ua, p.v, edge, p.v]);
+    if (reach) segs.push([aisles[k], p.v, p.u + pf * (p.su / 2 - 4), p.v]);
   });
-  // row pens (across the room): from the nearest aisle, along the gap in front of the row, then in
-  const laneMid = LS.length ? (Math.min(...LS.map((L) => L.vmin)) + Math.max(...LS.map((L) => L.vmax))) / 2 : (V0 + V1) / 2;
+  // row pens (across the room): from the nearest aisle, along the gap in front of the row's troughs, then in
   S.filter((p) => p.end != null).forEach((p) => {
     let k = null;
-    aisles.forEach((a, i) => { if (a != null && (k == null || Math.abs(a - p.u) < Math.abs(aisles[k] - p.u))) k = i; });
+    aisles.forEach((x, i) => { if (x != null && (k == null || Math.abs(x - p.u) < Math.abs(aisles[k] - p.u))) k = i; });
     if (k == null) return;
-    const toward = p.v > laneMid ? -1 : 1, edge = p.v + toward * (p.sv / 2 - 4), gap = p.v + toward * (p.sv / 2 + 8);
+    const toward = p.front && p.front[1] < 0 ? -1 : 1, edge = p.v + toward * (p.sv / 2 - 4), gap = p.v + toward * (p.sv / 2 + 8);
     take(k, gap); mark(k, gap);
     if (Math.abs(aisles[k] - p.u) > 1) segs.push([aisles[k], gap, p.u, gap]);
     segs.push([p.u, gap, p.u, edge]);
   });
-  const ks = Object.keys(use).map(Number).sort((a, b) => a - b);
+  const ks = Object.keys(use).map(Number).sort((x, y) => x - y);
   if (!ks.length) return null;
   ks.forEach((k) => { if (Math.abs(use[k] - vf) > 1) segs.unshift([aisles[k], vf, aisles[k], use[k]]); });
   if (ks.length > 1) segs.unshift([aisles[ks[0]], vf, aisles[ks[ks.length - 1]], vf]);
-  // the device stands in its aisle beside the middle of the pens it serves
-  const k0 = ks.find((k) => beside[k]) != null ? ks.find((k) => beside[k]) : ks[0], nv = beside[k0] || [vf];
+  // the device stands in the aisle that serves the most of its pens, beside their middle
+  const k0 = ks.slice().sort((x, y) => (beside[y] || []).length - (beside[x] || []).length)[0], nv = beside[k0] || [vf];
   return { segs: segs.map((g) => g.map((x) => Math.round(x))), u: Math.round(aisles[k0]), v: Math.round((Math.min(...nv) + Math.max(...nv)) / 2) };
 }
 function devicesOf(room, cps, pens) {
@@ -329,38 +337,47 @@ function orientOf(main, aLeft, L) {
 }
 
 // the room's frame: u across from the left wall as you walk in, v away from the door wall. Lanes run along v.
-export function roomGeom(room, tm) {
+export function roomGeom(room, tm, hits) {
+  if (!hits && Array.isArray(room.pillars) && room.pillars.length) {
+    let g = roomGeom(room, tm, {});
+    for (let k = 0; k < 3; k++) { const h = pillarHits(room, g), g2 = roomGeom(room, tm, h); const same = g2.dL === g.dL; g = g2; if (same) break; }
+    return g;
+  }
+  hits = hits || {};
   const al = aisleOf(room);
   const lanesIn = room.lanes || [];
   const endsIn = room.ends || [];
   const n = lanesIn.length;
+  const names = rowNames(room);
   const tyOf = (u) => tm[u.type] || { id: u.type, name: '?', uses: ['Gestation'], perPen: { Gestation: 1 }, w: 100, l: 100 };
   // the lanes: how deep each is and what its runs are, before anyone knows which side is A
-  const dims = lanesIn.map((l) => {
-    let dm = 0, len = 0, nn = 0;
+  // a lane's pens in order from the door: each its own width, a cross alley before any pen that has one, and past any pillar on the lane's line
+  const runsOf = (l, block) => {
+    let dm = 0, c = 0, nn = 0;
+    const over = (l && l.pens) || {}, B = (block || []).slice().sort((a, b) => a[0] - b[0]);
     const runs = l.runs.map((u, kk) => {
       const t = tyOf(u);
       dm = Math.max(dm, t.l);
-      const o = { k: kk, type: u.type, w: t.w, d: t.l, h: heightOf(t.uses[0]), n: u.n, off: len, i0: nn };
-      len += u.n * t.w + (kk < l.runs.length - 1 ? GAP : 0);
+      const ws = [], offs = [], off = c;
+      for (let j = 0; j < u.n; j++) {
+        const ov = over[nn + j + 1] || {}, w = num(ov.w) && ov.w > 0 ? ov.w : t.w;
+        if (num(ov.gap) && ov.gap > 0) c += ov.gap;
+        for (let q = 0; q < B.length; q++) if (B[q][0] < c + w && B[q][1] > c) c = B[q][1];
+        offs.push(c - off); ws.push(w); c += w;
+      }
+      const o = { k: kk, type: u.type, w: t.w, d: t.l, h: heightOf(t.uses[0]), n: u.n, off: off, i0: nn, ws: ws, offs: offs, span: c - off };
+      if (kk < l.runs.length - 1) c += GAP;
       nn += u.n;
       return o;
     });
-    return { dm: dm, len: len, nn: nn, runs: runs };
-  });
+    return { dm: dm, len: c, nn: nn, runs: runs };
+  };
+  const dims = lanesIn.map((l, i) => runsOf(l, hits[i]));
   // end rows: a row of pens across the room, at the far end or by the main door.
   // A pen's w runs along the row (its frontage), its l is how deep it stands.
   const edims = endsIn.map((e, k) => {
-    let len = 0, depth = 0, nn = 0;
-    const runs = e.runs.map((u, kk) => {
-      const t = tyOf(u);
-      depth = Math.max(depth, t.l);
-      const o = { k: kk, type: u.type, w: t.w, d: t.l, h: heightOf(t.uses[0]), n: u.n, off: len, i0: nn };
-      len += u.n * t.w + (kk < e.runs.length - 1 ? GAP : 0);
-      nn += u.n;
-      return o;
-    });
-    return { k: k, at: e.at === 'door' ? 'door' : 'far', runs: runs, len: len, depth: depth, n: nn };
+    const R = runsOf(e);
+    return { k: k, at: e.at === 'door' ? 'door' : 'far', runs: R.runs, len: R.len, depth: R.dm, n: R.nn };
   });
   const maxLen = Math.max(0, ...dims.map((d) => d.len));
   const doorRows = edims.filter((e) => e.at === 'door'), farRows = edims.filter((e) => e.at === 'far');
@@ -375,7 +392,7 @@ export function roomGeom(room, tm) {
     if (rev) order.reverse();
     const lanes = new Array(n);
     let cx = al.wall + shift;
-    order.forEach((i, k) => { const d = dims[i]; lanes[i] = { i: i, x0: cx, x1: cx + d.dm, runs: d.runs, len: d.len, n: d.nn }; cx += d.dm + (k < n - 1 ? al.between : al.wall); });
+    order.forEach((i, k) => { const d = dims[i]; lanes[i] = { i: i, name: names[i], gap: i > 0 ? gapOf(room, al, i) : null, x0: cx, x1: cx + d.dm, runs: d.runs, len: d.len, n: d.nn }; cx += d.dm + (k < n - 1 ? gapOf(room, al, Math.max(i, order[k + 1])) : al.wall); });
     return { lanes: lanes, W: n ? cx : 900 };
   };
   const wl = standAt(room.aLeft === false, 0).W;
@@ -402,7 +419,7 @@ export function roomGeom(room, tm) {
     const cand = [];
     if (al.wall > 0) { cand.push(al.wall / 2); cand.push(W - al.wall / 2); }
     const byX = st.lanes.slice().sort((a, b) => a.x0 - b.x0);
-    for (let k = 0; k + 1 < byX.length; k++) cand.push((byX[k].x1 + byX[k + 1].x0) / 2);
+    for (let k = 0; k + 1 < byX.length; k++) if (byX[k + 1].x0 - byX[k].x1 >= 80) cand.push((byX[k].x1 + byX[k + 1].x0) / 2);
     if (cand.length) autoU = cand.reduce((b, c) => (Math.abs(c - W / 2) < Math.abs(b - W / 2) ? c : b), cand[0]);
   }
   const doors = readDoors(room, cps, Math.min(Math.max(autoU, 110), W - 110));
@@ -410,10 +427,19 @@ export function roomGeom(room, tm) {
   const o = orientOf(main, room.aLeft, dL);
   if (o.rev !== (room.aLeft === false)) { st = stand(o.rev); }
   // each end row is centred across the room; it is counted from the side lane A is on
-  const ends = edims.map((e) => ({ i: n + e.k, k: e.k, at: e.at, v0: e.v0, depth: e.depth, len: e.len, n: e.n, runs: e.runs, u0: (dW - e.len) / 2 }));
+  const ends = edims.map((e) => ({ i: n + e.k, k: e.k, name: names[n + e.k], at: e.at, v0: e.v0, depth: e.depth, len: e.len, n: e.n, runs: e.runs, u0: (dW - e.len) / 2 }));
   const ow = W + 2 * TW, ol = L + 2 * TW;
   const odd = quarter(room) % 2 === 1;
-  return { W: W, L: L, dW: dW, dL: dL, ou: ou, ov: ov, TW: TW, FRONT: FRONT, BACK: BACK, v0: v0, aisle: al, lanes: st.lanes, ends: ends, doors: doors, doorX: main.side === 'front' ? main.u : W / 2, vflip: o.vflip, rev: o.rev, entry: main.side, ow: ow, ol: ol, fw: odd ? ol : ow, fl: odd ? ow : ol };
+  return { pillars: (room.pillars || []).map((p, i) => ({ i: i, u: p.u, v: p.v, s: p.s || PILLAR })), W: W, L: L, dW: dW, dL: dL, ou: ou, ov: ov, TW: TW, FRONT: FRONT, BACK: BACK, v0: v0, aisle: al, lanes: st.lanes, ends: ends, doors: doors, doorX: main.side === 'front' ? main.u : W / 2, vflip: o.vflip, rev: o.rev, entry: main.side, ow: ow, ol: ol, fw: odd ? ol : ow, fl: odd ? ow : ol };
+}
+const PILLAR = 40; // a pillar's side, cm
+function pillarHits(room, g) {
+  const out = {};
+  (room.pillars || []).forEach((p) => {
+    const s = p.s || PILLAR, pv = g.vflip ? g.dL - p.v : p.v;
+    g.lanes.forEach((ln) => { if (p.u + s / 2 > ln.x0 && p.u - s / 2 < ln.x1) (out[ln.i] = out[ln.i] || []).push([pv - s / 2 - g.v0, pv + s / 2 - g.v0]); });
+  });
+  return out;
 }
 export function cornersOf(room, gm) { return room.outline && room.outline.length ? room.outline : [[0, 0], [gm.W, 0], [gm.W, gm.L], [0, gm.L]]; }
 export const typesMap = (doc) => { const m = {}; doc.types.forEach((t) => { m[t.id] = t; }); return m; };
@@ -482,22 +508,34 @@ export function derive(doc, opts) {
     const pens = [];
     // pens are counted from the main door: when that is at the far end, the lanes are laid out from there
     const vf = (v) => (gm.vflip ? gm.dL - v : v);
-    gm.lanes.forEach((ln) => ln.runs.forEach((ru) => {
-      for (let j = 0; j < ru.n; j++) {
-        const jj = ru.i0 + j;
-        pens.push({ code: letter(ln.i) + (jj + 1), lane: ln.i, run: ru.k, j: jj, jr: j, type: ru.type, u: (ln.x0 + ln.x1) / 2, v: vf(gm.v0 + ru.off + j * ru.w + ru.w / 2), su: ru.d - 14, sv: ru.w - Math.min(10, ru.w * 0.16), h: ru.h, bad: false, outside: false, overlap: false });
-      }
-    }));
+    // a lane is as deep as its deepest pen; shallower pens line up at the lane's front (the trough side), so no pen reaches into a corridor
+    // a lane's fronts face the wider corridor beside it (two lanes back to back face away from each other); flip turns them
+    const byX = gm.lanes.slice().sort((a, b) => a.x0 - b.x0);
+    const along = gm.vflip ? -1 : 1;
+    gm.lanes.forEach((ln) => {
+      const L = r.lanes[ln.i] || {}, k = byX.indexOf(ln), left = k > 0 ? ln.x0 - byX[k - 1].x1 : ln.x0, right = k < byX.length - 1 ? byX[k + 1].x0 - ln.x1 : gm.dW - ln.x1;
+      let f = right > left + 1 ? 1 : left > right + 1 ? -1 : ((ln.x0 + ln.x1) / 2 <= gm.dW / 2 ? 1 : -1);
+      if (L.flip) f = -f;
+      ln.runs.forEach((ru) => {
+        for (let j = 0; j < ru.n; j++) {
+          const jj = ru.i0 + j, ov = (L.pens || {})[jj + 1] || {}, w = ru.ws ? ru.ws[j] : ru.w, off = ru.offs ? ru.offs[j] : j * ru.w, pf = ov.flip ? -f : f;
+          pens.push({ code: ln.name + (jj + 1), lane: ln.i, run: ru.k, j: jj, jr: j, type: ru.type, u: f > 0 ? ln.x1 - ru.d / 2 : ln.x0 + ru.d / 2, v: vf(gm.v0 + ru.off + off + w / 2), su: ru.d - 14, sv: w - Math.min(10, w * 0.16), w: w, front: [pf, 0], along: [0, along], mirror: L.pattern === 'mirror-pairs' && jj % 2 === 1, h: ru.h, bad: false, outside: false, overlap: false });
+        }
+      });
+    });
     // end rows: pens side by side across the room, counted from the side lane A is on, lettered after the lanes
-    gm.ends.forEach((e) => e.runs.forEach((ru) => {
+    // an end row faces into the room, towards the lanes; flip turns it to face its wall
+    gm.ends.forEach((e) => { const E = (r.ends || [])[e.k] || {}; let fv = e.at === 'door' ? 1 : -1; if (E.flip) fv = -fv; const fl = fv; fv *= along; e.runs.forEach((ru) => {
       for (let j = 0; j < ru.n; j++) {
-        const jj = ru.i0 + j, ul = e.u0 + ru.off + j * ru.w + ru.w / 2;
-        pens.push({ code: letter(e.i) + (jj + 1), lane: e.i, end: e.k, run: ru.k, j: jj, jr: j, type: ru.type, u: gm.rev ? gm.dW - ul : ul, v: vf(e.v0 + ru.d / 2), su: ru.w - Math.min(10, ru.w * 0.16), sv: ru.d - 14, h: ru.h, bad: false, outside: false, overlap: false });
+        const jj = ru.i0 + j, ov = (E.pens || {})[jj + 1] || {}, w = ru.ws ? ru.ws[j] : ru.w, ul = e.u0 + ru.off + (ru.offs ? ru.offs[j] : j * ru.w) + w / 2;
+        pens.push({ code: e.name + (jj + 1), lane: e.i, end: e.k, run: ru.k, j: jj, jr: j, type: ru.type, w: w, front: [0, ov.flip ? -fv : fv], along: [gm.rev ? -1 : 1, 0], mirror: E.pattern === 'mirror-pairs' && jj % 2 === 1, u: gm.rev ? gm.dW - ul : ul, v: vf(fl > 0 ? e.v0 + e.depth - ru.d / 2 : e.v0 + ru.d / 2), su: w - Math.min(10, w * 0.16), sv: ru.d - 14, h: ru.h, bad: false, outside: false, overlap: false });
       }
-    }));
+    }); });
     // pens drawn by hand: any shape. Drawn at the far end of one lane they carry on that lane's numbers
     const drawn = [];
+    const taken = new Set(gm.lanes.concat(gm.ends).map((x) => x.name));
     let free = gm.lanes.length + gm.ends.length;
+    const freeName = () => { while (taken.has(letter(free))) free++; const t = letter(free); taken.add(t); free++; return t; };
     const seen = {};
     (r.pens || []).forEach((s, k) => {
       const t = tm[s.type] || { uses: ['Gestation'], perPen: { Gestation: 1 } };
@@ -506,7 +544,7 @@ export function derive(doc, opts) {
       const hits = gm.lanes.filter((ln) => bu1 > ln.x0 + 20 && bu0 < ln.x1 - 20 && bvn < gm.v0 + ln.len + 80 && bvn > gm.v0 + ln.len - 40);
       const lane = hits.length === 1 ? hits[0].i : null;
       let pc;
-      if (lane != null) { seen[lane] = (seen[lane] || 0) + 1; pc = letter(lane) + (gm.lanes[lane].n + seen[lane]); } else { pc = letter(free) + '1'; free++; }
+      if (lane != null) { seen[lane] = (seen[lane] || 0) + 1; pc = gm.lanes[lane].name + (gm.lanes[lane].n + seen[lane]); } else { pc = freeName() + '1'; }
       let cu = 0, cv = 0;
       s.polygon.forEach((p) => { cu += p[0]; cv += p[1]; });
       drawn.push({ code: pc, shape: k, type: s.type, polygon: s.polygon, lane: lane, u: cu / s.polygon.length, v: cv / s.polygon.length, su: Math.max(50, bu1 - bu0), sv: Math.max(50, Math.max(...vs) - bv0), area: Math.abs(polyArea(s.polygon)) / 10000, h: heightOf(t.uses[0]), bad: false, outside: false, overlap: false });
@@ -633,7 +671,7 @@ function normRuns(d, runs, what) {
 const endAt = (at) => { if (at == null || at === 'far' || at === 'door') return at || 'far'; fail("a row goes at 'far' or 'door', not '" + at + "'"); };
 function normEnds(d, ends) {
   if (!Array.isArray(ends)) fail('ends must be a list');
-  return ends.map((e, i) => ({ at: endAt(e.at), runs: normRuns(d, e.runs || (e.type ? [{ type: e.type, n: e.n }] : null), 'Row ' + letter(i)) }));
+  return ends.map((e, i) => { const o = { at: endAt(e.at), runs: normRuns(d, e.runs || (e.type ? [{ type: e.type, n: e.n }] : null), 'Row ' + letter(i)) }; if (e.name) o.name = nameVal(e.name); rowLook(e, o); return o; });
 }
 function normLanes(d, lanes) {
   if (!Array.isArray(lanes)) fail('lanes must be a list');
@@ -648,9 +686,33 @@ function normLanes(d, lanes) {
       const last = out[out.length - 1];
       if (last && last.type === t.id) last.n += u.n; else out.push({ type: t.id, n: u.n });
     });
-    return { runs: out };
+    const o = { runs: out };
+    if (l && !Array.isArray(l) && l.gap != null) o.gap = gapVal(l.gap);
+    if (l && !Array.isArray(l) && l.name) o.name = nameVal(l.name);
+    if (l && !Array.isArray(l)) rowLook(l, o);
+    return o;
   });
 }
+// how a row's pens stand: fronts turned (flip), every other pen mirrored (pattern), single pens that differ (pens), what the corridor in front is for (gapKind)
+const PATTERNS = ['same', 'mirror-pairs'], GAP_KINDS = ['feed', 'dung', 'handling'];
+function rowLook(l, o) {
+  if (l.flip) o.flip = true;
+  if (l.pattern && l.pattern !== 'same') { if (PATTERNS.indexOf(l.pattern) < 0) fail("A lane's pattern is 'same' or 'mirror-pairs', not '" + l.pattern + "'"); o.pattern = l.pattern; }
+  if (l.gapKind) { if (GAP_KINDS.indexOf(l.gapKind) < 0) fail("A corridor is a feed, dung or handling alley, not '" + l.gapKind + "'"); o.gapKind = l.gapKind; }
+  if (l.pens && typeof l.pens === 'object') { const p = {}; Object.keys(l.pens).forEach((k) => { const v = penLook(l.pens[k]); if (v) p[k] = v; }); if (Object.keys(p).length) o.pens = p; }
+}
+function penLook(v) {
+  if (!v) return null;
+  const o = {};
+  if (v.flip) o.flip = true;
+  if (v.w != null) { if (!num(v.w) || v.w < 20 || v.w > 3000) fail("A pen's width is 20 to 3000 cm, not '" + v.w + "'"); o.w = round(v.w); }
+  if (v.gap != null && v.gap !== 0) { if (!num(v.gap) || v.gap < 0 || v.gap > 3000) fail("A cross alley is 0 to 3000 cm wide, not '" + v.gap + "'"); o.gap = round(v.gap); }
+  return Object.keys(o).length ? o : null;
+}
+// a corridor is a width in cm, 0 for back to back
+function gapVal(g) { if (!num(g) || g < 0 || g > 3000) fail("A corridor is a width from 0 (back to back) to 3000 cm, not '" + g + "'"); return round(g); }
+// a lane's name numbers its pens (C1, C2…): one to three letters
+function nameVal(t) { const s = String(t == null ? '' : t).trim().toUpperCase(); if (!/^[A-Z]{1,3}$/.test(s)) fail("A lane's name is one to three letters, like C, not '" + t + "'"); return s; }
 function normPoly(poly, what) {
   if (!Array.isArray(poly) || poly.length < 3 || !poly.every((p) => Array.isArray(p) && num(p[0]) && num(p[1]))) fail(what + ' needs at least 3 corners as [across, along] in cm');
   return poly.map((p) => [round(p[0] * 10) / 10, round(p[1] * 10) / 10]);
@@ -805,6 +867,7 @@ const OPS = {
     if (o.lanes) r.lanes = normLanes(d, o.lanes);
     if (o.ends) r.ends = normEnds(d, o.ends);
     if (o.outline) r.outline = normPoly(o.outline, 'outline');
+    else if (o.size && num(o.size.w) && num(o.size.l)) { const W = round(o.size.w), L = round(o.size.l); r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; }
     if (o.pens) r.pens = o.pens.map((p) => ({ type: typeRef(d, p.type).id, polygon: normPoly(p.polygon, 'A drawn pen') }));
     if (o.door) {
       if (o.door.wall != null) { if (!(o.door.wall in WALLS)) fail("door.wall must be north, east, south or west, not '" + o.door.wall + "'"); r.rot = WALLS[o.door.wall] * 90; } else if (num(o.rot)) r.rot = (((Math.round(o.rot / 90)) % 4) + 4) % 4 * 90;
@@ -837,32 +900,163 @@ const OPS = {
     ctx.rebuild.add(r.id);
     ctx.changes.push(r.name + ' now has ' + r.lanes.length + (r.lanes.length === 1 ? ' lane' : ' lanes'));
   },
+  // a lane at a place: behind lane 'after' (back to back unless a corridor is given) or before lane 'before'; at the end otherwise.
+  // Lanes are lettered by place, so the lanes after it move on a letter; a lane with its own name keeps it
+  add_lane(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    r.lanes = r.lanes || [];
+    const runs = normRuns(d, o.runs || (o.type != null ? [{ type: o.type, n: o.n }] : null), 'The new lane');
+    const before = rowNames(r);
+    let at = r.lanes.length;
+    if (o.after != null) at = laneIndex(r, o.after) + 1; else if (o.before != null) at = laneIndex(r, o.before);
+    const ln = { runs: runs };
+    if (o.gap != null) ln.gap = gapVal(o.gap); else if (o.after != null) ln.gap = 0;
+    if (o.name) { const nm = nameVal(o.name); if (before.indexOf(nm) >= 0) fail('Lane ' + nm + ' is already in ' + r.name); ln.name = nm; }
+    r.lanes.splice(at, 0, ln);
+    const after = rowNames(r);
+    ctx.rebuild.add(r.id);
+    const where = o.after != null ? ' behind lane ' + before[at - 1] : o.before != null ? ' in front of lane ' + before[at] : '';
+    ctx.changes.push('Lane ' + after[at] + ' added' + where + renameNote(before, after, at, 1));
+  },
+  // one lane (or end row) by its index or name: its name, and the corridor in front of it (null: the room's)
+  set_lane(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    const i = rowIndex(r, o.lane), rows = (r.lanes || []).concat(r.ends || []), row = rows[i], names = rowNames(r), was = names[i];
+    const said = [];
+    if (o.name !== undefined) {
+      if (o.name === null || o.name === '') { delete row.name; } else {
+        const nm = nameVal(o.name);
+        if (names.some((x, k) => x === nm && k !== i)) fail('Lane ' + nm + ' is already in ' + r.name + '. Give this one another name');
+        row.name = nm;
+      }
+      const now = rowNames(r);
+      // pens keep their devices: a feed line or camera that served C3 serves the same pen under its new name
+      if (now[i] !== was) {
+        (r.devices || []).forEach((x) => {
+          const mv = (c) => { const m = /^([A-Z]+)(\d+)$/.exec(String(c)); if (!m) return c; const k = names.indexOf(m[1]); return k >= 0 && now[k] !== m[1] ? now[k] + m[2] : c; };
+          if (Array.isArray(x.pens)) x.pens = x.pens.map(mv);
+          if (x.pen) x.pen = mv(x.pen);
+        });
+        said.push((i < (r.lanes || []).length ? 'Lane ' : 'Row ') + was + ' is now ' + now[i] + ' · pens ' + now[i] + '1, ' + now[i] + '2…' + renameNote(names, now, i, 0));
+      }
+    }
+    if (o.gap !== undefined) {
+      if (i >= (r.lanes || []).length) fail('A row at the end of the room has no corridor of its own');
+      if (i === 0) fail('Lane ' + was + ' is the first lane: its side of the room is the wall aisle');
+      if (o.gap === null) delete row.gap; else row.gap = gapVal(o.gap);
+      const g = gapOf(r, aisleOf(r), i);
+      said.push(g === 0 ? 'Lanes ' + names[i - 1] + ' and ' + names[i] + ' back to back' : g + ' cm corridor between lanes ' + names[i - 1] + ' and ' + names[i]);
+    }
+    if (o.flip !== undefined) {
+      if (o.flip) row.flip = true; else delete row.flip;
+      said.push((i < (r.lanes || []).length ? 'Lane ' : 'Row ') + names[i] + (o.flip ? ' faces the other way' : ' faces its usual way'));
+    }
+    if (o.pattern !== undefined) {
+      if (!o.pattern || o.pattern === 'same') delete row.pattern; else { if (PATTERNS.indexOf(o.pattern) < 0) fail("A lane's pattern is 'same' or 'mirror-pairs', not '" + o.pattern + "'"); row.pattern = o.pattern; }
+      said.push((i < (r.lanes || []).length ? 'Lane ' : 'Row ') + names[i] + (row.pattern ? ': pens in mirrored pairs' : ': every pen the same way'));
+    }
+    if (o.gapKind !== undefined) {
+      if (i >= (r.lanes || []).length || i === 0) fail('Only a corridor between two lanes has a kind');
+      if (!o.gapKind) delete row.gapKind; else { if (GAP_KINDS.indexOf(o.gapKind) < 0) fail("A corridor is a feed, dung or handling alley, not '" + o.gapKind + "'"); row.gapKind = o.gapKind; }
+      said.push('The corridor between lanes ' + names[i - 1] + ' and ' + names[i] + (row.gapKind ? ' is a ' + row.gapKind + ' alley' : ' has no kind'));
+    }
+    if (!said.length) fail('set_lane needs a name, gap, flip, pattern or gapKind');
+    ctx.rebuild.add(r.id);
+    said.forEach((x) => ctx.changes.push(x));
+  },
+  // one pen that differs from the others in its row: turned the other way, or another width (round a pillar, by a door). null clears
+  set_pen(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), m = /^([A-Za-z]+)(\d+)$/.exec(String(o.pen || '').trim());
+    if (!m) fail("A pen is its lane's name and number, like C5, not '" + o.pen + "'");
+    const i = rowIndex(r, m[1]), row = ((r.lanes || []).concat(r.ends || []))[i], k = +m[2], total = row.runs.reduce((a, u) => a + u.n, 0);
+    if (k < 1 || k > total) fail('Pen ' + o.pen + ' not found in ' + r.name);
+    const cur = Object.assign({}, (row.pens || {})[k]);
+    if (o.flip !== undefined) { if (o.flip) cur.flip = true; else delete cur.flip; }
+    if (o.w !== undefined) { if (o.w === null) delete cur.w; else cur.w = penLook({ w: o.w }).w; }
+    if (o.gap !== undefined) { if (!o.gap) delete cur.gap; else cur.gap = penLook({ gap: o.gap }).gap; }
+    // another pen type for this one pen: its run splits round it (12 stalls, a boar pen, 12 stalls)
+    let typed = '';
+    if (o.type != null) {
+      const t = typeRef(d, o.type), out = [];
+      let a = 0;
+      row.runs.forEach((u) => { const b = a + u.n; if (k > a && k <= b && u.type !== t.id) { const n1 = k - a - 1, n2 = b - k; if (n1) out.push({ type: u.type, n: n1 }); out.push({ type: t.id, n: 1 }); if (n2) out.push({ type: u.type, n: n2 }); } else out.push({ type: u.type, n: u.n }); a = b; });
+      row.runs = normRuns(d, out, 'The row');
+      typed = ' is a ' + t.name.toLowerCase();
+    }
+    row.pens = row.pens || {};
+    if (Object.keys(cur).length) row.pens[k] = cur; else delete row.pens[k];
+    if (!Object.keys(row.pens).length) delete row.pens;
+    ctx.rebuild.add(r.id);
+    const nm = rowNames(r)[i] + k;
+    if (typed) { ctx.changes.push('Pen ' + nm + typed); return; }
+    if (cur.gap && o.gap !== undefined) { ctx.changes.push(cur.gap + ' cm cross alley before pen ' + nm); return; }
+    if (o.gap !== undefined && !o.w && o.flip === undefined) { ctx.changes.push('No cross alley before pen ' + nm); return; }
+    ctx.changes.push('Pen ' + nm + (cur.w ? ' is ' + cur.w + ' cm wide' : '') + (cur.flip ? (cur.w ? ' and' : '') + ' faces the other way' : '') + (!cur.w && !cur.flip ? ' is like the rest of its row' : ''));
+  },
+  // a pillar (a post or column) in the room, at u, v in cm. Lane pens on its line move along past it
+  add_pillar(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    if (!num(o.u) || !num(o.v)) fail('A pillar needs u and v in cm');
+    const sz = o.size == null ? PILLAR : o.size;
+    if (!num(sz) || sz < 10 || sz > 300) fail("A pillar is 10 to 300 cm across, not '" + o.size + "'");
+    r.pillars = r.pillars || [];
+    r.pillars.push(sz === PILLAR ? { u: round(o.u), v: round(o.v) } : { u: round(o.u), v: round(o.v), s: round(sz) });
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Pillar added to ' + r.name);
+  },
+  set_pillar(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), p = (r.pillars || [])[o.pillar];
+    if (!p) fail('Pillar not found in ' + r.name);
+    if (num(o.u)) p.u = round(o.u);
+    if (num(o.v)) p.v = round(o.v);
+    if (o.size != null) { if (!num(o.size) || o.size < 10 || o.size > 300) fail("A pillar is 10 to 300 cm across, not '" + o.size + "'"); if (round(o.size) === PILLAR) delete p.s; else p.s = round(o.size); }
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Pillar ' + (o.size != null ? 'is ' + (p.s || PILLAR) + ' cm across' : 'moved'));
+  },
+  remove_pillar(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    if (!(r.pillars || [])[o.pillar]) fail('Pillar not found in ' + r.name);
+    r.pillars.splice(o.pillar, 1);
+    if (!r.pillars.length) delete r.pillars;
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Pillar removed');
+  },
+  // the room's size, in cm: its walls become that rectangle and stay put when lanes come or go. w: null lets the room fit its pens again
+  set_room_size(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    if (o.w === null) { keepOrigin(d, r, () => { delete r.outline; }); ctx.rebuild.add(r.id); ctx.changes.push(r.name + ' fits its pens'); return; }
+    if (!num(o.w) || !num(o.l) || o.w < 100 || o.l < 100 || o.w > 30000 || o.l > 30000) fail('A room size is w and l in cm, from 100 to 30000');
+    const W = round(o.w), L = round(o.l);
+    keepOrigin(d, r, () => { r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; });
+    ctx.rebuild.add(r.id);
+    ctx.changes.push(r.name + ' is ' + (W / 100) + ' × ' + (L / 100) + ' m');
+  },
   add_end_row(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
     const e = { at: endAt(o.at), runs: normRuns(d, o.runs || (o.type != null ? [{ type: o.type, n: o.n }] : null), 'The row') };
     r.ends = r.ends || [];
     r.ends.push(e);
     ctx.rebuild.add(r.id);
-    ctx.changes.push('Row ' + letter((r.lanes || []).length + r.ends.length - 1) + ' added to ' + r.name);
+    ctx.changes.push('Row ' + nameAt(r, (r.lanes || []).length + r.ends.length - 1) + ' added to ' + r.name);
   },
   set_end_row(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
     const k = o.end;
-    if (!(r.ends || [])[k]) fail('Row ' + (k == null ? '' : "'" + (typeof k === 'number' ? letter((r.lanes || []).length + k) : k) + "' ") + 'not found in ' + r.name);
-    if (o.runs) r.ends[k].runs = normRuns(d, o.runs, 'Row ' + letter((r.lanes || []).length + k));
+    if (!(r.ends || [])[k]) fail('Row ' + (k == null ? '' : "'" + (typeof k === 'number' ? nameAt(r, (r.lanes || []).length + k) : k) + "' ") + 'not found in ' + r.name);
+    if (o.runs) r.ends[k].runs = normRuns(d, o.runs, 'Row ' + nameAt(r, (r.lanes || []).length + k));
     if (o.at != null) r.ends[k].at = endAt(o.at);
     ctx.rebuild.add(r.id);
-    ctx.changes.push('Row ' + letter((r.lanes || []).length + k) + ' of ' + r.name + ' changed');
+    ctx.changes.push('Row ' + nameAt(r, (r.lanes || []).length + k) + ' of ' + r.name + ' changed');
   },
   remove_end_row(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
     const k = o.end;
     if (!(r.ends || [])[k]) fail('Row not found in ' + r.name);
+    const L0 = (r.lanes || []).length, before = rowNames(r);
     r.ends.splice(k, 1);
     if (!r.ends.length) delete r.ends;
     ctx.rebuild.add(r.id);
-    const L0 = (r.lanes || []).length;
-    ctx.changes.push('Row ' + letter(L0 + k) + ' removed' + ((r.ends || []).length > k ? ' · ' + letter(L0 + k + 1) + (r.ends.length > k + 1 ? '–' + letter(L0 + r.ends.length) : '') + ' ' + (r.ends.length > k + 1 ? 'are' : 'is') + ' now ' + letter(L0 + k) + (r.ends.length > k + 1 ? '–' + letter(L0 + r.ends.length - 1) : '') : ''));
+    ctx.changes.push('Row ' + before[L0 + k] + ' removed' + renameNote(before, rowNames(r), L0 + k, -1));
   },
   add_device(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
@@ -1136,7 +1330,7 @@ const OPS = {
         l.runs[p.run].n -= 1;
         if (l.runs[p.run].n <= 0) { l.runs.splice(p.run, 1); mergeRuns(l); }
         if (!l.runs.length) { if (p.end != null) OPS.remove_end_row(ctx, { room: r.id, end: p.end }); else removeLane(ctx, r, p.lane); ctx.rebuild.add(r.id); return; }
-        ctx.changes.push('Pen ' + o.pen + ' removed' + shiftNote(letter(p.lane), p.j + 2, total, 1));
+        ctx.changes.push('Pen ' + o.pen + ' removed' + shiftNote(rowNames(r)[p.lane], p.j + 2, total, 1));
       }
       ctx.rebuild.add(r.id);
       return;
@@ -1151,18 +1345,19 @@ const OPS = {
     if (o.end != null && o.lane == null) { OPS.remove_end_row(ctx, o); return; }
     if (o.lane != null) {
       const r = roomRef(d, o.room);
-      if (!r.lanes[o.lane]) fail('Lane ' + letter(o.lane) + ' not found in ' + r.name);
+      if (typeof o.lane !== 'number') o = Object.assign({}, o, { lane: laneIndex(r, o.lane) });
+      if (!r.lanes[o.lane]) fail('Lane ' + nameAt(r, o.lane) + ' not found in ' + r.name);
       if (o.run != null) {
         const l = r.lanes[o.lane];
-        if (!l.runs[o.run]) fail('Run ' + (o.run + 1) + ' not found in lane ' + letter(o.lane));
+        if (!l.runs[o.run]) fail('Run ' + (o.run + 1) + ' not found in lane ' + nameAt(r, o.lane));
         if (l.runs.length < 2) fail('A lane keeps at least one run. Remove the lane instead');
         const run = l.runs[o.run], total = l.runs.reduce((a, u) => a + u.n, 0);
         let from = 0; for (let j = 0; j <= o.run; j++) from += l.runs[j].n;
         const t = typeRef(d, run.type), I = typeInfo(t);
         l.runs.splice(o.run, 1);
         mergeRuns(l);
-        let text = run.n + ' ' + (run.n === 1 ? I.s1 : I.s2) + ' removed from lane ' + letter(o.lane);
-        if (total > from) text += shiftNote(letter(o.lane), from + 1, total, run.n);
+        let text = run.n + ' ' + (run.n === 1 ? I.s1 : I.s2) + ' removed from lane ' + nameAt(r, o.lane);
+        if (total > from) text += shiftNote(nameAt(r, o.lane), from + 1, total, run.n);
         ctx.changes.push(text);
       } else removeLane(ctx, r, o.lane);
       ctx.rebuild.add(r.id);
@@ -1228,14 +1423,32 @@ function shiftNote(Lt, firstOld, lastOld, by) {
   return ' · ' + Lt + firstOld + '–' + Lt + lastOld + ' are now ' + Lt + (firstOld - by) + '–' + Lt + (lastOld - by);
 }
 function removeLane(ctx, r, i) {
-  const old = r.lanes.length;
+  const before = rowNames(r);
   r.lanes.splice(i, 1);
-  let text = 'Lane ' + letter(i) + ' removed';
-  const moved = old - 1 - i;
-  if (moved === 1) text += ' · ' + letter(i + 1) + ' is now ' + letter(i);
-  else if (moved > 1) text += ' · ' + letter(i + 1) + '–' + letter(old - 1) + ' are now ' + letter(i) + '–' + letter(old - 2);
-  ctx.changes.push(text);
+  ctx.changes.push('Lane ' + before[i] + ' removed' + renameNote(before, rowNames(r), i, -1));
 }
+// which lanes took another letter: before[] and after[] are rowNames; a row at index k >= from moved by 'by' places
+function renameNote(before, after, from, by) {
+  const was = [], now = [];
+  for (let k = from; k < before.length; k++) {
+    const j = k + by;
+    if (by === 0 && k === from) continue;
+    if (j >= 0 && j < after.length && after[j] !== before[k]) { was.push(before[k]); now.push(after[j]); }
+  }
+  if (!was.length) return '';
+  if (was.length === 1) return ' · ' + was[0] + ' is now ' + now[0];
+  return ' · ' + was[0] + '–' + was[was.length - 1] + ' are now ' + now[0] + '–' + now[now.length - 1];
+}
+// a lane by its index or its name
+function rowIndex(r, ref) {
+  const rows = (r.lanes || []).concat(r.ends || []);
+  if (typeof ref === 'number') { if (!rows[ref]) fail('Lane ' + (ref + 1) + ' not found in ' + r.name); return ref; }
+  const k = rowNames(r).indexOf(String(ref == null ? '' : ref).trim().toUpperCase());
+  if (k < 0) fail("Lane '" + ref + "' not found in " + r.name);
+  return k;
+}
+const nameAt = (r, i) => rowNames(r)[i] || letter(i);
+function laneIndex(r, ref) { const k = rowIndex(r, ref); if (k >= (r.lanes || []).length) fail('Lane ' + rowNames(r)[k] + ' is a row at the end of the room'); return k; }
 
 // applyOps(doc, ops) -> { doc, changes, problems, rebuild, moved, gone, made }
 // Each op is checked before it changes anything; one that cannot apply is skipped and reported in plain words.
