@@ -1,0 +1,25 @@
+// node shot.mjs <roundDir> <out.png> <id> [id...]: the named specimens of all.html in one image (a quick look, not a review image). Nothing is moved, so every map keeps its place.
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const root = process.env.SENTRI_ROOT;
+const { playwright } = await import(pathToFileURL(path.join(root, 'scripts/playwright-path.mjs')).href);
+const { routeFonts } = await import(pathToFileURL(path.join(root, 'scripts/font-route.mjs')).href);
+const [dir, out, ...ids] = process.argv.slice(2);
+const b = await playwright().chromium.launch();
+const ctx = await b.newContext({ viewport: { width: +(process.env.W || 1500), height: 1000 }, deviceScaleFactor: +(process.env.DPR || 1) });
+await routeFonts(ctx, root, new Set());
+const page = await ctx.newPage(); const errs = [];
+page.on('pageerror', (e) => errs.push(e.message));
+await page.goto(pathToFileURL(path.resolve(dir, 'all.html')).href, { waitUntil: 'networkidle' });
+await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(700);
+const n = await page.evaluate((ids) => { let k = 0;
+  document.querySelectorAll('.cell').forEach((c) => { if (ids.includes(c.getAttribute('data-id'))) { c.classList.add('keep'); k++; } else c.style.display = 'none'; });
+  document.querySelectorAll('.shot').forEach((s) => { if (!s.querySelector('.keep')) s.style.display = 'none'; else { s.style.padding = '10px 20px'; } });
+  document.querySelectorAll('.grp').forEach((s) => { if (!s.querySelector('.keep')) s.style.display = 'none'; else s.style.margin = '0'; });
+  document.querySelectorAll('.sheet').forEach((s) => { if (!s.querySelector('.keep')) s.style.display = 'none'; else s.style.padding = '0'; });
+  document.querySelectorAll('.sheet>h1,.sheet>.lead,.grp>h2,.lh').forEach((e) => { e.style.display = 'none'; });
+  document.body.style.width = 'max-content'; return k; }, ids);
+await page.waitForTimeout(200);
+await page.screenshot({ path: out, fullPage: true });
+console.log('wrote', out, n + ' of ' + ids.length, errs.length ? 'ERRORS: ' + errs.join(' | ') : '');
+await b.close();

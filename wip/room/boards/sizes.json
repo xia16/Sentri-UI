@@ -1,0 +1,50 @@
+{
+ "RoomBar6": [
+  2628,
+  5680
+ ],
+ "RoomFinish6": [
+  2206,
+  3368
+ ],
+ "RoomFlowService16": [
+  2740,
+  6980
+ ],
+ "RoomFlowService26": [
+  2740,
+  6054
+ ],
+ "RoomOptions6": [
+  2206,
+  2282
+ ],
+ "RoomOverlays6": [
+  1362,
+  4330
+ ],
+ "RoomPenCard6": [
+  2740,
+  9050
+ ],
+ "RoomPenSheets6": [
+  2628,
+  3316
+ ],
+ "RoomStall6": [
+  2740,
+  2292
+ ],
+ "RoomStatus6": [
+  2206,
+  2195
+ ],
+ "RoomStepper6": [
+  2740,
+  3707
+ ],
+ "RoomTry6": [
+  1096,
+  1162
+ ]
+}

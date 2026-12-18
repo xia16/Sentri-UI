@@ -1,0 +1,307 @@
+/* ROOM: the inside of a room of stalls. House tokens (ux/design-system/tokens.css) by value; names in the comments. */
+.rm{--ground:#f6f7f1;--paper:#fff;--well:#eef1e7;--floor:#edf1e7;--alley:#e1e8d6;--ink:#20291f;--ink2:#465143;--muted:#657060;--line:#dfe4d8;--rule:#e8eddf;--ctl:#bdc7b6;--backb:#b6c0ad;--handle:#dce0d4;--key:#f1f3ee;
+  --green:#276640;--done-ink:#1d4d2e;--done-fill:#d5e8cc;--done-mark:#5fae6e;--sel:#258048;
+  --prog:#466888;--prog-fill:#c1ddfd;--prog-ink:#1f4470;--prog-mark:#6f9fdc;--prog-edge:#6f9fdc;
+  --amber:#896017;--amber-fill:#fede82;--amber-ink:#5c3f00;--late-mark:#e8b33c;--red-ink:#85291f;
+  --f-prod:#dcebd3;--f-prod-ink:#285a35;--f-health:#f7dfe0;--f-health-ink:#8a2f3a;--f-routine:#efe6d3;--f-routine-ink:#6a5124;--f-measure:#dde7ee;--f-measure-ink:#2f4f66;
+  --sans:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+  position:relative;width:390px;height:844px;overflow:hidden;border-radius:28px;background:var(--floor);color:var(--ink);font:400 16px/1.5 var(--sans);box-shadow:0 0 0 1px #dfe3d9,0 8px 24px rgba(20,28,18,.10);-webkit-font-smoothing:antialiased;text-align:left;user-select:none;-webkit-user-select:none}
+.rm *{box-sizing:border-box;margin:0}
+:where(.rm button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rm button:active:not([disabled]){filter:brightness(.96)}
+.rm button[disabled]{cursor:default}
+.rm svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.rm svg.f{fill:currentColor;stroke:none}
+.rm [hidden]{display:none!important}
+
+/* status bar */
+.rm-sb{position:absolute;inset:0 0 auto 0;height:42px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;font:700 13px/1 var(--sans);background:var(--ground);z-index:6}
+.rm-sb span{display:flex;gap:5px;align-items:center}
+
+/* page header: the place, and one line under it (which alley of how many, the door ahead). No tabs: the map is the way round the room. */
+.rm-hd{position:absolute;inset:42px 0 auto 0;z-index:5;background:var(--ground);border-bottom:1px solid var(--line);padding:4px 18px 10px}
+.rm-hd-r{display:flex;align-items:center;gap:12px;height:48px}
+.rm-sq{width:48px;height:48px;flex:none;display:grid;place-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+.rm-ti{flex:1;min-width:0}
+.rm-ti h1{font:500 20px/25px var(--sans);letter-spacing:-.4px;white-space:nowrap}
+.rm-ti p{display:flex;align-items:center;gap:5px;font:400 13px/18px var(--sans);color:var(--muted);white-space:nowrap}
+.rm-ti p b{font-weight:400}
+.rm-ti p[data-turned]{color:var(--ink);font-weight:600}
+
+.rm-toast{position:absolute;left:18px;right:18px;z-index:6;min-height:56px;display:flex;align-items:center;gap:12px;padding:4px 16px 4px 14px;border-radius:14px;background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(20,28,18,.24)}
+.rm-toast[data-undo]{padding-right:4px}
+.rm-tg{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff}
+.rm-tg[data-i="flag"]{background:var(--ink2)}
+.rm-tt{flex:1;min-width:0;display:flex;flex-direction:column}
+.rm-tt b{font:600 16px/22px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-tt span{font:400 13px/18px var(--sans);color:#d5d9d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-tu{flex:none;height:48px;min-width:80px;padding:0 18px;border-radius:11px;background:var(--ink2);font:600 15px/1 var(--sans);color:#fff;text-align:center}
+
+/* the map: the whole room, every alley side by side, stalls either side of each, doors named at both ends. It pans freely. */
+.rm-map{position:absolute;left:0;right:0;bottom:2px;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+.rm-map::-webkit-scrollbar{display:none}
+.rm-room{display:flex;align-items:flex-start;justify-content:center;width:max-content;min-width:100%}
+.rm-al{width:372px;flex:none}
+.rm-al+.rm-al{margin-left:4px}
+.rm-door{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;font:500 13px/1 var(--sans);color:var(--ink2);white-space:nowrap}
+.rm-door b{font-weight:500;display:flex;align-items:center;gap:5px}
+.rm-door i{flex:none;width:70px;border-top:1.5px dashed #b9c4ad}
+.rm-door.near i{border-top:3px solid #b3bfa6;border-radius:3px}
+.rm-pairs{position:relative;display:grid;gap:6px;padding:0 4px;background:linear-gradient(to right,transparent 163px,var(--alley) 163px,var(--alley) 209px,transparent 209px)}
+.rm-pairs::before{content:"";position:absolute;left:185px;top:0;bottom:0;border-left:2px dashed #c3ceb8}
+.rm-pair{position:relative;display:flex;justify-content:space-between;height:66px}
+
+/* the stall: tag, code, one status line; job discs on the gate. The same in every moment. */
+.rm-st{position:relative;width:159px;height:66px;flex:none;border-radius:12px;background:var(--paper);box-shadow:0 0 0 1px var(--line);padding:8px 12px 8px 10px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
+.rm-st.r{padding:8px 10px 8px 12px}
+.rm-st[data-gut]{padding-right:26px}
+.rm-st.r[data-gut]{padding-right:10px;padding-left:26px}
+.rm-st-id{display:flex;align-items:baseline;justify-content:space-between;gap:6px;height:24px}
+.rm-st-id b{font:600 19px/24px var(--mono);letter-spacing:-.4px;color:var(--ink)}
+.rm-st-id i{font:500 14px/18px var(--sans);font-style:normal;color:var(--ink2)}
+.rm-st-ln{display:flex;align-items:center;gap:4px;height:20px;font:500 14px/20px var(--sans);letter-spacing:-.1px;white-space:nowrap;color:var(--muted)}
+.rm-st::after{content:"";position:absolute;top:19px;right:-2px;width:4px;height:28px;border-radius:3px;background:#c2ccb7;box-shadow:0 0 0 2px var(--alley)}
+.rm-st.r::after{right:auto;left:-2px}
+.rm-st[data-clips]::after{display:none}
+/* one fill per status: blue = do now, amber = late, white = everything that is not for now */
+.rm-st[data-c="due"]{background:var(--prog-fill);box-shadow:0 0 0 1px var(--prog-edge),0 2px 0 0 var(--prog-edge)}
+.rm-st[data-c="due"] .rm-st-ln,.rm-st[data-c="due"] .rm-st-id i{color:var(--prog-ink)}
+.rm-st[data-c="late"]{background:var(--amber-fill);box-shadow:0 0 0 1px var(--late-mark),0 2px 0 0 var(--late-mark)}
+.rm-st[data-c="late"] .rm-st-ln,.rm-st[data-c="late"] .rm-st-id i{color:var(--amber-ink)}
+.rm-st[data-c="done"] .rm-st-ln{color:var(--ink2)}
+.rm-st[data-c="done"] .rm-st-ln svg{color:var(--green)}
+.rm-st[data-c="no"]{background:var(--amber-fill);box-shadow:0 0 0 1px var(--late-mark),0 2px 0 0 var(--late-mark)}
+.rm-st[data-c="no"] .rm-st-ln,.rm-st[data-c="no"] .rm-st-id i{color:var(--amber-ink)}
+.rm-st[data-c="fact"] .rm-st-ln{color:var(--ink2)}
+.rm-st[data-c="empty"]{background:transparent;box-shadow:none;border:1.5px dashed var(--ctl)}
+.rm-st[data-c="empty"] .rm-st-id{justify-content:flex-end}
+.rm-st[data-c="empty"] .rm-st-ln,.rm-st[data-c="empty"] .rm-st-id i{color:var(--ink2)}
+.rm-st[data-c="empty"]::after{display:none}
+/* two batches: only the task in hand fills its pens. The other task's due pens keep their words, on white */
+.rm-st[data-oth]{background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.rm-st[data-oth][data-c="due"] .rm-st-ln{color:var(--prog-ink)}
+.rm-st[data-oth][data-c="late"] .rm-st-ln{color:var(--amber)}
+.rm-st[data-oth] .rm-st-id i{color:var(--ink2)}
+/* moments: the open pen takes the ink ring; the pen the main key goes to a dashed one; a picked pen a darker fill and a tick before its tag; a key in the walk tints its pens */
+.rm-st[data-sel]{box-shadow:0 0 0 3px var(--ink)!important;z-index:1}
+.rm-st[data-next]{outline:2px dashed var(--ink);outline-offset:2px;z-index:1}
+/* a kind chosen in the key tints its pens; a ring means the open pen and nothing else */
+.rm-st[data-hi="routine"]{background:var(--f-routine)}.rm-st[data-hi="health"]{background:var(--f-health)}.rm-st[data-hi="measure"]{background:var(--f-measure)}
+.rm-st[data-hi] .rm-st-id i,.rm-st[data-hi] .rm-st-ln{color:var(--ink)}
+.rm-st[data-pick]{background-image:linear-gradient(rgba(32,41,31,.14),rgba(32,41,31,.14));z-index:1}
+.rm-st[data-pick] .rm-st-id i,.rm-st[data-pick] .rm-st-ln{color:var(--ink)}
+.rm-pk{flex:none;align-self:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.rm-st-id b{margin-right:auto}
+/* job discs sit on the stall's own gate, half on the stall. Solid = must be done (a dose, a fault); pale = to know about; green tick = done or recorded today */
+.rm-cl{position:absolute;top:0;bottom:0;right:-13px;width:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:1}
+.rm-st.r .rm-cl{right:auto;left:-13px}
+.rm-cl span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px #fff;font:600 13px/1 var(--mono);letter-spacing:-.6px}
+.rm-cl span[data-f="health"],.rm-tl[data-f="health"]{background:var(--f-health);color:var(--f-health-ink)}
+.rm-cl span[data-f="routine"],.rm-tl[data-f="routine"]{background:var(--f-routine);color:var(--f-routine-ink)}
+.rm-cl span[data-f="measure"],.rm-tl[data-f="measure"]{background:var(--f-measure);color:var(--f-measure-ink)}
+.rm-cl span[data-f="prod"],.rm-tl[data-f="prod"]{background:var(--f-prod);color:var(--f-prod-ink)}
+.rm-cl span[data-f="done"],.rm-tl[data-f="done"]{background:var(--done-fill);color:var(--done-ink)}
+.rm-cl span[data-must][data-f="health"]{background:var(--f-health-ink);color:#fff}
+.rm-cl span[data-must][data-f="routine"]{background:var(--f-routine-ink);color:#fff}
+.rm-tl[data-must][data-f="health"]{background:var(--f-health-ink);color:#fff}
+.rm-tl[data-must][data-f="routine"]{background:var(--f-routine-ink);color:#fff}
+.rm-tl[data-f="no"],.rm-tl[data-f="late"]{background:var(--amber-fill);color:var(--amber-ink)}
+.rm-tl[data-f="later"]{background:var(--well);color:var(--ink2)}
+.rm-cl span[data-f="more"]{background:#fff;color:var(--ink2);box-shadow:0 0 0 1px var(--ctl)}
+
+/* level 1: the white panel over the map. Nothing boxed inside it but its controls. */
+.rm-pn{position:absolute;left:0;right:0;bottom:0;z-index:7;background:var(--paper);border-radius:26px 26px 0 0;box-shadow:0 -6px 24px rgba(32,41,31,.10),0 0 0 1px rgba(32,41,31,.05),0 2px 0 var(--paper);padding:12px 16px 26px}
+.rm-pn::after{content:"";position:absolute;left:149px;bottom:8px;width:92px;height:4px;border-radius:4px;background:var(--handle)}
+.rm-top{display:flex;align-items:center;gap:8px;min-height:48px}
+.rm-facts{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;font:400 14px/20px var(--sans);color:var(--ink2)}
+.rm-facts span{white-space:nowrap}
+.rm-facts small{font:400 13px/18px var(--sans);color:var(--muted);white-space:nowrap}
+.rm-top+.rm-facts{margin-top:8px}
+
+/* the room bar at rest. Three parts, one purpose each: the job in hand; three named keys that never move; one main key under the thumb. */
+.rm-job{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:4px 0}
+.rm-job .rm-cp b{font:500 18px/22px var(--sans);letter-spacing:-.2px;display:flex;align-items:center;gap:6px;overflow:visible}
+.rm-job .rm-cp b svg{color:var(--ink2)}
+.rm-job .rm-cp>span{font:400 13px/16px var(--sans);margin-top:2px}
+.rm-fig{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.rm-fig b{font:600 22px/28px var(--mono);letter-spacing:-.6px;color:var(--ink)}
+.rm-fig span{font:400 13px/16px var(--sans);color:var(--muted);white-space:nowrap}
+.rm-pill{flex:none;height:48px;padding:0 10px 0 16px;border-radius:24px;background:var(--key);display:flex;align-items:center;gap:6px;font:500 14px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.rm-pill svg{color:var(--ink2)}
+.rm-pill[data-done]{font-weight:400;color:var(--ink2)}
+.rm-keys{display:grid;grid-template-columns:120fr 90fr 132fr;gap:8px;margin-top:12px}
+.rm-k.two span{display:flex;flex-direction:column;align-items:flex-start;font:500 15px/18px var(--sans)}
+.rm-k.two small{font:600 13px/16px var(--sans);color:var(--ink)}
+.rm-kr+.rm-keys{margin-top:16px}
+.rm-k{height:52px;border-radius:14px;background:var(--key);display:flex;align-items:center;justify-content:center;gap:6px;font:500 15px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.rm-k svg{color:var(--ink2)}
+.rm-k.go{background:var(--ink);color:#fff}
+.rm-k.go svg{color:#fff}
+.rm-keys .rm-stamp{justify-content:center;padding:0}
+.rm-go{margin-top:8px;width:100%;height:56px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:500 16px/1 var(--sans);white-space:nowrap}
+/* (options sheet only) Astra's row: the view, a round add key, Finish */
+.rm-keys.astra{grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}
+.rm-keys.astra .rm-k{background:none}
+.rm-plus{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+/* one row of chips that scrolls sideways: the walk's key at rest, and what else is on a pen in the Production pen card */
+.rm-kr{display:flex;gap:4px;margin:10px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.rm-kr::-webkit-scrollbar{display:none}
+.rm-kr[data-more]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 14px),transparent)}
+.rm-kr[data-less]{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 14px),transparent)}
+.rm-kr[data-more][data-less]{-webkit-mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to right,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+.rm-ch{flex:1 0 auto;height:48px;padding:0 7px 0 4px;border-radius:24px;background:var(--key);display:flex;align-items:center;justify-content:center;gap:3px;font:500 14px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.rm-ch .rm-tl{width:24px;height:24px;border-radius:50%}
+.rm-ch .rm-tl svg{width:16px;height:16px}
+.rm-ch i{font:600 14px/1 var(--mono);font-style:normal;color:var(--ink);margin-left:1px}
+.rm-ch[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.rm-ch[aria-pressed="true"][data-f="routine"]{background:var(--f-routine);box-shadow:inset 0 0 0 2px var(--f-routine-ink)}.rm-ch[aria-pressed="true"][data-f="health"]{background:var(--f-health);box-shadow:inset 0 0 0 2px var(--f-health-ink)}.rm-ch[aria-pressed="true"][data-f="measure"]{background:var(--f-measure);box-shadow:inset 0 0 0 2px var(--f-measure-ink)}
+.rm-ch[aria-pressed="true"] i{color:var(--ink)}
+
+/* the rail: always the very bottom, always the same spot. Previous and Next are its two keys. */
+.rm-rail{display:flex;align-items:stretch;gap:10px;height:77px;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule)}
+.rm-key{width:72px;flex:none;border-radius:15px;background:var(--key);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:500 14px/16px var(--sans);color:var(--ink);white-space:nowrap}
+.rm-key svg{color:var(--ink)}
+.rm-key.go{background:var(--ink);color:#fff}
+.rm-key.go svg{color:#fff}
+/* a dead key is the same key, faded: no outline, which means 'tap me' on the answers above it */
+.rm-key[disabled]{opacity:.5}
+.rm-key[disabled] svg{color:var(--muted)}
+.rm-key-sp{width:72px;flex:none}
+.rm-mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}
+.rm-mid b{font:600 24px/28px var(--mono);letter-spacing:-.6px;display:flex;align-items:baseline;gap:8px;white-space:nowrap;color:var(--ink)}
+.rm-mid b i{font:500 14px/18px var(--sans);font-style:normal;letter-spacing:0;color:var(--muted)}
+.rm-mid>span{font:500 14px/20px var(--sans);white-space:nowrap;display:flex;align-items:center;gap:5px;color:var(--muted)}
+.rm-mid>span[data-c="due"]{color:var(--prog)}.rm-mid>span[data-c="late"]{color:var(--amber)}.rm-mid>span[data-c="no"]{color:var(--amber)}.rm-mid>span[data-c="done"]{color:var(--green)}.rm-mid>span[data-c="fact"]{color:var(--ink2)}
+.rm-stamp{flex:none;display:grid;grid-template-columns:auto auto;align-content:center;justify-content:start;align-items:center;column-gap:5px;padding:0 6px 0 4px}
+.rm-stamp svg{color:var(--sel)}
+.rm-stamp[data-open] svg{color:var(--ink2)}
+.rm-stamp span{font:500 14px/20px var(--sans);color:var(--ink)}
+.rm-stamp b{grid-column:2;font:500 13px/18px var(--sans);color:var(--ink2)}
+.rm-sm{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.rm-sm[disabled] svg{color:#92998d}
+
+/* answers: equal tiles, always right above the rail. Once one is given they make way for the result row. */
+.rm-ans{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.rm-an{height:68px;border-radius:12px;background:var(--paper);border:1px solid var(--ctl);display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px/1.2 var(--sans);white-space:nowrap;padding:0 8px}
+.rm-ans.three .rm-an{flex-direction:column;gap:5px;height:72px;font-size:15px;padding:0 4px;letter-spacing:-.1px}
+.rm-shb .rm-ans{margin-top:0}
+.rm-shb .rm-an{background:var(--paper)}
+.rm-btn{position:relative;height:56px;width:100%;border-radius:12px;background:var(--ink);color:#fff;font:500 16px/1.3 var(--sans);display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.rm-btn.s{background:var(--paper);color:var(--ink);border:1px solid var(--backb)}
+.rm-btn[disabled]{background:var(--key);color:var(--ink2);font-weight:400;border:1px dashed var(--ctl)}
+.rm-rows+.rm-btn{margin-top:6px}
+/* hold to commit (house Button, Hold): a verb, a caption, a sweep that fills in 850 ms */
+.rm-hold{flex-direction:column;gap:1px;overflow:hidden;height:60px}
+.rm-hold i{position:absolute;inset:0;background:#fff;opacity:.35;transform:scaleX(0);transform-origin:left center}
+.rm-hold[data-phase="holding"] i{transform:scaleX(1);transition:transform 850ms linear}
+.rm-hold[data-phase="mid"] i{transform:scaleX(.58)}
+.rm-hold span{position:relative;font:500 16px/20px var(--sans)}
+.rm-hold small{position:relative;font:500 13px/16px var(--sans);letter-spacing:.7px;opacity:.85}
+.rm-hold[data-phase="armed"]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+
+/* rows in the panel: icon tile, title, one description, one control */
+.rm-rows{margin-top:8px;border-top:1px solid var(--rule)}
+.rm-rw{display:flex;align-items:center;gap:12px;min-height:64px;width:100%;padding:8px 0;border-top:1px solid var(--rule)}
+.rm-rows>.rm-rw:first-child{border-top:0}
+.rm-rows.al{margin-top:16px}
+.rm-top+.rm-rows.al{margin-top:8px}
+.rm-rw[data-warn] .rm-cp b{color:var(--amber-ink)}
+.rm-pn[data-under]{visibility:hidden}
+.rm-in{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:48px}
+.rm-tl{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--well);color:#53674a}
+.rm-tl.lg{width:40px;height:40px;border-radius:12px}
+.rm-tl.av{border-radius:50%;background:var(--well);color:var(--ink2);font:600 13px/1 var(--sans)}
+.rm-cp{flex:1;min-width:0;display:flex;flex-direction:column}
+.rm-cp b{font:500 16px/22px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-cp b.v{font-weight:400}
+.rm-cp b.w{white-space:normal;overflow:visible}
+.rm-cp span{font:400 13px/18px var(--sans);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-cp span.x{color:var(--ink)}
+.rm-rw>svg.ch{color:var(--muted)}
+.rm-rw>svg:not(.ch){color:var(--ink)}
+.rm-side{flex:none;font:400 13px/18px var(--sans);color:var(--ink2);white-space:nowrap}
+.rm-sp{width:20px;flex:none}
+.rm-now{flex:none;height:28px;padding:0 10px;border-radius:14px;background:var(--well);font:500 13px/28px var(--sans);color:var(--ink);white-space:nowrap}
+/* a tick-off: the whole row is the key; the round thing shows it */
+.rm-tk{width:36px;height:44px;flex:none;display:grid;place-items:center}
+.rm-tk i{width:32px;height:32px;border-radius:50%;border:2px solid #74846a;display:grid;place-items:center;color:transparent}
+[aria-pressed="true"]>.rm-tk i{background:var(--sel);border-color:var(--sel);color:#fff}
+.rm-und{height:48px;padding:0 14px;flex:none;border-radius:12px;border:1px solid var(--backb);background:var(--paper);font:500 14px/1 var(--sans);color:var(--ink)}
+.rm-note{font:400 14px/20px var(--sans);color:var(--muted);padding:14px 0 6px;text-align:center}
+/* a number that is stepped: minus, value, plus */
+.rm-stp{display:flex;align-items:center;gap:4px;flex:none}
+.rm-stp button{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--ctl);background:var(--paper)}
+.rm-stp b{min-width:84px;text-align:center;font:600 18px/1.3 var(--mono);white-space:nowrap}
+.rm-stp button[disabled]{border-style:dashed}
+.rm-stp button[disabled] svg{color:#a3aa9f}
+.rm-fld[data-off]>b,.rm-fld[data-off] .rm-stp b{color:var(--ink2);font-weight:400}
+.rm-rd{width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid #919a8c;display:grid;place-items:center}
+.rm-card .rm-rw[aria-checked="true"]{background:var(--well)}
+.rm-rw[aria-checked="true"] .rm-cp b{font-weight:500}
+.rm-rw[aria-checked="true"] .rm-rd{border-color:var(--ink)}
+.rm-rw[aria-checked="true"] .rm-rd::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ink)}
+
+/* the card that asks for pigs: the whole card is the way in; the arrow sits right after the text */
+.rm-pick{display:flex;align-items:center;gap:16px}
+.rm-pick .rm-in{min-height:64px;border-radius:16px;padding:8px 14px 8px 8px}
+.rm-pick button.rm-in:not([disabled]){background:var(--ink);color:#fff}
+.rm-pick button.rm-in:not([disabled]) .rm-cp span{color:#dfe4d8}
+.rm-pick button.rm-in:not([disabled]) .ch{color:#fff}
+.rm-pick .rm-in .rm-cp{flex:0 1 auto}
+.rm-pick .ch{color:var(--ink)}
+.rm-pick .rm-in[disabled] .ch{color:#92998d}
+
+/* level 2: what opens. The tint, white cards for every group, centred title, the square button closes. */
+.rm-scrim{position:absolute;inset:42px 0 0 0;z-index:8;background:#37402c24;backdrop-filter:blur(1.4px)}
+.rm-sh{position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:calc(100% - 96px);display:flex;flex-direction:column;background:var(--ground);border-radius:28px 28px 0 0;box-shadow:0 -10px 40px #27351d0b,0 0 0 1px rgba(32,41,31,.05)}
+.rm-sh.in{animation:rm-up .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rm-up{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
+.rm-grab{height:24px;flex:none;display:grid;place-items:center}
+.rm-grab::before{content:"";width:42px;height:4px;border-radius:4px;background:#bac1b2}
+.rm-shh{flex:none;position:relative;min-height:60px;padding:5px 70px 17px;text-align:center;border-bottom:1px solid var(--line)}
+.rm-shh .rm-sq{position:absolute;right:16px;top:-6px}
+.rm-shh h2{font:500 20px/26px var(--sans);letter-spacing:-.4px}
+.rm-shh h2:only-of-type:nth-last-child(2){padding-top:5px}
+.rm-shh p{font:400 13px/18px var(--sans);color:var(--muted);margin-top:4px}
+.rm-shb{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:24px 18px;display:flex;flex-direction:column;gap:24px}
+.rm-shb:empty{display:none}
+.rm-shb::-webkit-scrollbar{display:none}
+.rm-gl{font:500 13px/18px var(--sans);color:var(--muted);margin:0 0 8px 2px}
+.rm-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.rm-card .rm-rw{padding:10px 14px;min-height:60px}
+.rm-card>.rm-rw:first-child{border-top:0}
+.rm-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:12px 6px;row-gap:6px}
+.rm-act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;min-height:84px;font:500 13px/16px var(--sans);text-align:center;white-space:nowrap}
+.rm-act .rm-tl{width:48px;height:48px;border-radius:14px}
+.rm-sh[data-t="actions"] .rm-shb{padding:16px 18px;gap:16px}
+.rm-sh[data-t="actions"] .rm-grid{padding:8px 6px;row-gap:2px}
+.rm-act[disabled]{color:var(--muted)}
+.rm-act[disabled] .rm-tl{background:transparent;border:1px dashed var(--ctl);color:#92998d}
+.rm-shf{flex:none;display:flex;gap:14px;padding:14px 18px 28px;background:var(--paper);border-top:1px solid var(--line);position:relative}
+.rm-shf::after{content:"";position:absolute;left:149px;bottom:8px;width:92px;height:4px;border-radius:4px;background:var(--handle)}
+.rm-shf .rm-btn.s{width:86px;flex:none}
+.rm-shf.none{padding:0;height:26px;border-top:0;background:transparent}
+.rm-shf .rm-btn.s:only-child{width:100%}
+.rm-fld{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:8px 14px;border-top:1px solid var(--rule)}
+.rm-fld:first-child{border-top:0}
+.rm-fld>b{font:500 16px/22px var(--sans)}
+.rm-fld>b small{display:block;font:400 13px/18px var(--sans);color:var(--muted)}
+/* a measurement is typed: the value, then the keys */
+.rm-num{padding:14px}
+.rm-val{display:flex;flex-direction:column;align-items:center;padding:0 0 12px}
+.rm-val small{font:400 13px/18px var(--sans);color:var(--muted)}
+.rm-val small:empty{display:none}
+.rm-val b{font:600 40px/56px var(--mono);letter-spacing:-1px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.rm-val b i{font:500 16px/22px var(--sans);font-style:normal;letter-spacing:0;color:var(--ink2)}
+.rm-val[data-empty] b{color:var(--ink2)}
+.rm-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rm-pad button{height:56px;border-radius:12px;background:var(--key);display:grid;place-items:center;font:500 22px/1 var(--mono)}
+
+/* single parts on the component sheets */
+.rm.rm-bare{width:390px;height:auto;overflow:visible;border-radius:0;box-shadow:none;background:transparent}
+.rm.rm-bare .rm-pn,.rm.rm-bare .rm-sh{position:relative;max-height:none;box-shadow:0 0 0 1px #dfe3d9,0 8px 24px rgba(20,28,18,.08)}
+.rm.rm-bare .rm-sh{border-radius:28px}
+.rm.rm-bare .rm-pn{border-radius:26px}
+.rm.rm-bare-l,.rm.rm-bare-r{width:200px;height:78px;padding:6px 0;background:linear-gradient(to right,var(--floor) 165px,var(--alley) 165px);border-radius:8px}
+.rm.rm-bare-l{padding-left:6px}
+.rm.rm-bare-r{padding-left:35px;background:linear-gradient(to right,var(--alley) 35px,var(--floor) 35px)}

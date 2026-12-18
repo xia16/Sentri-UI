@@ -1,0 +1,74 @@
+[
+ {
+  "name": "RoomOptions6",
+  "title": "Options first: stepping, and finishing",
+  "w": 2206,
+  "h": 2282
+ },
+ {
+  "name": "RoomStall6",
+  "title": "a. The stall",
+  "w": 2740,
+  "h": 2292
+ },
+ {
+  "name": "RoomStatus6",
+  "title": "b. Status words and colours",
+  "w": 2206,
+  "h": 2195
+ },
+ {
+  "name": "RoomOverlays6",
+  "title": "c. Two views of one map",
+  "w": 1362,
+  "h": 4330
+ },
+ {
+  "name": "RoomStepper6",
+  "title": "d. The stepper",
+  "w": 2740,
+  "h": 3707
+ },
+ {
+  "name": "RoomPenCard6",
+  "title": "e. The pen card",
+  "w": 2740,
+  "h": 9050
+ },
+ {
+  "name": "RoomPenSheets6",
+  "title": "e. What opens from the pen card",
+  "w": 2628,
+  "h": 3316
+ },
+ {
+  "name": "RoomBar6",
+  "title": "f. The room bar at rest",
+  "w": 2628,
+  "h": 5680
+ },
+ {
+  "name": "RoomFinish6",
+  "title": "g. Finishing",
+  "w": 2206,
+  "h": 3368
+ },
+ {
+  "name": "RoomFlowService16",
+  "title": "Flow 1. Service 1: one batch, heat check and breeding, then the room walk",
+  "w": 2740,
+  "h": 6980
+ },
+ {
+  "name": "RoomFlowService26",
+  "title": "Flow 2. Service 2: two batches, return check and pregnancy check, plus a treatment",
+  "w": 2740,
+  "h": 6054
+ },
+ {
+  "name": "RoomTry6",
+  "title": "Room: try it",
+  "w": 1096,
+  "h": 1162
+ }
+]
