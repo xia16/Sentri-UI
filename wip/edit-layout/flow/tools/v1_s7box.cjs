@@ -1,0 +1,42 @@
+const V = require('./v1h.cjs');
+(async () => {
+  const S = await V.open('W_lay_empty', 's7');
+  const { page, shot, st, dump, clickSel, drag, fl, focus, close, errs, box, txt } = S;
+  const parts = () => page.evaluate(() => JSON.stringify(__flow.FL.ed.parts.map((p) => p.kind + '@' + p.at + (p.pos != null ? ':' + p.pos : ''))));
+  const partPt = (kind) => page.evaluate((kind) => { const f = __flow, i = f.FL.ed.parts.findIndex((p) => p.kind === kind); if (i < 0) return null; const o = f.flEdObj(i), T = f.T; f.flE.group.updateMatrixWorld(true); const b = new T.Box3().setFromObject(o), r = f.renderer.domElement.getBoundingClientRect(); const cs = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) cs.push(f.flS(new T.Vector3(x, y, z))); const x0 = Math.min(...cs.map(c => c.x)), x1 = Math.max(...cs.map(c => c.x)), y0 = Math.min(...cs.map(c => c.y)), y1 = Math.max(...cs.map(c => c.y)); for (let a = 0; a <= 14; a++) for (let c = 0; c <= 14; c++) { const x = x0 + (x1 - x0) * a / 14 + r.left, y = y0 + (y1 - y0) * c / 14 + r.top; if (f.flEdPick(x, y) === i) return { i, x, y }; } return { i, x: -1, y: -1 }; }, kind);
+  const floorPt = (fx, fz, y) => page.evaluate(([fx, fz, y]) => { const f = __flow, ed = f.FL.ed, E = f.flE, T = f.T; const v = new T.Vector3(E.group.position.x + fx * ed.w * 0.01, y || 0.05, E.group.position.z + fz * ed.l * 0.01); const q = f.flS(v), r = f.renderer.domElement.getBoundingClientRect(); return { x: q.x + r.left, y: q.y + r.top }; }, [fx, fz, y]);
+  await clickSel('[data-fl="addlane"]'); await clickSel('[data-fl="spot:first"]');
+  await clickSel('[data-fl="np:open"]'); await page.waitForTimeout(800); await shot('01_picker'); await dump('picker');
+  await page.locator('[data-fl="np:pick:crate"]').scrollIntoViewIfNeeded();
+  await clickSel('[data-fl="np:pick:crate"]'); await page.waitForTimeout(1500); await shot('02_editor_new'); await dump('editor');
+  console.log('parts0', await parts());
+  // creep box from tray onto the creep corner
+  const tile = await box('[data-edpart="box"]');
+  const lampAt = await page.evaluate(() => { const p = __flow.FL.ed.parts.find(p => /lamp|mat|box/.test(p.kind)); return p ? p.at : null; });
+  console.log('heat spot at', lampAt);
+  const fx = lampAt && lampAt[1] === 'l' ? -0.38 : 0.38, fz = lampAt && lampAt[0] === 'b' ? -0.38 : 0.38;
+  const to = await floorPt(fx, fz, 0.05);
+  await page.mouse.move(tile.x, tile.y); await page.mouse.down(); await page.mouse.move(tile.x + 30, tile.y, { steps: 4 }); await page.mouse.move(to.x, to.y, { steps: 20 }); await page.waitForTimeout(500); await shot('03_box_mid');
+  await page.mouse.up(); await page.waitForTimeout(900); await shot('04_box_placed'); console.log('after box', await parts());
+  // move the feeder: grab it in 3D and drag to the right wall
+  const fp = await partPt('feeder'); console.log('feeder at', JSON.stringify(fp));
+  const fAt = await page.evaluate(() => __flow.FL.ed.parts.find(p => p.kind === 'feeder'));
+  console.log('feeder part', JSON.stringify(fAt));
+  const to2 = await floorPt(0.49, -0.1, 0.3);
+  await page.mouse.move(fp.x, fp.y); await page.mouse.down(); await page.mouse.move(fp.x + 10, fp.y + 4, { steps: 4 }); await page.mouse.move(to2.x, to2.y, { steps: 20 }); await page.waitForTimeout(500); await shot('05_feeder_mid');
+  await page.mouse.up(); await page.waitForTimeout(900); await shot('06_feeder_moved'); console.log('BOXES', JSON.stringify(await page.evaluate(() => { const f = __flow, ed = f.FL.ed, T = f.T; f.flE.group.updateMatrixWorld(true); return ed.parts.map((p, i) => { const o = f.flEdObj(i); if (!o) return p.kind + ':none'; const b = new T.Box3().setFromObject(o); return p.kind + '@' + p.at + ' x ' + b.min.x.toFixed(2) + '..' + b.max.x.toFixed(2) + ' z ' + b.min.z.toFixed(2) + '..' + b.max.z.toFixed(2) + ' y ' + b.min.y.toFixed(2) + '..' + b.max.y.toFixed(2); }); }))); console.log('after feeder', await parts());
+  await page.locator('[data-fl-in="edname"]').click(); await page.keyboard.type('Our crate'); await page.waitForTimeout(300); await shot('07_named');
+  await clickSel('[data-fl="ed:save"]'); await page.waitForTimeout(1600); await shot('08_saved'); await dump('saved');
+  console.log('mine', await page.evaluate(() => __flow.M().types.filter((t) => t.mine).map((t) => t.id + ':' + t.name + (t.hidden ? '(h)' : '')).join(';')));
+  const pre = await page.evaluate(() => { const e = [...document.querySelectorAll('[data-pre]')].find(x => /Our crate/.test(x.textContent)); return e && e.getAttribute('data-pre'); });
+  console.log('pre id', pre);
+  const a = await box('[data-pre="' + pre + '"]');
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x - 30, a.y + 5, { steps: 4 }); await page.waitForTimeout(400); await shot('09_drag_targets');
+  const t = await box('[data-tgt]'); await page.mouse.move(t.x, t.y, { steps: 20 }); await page.waitForTimeout(400); await shot('10_over_lane');
+  await page.mouse.up(); await page.waitForTimeout(900); await shot('11_popover'); console.log('focus', JSON.stringify(await focus()));
+  await page.keyboard.type('6'); await page.keyboard.press('Enter'); await page.waitForTimeout(1200); await shot('12_six');
+  console.log(JSON.stringify(await st()));
+  const pc = await page.evaluate(() => __flow.flPenScreen('A2')); await page.mouse.click(pc.x, pc.y); await page.waitForTimeout(1600); await shot('13_run_close');
+  console.log('pigs', JSON.stringify(await S.pigs()), 'errors', errs.length);
+  await close();
+})();

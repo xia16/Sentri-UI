@@ -1,0 +1,13 @@
+const fs = require('fs');
+const c = JSON.parse(fs.readFileSync('pub6/canvas.json', 'utf8'));
+const B = (x, y, title) => ({ x: x, y: y, w: 1360, h: 830, page: 'layout-states', is_interactive: true, title: title });
+c.boards['W_lay_sized.dc.html'] = B(400, 0, 'A room given its size (9 × 24 m) stays that size: lanes go only where they fit. Click the size in the top bar: Let it grow, or + and − to set it');
+c.boards['W_lay_edgrow.dc.html'] = B(3320, 3000, 'Edit these pens (grow-finish): pick a feeder or drinker to choose its kind; Two-sided for one in the wall, shared with the next pen. Drag parts: they follow the mouse on every wall');
+c.boards['W_lay_empty.dc.html'].title = 'Plays: an empty room that grows as you add lanes, on the side you pick, never into another room. Add lane, pick a spot, name it; then Add pens: tap a pen type, or drag it and hold the pen itself in 3D';
+const ins = (after, k) => { if (c.order.indexOf(k) >= 0) return; const i = c.order.indexOf(after); c.order.splice(i < 0 ? c.order.length : i + 1, 0, k); };
+ins('W_lay_empty.dc.html', 'W_lay_sized.dc.html'); ins('W_lay_roomgroup.dc.html', 'W_lay_edgrow.dc.html');
+const n = c.notes['flow-plan'], mark = '\n\nThe same flow opened at single steps';
+if (n.text.indexOf('Round 6:') < 0) n.text = n.text.replace(mark, '\nRound 6: A room drawn without a size grows as you add lanes, on the side you pick, keeping its door wall, and never into another room; a room given its size stays that size (Let it grow undoes that). Edit these pens: a stall\u2019s drinker moves to either side bar; feeders and drinkers come in kinds, with Two-sided for one in the wall shared with the next pen; parts follow the mouse on every wall. New pen types: wean-to-finish, flat-deck nursery, straw yard.' + mark);
+fs.writeFileSync('pub7/canvas.json', JSON.stringify(c, null, 1));
+['ActLayout3JS.dc.html', 'W_lay_sized.dc.html', 'W_lay_edgrow.dc.html'].forEach((f) => fs.copyFileSync('next/' + f, 'pub7/' + f));
+console.log('staged', fs.readdirSync('pub7').join(' '), '| order', c.order.filter((x) => /W_lay/.test(x)).join(','));

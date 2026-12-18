@@ -1,0 +1,11 @@
+const fs = require('fs'); const N = process.argv[2];
+let s = fs.readFileSync(N + '/flow.ed.js', 'utf8');
+const a = s.indexOf("    { const pk = ed.sel != null ? ed.parts[ed.sel] : null;"), e = s.indexOf("        side += '</div>';\n      }\n    }\n", a);
+if (a < 0 || e < 0) throw new Error('block');
+const blk = s.slice(a, e + "        side += '</div>';\n      }\n    }\n".length);
+s = s.slice(0, a) + s.slice(a + blk.length);
+const nl = s.indexOf("    if (ed.mode === 'new') side += '<div style=\"background:#fff; border-radius:14px; padding:6px 8px'");
+const ne = s.indexOf('\n', nl);
+if (nl < 0) throw new Error('name');
+s = s.slice(0, ne + 1) + blk + s.slice(ne + 1);
+fs.writeFileSync(N + '/flow.ed.js', s); console.log('moved');

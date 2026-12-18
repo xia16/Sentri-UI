@@ -1,0 +1,1 @@
+(() => { const f = __flow, g = f.flGeom(), rm = f.flRm(); return JSON.stringify(g.lanes.map((ln, i) => { const p = rm.pens.find((q) => q.lane === i); return { lane: ln.name, rule: f.flLaneFront(g, i), placed: p ? p.front[0] : null }; })); })()

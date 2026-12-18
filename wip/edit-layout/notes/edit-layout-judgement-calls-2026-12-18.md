@@ -1,0 +1,16 @@
+# Edit layout joined flow: the calls that need you (18 Dec)
+
+Only calls that change what the farm records, or that you might well decide another way. The layout and look calls from the call (one frame, settings in the panel, gaps by eye, Edit pen inside the room) are made and on the canvas; the rest are in the build log.
+
+1. **A lane in line asks once.** Drop a new lane straight after D and it asks "Continue lane D" or "New lane F". Continue keeps the letter, the numbers carry on, and you drag the gap.
+2. **Pens record less.** A pen type keeps its name, size, who lives there, pigs per pen and its parts. Floor type, divider style and materials are no longer recorded.
+3. **Editing changes the whole group, never the pen type.** (Changed after your ruling that there is no page for one pen: the "Apply to all 8 / Only C4" question is gone.) Edit these pens saves a copy of the type, out of sight in the list, and puts it on that group only. Other groups and rooms with the original type stay as they were. One pen can't differ from its group yet. "Save as a pen type" is dropped for now.
+4. **One heat corner per pen.** A lamp and a mat share one corner; a creep box takes the place of both. A pen with two creep areas can't be drawn yet.
+5. **A room without a size grows; a room with one stays that size.** (Your ruling on the call.) Draw a room without a size and it grows as you add lanes or pens, on the side you add them, and its door wall stays put. It never grows into another room: it names the room in the way. Give it a size (+ and − on the size in the top bar) and it keeps it; "Let it grow" takes the size away again. It never shrinks below what you first drew. Rooms already on the farm count as having no size, so they grow too.
+6. **Removing a lane leaves the others where they are.** The lanes after it don't close up; you drag them if you want.
+7. **Paths are a new part of the farm record.** Each path is a 1.2 m walkway saved with the farm, marked as suggested or drawn by you. Sentri suggests one walkway per zone, joining its room doors, and one way out to the yard road. Zones are not joined inside the fence: quarantine reaches the road round the outside of production. Suggested paths are redone when you move a room; drawn ones stay where you drew them. Paths don't yet say who uses them (pigs, people, feed truck) and don't give the order pigs move in.
+8. **One drinker per stall.** A stall has one feeder (the trough at the front) and one drinker, at the front or on either side bar. Putting a second drinker on replaces the first. Swinging nipples aren’t offered in stalls.
+9. **A two-sided feeder or drinker is one fitting for two pens.** Turned on, it sits in the wall and the pen next to it uses it too. Drop feeders, swinging nipples and water in the trough can’t be two-sided.
+10. **Wean-to-finish pens count as Nursery and Finishing.** Added with the flat-deck nursery and the straw yard. Outdoor huts and pens on two floors are not in the list.
+11. **Not in this round:** starting from a drawing, and storeys.
+12. **A creep box records its shape and size.** Rectangle or Triangle, with its width and length in cm, saved with the pen type. It is never wider than the floor beside the crate, and at least 30 cm. There is no "Long" shape: a longer rectangle covers it.
