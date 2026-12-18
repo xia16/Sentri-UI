@@ -52,6 +52,14 @@ PW=... ROOT=$PWD/../one OUT=/tmp/shots node tools/r9_merge_probe.cjs         # d
 2. Call `list_files` on the slug to get the live version.
 3. Call `publish_files` with `mode "patch"`, `base_version` set to the live version, `shared_live "public"`, `artifact_title "Sentri AI-first desktop"`, and each file `as: project/<file>`.
 
+## Start here in a new session
+
+1. `git fetch` and check out `claude/edit-layout-flow`; work in a worktree, never on `main`.
+2. Read the owner's working notes before anything else: the private artifact "Sentri working notes" (slug `5691b61b-ac18-4215-b6ed-7be1275ec836`). With the claude-artifacts tools, call `read_file` on `memory/MEMORY.md` for the index, then read the notes it points to. Always read `edit-layout-joined-flow.md`, `one-screen-from-home.md`, `voice-items-one-round.md`, `fast-iterations.md` and `only-calls-that-need-me.md`. Copy any you need into this machine's memory.
+3. Read `notes/edit-layout-round9-todo-2026-12-18.md`, then wait for the owner's next list.
+
+When a round lands, push this folder again so the branch matches the canvas.
+
 ## How the owner works (keep these)
 
 - What the owner says on a call is one to-do list. Write it down, reply in a line, and don't start until told. Then build it all as one round with one quick check at the end.
