@@ -8,6 +8,19 @@ Page: `ActLayout3JS`. Engine (pure functions, no three.js): `layout.engine.js`.
 `derive(doc)` gives pens with codes and rectangles, room shells, section and zone patches, totals by use, problems.
 `applyOps(doc, ops)` returns `{ doc, changes, problems }`. An op that cannot apply is skipped and explained in plain words.
 
+## Use it on its own
+
+    import { applyOps, derive, emptyDoc } from './layout.engine.js';
+    const { doc, problems } = applyOps(emptyDoc(), ops);        // ops: see "One example" below
+    derive(doc).rooms[0].pens.map((p) => p.code);               // [ 'A1', 'A2', ... ]
+
+`derive(doc)` returns `{ types, type, rooms, room, sections, section, zones, zone, totals, problems }`. The plural is a list, the singular the same things by id: `rooms[0]`, `room['f1']`.
+
+- **a room**: `id`, `name`, `code` ("Z1-FAR-1"), `section`, `zone`, `pens`, `places` (how many pigs it holds), `byType` (pens per pen type), `outline` (its corners), `doors`, `devices`, `overlaps` and `outside` (how many pens are in the way of another, or stick out), `fp` (`{ x0, z0, x1, z1 }`: the box it takes up on the farm, in cm) and `geom` (sizes and lanes: `geom.dW` across and `geom.dL` deep, `geom.lanes[i]` with `name`, `x0`, `x1`, `len`, `n`, `runs`).
+- **a pen**: `code` ("A1", the number everybody uses), `lane`, `run`, `type`, `u` and `v` (its middle), `su` and `sv` (its size as drawn, some cm less than the real one so that neighbours do not touch), `front` and `along` (directions as `[u, v]`: to its front, and along the lane), `mirror`, `overlap`, `outside`.
+- **`u` and `v`** are cm in the room's own frame: `u` across the room, `v` away from the wall with the door. **`x` and `z`** are cm on the farm. `worldAt(room, geom, u, v)` turns the first into the second (`room` from the document, `geom` from derive).
+- **`totals`**: `{ rooms, places, byUse: [{ use, n }] }`. **`problems`**: sentences to show as they are.
+
 ## Document
 
     { "name": "Island Acres", "types": [], "zones": [], "sections": [], "rooms": [] }

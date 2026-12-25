@@ -69,7 +69,7 @@ By round in `flow/next/BUILD_LOG.md`. Rounds 19 to 23 make the farm level faster
 
 ## For the owner to decide
 
-1. **Publish rounds 10 to 29 to the canvas?** The canvas is public and shows round 9.
+1. ~~Publish rounds 10 to 29 to the canvas?~~ Yes, on 25 December, and the branch is shared with the developers.
 2. **A corridor pulled wider moves the rooms on that side.** The other choice is that it stops at the rooms.
 3. **Drawn paths follow a room or a door that is moved.** The earlier rule was that a drawn path stays.
 4. **A room taken over its corridor turns round by itself**, with a line that says so and Undo.

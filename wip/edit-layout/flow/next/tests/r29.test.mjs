@@ -24,6 +24,7 @@ test('the direction line: always one short line that starts with Drag or Click',
   for (const pick of ['', 'part', 'add', 'carry', 'slats']) for (const dots of [false, true]) S.push({ at: 'pen', pick, dots, parts: 3 });
   S.push({ at: 'farm', rooms: 3, choose: true, name: 'Sow wing' });
   S.forEach((s) => { const t = guide(s); assert.ok(t && /^(Drag|Click) /.test(t[1]), JSON.stringify(s) + ' -> ' + t); assert.equal(t[0], t[1].split(' ')[0].toLowerCase()); assert.ok(t[1].length <= 72, t[1]); assert.ok(!/[.!]$/.test(t[1]), t[1]); });
+  assert.equal(guide({ at: 'room', lanes: 1, pick: 'lane', none: true })[1], 'Drag a pen type onto the lane', 'a new lane has no pens yet'); assert.equal(guide({ at: 'room', lanes: 2, pick: 'lane', none: true, over: 'lane' })[1], 'Drag the letter to move the lane');
   assert.equal(guide({ at: 'farm', rooms: 0 }), '', 'an empty farm has its own card'); assert.equal(guide({ at: 'pen', pick: 'none' }), '');
 });
 test('no card asks for a place with arrows, and exact sizes are one closed row everywhere', () => {

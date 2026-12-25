@@ -387,3 +387,11 @@ Round 29, one way of working for every component. The owner: walls should be dra
 - The walks in `cases/walks` follow the new way: no "Move the lane", no Cancel on the pen's own card, "Add the walkway" as a step of its own.
 
 First-time users on the same three jobs, before and after the second half of this round: the first pull or click did what they expected in 27 of 45 cases (60%), then in 36 of 40 (90%).
+
+### Published (25 Dec)
+
+- The canvas showed the page blank: it leaves a file over 2 MiB out, and the page had grown to 2,110,963 bytes. `flowui.cjs` leaves the comment lines of the `flow.*.js` files out of the built page, which makes it 2,018,763 bytes, and `build.sh` stops above the limit.
+- Captions of seven boards named buttons that round 29 removed; they now say what to drag or click.
+- A new lane says "Drag a pen type onto the lane" (it said "Drag the lane to move it"): found by an agent that followed the README on a fresh clone.
+- `layout.schema.md` says how to use the engine on its own and what `derive` returns.
+- `README.md`: how a developer runs this branch, what to try and where things are.

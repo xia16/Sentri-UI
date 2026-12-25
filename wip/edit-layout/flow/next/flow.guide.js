@@ -4,7 +4,7 @@
 //
 // guideText(s): the line for a state, as [verb, text] ('' when there is nothing to say). Pure.
 //   s: { at: 'farm' | 'room' | 'pen', rooms: how many rooms the farm has, lanes: how many lanes the room has, over: what is under the pointer, pick: what is picked, many: more than one
-//     group of pens in the picked lane, dot: which dot is under the pointer, gap: the picked lane has a walkway across, name: how it is called, dev: a device is in the room, dots: it has dots to pull, choose: the rooms of a zone are being chosen }
+//     group of pens in the picked lane, none: the picked lane has no pens yet, dot: which dot is under the pointer, gap: the picked lane has a walkway across, name: how it is called, dev: a device is in the room, dots: it has dots to pull, choose: the rooms of a zone are being chosen }
 const GUIDE_DOTS = { wall: 'Drag the wall to make the room bigger or smaller', walk: 'Drag the dot to make the walkway wider or narrower', pens: 'Drag the dot to add pens or take some away', deep: 'Drag the dot to make the pens deeper or shallower', pen: 'Drag the dot to change the size of the pen', slat: 'Drag the dot to change how far the slats go', size: 'Drag the dot to change its size', pathw: 'Drag the dot to make the path wider or narrower', pathend: 'Drag the dot to another door', pathbend: 'Drag the dot to bend the path' };
 function guideText(s) {
   const D = (t) => ['drag', t], C = (t) => ['click', t], nm = s.name || '';
@@ -34,6 +34,7 @@ function guideText(s) {
     if (s.over === 'walk') return C('Click the walkway to change how wide it is');
     if (s.over === 'pen' && s.pick !== 'lane' && s.pick !== 'one') return s.pull ? D('Drag the pens to move them, click them to change them') : C('Click the pens to change them');
     if (s.pick === 'one') return C('Click another pen, or this one again for the whole group');
+    if (s.pick === 'lane' && s.none) return D('Drag a pen type onto the lane'); // a new lane: its card lists the pen types
     if (s.pick === 'lane') return s.dots ? D(s.deep ? 'Drag the end dot for more pens, the side dot for deeper pens' : s.many ? 'Drag the pens to move them, the dot to add more' : 'Drag the dot to add pens, the letter to move the lane') : s.many ? D(s.gap ? 'Drag the pens to change their order, the dot for a wider walkway' : 'Drag the pens to change their order, the letter to move the lane') : D('Drag the lane to move it');
     return s.lanes ? D('Drag pens, doors or walls, click pens or a walkway to change them') : D('Drag the door or a wall to move it');
   }
@@ -62,7 +63,7 @@ Object.assign(Component.prototype, {
       if (F.pk && F.pk.dup) return this.flRoom().at ? { at: 'room', pick: 'copy', many: F.pk.dup > 1 } : null; if (F.xw) return { at: 'room', pick: 'across' };
       if (tag === 'device') { const q = [...this.labels.values()].find((x) => x.el === this.gdTagEl); if (q && this.devServes(q.devKind) === 'pens') tag = 'devicelane'; }
       const pk = F.pk, s = F.sel, g = this.flGeom(), L = s && g.lanes[s.lane];
-      return { at: 'room', lanes: g.lanes.length, over: tag || (F.hovW ? 'wall' : this.gdHit === 'door' ? 'door' : F.hov ? 'walk' : this.gdHit), pick: s ? (this.flOne() != null ? 'one' : 'lane') : pk ? (pk.k === 'dev' && this.flDevPens(pk.id) ? 'devpens' : pk.k) : '', many: !!(L && L.runs && L.runs.length > 1), gap: !!(s && this.flEl && this.flEl.querySelector('[data-gap]')), pull: this.gdHit === 'pen' && !tag && this.flPullable(this.flLane(g, this.gdLane)), dots: !!(s && this.flPensK()), deep: !!(s && this.flEl && this.flEl.querySelector('[data-pull="deep"]')) };
+      return { at: 'room', lanes: g.lanes.length, over: tag || (F.hovW ? 'wall' : this.gdHit === 'door' ? 'door' : F.hov ? 'walk' : this.gdHit), pick: s ? (this.flOne() != null ? 'one' : 'lane') : pk ? (pk.k === 'dev' && this.flDevPens(pk.id) ? 'devpens' : pk.k) : '', many: !!(L && L.runs && L.runs.length > 1), none: !!(L && L.empty), gap: !!(s && this.flEl && this.flEl.querySelector('[data-gap]')), pull: this.gdHit === 'pen' && !tag && this.flPullable(this.flLane(g, this.gdLane)), dots: !!(s && this.flPensK()), deep: !!(s && this.flEl && this.flEl.querySelector('[data-pull="deep"]')) };
     }
     if (this.edMapTask && this.edMapTask(u)) return null;
     const pl = this.plc, z = pl && this.plcOf(pl); return { at: 'farm', rooms: this.M().rooms.length, choose: !!(this.plcPick && pl), name: z ? String(z.name || '') : '', bend: !!(this.pathSel && this.pathEl && this.pathEl.querySelector('[data-pm],[data-ph="2"]')), wide: !!(this.pathSel && this.pathEl && this.pathEl.querySelector('[data-pw]')), over: hot ? 'path' : tag === 'zone' ? 'zonetag' : tag === 'sec' ? 'sectag' : '', pick: this.pathSel ? 'path' : pl && pl.kind !== 'farm' ? (pl.kind === 'sec' ? 'section' : 'zone') : '' };
