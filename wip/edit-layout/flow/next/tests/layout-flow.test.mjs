@@ -349,7 +349,7 @@ test('B1: a pen type keeps its parts as data; wrong parts are explained', () => 
   const bad2 = E.applyOps(d, [{ op: 'set_pen_type', type: 'ours', parts: [{ kind: 'lamp', at: 'front' }] }]);
   assert.match(bad2.problems[0], /lamp goes at fl, fr, bl, br/);
   const bad3 = E.applyOps(d, [{ op: 'set_pen_type', type: 'ours', parts: [{ kind: 'stalls', at: 'left', n: 0 }] }]);
-  assert.match(bad3.problems[0], /1 to 40/);
+  assert.match(bad3.problems[0], /1 to 80/);
   const ok = run(d, { op: 'set_pen_type', type: 'ours', parts: [{ kind: 'gate', at: 'back', pos: 30, turn: 90 }], w: 200 });
   assert.deepEqual(d.types.find((x) => x.id === 'ours').parts, [{ kind: 'gate', at: 'back', pos: 30, turn: 90 }]);
   assert.equal(d.types.find((x) => x.id === 'ours').w, 200);
@@ -555,9 +555,10 @@ test('G5: an open room never grows into another room: the step is refused and no
 test('G6: a room whose size was given keeps its walls; pens past them are outside', () => {
   const d = room();
   run(d, { op: 'set_room_size', room: 'r', w: 900, l: 2400 });
-  const at0 = JSON.stringify(d.rooms[0].at);
+  // (where its walls stand on the farm: the box round the room takes in the pens that stand out, so its corner may differ)
+  const wall = () => { const r = d.rooms[0], g = geo(d); return JSON.stringify([E.worldAt(r, g, 0, 0), E.worldAt(r, g, 900, 2400)].map((q) => [Math.round(q.x), Math.round(q.z)])); }, at0 = wall();
   run(d, [{ op: 'place_lane', room: 'r' }, { op: 'add_run', room: 'r', lane: 'A', type: 'crate', n: 16 }]);
-  assert.equal(JSON.stringify(d.rooms[0].at), at0, 'it did not move');
+  assert.equal(wall(), at0, 'it did not move');
   const xs = d.rooms[0].outline.map((p) => p[1]);
   assert.equal(Math.max.apply(0, xs), 2400, 'its walls are as given');
   assert.ok(pens(d).some((p) => p.outside), 'the pens past the wall are outside');

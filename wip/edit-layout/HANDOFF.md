@@ -4,22 +4,28 @@ This is unfinished work. It stays on branch `claude/edit-layout-flow`, with no P
 
 ## Where it lives
 
-- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Round 9 is version `1797609785-d8b6`.
+- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Round 9 is version `1797609785-d8b6`. Rounds 10 to 29 are only in this folder until the owner says to publish.
 - **Page "Try it: one screen"** (board `OneScreen.dc.html`): Home › Farm view › Edit layout in the top bar.
 - **This folder** has the same layout as the scratch folder it came from, so every tool runs unchanged:
   - `flow/next/` holds the working source.
-    - `flow.ui.js`, `flow.drag3d.js`, `flow.ed.js`, `flow.deco.js` and `flow.paths.js` are the Edit layout UI.
+    - `flow.ui.js`, `flow.drag3d.js`, `flow.ed.js`, `flow.deco.js` and `flow.paths.js` are the Edit layout UI. `flow.net.js` works out the paths of a whole farm (pure functions, no screen), `flow.names.js` the names of rooms on the farm, and `flow.guide.js` the one line that says what to drag or click.
     - `layout.engine.js` holds the layout rules. `layout.schema.md` describes the farm document.
     - `pigs.module.js` holds the pigs. `view.r9.js` is View's pen models and label thinning.
     - `ActLayout3JS.dc.html` is the built page, and `W_*.dc.html` are the state boards.
     - `tests/` holds the tests.
   - `flow/tools/` holds the build, probe, scenario and staging scripts.
   - `one/` is the one-screen bundle: `index.html` › `Main.dc.html` › `ActLayout3JS.dc.html`.
-  - `notes/` holds the round 9 to-do list, the judgement calls and the joined-flow plan.
+  - `notes/` holds the round 9 to-do list, the judgement calls, the joined-flow plan, rounds 10 to 14 (rooms), rounds 15 to 17 (pens and whole farms) and rounds 19 to 29 (first-time users, dragging, directions), each with what is left for the owner to decide.
+  - `flow/cases/` holds what the editor is tested against, each case with its source:
+    - 159 real pig rooms and the build plans made from them (`flow/tools/case.cjs` builds them in the page);
+    - `pens/`: 156 real pens and their plans (`flow/tools/pen.cjs`);
+    - `farms/`: whole farms (`flow/tools/farmcase.cjs`; since round 29 this tool has to be brought up to date before its score means anything: it expects that turning an empty room swaps width and length, and it does not find the width of a path under "Exact sizes"), and three example farms of 400 sows (`two-wings.json`, `h-farm.json`, `l-farm.json`);
+    - `walks/`: short walks, one per behaviour.
+  - `flow/tools/cold.cjs` plays the mouse and keys of somebody who sees only pictures of the screen: agents who had never seen the editor set up and changed farms with it (rounds 24 to 29).
 
 ## Build
 
-Run these from `wip/edit-layout/flow`:
+`flow/tools/build.sh`, run from `flow/next`, does all of this and checks that the page parses. By hand, from `wip/edit-layout/flow`:
 
 ```
 node tools/flowui.cjs next          # pastes flow.*.js into the FLOW-UI block of next/ActLayout3JS.dc.html
@@ -33,7 +39,7 @@ cp next/ActLayout3JS.dc.html next/layout.engine.js ../one/
 Keep it quick. The owner wants fast rounds and is the reviewer.
 
 ```
-cd next && node --test tests/*.test.mjs                 # 83 pass at round 9
+cd next && node --test tests/*.test.mjs                 # all pass at round 29, 292 tests
 ```
 
 Browser checks need Playwright. Set `PW` to its folder (`<repo>/node_modules/playwright`, after `npm i` and `npx playwright install chromium`):
@@ -56,7 +62,7 @@ PW=... ROOT=$PWD/../one OUT=/tmp/shots node tools/r9_merge_probe.cjs         # d
 
 1. `git fetch` and check out `claude/edit-layout-flow`; work in a worktree, never on `main`.
 2. Read the owner's working notes before anything else: the private artifact "Sentri working notes" (slug `5691b61b-ac18-4215-b6ed-7be1275ec836`). With the claude-artifacts tools, call `read_file` on `memory/MEMORY.md` for the index, then read the notes it points to. Always read `edit-layout-joined-flow.md`, `one-screen-from-home.md`, `voice-items-one-round.md`, `fast-iterations.md` and `only-calls-that-need-me.md`. Copy any you need into this machine's memory.
-3. Read `notes/edit-layout-round9-todo-2026-12-18.md`, then wait for the owner's next list.
+3. Read `notes/edit-layout-round9-todo-2026-12-18.md`, `notes/edit-layout-rounds10-14-2026-12-22.md`, `notes/edit-layout-rounds15-17-2026-12-24.md` and `notes/edit-layout-rounds19-29-2026-12-25.md`, then wait for the owner's next list.
 
 When a round lands, push this folder again so the branch matches the canvas.
 
@@ -73,7 +79,7 @@ When a round lands, push this folder again so the branch matches the canvas.
   - The top bar holds Back, the name with ✎, the size, that level's Add buttons, Undo/Redo and Done.
   - Show one card at a time, only when something is picked.
   - Add places things through spots. Move is a drag in 3D. Delete is in the card and can be undone.
-  - Sizes are typed as numbers.
+  - Since round 29 (the owner, 25 December): everything is placed and sized by dragging, the numbers are in one closed row "Exact sizes", the interaction is the same for every component, and one short line says what to drag or click.
 
 ## Open owner call
 

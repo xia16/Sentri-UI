@@ -1,14 +1,14 @@
 // r9_view_patch.cjs: round 9, View. Puts the View work into a copy of the boards. Safe to run again (it never applies twice).
 //   node tools/r9_view_patch.cjs <next dir> [<one dir> ...]
 // For each dir:
-//   1. pigs.module.js: the new pigs, copied in from r9/view/next unless the dir's own copy is already the new one and not older
-//      view.r9.js: the same, for a dir with flow.ui.js (a "next" dir); other dirs get it pasted from r9/view/next's
+//   1. pigs.module.js: the new pigs, copied in from flow/next unless the dir's own copy is already the new one and not older
+//      view.r9.js: the same, for a dir with flow.ui.js (a "next" dir); other dirs get it pasted from flow/next's
 //   2. ActLayout3JS.dc.html: its PIGS_MODULE block is rewritten from that pigs.module.js; view.r9.js is pasted between
 //      "// VIEW-R9-BEGIN" and "// VIEW-R9-END" right after "// FLOW-UI-END" (flowui.cjs leaves it alone);
 //      and ten one-line hooks call it. Each hook is an exact text that must occur once (or is already there), else it stops.
 // Run it after flowui.cjs / inline.cjs (they only rewrite their own blocks, so the order does not matter for them).
 const fs = require('fs'), path = require('path');
-const MINE = path.join(__dirname, '..', 'r9', 'view', 'next');
+const MINE = path.join(__dirname, '..', 'next'); // the working source; the r9/view/next scratch folder it came from is not in the repo
 const dirs = process.argv.slice(2);
 if (!dirs.length) { console.error('usage: node tools/r9_view_patch.cjs <next dir> [<one dir> ...]'); process.exit(1); }
 
@@ -61,7 +61,7 @@ function patchDir(dir) {
   if (!fs.existsSync(page)) throw new Error('no ActLayout3JS.dc.html in ' + dir);
   // 1. the owned files
   const pigT = path.join(dir, 'pigs.module.js'), pigM = path.join(MINE, 'pigs.module.js');
-  // a dir's own copy wins only when it is already the new module and not older than r9/view/next's
+  // a dir's own copy wins only when it is already the new module and not older than flow/next's
   const older = (t, m) => !fs.existsSync(t) || fs.statSync(t).mtimeMs < fs.statSync(m).mtimeMs;
   if (path.resolve(pigT) !== path.resolve(pigM) && (!(fs.existsSync(pigT) && /export function penFill\(/.test(fs.readFileSync(pigT, 'utf8'))) || older(pigT, pigM))) { fs.copyFileSync(pigM, pigT); console.log('  copied pigs.module.js'); }
   const vwT = path.join(dir, 'view.r9.js'), vwM = path.join(MINE, 'view.r9.js');

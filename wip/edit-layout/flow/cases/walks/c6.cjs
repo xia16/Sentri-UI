@@ -1,0 +1,14 @@
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('c6', async (U) => { await U.farm(); await U.edit(); const pg = U.page;
+  const st = () => U.peek(() => { const f = window.__flow, r = f.flRoom(), g = f.flGeom(); return { face: f.E.facings(r, f.tmap()), x: g.lanes.map((l) => [l.name, Math.round(l.x0), Math.round(l.x1), Math.round(g.v0 + (l.voff || 0))]), W: g.W, L: g.L, aisle: r.aisle, door: g.doors.map((d) => (d.main ? 'main ' : '') + d.side + '@' + Math.round(d.u) + ',' + Math.round(d.v)) }; });
+  await U.press('Add room', 700); await U.at(1010, 760, 2300); await U.type('Ges'); await U.key('Enter', 420);
+  await U.press('Add the first lane', 900); await U.press('Add pens', 500); await U.press('Gestation stall', 700); await U.type('40'); await U.key('Enter', 500);
+  await U.press('Duplicate lane', 700); await U.press('Duplicate lane', 700); await U.press('Duplicate lane', 700);
+  await U.tap('[data-fl="rsz:open"]', 600); await U.tap('[data-fl-in="dw"]', 200); await U.type('2'); await U.key('Enter', 600); await U.tap('[data-fl-in="rml"]', 200); await U.type('28.9'); await U.key('Enter', 600);  U.say('before', await st());
+  await U.tag('A', 'lane', 700); await U.press('Add a walkway across', 500); await U.press('Add the walkway', 900); U.say('sized + alley', await st(), (await U.state()).room.outside); await U.shot('alley'); if (await U.has('[data-fl="fitroom"]')) await U.tap('[data-fl="fitroom"]', 700); U.say('bigger', await st(), (await U.state()).room.outside);
+  // the main door dragged round the corner
+  const d = await U.peek(() => { const f = window.__flow, L = f.labels.get([...f.labels.keys()].find((k) => /^door/.test(k) && f.labels.get(k).vis && f.labels.get(k).roomId === f.ui().roomId)); const b = L.el.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+  const to = await U.peek(() => { const f = window.__flow, rm = f.flRm(), g = f.flGeom(), c = f.renderer.domElement.getBoundingClientRect(), s = c.width / f.W, q = f.flScr(rm, g.W + 60, g.L / 2); return [c.left + q.x * s, c.top + q.y * s]; });
+  await pg.mouse.move(d[0], d[1]); await pg.mouse.down(); await pg.mouse.move((d[0] + to[0]) / 2, (d[1] + to[1]) / 2, { steps: 6 }); await pg.mouse.move(to[0], to[1], { steps: 10 }); await pg.waitForTimeout(200); await pg.mouse.up(); await pg.waitForTimeout(900); U.say('door', await st()); await U.shot('door');
+  await U.tap('[data-fl="undo"]', 700); U.say('undo', (await st()).door);  await U.tap('[data-fl="redo"]', 700);
+  await U.tap('[data-fl="rsz:open"]', 600); await U.shot('details'); await U.press('Duplicate room', 500); await U.type('3'); await U.key('Enter', 400); await U.press('Add 3 rooms', 1800); await U.key('Escape', 900); await U.shot('copies'); U.say(await U.peek(() => window.__flow.M().rooms.slice(-4).map((r) => [r.name, r.at.x, r.at.z, r.rot || 0]))); });

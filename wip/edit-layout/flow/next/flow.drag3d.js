@@ -6,7 +6,7 @@ Object.assign(Component.prototype, {
   flGhTpl(pre) {
     const T = this.T, t = this.M().types.find((x) => x.id === pre.id) || null;
     const w = Math.round((t && t.w) || pre.w || 100), l = Math.round((t && t.l) || pre.l || 200);
-    const key = 'gh:' + pre.id + ':' + JSON.stringify([(t && t.parts) || null, (t && t.wallH) || 0]) + ':' + w + 'x' + l, C = this.flDtCache || (this.flDtCache = new Map());
+    const key = 'gh:' + pre.id + ':' + JSON.stringify([(t && t.parts) || null, (t && t.wallH) || 0, (t && t.floor) || 0]) + ':' + w + 'x' + l, C = this.flDtCache || (this.flDtCache = new Map());
     if (C.has(key)) return C.get(key);
     let tp = null;
     try {
@@ -54,7 +54,8 @@ Object.assign(Component.prototype, {
     const rot = (f) => (f > 0 ? Math.PI / 2 : -Math.PI / 2);
     if (t) {
       const L = this.flLane(g, t.lane); if (!L) return null;
-      const f = this.flLaneFront(g, t.lane), u = f > 0 ? L.u1 - l / 2 : L.u0 + l / 2;
+      if (L.row) { const q = this.flUV(g, L, L.um, L.end + w / 2), p = this.flLocal(rm, q[0], q[1]); return { x: p.x, y: base + 0.22, z: p.z, r: L.ln.at === 'door' ? Math.PI : 0, snap: true }; }
+      const f = (L.ln && L.ln.hold) || this.flLaneFront(g, t.lane), u = f > 0 ? L.u1 - l / 2 : L.u0 + l / 2;
       let v, lift = 0.22;
       const k = String(t.key || '')[0];
       if (k === 'l') v = L.s + w / 2;
@@ -137,18 +138,20 @@ Object.assign(Component.prototype, {
   // the model group of part i of a build
   flEdFitOf(b, parts, i) {
     const p = parts && parts[i]; if (!b || !p) return null; const f = b.fits;
-    if (p.kind === 'lamp' || p.kind === 'mat' || p.kind === 'box') return f.creep || null;
+    if (FL_HEAT(p.kind)) return this.flEdHeatFit(f, parts, p);
     if (p.kind === 'crate') return f.crate || null;
     return f['p' + i] || null;
   },
   flEdWallRy(at) { const a = String(at || ''); if (FL_WALL_RY[a] != null) return FL_WALL_RY[a]; return /^b/.test(a) ? 0 : Math.PI; },
+  // how a held part is turned where it stands: by its wall, or on the open floor by the side it is used from
+  flEdSnapRy(s) { return s.at === 'middle' ? this.flEdWallRy(FL_OPP[(s.opt && s.opt.side) || 'front']) : this.flEdWallRy(s.at); },
   flEdTurns(kind) { return kind === 'feeder' || kind === 'drinker' || kind === 'gate' || kind === 'stalls'; },
   // the held model: the part as it stands (a placed one) or put on its first drop spot (one from the tray), built on its own
   // and flattened like the held pen of the room (centred on itself, in the pen's centimetres)
   flEdGhTplMake(d) {
     const T = this.T, E = this.flE, ed = this.FL.ed; this.flEdGhFree();
-    if (!E || !ed || !this.kit2) return;
-    let parts = ed.parts, w = ed.w, l = ed.l, i = d.idx, at = d.idx >= 0 && ed.parts[d.idx] ? ed.parts[d.idx].at : null;
+    if (!E || !ed || !this.kit2 || d.kind === 'area') return;
+    let parts = ed.parts, w = ed.w, l = ed.l, i = d.idx, at = d.idx >= 0 && ed.parts[d.idx] ? (ed.parts[d.idx].at === 'middle' ? FL_OPP[(ed.parts[d.idx].opt && ed.parts[d.idx].opt.side) || 'front'] : ed.parts[d.idx].at) : null;
     try {
       if (!(d.idx >= 0)) {
         const e0 = Object.assign({}, ed, { parts: [] }), ms = E.spots ? E.spots.children : []; let res = null;
@@ -203,18 +206,21 @@ Object.assign(Component.prototype, {
   // where the held part goes: on a drop spot, where the part now stands in the pen; elsewhere under the pointer, held up
   flEdGhGoal(d, x, y) {
     const E = this.flE, ed = this.FL.ed, T = this.T, tp = this.flEdGhT; d.gh3 = null; this.dirty = true;
-    if (!E || !tp || !(x > 262 && x < 990 && y > 80)) return;
+    { const c = this.renderer.domElement.getBoundingClientRect(); if (!E || !tp || !(x - c.left > 250 && x - c.left < this.W - 366 && y > 80)) return; }
     const turn = this.flEdTurns(d.kind), r0 = this.flEdWallRy(tp.at);
     if (d.snap && d.join) {
       // across the wall the new stall stands where the row's model does (its open rear gates included); along it, at the row's end
-      const jn = d.join, fit = E.b ? this.flEdFitOf(E.b, d.parts, jn.j) : null; let x = jn.x / 100, z = jn.z / 100;
+      const jn = d.join, jp = d.parts[jn.j], fit = E.b && this.flEdRowsOf(jp) === 1 ? this.flEdFitOf(E.b, d.parts, jn.j) : null, rw = this.flEdBankRects(jp, d.w || ed.w, d.l || ed.l)[jn.ri || 0], jw = PEN_KIT.bankRows(PEN_KIT.bankOf(jp, 0), d.w || ed.w, d.l || ed.l)[jn.ri || 0]; if (!rw) return;
+      const jat = jw.v ? (jw.sg < 0 ? 'left' : 'right') : (jw.sg < 0 ? 'back' : 'front'); let x = jn.x / 100, z = jn.z / 100;
       if (fit) { E.group.updateMatrixWorld(true); const c = E.group.worldToLocal(new T.Box3().setFromObject(fit).getCenter(new T.Vector3())); if (jn.side) x = c.x; else z = c.z; }
-      d.gh3 = { x: x, z: z, y: 0.06, r: turn ? this.flEdWallRy(d.snap.at) - r0 : 0, snap: true, i: -1 }; return;
+      d.gh3 = { x: x, z: z, y: 0.06, r: turn ? this.flEdWallRy(jat) - r0 : 0, snap: true, i: -1 }; return;
     }
     if (d.snap && d.parts && E.b) {
       let i = d.parts.length - 1; for (let k = d.parts.length - 1; k >= 0; k--) if (d.parts[k].kind === d.kind) { i = k; break; }
+      // a row back to back is shown as it will stand; the held stall steps aside
+      d.asIs = d.kind === 'stalls' && d.parts[i].at === 'middle' && !(d.parts[i].opt && d.parts[i].opt.single) && !(d.idx >= 0); if (d.asIs) return;
       const fit = this.flEdFitOf(E.b, d.parts, i);
-      if (fit) { E.group.updateMatrixWorld(true); const c = E.group.worldToLocal(new T.Box3().setFromObject(fit).getCenter(new T.Vector3())); fit.visible = false; this.dirty = true; d.gh3 = { x: c.x, z: c.z, y: 0.06, r: turn ? this.flEdWallRy(d.snap.at) - r0 : 0, snap: true, i: i }; return; }
+      if (fit) { E.group.updateMatrixWorld(true); const c = E.group.worldToLocal(new T.Box3().setFromObject(fit).getCenter(new T.Vector3())); fit.visible = false; this.dirty = true; d.gh3 = { x: c.x, z: c.z, y: 0.06, r: turn ? this.flEdSnapRy(d.snap) - r0 : 0, snap: true, i: i }; return; }
     }
     const pt = this.flEdPt(x, y); if (!pt) return;
     const hw = ed.w / 2, hl = ed.l / 2, dd = { left: pt.x + hw, right: hw - pt.x, back: pt.z + hl, front: hl - pt.z }, near = Object.keys(dd).sort((a, b) => dd[a] - dd[b])[0];
@@ -278,9 +284,11 @@ Object.assign(Component.prototype, {
       card.style.cssText = 'position:absolute; left:0; top:0; width:' + FL_HOV_W + 'px; height:' + FL_HOV_H + 'px; z-index:34; pointer-events:none; background:#fff; border-radius:16px; box-shadow:0 12px 32px rgba(17,21,17,.22); overflow:hidden; opacity:0; transition:opacity .14s';
       r.domElement.style.cssText = 'display:block; width:' + FL_HOV_W + 'px; height:' + FL_HOV_H + 'px';
       card.appendChild(r.domElement);
+      const nm = document.createElement('div'); nm.style.cssText = 'position:absolute; left:14px; top:12px; right:14px; font-size:14px; line-height:18px; font-weight:600; color:#1E2A22; white-space:nowrap; overflow:hidden; text-overflow:ellipsis'; card.appendChild(nm); H.nm = nm;
       Object.assign(H, { r: r, sc: sc, card: card, cam: new T.PerspectiveCamera(30, FL_HOV_W / FL_HOV_H, 0.05, 200), padM: new T.MeshStandardMaterial({ color: 0xE0DDD3, roughness: 1 }) });
     }
     if (!H.card.isConnected) this.ovEl.appendChild(H.card);
+    H.nm.textContent = pre.name || '';
     this.flHovDrop();
     const g = new T.Group(), m = this.flGhMake(tp), pad = new T.Mesh(new T.BoxGeometry(tp.w * 0.01 + 0.5, 0.05, tp.l * 0.01 + 0.5), H.padM);
     pad.position.y = -0.025; g.add(pad); g.add(m); H.sc.add(g);

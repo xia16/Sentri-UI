@@ -1,0 +1,14 @@
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('c4', async (U) => { await U.farm(); await U.edit(); const pg = U.page;
+  const ed = () => U.peek(() => { const e = window.__flow.FL.ed; return e ? { w: e.w, l: e.l, parts: e.parts.map((p) => p.kind + (p.n ? 'x' + p.n : '') + (p.opt && p.opt.w ? ' ' + p.opt.w + 'x' + p.opt.l + ' n' + (p.opt.n || 1) + ' ' + (p.opt.along || '') + ' @' + p.opt.x + ',' + p.opt.z : '') + (p.kind === 'drinker' ? ' n' + p.opt.n : '')) } : null; });
+  const scr = (fx, fz) => U.peek(([fx, fz]) => { const f = window.__flow, E = f.flE, b = new f.T.Box3().setFromObject(E.pen), c = f.renderer.domElement.getBoundingClientRect(), q = f.flS(new f.T.Vector3(b.min.x + (b.max.x - b.min.x) * fx, 0.05, b.min.z + (b.max.z - b.min.z) * fz)), s = c.width / f.W; return [c.left + q.x * s, c.top + q.y * s]; }, [fx, fz]);
+  const put = async (k, fx, fz) => { await U.tap('[data-edpart="' + k + '"]', 250); await U.shot('carry_' + k); const p = await scr(fx, fz); await pg.mouse.move(p[0], p[1], { steps: 5 }); await pg.waitForTimeout(150); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(600); };
+  await U.press('Add room', 700); await U.at(1010, 760, 2300); await U.type('Straw'); await U.key('Enter', 420);
+  await U.press('Add the first lane', 900); await U.press('Add pens', 500); await U.press('Straw yard', 700); await U.type('1'); await U.key('Enter', 500);
+  await U.tap('[data-fl-in="pz:w:0"]', 200); await U.type('25'); await U.key('Tab', 400); await U.type('12'); await U.key('Enter', 700); U.say((await U.state()).room.lanes); await U.shot('room1');
+  await U.tap('[data-fl="ed:edit:0"]', 1800); U.say('open', await ed());
+  await put('area', 0.3, 0.05); U.say('area', await ed()); await U.tap('[data-fl-in="edp-w"]', 150); await U.type('3.5'); await U.key('Tab', 300); await U.type('2'); await U.key('Enter', 300);
+  await U.tap('[data-fl-in="edbay"]', 150); await U.type('6'); await U.key('Enter', 500); U.say('6 bays', await ed()); await U.shot('bays'); await U.tap('[data-fl="ed:bays:1"]', 400); U.say('7 bays', await ed());
+  await put('stalls', 0.985, 0.5); U.say('stalls', await ed()); await U.tap('[data-fl-in="edbn"]', 150); await U.type('10'); await U.key('Enter', 500); U.say('10 stalls', await ed()); await U.shot('stalls');
+  await U.tap('[data-fl="ed:back"]', 300); await U.shot('list'); await U.press('2 drinkers', 400).catch(() => U.say('no 2 drinkers')); await U.tap('[data-fl="ed:dn:1"]', 400); U.say('3 drinkers', await ed()); await U.shot('drinkers');
+  await U.press('Save', 1500); U.say('after one Save', await ed(), (await U.state()).room.lanes); await U.press('Fit', 700).catch(() => 0); await U.shot('room2'); });

@@ -56,7 +56,8 @@ test('M2: a push that keeps rooms wall to wall keeps their doorway', () => {
 test('M1: runs of a plain type carry no pair flag (old documents derive as before); a pair run does', () => {
   ['acres', 'groupgest', 'sketch', 'weaner'].forEach((n) => {
     const doc = JSON.parse(fs.readFileSync(new URL('../farms/' + n + '.json', import.meta.url), 'utf8'));
-    assert.equal(JSON.stringify(E.derive(doc)), JSON.stringify(BASE.derive(doc)), n);
+    const der = E.derive(doc); Object.values(der.room).forEach((r) => (r.doors || []).forEach((x) => { assert.equal(x.w, 160); delete x.w; })); // (a door says how wide it is: 160 cm, as it always was)
+    assert.equal(JSON.stringify(der, (k, v) => (k === 'hold' ? undefined : v)), JSON.stringify(BASE.derive(doc)), n); // (a lane also says which side its shallower pens keep to)
   });
   const d = rooms();
   run(d, { op: 'add_pen_type', id: 'pr', name: 'Pair pen', uses: ['Farrowing'], per: 1, w: 200, l: 270, pair: true });

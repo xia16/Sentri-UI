@@ -1,0 +1,10 @@
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('c5', async (U) => { await U.farm(); await U.edit(); const pg = U.page;
+  const face = () => U.peek(() => { const f = window.__flow, r = f.flRoom(), g = f.flGeom(); return { face: f.E.facings(r, f.tmap()), x: g.lanes.map((l) => [Math.round(l.x0), Math.round(l.x1)]), W: g.W, L: g.L, door: g.doors.map((d) => d.side + '@' + Math.round(d.u) + ',' + Math.round(d.v)) }; });
+  await U.press('Add room', 700); await U.at(1010, 760, 2300); await U.type('Ges'); await U.key('Enter', 420);
+  await U.press('Add the first lane', 900); await U.press('Add pens', 500); await U.press('Gestation stall', 700); await U.type('60'); await U.key('Enter', 500);
+  await U.press('Duplicate lane', 700); await U.press('Duplicate lane', 700); await U.press('Duplicate lane', 700); U.say('4 lanes', await face()); await U.shot('four');
+  const c0 = JSON.stringify(U.cost && U.cost()); await U.tag('A', 'lane', 700); await U.press('Add a walkway across', 500); await U.shot('xw'); await U.type('20'); await pg.waitForTimeout(300); await U.shot('xw20'); await U.key('Enter', 800); U.say('split', (await U.state()).room.lanes); await U.shot('split');
+  await U.tap('[data-fl="undo"]', 700); U.say('undo', (await U.state()).room.lanes.length, (await U.state()).room.lanes[0]); await U.tap('[data-fl="redo"]', 700);
+  await U.tap('[data-fl="rsz:open"]', 600); await U.press('Set size', 500).catch(() => 0); await U.tap('[data-fl-in="rmw"]', 200); await U.type('13.5'); await U.key('Enter', 800); U.say('13.5 wide', await face()); await U.shot('narrow');
+  await U.tap('[data-fl-in="rmw"]', 200); await U.type('10'); await U.key('Enter', 800); U.say('10 wide', await face()); });

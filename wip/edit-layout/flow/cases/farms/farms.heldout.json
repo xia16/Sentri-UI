@@ -1,0 +1,6384 @@
+[
+ {
+  "id": "farm-na-2",
+  "title": "150 sows farrow to finish, every stage under one roof on one long central hall",
+  "country": "Canada",
+  "source": "https://www.canarm.com/media/assets/product/documents/Hog_EquipmentLayouts.pdf (sheet 5, Nov 2022)",
+  "seen": "plan",
+  "sows": 150,
+  "kind": "farrow to finish",
+  "shape": "one building, central corridor with rooms on both sides, sow room across the top end, side block on a cross hall",
+  "weight": 2,
+  "target": "From the gate you come to the block on the right side of the barn and walk in by the door at the end of the cross hall. The cross hall, 1.9 m wide, takes you to the middle of the barn, where it meets the long central hall, 1.7 m wide. Turn up: four farrowing rooms are on the left and six weaner rooms on the right. At the top end a door leads into the breeding and gestation room, which lies across the whole width of the barn. A row of holding pens hangs under the left half of that room, beside the start of the hall. Turn down at the cross hall and you have four finishing rooms on each side; there the hall ends at a blind wall. Every room has one door on the hall. Pigs for sale come back up the hall and go out along the cross hall to the loading chute.",
+  "rooms": [
+   {
+    "name": "Breeding and gestation",
+    "stage": "Breeding + Gestation",
+    "building": "Main barn",
+    "x": 0,
+    "y": 0,
+    "w": 2621,
+    "l": 1197,
+    "door": "bottom",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 1305,
+      "to": "Central hall"
+     },
+     {
+      "wall": "top",
+      "at": 1310,
+      "to": "outside"
+     }
+    ],
+    "pens": "6 rows of 20 stalls, 3 each side of a 180 cross alley, and 8 pens 305 x 305"
+   },
+   {
+    "name": "Holding pens",
+    "stage": "Breeding",
+    "building": "Main barn",
+    "x": 0,
+    "y": 1199,
+    "w": 1211,
+    "l": 266,
+    "door": "top",
+    "opens_to": "Breeding and gestation",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 606,
+      "to": "Breeding and gestation"
+     }
+    ],
+    "pens": "1 row of 5 pens 213 x 244, open to the sow room"
+   },
+   {
+    "name": "Farrowing 1",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 1474,
+    "w": 1219,
+    "l": 370,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 315,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 8 crates 152 x 213, alley on the bottom side"
+   },
+   {
+    "name": "Farrowing 2",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 1855,
+    "w": 1219,
+    "l": 370,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 315,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 8 crates 152 x 213, alley on the bottom side"
+   },
+   {
+    "name": "Farrowing 3",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 2237,
+    "w": 1219,
+    "l": 370,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 315,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 8 crates 152 x 213, alley on the bottom side"
+   },
+   {
+    "name": "Farrowing 4",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 2618,
+    "w": 1219,
+    "l": 370,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 315,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 8 crates 152 x 213, alley on the bottom side"
+   },
+   {
+    "name": "Weaner 1",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 1200,
+    "w": 1223,
+    "l": 262,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 215,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 4 pens 183 x 305, alley along the bottom"
+   },
+   {
+    "name": "Weaner 2",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 1465,
+    "w": 1223,
+    "l": 262,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 215,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 4 pens 183 x 305, alley along the bottom"
+   },
+   {
+    "name": "Weaner 3",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 1730,
+    "w": 1223,
+    "l": 262,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 215,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 4 pens 183 x 305, alley along the bottom"
+   },
+   {
+    "name": "Weaner 4",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 1995,
+    "w": 1223,
+    "l": 262,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 215,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 4 pens 183 x 305, alley along the bottom"
+   },
+   {
+    "name": "Weaner 5",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 2260,
+    "w": 1223,
+    "l": 262,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 215,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 4 pens 183 x 305, alley along the bottom"
+   },
+   {
+    "name": "Weaner 6",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 2525,
+    "w": 1223,
+    "l": 262,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 215,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "1 row of 4 pens 183 x 305, alley along the bottom"
+   },
+   {
+    "name": "Finishing 1 left",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 3001,
+    "w": 1219,
+    "l": 765,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Finishing 2 left",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 3778,
+    "w": 1219,
+    "l": 765,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Finishing 3 left",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 4555,
+    "w": 1219,
+    "l": 765,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Finishing 4 left",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 0,
+    "y": 5332,
+    "w": 1219,
+    "l": 765,
+    "door": "right",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Finishing 5 right",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 3001,
+    "w": 1223,
+    "l": 765,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Finishing 6 right",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 3778,
+    "w": 1223,
+    "l": 765,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Finishing 7 right",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 4555,
+    "w": 1223,
+    "l": 765,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Finishing 8 right",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 1399,
+    "y": 5332,
+    "w": 1223,
+    "l": 765,
+    "door": "left",
+    "opens_to": "Central hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 385,
+      "to": "Central hall"
+     }
+    ],
+    "pens": "8 pens in 2 rows of 4, middle alley"
+   },
+   {
+    "name": "Office, shipping and feed area",
+    "stage": "office",
+    "building": "Side block",
+    "x": 2957,
+    "y": 2319,
+    "w": 669,
+    "l": 475,
+    "door": "right",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 238,
+      "to": "outside"
+     },
+     {
+      "wall": "bottom",
+      "at": 334,
+      "to": "Cross hall"
+     }
+    ],
+    "pens": "three bins outside its top wall"
+   },
+   {
+    "name": "Small room upper left",
+    "stage": "store",
+    "building": "Side block",
+    "x": 2636,
+    "y": 2319,
+    "w": 321,
+    "l": 471,
+    "door": "bottom",
+    "opens_to": "Cross hall",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 160,
+      "to": "Cross hall"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Small room lower left",
+    "stage": "store",
+    "building": "Side block",
+    "x": 2636,
+    "y": 3001,
+    "w": 321,
+    "l": 462,
+    "door": "top",
+    "opens_to": "Cross hall",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 160,
+      "to": "Cross hall"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Loading chute",
+    "stage": "loading",
+    "building": "Side block",
+    "x": 2957,
+    "y": 3001,
+    "w": 92,
+    "l": 475,
+    "door": "top",
+    "opens_to": "Cross hall",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 46,
+      "to": "Cross hall"
+     },
+     {
+      "wall": "bottom",
+      "at": 46,
+      "to": "outside"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Small room lower middle",
+    "stage": "office",
+    "building": "Side block",
+    "x": 3049,
+    "y": 3001,
+    "w": 378,
+    "l": 462,
+    "door": "top",
+    "opens_to": "Cross hall",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 189,
+      "to": "Cross hall"
+     }
+    ],
+    "pens": "none"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Central hall",
+    "roof": true,
+    "width": 172,
+    "pts": [
+     [
+      1305,
+      1197
+     ],
+     [
+      1305,
+      6096
+     ]
+    ],
+    "joins": "Breeding and gestation at the top end; Cross hall from the right; bottom end closed"
+   },
+   {
+    "name": "Cross hall",
+    "roof": true,
+    "width": 190,
+    "pts": [
+     [
+      1391,
+      2893
+     ],
+     [
+      3626,
+      2893
+     ]
+    ],
+    "joins": "Central hall at the left end; outside door at the right end"
+   }
+  ],
+  "flow": "Breeding and gestation at the top, down the hall to a farrowing room on the left, weaned pigs across the hall to a weaner room, down the hall to a finishing room, back up to the cross hall and out by the chute.",
+  "checks": [
+   "The bottom end of Central hall is closed",
+   "Farrowing rooms face weaner rooms across Central hall",
+   "Finishing left and finishing right rooms face each other in pairs across Central hall",
+   "Cross hall meets Central hall in a T from the right",
+   "Breeding and gestation meets Central hall at an end, through the bottom wall",
+   "Farrowing 1 to 4 and Finishing 1 to 4 left stand on the left of Central hall, with their doors in the right wall onto it",
+   "Weaner 1 to 6 and Finishing 5 to 8 right stand on the right of Central hall, with their doors in the left wall onto it",
+   "Office, shipping and feed area has a further door in the bottom wall to Cross hall",
+   "Small room upper left stands above Cross hall, with its door in the bottom wall onto it",
+   "Small room lower left, Loading chute and Small room lower middle stand below Cross hall, with their doors in the top wall onto it",
+   "Central hall meets Cross hall",
+   "Farrowing 1 to 4 stand side by side and each shares a wall with the next",
+   "Weaner 1 to 6 stand side by side and each shares a wall with the next",
+   "Finishing 1 to 4 left stand side by side and each shares a wall with the next",
+   "Finishing 5 to 8 right stand side by side and each shares a wall with the next",
+   "Breeding and gestation and Holding pens share a wall",
+   "Breeding and gestation and Weaner 1 share a wall",
+   "Holding pens and Farrowing 1 share a wall",
+   "Farrowing 4 and Finishing 1 left share a wall",
+   "Breeding and gestation has a door to the outside in the top wall",
+   "Office, shipping and feed area has a door to the outside in the right wall",
+   "Loading chute has a door to the outside in the bottom wall",
+   "Central hall is 172 cm wide"
+  ],
+  "assumed": [
+   "The side block has one shared label for office, shipping and feed; which small room is which is a guess",
+   "The stair symbol is read as the loading chute",
+   "Doors of the two small rooms on the left of the side block are not drawn",
+   "The pig route is read from the plan, not stated",
+   "Door spot along the wall not read from the source, set in the middle: Holding pens, Office, shipping and feed area, Small room upper left, Small room lower left and Small room lower middle"
+  ]
+ },
+ {
+  "id": "farm-na-4",
+  "title": "2,500 sows: two gestation barns joined by the side hallway of the farrowing barn between them",
+  "country": "USA",
+  "source": "https://archive.epa.gov/airquality/afo2012/web/pdf/ia4bsummaryreport.pdf (Fig. 1 and 3)",
+  "seen": "plan",
+  "sows": 2500,
+  "kind": "breed to wean",
+  "shape": "C shape: two parallel gestation barns, the farrowing barn standing across between them with a side hallway, short closed links, office and isolation on links",
+  "weight": 3,
+  "target": "From the gate you come to the office, which stands beside the middle of the farrowing barn. A short closed link takes you from the office into one long hallway, 1.5 m wide and heated. All 16 farrowing rooms are on the far side of that hallway, each 19.5 m deep and 6.5 m wide with its door on the hallway. Walk to either end and a short link brings you into a gestation barn. The two gestation barns are 85 m long and 25 m wide and lie across the ends of the farrowing barn. Behind the lower gestation barn one more link goes to the isolation barn for new gilts.",
+  "rooms": [
+   {
+    "name": "Gestation 2",
+    "stage": "Gestation",
+    "building": "Barn 2",
+    "x": 0,
+    "y": 0,
+    "w": 8500,
+    "l": 2500,
+    "door": "bottom",
+    "opens_to": "North link",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 7881,
+      "to": "North link"
+     },
+     {
+      "wall": "left",
+      "at": 1250,
+      "to": "outside"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 1",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 2815,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 2",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 3477,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 3",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 4139,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 4",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 4801,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 5",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 5463,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 6",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 6125,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 7",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 6787,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 8",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 7449,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 9",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 8111,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 10",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 8773,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 11",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 9435,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 12",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 10097,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 13",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 10759,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 14",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 11421,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 15",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 12083,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Farrowing 16",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5856,
+    "y": 12745,
+    "w": 1950,
+    "l": 655,
+    "door": "right",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 328,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Gestation 1",
+    "stage": "Gestation",
+    "building": "Barn 1",
+    "x": 0,
+    "y": 13755,
+    "w": 8600,
+    "l": 2500,
+    "door": "top",
+    "opens_to": "South link",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 7881,
+      "to": "South link"
+     },
+     {
+      "wall": "bottom",
+      "at": 7978,
+      "to": "Isolation link"
+     }
+    ],
+    "pens": "not drawn"
+   },
+   {
+    "name": "Office",
+    "stage": "office",
+    "building": "Office",
+    "x": 8194,
+    "y": 5895,
+    "w": 943,
+    "l": 1729,
+    "door": "left",
+    "opens_to": "Office link",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 1660,
+      "to": "Office link"
+     },
+     {
+      "wall": "right",
+      "at": 864,
+      "to": "outside"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Isolation",
+    "stage": "Quarantine",
+    "building": "Isolation barn",
+    "x": 7290,
+    "y": 16840,
+    "w": 1336,
+    "l": 1572,
+    "door": "top",
+    "opens_to": "Isolation link",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 688,
+      "to": "Isolation link"
+     },
+     {
+      "wall": "bottom",
+      "at": 668,
+      "to": "outside"
+     }
+    ],
+    "pens": "not drawn"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Farrowing hallway",
+    "roof": true,
+    "width": 149,
+    "pts": [
+     [
+      7881,
+      2810
+     ],
+     [
+      7881,
+      13410
+     ]
+    ],
+    "joins": "North link at the top end; South link at the bottom end; Office link from the right"
+   },
+   {
+    "name": "North link",
+    "roof": true,
+    "width": 120,
+    "pts": [
+     [
+      7881,
+      2500
+     ],
+     [
+      7881,
+      2810
+     ]
+    ],
+    "joins": "Gestation 2 and Farrowing hallway"
+   },
+   {
+    "name": "South link",
+    "roof": true,
+    "width": 120,
+    "pts": [
+     [
+      7881,
+      13410
+     ],
+     [
+      7881,
+      13755
+     ]
+    ],
+    "joins": "Farrowing hallway and Gestation 1"
+   },
+   {
+    "name": "Office link",
+    "roof": true,
+    "width": 135,
+    "pts": [
+     [
+      7956,
+      7555
+     ],
+     [
+      8194,
+      7555
+     ]
+    ],
+    "joins": "Farrowing hallway and Office"
+   },
+   {
+    "name": "Isolation link",
+    "roof": true,
+    "width": 140,
+    "pts": [
+     [
+      7978,
+      16255
+     ],
+     [
+      7978,
+      16840
+     ]
+    ],
+    "joins": "Gestation 1 and Isolation"
+   }
+  ],
+  "flow": "Sows go from either gestation barn through the end link into the hallway and to a farrowing room for about three weeks, then back. New gilts pass isolation, then the lower gestation barn. Rooms are washed between groups.",
+  "checks": [
+   "No farrowing room stands on the right of Farrowing hallway",
+   "Office link meets Farrowing hallway from the right",
+   "Isolation is reached only through Gestation 1 from inside",
+   "Both ends of Farrowing hallway lead to a gestation barn",
+   "Farrowing 1 to 16 stand on the left of Farrowing hallway, with their doors in the right wall onto it",
+   "Gestation 2 meets North link at an end, through the bottom wall",
+   "Gestation 1 meets South link at an end, through the top wall",
+   "Office meets Office link at an end, through the left wall",
+   "Gestation 1 meets Isolation link at an end, through the bottom wall",
+   "Isolation meets Isolation link at an end, through the top wall",
+   "Farrowing hallway meets North link, South link and Office link",
+   "Farrowing 1 to 16 stand side by side and each shares a wall with the next",
+   "Gestation 2 has a door to the outside in the left wall",
+   "Office has a door to the outside in the right wall",
+   "Isolation has a door to the outside in the bottom wall",
+   "Farrowing hallway is 149 cm wide"
+  ],
+  "assumed": [
+   "Links are drawn as double lines and read as closed walkways",
+   "Room doors are not drawn; they must be on the hallway side",
+   "Outside doors of the office, the isolation barn and the upper gestation barn are not drawn; set in a wall that faces open ground",
+   "One figure in the source prints another room size that does not fit the barn; the text size is used",
+   "Door spot along the wall not read from the source, set in the middle: Gestation 2, Farrowing 1 to 16, Office and Isolation"
+  ]
+ },
+ {
+  "id": "farm-na-6",
+  "title": "2,000 sows in three separate parallel barns with open ground between them",
+  "country": "USA",
+  "source": "https://archive.epa.gov/airquality/afo2012/web/pdf/nc4bsummaryreport.pdf (Fig. 1 and 2)",
+  "seen": "plan",
+  "sows": 2000,
+  "kind": "breed to wean",
+  "shape": "three separate parallel barns 12 m apart, no covered link; farrowing barn with a side hallway and an open bay in the middle",
+  "weight": 2,
+  "target": "From the gate you reach the office at the right end of the middle barn. There are three long barns, one behind the other, with 12 m of open ground between them. The top one is for breeding and gestation, the middle one is gestation only, and the bottom one is farrowing. In the farrowing barn a narrow hallway, 1.45 m wide, runs along the upper side. It serves 16 rooms in one row, eight on each side of an open bay in the middle. Each room is 9 m wide and 15.5 m deep with 20 crates and a door on the hallway. There is no covered walkway, so sows cross the yard from barn to barn.",
+  "rooms": [
+   {
+    "name": "Breeding-gestation",
+    "stage": "Breeding + Gestation",
+    "building": "Barn 1",
+    "x": 0,
+    "y": 0,
+    "w": 15300,
+    "l": 1700,
+    "door": "bottom",
+    "opens_to": "Upper yard",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 7900,
+      "to": "Upper yard"
+     }
+    ],
+    "pens": "735 crates in 5 rows, two of them shorter, pens in the rest"
+   },
+   {
+    "name": "Gestation",
+    "stage": "Gestation",
+    "building": "Barn 2",
+    "x": 923,
+    "y": 2900,
+    "w": 13800,
+    "l": 1800,
+    "door": "bottom",
+    "opens_to": "Lower yard",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 6980,
+      "to": "Lower yard"
+     },
+     {
+      "wall": "top",
+      "at": 6980,
+      "to": "Upper yard"
+     }
+    ],
+    "pens": "900 crates in 6 long rows"
+   },
+   {
+    "name": "Farrowing 16",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 340,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 15",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 1263,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 14",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 2186,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 13",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 3109,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 12",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 4032,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 11",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 4955,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 10",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 5878,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 9",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 6801,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Middle bay",
+    "stage": "store",
+    "building": "Barn 3",
+    "x": 7724,
+    "y": 6050,
+    "w": 454,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 227,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Farrowing 8",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 8178,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 7",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 9098,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 6",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 10018,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 5",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 10938,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 4",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 11858,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 3",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 12778,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 2",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 13698,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Farrowing 1",
+    "stage": "Farrowing",
+    "building": "Barn 3",
+    "x": 14618,
+    "y": 6050,
+    "w": 900,
+    "l": 1550,
+    "door": "top",
+    "opens_to": "Farrowing hallway",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 450,
+      "to": "Farrowing hallway"
+     }
+    ],
+    "pens": "20 crates"
+   },
+   {
+    "name": "Office",
+    "stage": "office",
+    "building": "Office",
+    "x": 15447,
+    "y": 3357,
+    "w": 2200,
+    "l": 915,
+    "door": "left",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 458,
+      "to": "outside"
+     }
+    ],
+    "pens": "none"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Farrowing hallway",
+    "roof": true,
+    "width": 145,
+    "pts": [
+     [
+      340,
+      5973
+     ],
+     [
+      15540,
+      5973
+     ]
+    ],
+    "joins": "all 16 farrowing rooms and Middle bay from below; Lower yard through a door in the top wall"
+   },
+   {
+    "name": "Upper yard",
+    "roof": false,
+    "width": 1190,
+    "pts": [
+     [
+      923,
+      2300
+     ],
+     [
+      14723,
+      2300
+     ]
+    ],
+    "joins": "Breeding-gestation and Gestation"
+   },
+   {
+    "name": "Lower yard",
+    "roof": false,
+    "width": 1190,
+    "pts": [
+     [
+      923,
+      5300
+     ],
+     [
+      14723,
+      5300
+     ]
+    ],
+    "joins": "Gestation and Farrowing hallway"
+   }
+  ],
+  "flow": "Sows walk from the top or the middle barn over the open yard to a farrowing room and go back after weaning, with half a day between groups.",
+  "checks": [
+   "Middle bay lies between Farrowing 9 and Farrowing 8",
+   "No roofed way joins the three barns",
+   "Room numbers run from right to left",
+   "Farrowing hallway opens to Lower yard in its top wall",
+   "Farrowing 1 to 16 and Middle bay stand below Farrowing hallway, with their doors in the top wall onto it",
+   "Breeding-gestation stands above Upper yard, with its door in the bottom wall onto it",
+   "Gestation has a further door in the top wall to Upper yard",
+   "Gestation stands above Lower yard, with its door in the bottom wall onto it",
+   "Farrowing hallway meets Lower yard",
+   "Farrowing 9 to 16 stand side by side and each shares a wall with the next",
+   "Farrowing 1 to 8 stand side by side and each shares a wall with the next",
+   "Office has a door to the outside in the left wall",
+   "Farrowing hallway is 145 cm wide"
+  ],
+  "assumed": [
+   "The source does not show the doors of the two gestation barns, the hallway doors or how sows cross the gaps; doors are set in the middle of the walls that face the yards",
+   "Office size and place come from a sketch",
+   "What the middle bay is used for is not labelled",
+   "Door spot along the wall not read from the source, set in the middle: Farrowing 1 to 16, Middle bay and Office"
+  ]
+ },
+ {
+  "id": "farm-na-11",
+  "title": "100 sows farrow to finish in an H: finishing barn left, sow barn right, weaners and office in the cross piece",
+  "country": "Canada",
+  "source": "https://dn790007.ca.archive.org/0/items/swinehousinglayo00albe/swinehousinglayo00albe.pdf (layout A211)",
+  "seen": "plan",
+  "sows": 100,
+  "kind": "farrow to finish",
+  "shape": "H: two parallel barns with a cross piece that holds the weaner room, the office and the passage",
+  "weight": 1,
+  "target": "From the gate you come to the cross piece between two long barns and go in at the utility and office room. Behind it runs a passage 1.5 m wide. Left takes you into the finishing barn, half way down its middle alley. Right takes you into the cross hall of the sow barn, 1.8 m wide. Above the cross hall is the dry sow room; below it are two long narrow farrowing rooms with a hall 1.2 m wide between them. The weaner room lies under the passage in the cross piece. Beside the weaner room a short south passage runs down to an outside door.",
+  "rooms": [
+   {
+    "name": "Finishing",
+    "stage": "Finishing",
+    "building": "Finishing barn",
+    "x": 0,
+    "y": 0,
+    "w": 1080,
+    "l": 3360,
+    "door": "right",
+    "opens_to": "Passage",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 2205,
+      "to": "Passage"
+     },
+     {
+      "wall": "top",
+      "at": 540,
+      "to": "outside"
+     },
+     {
+      "wall": "bottom",
+      "at": 540,
+      "to": "outside"
+     }
+    ],
+    "pens": "41 pens in 2 rows about 480 deep, middle alley 86; one pen left out for the way in"
+   },
+   {
+    "name": "Boiler room",
+    "stage": "store",
+    "building": "Cross piece",
+    "x": 1080,
+    "y": 1920,
+    "w": 265,
+    "l": 208,
+    "door": "top",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 132,
+      "to": "outside"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Utility and office",
+    "stage": "office",
+    "building": "Cross piece",
+    "x": 1345,
+    "y": 1920,
+    "w": 995,
+    "l": 208,
+    "door": "top",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 498,
+      "to": "outside"
+     },
+     {
+      "wall": "bottom",
+      "at": 498,
+      "to": "Passage"
+     }
+    ],
+    "pens": "open to the passage"
+   },
+   {
+    "name": "Weaner room",
+    "stage": "Nursery",
+    "building": "Cross piece",
+    "x": 1080,
+    "y": 2282,
+    "w": 1090,
+    "l": 598,
+    "door": "top",
+    "opens_to": "Passage",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 60,
+      "to": "Passage"
+     },
+     {
+      "wall": "right",
+      "at": 300,
+      "to": "South passage"
+     }
+    ],
+    "pens": "17 pens in 2 rows, middle alley"
+   },
+   {
+    "name": "Dry sows",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 2340,
+    "y": 0,
+    "w": 1080,
+    "l": 2160,
+    "door": "bottom",
+    "opens_to": "Cross hall",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 525,
+      "to": "Cross hall"
+     },
+     {
+      "wall": "top",
+      "at": 525,
+      "to": "outside"
+     }
+    ],
+    "pens": "24 pens in 2 rows of 12, middle alley 90"
+   },
+   {
+    "name": "Farrowing left",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 2340,
+    "y": 2340,
+    "w": 480,
+    "l": 1980,
+    "door": "right",
+    "opens_to": "Farrowing hall",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 1850,
+      "to": "Farrowing hall"
+     }
+    ],
+    "pens": "12 crates in one long row"
+   },
+   {
+    "name": "Farrowing right",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 2940,
+    "y": 2340,
+    "w": 480,
+    "l": 1980,
+    "door": "left",
+    "opens_to": "Farrowing hall",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 1850,
+      "to": "Farrowing hall"
+     }
+    ],
+    "pens": "12 crates in one long row"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Passage",
+    "roof": true,
+    "width": 150,
+    "pts": [
+     [
+      1080,
+      2205
+     ],
+     [
+      2340,
+      2205
+     ]
+    ],
+    "joins": "Finishing at the left end; Cross hall at the right end; South passage from below"
+   },
+   {
+    "name": "South passage",
+    "roof": true,
+    "width": 166,
+    "pts": [
+     [
+      2256,
+      2280
+     ],
+     [
+      2256,
+      2880
+     ]
+    ],
+    "joins": "Passage at the top; outside door at the bottom"
+   },
+   {
+    "name": "Cross hall",
+    "roof": true,
+    "width": 178,
+    "pts": [
+     [
+      2340,
+      2250
+     ],
+     [
+      3420,
+      2250
+     ]
+    ],
+    "joins": "Passage at the left end; outside door at the right end; Farrowing hall from below"
+   },
+   {
+    "name": "Farrowing hall",
+    "roof": true,
+    "width": 120,
+    "pts": [
+     [
+      2880,
+      2339
+     ],
+     [
+      2880,
+      4320
+     ]
+    ],
+    "joins": "Cross hall at the top; outside door at the bottom end"
+   }
+  ],
+  "flow": "Dry sows, cross hall, farrowing hall, a farrowing room; weaned pigs back up and left to the weaner room; then left along the passage to finishing and out at an end door.",
+  "checks": [
+   "Farrowing hall lies between Farrowing left and Farrowing right",
+   "Passage joins the finishing barn to the sow barn",
+   "Finishing is entered from Passage in the middle of its long right wall",
+   "Weaner room has doors to two different ways",
+   "Finishing meets Passage at an end, through the right wall",
+   "Utility and office has a further door in the bottom wall to Passage",
+   "Weaner room stands below Passage, with its door in the top wall onto it",
+   "Weaner room has a further door in the right wall to South passage",
+   "Dry sows stands above Cross hall, with its door in the bottom wall onto it",
+   "Farrowing left stands on the left of Farrowing hall, with its door in the right wall onto it",
+   "Farrowing right stands on the right of Farrowing hall, with its door in the left wall onto it",
+   "Passage meets South passage and Cross hall",
+   "Cross hall meets Farrowing hall",
+   "Finishing and Weaner room share a wall",
+   "Finishing, Boiler room, Utility and office and Dry sows have a door to the outside in the top wall",
+   "Finishing has a door to the outside in the bottom wall",
+   "Farrowing hall is 120 cm wide"
+  ],
+  "assumed": [
+   "Farrowing room doors are read from small breaks in the hall walls near the bottom end",
+   "No loading ramp or quarantine is drawn; breeding is not labelled",
+   "Width of the south passage and weaner door places are measured on the drawing",
+   "Door spot along the wall not read from the source, set in the middle: Finishing, Boiler room and Utility and office"
+  ]
+ },
+ {
+  "id": "farm-eu-2",
+  "title": "Farrow to part finish in two rows of barns with a paved yard between them",
+  "country": "Netherlands",
+  "source": "https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2014-5796/currentItem (permit drawing, scale 1:200)",
+  "seen": "plan",
+  "sows": null,
+  "kind": "farrow to part finish",
+  "shape": "front row of sow and finishing barns, back row of nursery barn, covered link, long farrowing barn with a side corridor and mixed barn with a central corridor; paved yard between the rows",
+  "weight": 2,
+  "target": "From the gate you stand on a paved yard that runs the full length of the site, and every barn has a door on it. On one side is a long farrowing barn with a corridor 1.5 m wide along the yard side and twenty rooms in one row off it, one of them only half a room. At its left end a covered link takes you to a nursery barn with three rooms. At its right end stands a mixed barn with one central corridor 1.6 m wide, nursery rooms on both sides and small alleys at both ends that lead out to the yard. Quarantine is in that barn too, but it has only its own outside door. Across the yard the left barn holds eight finishing rooms on a central corridor and three gestation rooms under the same roof. The right barn there is one long hall of seven gestation bays that open to a corridor with an outside door at each end.",
+  "rooms": [
+   {
+    "name": "Nursery K1",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 23,
+    "y": 3076,
+    "w": 720,
+    "l": 1616,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 360,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "pens on both sides of a centre alley"
+   },
+   {
+    "name": "Nursery K2",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 743,
+    "y": 3076,
+    "w": 726,
+    "l": 1616,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 363,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "pens on both sides of a centre alley"
+   },
+   {
+    "name": "Nursery K3",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 1469,
+    "y": 3076,
+    "w": 720,
+    "l": 1616,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 360,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "pens on both sides of a centre alley"
+   },
+   {
+    "name": "Farrowing 1",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 3016,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 2",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 3398,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 3",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 3780,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 4",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 4162,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 5",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 4544,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 6",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 4926,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 7",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 5308,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 8",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 5690,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 9",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 6072,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 10",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 6454,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 11",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 6836,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 12",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 7218,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 13",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 7600,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 14",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 7982,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 15",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 8364,
+    "y": 3237,
+    "w": 382,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 191,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, centre alley in line with the door"
+   },
+   {
+    "name": "Farrowing 16",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 8751,
+    "y": 3237,
+    "w": 263,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 132,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "1 row of 5 crates and an alley"
+   },
+   {
+    "name": "Farrowing 17",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 9014,
+    "y": 3237,
+    "w": 397,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 198,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, alley 120"
+   },
+   {
+    "name": "Farrowing 18",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 9411,
+    "y": 3237,
+    "w": 397,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 198,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, alley 120"
+   },
+   {
+    "name": "Farrowing 19",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 9808,
+    "y": 3237,
+    "w": 397,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 198,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, alley 120"
+   },
+   {
+    "name": "Farrowing 20",
+    "stage": "Farrowing",
+    "building": "Farrowing barn",
+    "x": 10205,
+    "y": 3237,
+    "w": 397,
+    "l": 1256,
+    "door": "top",
+    "opens_to": "Farrowing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 198,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "2 rows of 5 crates, alley 120"
+   },
+   {
+    "name": "Small store",
+    "stage": "store",
+    "building": "Farrowing barn",
+    "x": 10307,
+    "y": 2826,
+    "w": 300,
+    "l": 240,
+    "door": "top",
+    "opens_to": "Paved yard",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 150,
+      "to": "Paved yard"
+     },
+     {
+      "wall": "bottom",
+      "at": 150,
+      "to": "Farrowing corridor"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Office",
+    "stage": "office",
+    "building": "Mixed barn",
+    "x": 10728,
+    "y": 2794,
+    "w": 397,
+    "l": 305,
+    "door": "left",
+    "opens_to": "Left alley",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 152,
+      "to": "Left alley"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Store",
+    "stage": "store",
+    "building": "Mixed barn",
+    "x": 11125,
+    "y": 2794,
+    "w": 420,
+    "l": 305,
+    "door": "top",
+    "opens_to": "Paved yard",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 210,
+      "to": "Paved yard"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Nursery E1",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 10728,
+    "y": 3103,
+    "w": 817,
+    "l": 975,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 408,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "4 large pens, 2 on each side of the alley"
+   },
+   {
+    "name": "Nursery E2",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 11545,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Nursery E3",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 11946,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Nursery E4",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 12347,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Nursery E5",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 12748,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Nursery E6",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 13149,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Nursery E7",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 13550,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Nursery E8",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 13951,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Nursery E9",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 14352,
+    "y": 2794,
+    "w": 401,
+    "l": 1284,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 200,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 10 pens and an alley on one side"
+   },
+   {
+    "name": "Shower",
+    "stage": "shower",
+    "building": "Mixed barn",
+    "x": 14759,
+    "y": 2794,
+    "w": 231,
+    "l": 314,
+    "door": "top",
+    "opens_to": "Paved yard",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 116,
+      "to": "Paved yard"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Quarantine",
+    "stage": "Quarantine",
+    "building": "Mixed barn",
+    "x": 14759,
+    "y": 3113,
+    "w": 582,
+    "l": 965,
+    "door": "top",
+    "opens_to": "Quarantine alley",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 406,
+      "to": "Quarantine alley"
+     }
+    ],
+    "pens": "3 pens left and 6 right of an alley"
+   },
+   {
+    "name": "Nursery E10",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 10644,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E11",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 11049,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E12",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 11454,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E13",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 11859,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E14",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 12264,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E15",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 12669,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E16",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 13074,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E17",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 13479,
+    "y": 4239,
+    "w": 405,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 202,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of a centre alley"
+   },
+   {
+    "name": "Nursery E18",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 13886,
+    "y": 4239,
+    "w": 582,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 291,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "2 pens on each side of the alley"
+   },
+   {
+    "name": "Nursery E19",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 14468,
+    "y": 4239,
+    "w": 582,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 291,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "2 pens on each side of the alley"
+   },
+   {
+    "name": "Nursery E20",
+    "stage": "Nursery",
+    "building": "Mixed barn",
+    "x": 15050,
+    "y": 4239,
+    "w": 300,
+    "l": 808,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 150,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "2 pens on one side"
+   },
+   {
+    "name": "Canteen",
+    "stage": "office",
+    "building": "Mixed barn",
+    "x": 15512,
+    "y": 2771,
+    "w": 503,
+    "l": 383,
+    "door": "top",
+    "opens_to": "Paved yard",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 252,
+      "to": "Paved yard"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Finishing 1",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 924,
+    "y": 129,
+    "w": 630,
+    "l": 979,
+    "door": "bottom",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Finishing 2",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 1556,
+    "y": 129,
+    "w": 630,
+    "l": 979,
+    "door": "bottom",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Finishing 3",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 2189,
+    "y": 129,
+    "w": 630,
+    "l": 979,
+    "door": "bottom",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Finishing 4",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 2822,
+    "y": 129,
+    "w": 630,
+    "l": 979,
+    "door": "bottom",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Finishing 5",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 924,
+    "y": 1312,
+    "w": 630,
+    "l": 979,
+    "door": "top",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Finishing 6",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 1556,
+    "y": 1312,
+    "w": 630,
+    "l": 979,
+    "door": "top",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Finishing 7",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 2189,
+    "y": 1312,
+    "w": 630,
+    "l": 979,
+    "door": "top",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Finishing 8",
+    "stage": "Finishing",
+    "building": "Finishing and gestation barn",
+    "x": 2822,
+    "y": 1312,
+    "w": 630,
+    "l": 979,
+    "door": "top",
+    "opens_to": "Finishing corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 315,
+      "to": "Finishing corridor"
+     }
+    ],
+    "pens": "pens on both sides of a feed alley"
+   },
+   {
+    "name": "Gestation 1",
+    "stage": "Gestation",
+    "building": "Finishing and gestation barn",
+    "x": 3560,
+    "y": 129,
+    "w": 735,
+    "l": 1963,
+    "door": "bottom",
+    "opens_to": "Gestation corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 368,
+      "to": "Gestation corridor"
+     }
+    ],
+    "pens": "2 rows of stalls, walking area in the middle"
+   },
+   {
+    "name": "Gestation 2",
+    "stage": "Gestation",
+    "building": "Finishing and gestation barn",
+    "x": 4359,
+    "y": 129,
+    "w": 730,
+    "l": 1963,
+    "door": "bottom",
+    "opens_to": "Gestation corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 365,
+      "to": "Gestation corridor"
+     }
+    ],
+    "pens": "2 rows of stalls"
+   },
+   {
+    "name": "Gestation 3",
+    "stage": "Gestation",
+    "building": "Finishing and gestation barn",
+    "x": 5089,
+    "y": 129,
+    "w": 730,
+    "l": 1963,
+    "door": "bottom",
+    "opens_to": "Gestation corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 365,
+      "to": "Gestation corridor"
+     }
+    ],
+    "pens": "2 rows of stalls"
+   },
+   {
+    "name": "Gestation bay 1",
+    "stage": "Gestation",
+    "building": "Bay barn",
+    "x": 9472,
+    "y": 23,
+    "w": 727,
+    "l": 1916,
+    "door": "bottom",
+    "opens_to": "Bay corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 364,
+      "to": "Bay corridor"
+     }
+    ],
+    "pens": "2 rows of about 30 stalls with a walking area, open to the corridor"
+   },
+   {
+    "name": "Gestation bay 2",
+    "stage": "Gestation",
+    "building": "Bay barn",
+    "x": 10199,
+    "y": 23,
+    "w": 727,
+    "l": 1916,
+    "door": "bottom",
+    "opens_to": "Bay corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 364,
+      "to": "Bay corridor"
+     }
+    ],
+    "pens": "2 rows of about 30 stalls with a walking area, open to the corridor"
+   },
+   {
+    "name": "Gestation bay 3",
+    "stage": "Gestation",
+    "building": "Bay barn",
+    "x": 10926,
+    "y": 23,
+    "w": 727,
+    "l": 1916,
+    "door": "bottom",
+    "opens_to": "Bay corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 364,
+      "to": "Bay corridor"
+     }
+    ],
+    "pens": "2 rows of about 30 stalls with a walking area, open to the corridor"
+   },
+   {
+    "name": "Gestation bay 4",
+    "stage": "Gestation",
+    "building": "Bay barn",
+    "x": 11653,
+    "y": 23,
+    "w": 727,
+    "l": 1916,
+    "door": "bottom",
+    "opens_to": "Bay corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 364,
+      "to": "Bay corridor"
+     }
+    ],
+    "pens": "2 rows of about 30 stalls with a walking area, open to the corridor"
+   },
+   {
+    "name": "Gestation bay 5",
+    "stage": "Gestation",
+    "building": "Bay barn",
+    "x": 12380,
+    "y": 23,
+    "w": 727,
+    "l": 1916,
+    "door": "bottom",
+    "opens_to": "Bay corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 364,
+      "to": "Bay corridor"
+     }
+    ],
+    "pens": "2 rows of about 30 stalls with a walking area, open to the corridor"
+   },
+   {
+    "name": "Gestation bay 6",
+    "stage": "Gestation",
+    "building": "Bay barn",
+    "x": 13107,
+    "y": 23,
+    "w": 727,
+    "l": 1916,
+    "door": "bottom",
+    "opens_to": "Bay corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 364,
+      "to": "Bay corridor"
+     }
+    ],
+    "pens": "2 rows of about 30 stalls with a walking area, open to the corridor"
+   },
+   {
+    "name": "Gestation bay 7",
+    "stage": "Gestation",
+    "building": "Bay barn",
+    "x": 13834,
+    "y": 23,
+    "w": 727,
+    "l": 1916,
+    "door": "bottom",
+    "opens_to": "Bay corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 364,
+      "to": "Bay corridor"
+     }
+    ],
+    "pens": "2 rows of about 30 stalls with a walking area, open to the corridor"
+   },
+   {
+    "name": "Workshop, sheds and staff rooms",
+    "stage": "store",
+    "building": "Sheds",
+    "x": 15286,
+    "y": 707,
+    "w": 3255,
+    "l": 1302,
+    "door": "bottom",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 1628,
+      "to": "outside"
+     }
+    ],
+    "pens": "none"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Nursery corridor",
+    "roof": true,
+    "width": 144,
+    "pts": [
+     [
+      0,
+      3004
+     ],
+     [
+      2207,
+      3004
+     ]
+    ],
+    "joins": "outside door at the left end; Covered link at the right end"
+   },
+   {
+    "name": "Covered link",
+    "roof": true,
+    "width": 260,
+    "pts": [
+     [
+      2207,
+      3107
+     ],
+     [
+      3016,
+      3107
+     ]
+    ],
+    "joins": "Nursery corridor and Farrowing corridor"
+   },
+   {
+    "name": "Farrowing corridor",
+    "roof": true,
+    "width": 148,
+    "pts": [
+     [
+      3016,
+      3163
+     ],
+     [
+      10603,
+      3163
+     ]
+    ],
+    "joins": "Covered link at the left end; doors to the yard in its top wall; right end closed, out through Small store"
+   },
+   {
+    "name": "Central corridor",
+    "roof": true,
+    "width": 160,
+    "pts": [
+     [
+      10644,
+      4159
+     ],
+     [
+      15489,
+      4159
+     ]
+    ],
+    "joins": "Left alley at the left end; Right alley at the right; outside door in the right wall"
+   },
+   {
+    "name": "Left alley",
+    "roof": true,
+    "width": 84,
+    "pts": [
+     [
+      10686,
+      2771
+     ],
+     [
+      10686,
+      4079
+     ]
+    ],
+    "joins": "outside door at the top; Central corridor at the bottom"
+   },
+   {
+    "name": "Right alley",
+    "roof": true,
+    "width": 138,
+    "pts": [
+     [
+      15420,
+      2771
+     ],
+     [
+      15420,
+      5047
+     ]
+    ],
+    "joins": "outside door at the top; crosses Central corridor; closed at the bottom"
+   },
+   {
+    "name": "Quarantine alley",
+    "roof": true,
+    "width": 120,
+    "pts": [
+     [
+      15165,
+      2771
+     ],
+     [
+      15165,
+      3113
+     ]
+    ],
+    "joins": "Paved yard and Quarantine"
+   },
+   {
+    "name": "End corridor",
+    "roof": true,
+    "width": 176,
+    "pts": [
+     [
+      836,
+      106
+     ],
+     [
+      836,
+      2313
+     ]
+    ],
+    "joins": "outside doors at both ends; Finishing corridor from the right"
+   },
+   {
+    "name": "Finishing corridor",
+    "roof": true,
+    "width": 204,
+    "pts": [
+     [
+      924,
+      1210
+     ],
+     [
+      3454,
+      1210
+     ]
+    ],
+    "joins": "End corridor at the left end; Side alley at the right end"
+   },
+   {
+    "name": "Side alley",
+    "roof": true,
+    "width": 106,
+    "pts": [
+     [
+      3507,
+      1108
+     ],
+     [
+      3507,
+      2092
+     ]
+    ],
+    "joins": "Finishing corridor at the top; Gestation corridor at the bottom"
+   },
+   {
+    "name": "Gestation corridor",
+    "roof": true,
+    "width": 199,
+    "pts": [
+     [
+      3454,
+      2192
+     ],
+     [
+      5841,
+      2192
+     ]
+    ],
+    "joins": "Side alley at the left end; outside door at the right end"
+   },
+   {
+    "name": "Bay corridor",
+    "roof": true,
+    "width": 146,
+    "pts": [
+     [
+      9453,
+      2013
+     ],
+     [
+      14579,
+      2013
+     ]
+    ],
+    "joins": "outside doors at both ends"
+   },
+   {
+    "name": "Paved yard",
+    "roof": false,
+    "width": 440,
+    "pts": [
+     [
+      0,
+      2550
+     ],
+     [
+      16015,
+      2550
+     ]
+    ],
+    "joins": "all barns"
+   },
+   {
+    "name": "Yard before the farrowing barn",
+    "roof": false,
+    "width": 296,
+    "pts": [
+     [
+      3020,
+      2918
+     ],
+     [
+      10300,
+      2918
+     ]
+    ],
+    "joins": "Paved yard and the yard doors of Farrowing corridor"
+   }
+  ],
+  "flow": "Sows go from the two gestation barns over the yard to the farrowing corridor; weaned piglets leave by the covered link to the nursery barn or over the yard to the mixed barn; finishers go out by the end corridor of the finishing barn.",
+  "checks": [
+   "Farrowing corridor lies on the yard side of the farrowing barn",
+   "Farrowing 16 is half as wide as the other farrowing rooms",
+   "Quarantine has no door to Central corridor",
+   "Covered link joins Nursery corridor to Farrowing corridor",
+   "Finishing rooms and gestation rooms share one roof but have separate corridors",
+   "Gestation bays are open to Bay corridor",
+   "Nursery K1 to K3 stand below Nursery corridor, with their doors in the top wall onto it",
+   "Farrowing 1 to 20 stand below Farrowing corridor, with their doors in the top wall onto it",
+   "Small store has a further door in the bottom wall to Farrowing corridor",
+   "Nursery E1 to E9 stand above Central corridor, with their doors in the bottom wall onto it",
+   "Nursery E10 to E20 stand below Central corridor, with their doors in the top wall onto it",
+   "Office stands on the right of Left alley, with its door in the left wall onto it",
+   "Quarantine meets Quarantine alley at an end, through the top wall",
+   "Finishing 1 to 4 stand above Finishing corridor, with their doors in the bottom wall onto it",
+   "Finishing 5 to 8 stand below Finishing corridor, with their doors in the top wall onto it",
+   "Gestation 1 to 3 stand above Gestation corridor, with their doors in the bottom wall onto it",
+   "Gestation bay 1 to 7 stand above Bay corridor, with their doors in the bottom wall onto it",
+   "Small store, Store, Shower and Canteen stand below Paved yard, with their doors in the top wall onto it",
+   "Covered link meets Nursery corridor and Farrowing corridor",
+   "Farrowing corridor meets Yard before the farrowing barn",
+   "Central corridor meets Left alley and Right alley",
+   "Paved yard meets Quarantine alley and Yard before the farrowing barn",
+   "Finishing corridor meets End corridor and Side alley",
+   "Side alley meets Gestation corridor",
+   "Nursery K1 to K3 stand side by side and each shares a wall with the next",
+   "Farrowing 1 to 20 stand side by side and each shares a wall with the next",
+   "Nursery E2 to E9 stand side by side and each shares a wall with the next",
+   "Nursery E1 and Nursery E2 share a wall",
+   "Nursery E10 to E20 stand side by side and each shares a wall with the next",
+   "Finishing 1 to 4 stand side by side and each shares a wall with the next",
+   "Finishing 5 to 8 stand side by side and each shares a wall with the next",
+   "Gestation 2 and Gestation 3 share a wall",
+   "Gestation bay 1 to 7 stand side by side and each shares a wall with the next",
+   "Nursery E9 and Quarantine share a wall",
+   "Workshop, sheds and staff rooms has a door to the outside in the bottom wall",
+   "Farrowing corridor is 148 cm wide"
+  ],
+  "assumed": [
+   "Herd size is not stated, only places: 195 farrowing sows and 589 dry sows",
+   "The covered link has no printed width; 260 used",
+   "The yard is cut in a long strip and a wider part before the farrowing barn",
+   "Interior of the shed at the right end is not read room by room",
+   "Pig routes are read from the doors, not stated",
+   "Doors of the office and the small office rooms are not drawn",
+   "Door spot along the wall not read from the source, set in the middle: Nursery K1 to K3, Farrowing 1 to 20, Small store, Office, Store, Nursery E1 to E20, Shower, Canteen, Finishing 1 to 8, Gestation 1 to 3, Gestation bay 1 to 7 and Workshop, sheds and staff rooms"
+  ]
+ },
+ {
+  "id": "farm-eu-6",
+  "title": "177 sows farrow to finish: combined barn and new finishing barn joined by a covered passage",
+  "country": "France",
+  "source": "http://www.cotes-darmor.gouv.fr/sites/default/files/contenu/telechargement/67463/559785/file/Earl%20Hillion%20-%20Dossier%20ICPE%202024%20-%20Partie%201.pdf (plans on PDF pages 23 and 24, 1/500; room list on the pages numbered 56 to 58)",
+  "seen": "plan",
+  "sows": 177,
+  "kind": "farrow to finish",
+  "shape": "H lying down: two parallel barns, each with a central corridor and rooms on both sides, joined by one covered cross passage",
+  "weight": 3,
+  "target": "From the gate you go in at the bottom left through the office and pharmacy. A short side corridor, only 0.8 m wide, brings you to the central corridor of the main barn, about 1.6 m wide. Near you are the farrowing rooms, on both sides, with a small quarantine room squeezed between two pairs of them. Going up, the sow rooms fill the left side, and the two nursery rooms stand opposite. Further up are the finishing rooms, and the loading bay closes the top end of the corridor. Two thirds of the way up a cross corridor goes right and on through a covered passage of 10 m to the new finishing barn. That barn has nine finishing rooms, four on the left and five on the right of its own corridor. A truck comes down the yard between the two barns to the ramp of the loading bay.",
+  "rooms": [
+   {
+    "name": "Loading bay",
+    "stage": "loading",
+    "building": "Main barn",
+    "x": 398,
+    "y": 0,
+    "w": 1505,
+    "l": 629,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 1407,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "right",
+      "at": 170,
+      "to": "Truck ramp"
+     }
+    ],
+    "pens": "7 holding pens side by side for 175 finishers"
+   },
+   {
+    "name": "Finishing 1",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 398,
+    "y": 629,
+    "w": 1329,
+    "l": 1022,
+    "door": "right",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 511,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of an alley"
+   },
+   {
+    "name": "Finishing 2",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 398,
+    "y": 1651,
+    "w": 1329,
+    "l": 469,
+    "door": "right",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 234,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of pens, alley along the bottom"
+   },
+   {
+    "name": "Finishing 3",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 398,
+    "y": 2120,
+    "w": 1329,
+    "l": 810,
+    "door": "right",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 405,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "pens on both sides of an alley"
+   },
+   {
+    "name": "Gestation",
+    "stage": "Gestation",
+    "building": "Main barn",
+    "x": 398,
+    "y": 2930,
+    "w": 1329,
+    "l": 811,
+    "door": "right",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 406,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 400,
+      "to": "Gestation and service"
+     }
+    ],
+    "pens": "loose sows"
+   },
+   {
+    "name": "Gestation and service",
+    "stage": "Breeding",
+    "building": "Main barn",
+    "x": 398,
+    "y": 3741,
+    "w": 1329,
+    "l": 1918,
+    "door": "right",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 500,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "right",
+      "at": 1600,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 400,
+      "to": "Gestation"
+     }
+    ],
+    "pens": "2 rows of stalls at the bottom end, loose places above, 1 boar pen"
+   },
+   {
+    "name": "Farrowing 1",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 398,
+    "y": 5741,
+    "w": 634,
+    "l": 366,
+    "door": "top",
+    "opens_to": "Side corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 317,
+      "to": "Side corridor"
+     }
+    ],
+    "pens": "2 + 2 crates, alley between"
+   },
+   {
+    "name": "Farrowing 2",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 1032,
+    "y": 5741,
+    "w": 695,
+    "l": 366,
+    "door": "right",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 183,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 4 crates"
+   },
+   {
+    "name": "Finishing 4",
+    "stage": "Finishing",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 1818,
+    "w": 1319,
+    "l": 649,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 324,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "1 row of 6 pens, alley along the top"
+   },
+   {
+    "name": "Nursery 1",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 2467,
+    "w": 1319,
+    "l": 816,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 408,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of an alley"
+   },
+   {
+    "name": "Nursery 2",
+    "stage": "Nursery",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 3283,
+    "w": 1319,
+    "l": 810,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 405,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "6 pens on each side of an alley"
+   },
+   {
+    "name": "Farrowing 3",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 4093,
+    "w": 1319,
+    "l": 413,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 206,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "10 crates, 5 on each side of an alley"
+   },
+   {
+    "name": "Farrowing 4",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 4506,
+    "w": 1319,
+    "l": 413,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 206,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "10 crates"
+   },
+   {
+    "name": "Quarantine",
+    "stage": "Quarantine",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 4919,
+    "w": 1319,
+    "l": 312,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 156,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "3 pens, alley along the bottom"
+   },
+   {
+    "name": "Farrowing 5",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 5231,
+    "w": 1319,
+    "l": 428,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 214,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "10 crates"
+   },
+   {
+    "name": "Farrowing 6",
+    "stage": "Farrowing",
+    "building": "Main barn",
+    "x": 1883,
+    "y": 5659,
+    "w": 1319,
+    "l": 448,
+    "door": "left",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 224,
+      "to": "Central corridor"
+     }
+    ],
+    "pens": "10 crates"
+   },
+   {
+    "name": "Office and pharmacy",
+    "stage": "office",
+    "building": "Office annex",
+    "x": 0,
+    "y": 5211,
+    "w": 398,
+    "l": 896,
+    "door": "bottom",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 199,
+      "to": "outside"
+     },
+     {
+      "wall": "right",
+      "at": 489,
+      "to": "Side corridor"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Hygiene lock and store",
+    "stage": "shower",
+    "building": "Main barn",
+    "x": 2820,
+    "y": 1108,
+    "w": 382,
+    "l": 543,
+    "door": "bottom",
+    "opens_to": "Cross corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 191,
+      "to": "Cross corridor"
+     },
+     {
+      "wall": "right",
+      "at": 272,
+      "to": "outside"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "New finishing left 1",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 4224,
+    "y": 478,
+    "w": 1325,
+    "l": 1123,
+    "door": "right",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 562,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing left 2",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 4224,
+    "y": 1818,
+    "w": 1325,
+    "l": 1017,
+    "door": "right",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 508,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing left 3",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 4224,
+    "y": 2835,
+    "w": 1325,
+    "l": 1017,
+    "door": "right",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 508,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing left 4",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 4224,
+    "y": 3852,
+    "w": 1325,
+    "l": 1027,
+    "door": "right",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 514,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing right 1",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 5765,
+    "y": 478,
+    "w": 1329,
+    "l": 1123,
+    "door": "left",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 562,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing right 2",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 5765,
+    "y": 1601,
+    "w": 1329,
+    "l": 816,
+    "door": "left",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 408,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing right 3",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 5765,
+    "y": 2417,
+    "w": 1329,
+    "l": 815,
+    "door": "left",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 408,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing right 4",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 5765,
+    "y": 3232,
+    "w": 1329,
+    "l": 821,
+    "door": "left",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 410,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   },
+   {
+    "name": "New finishing right 5",
+    "stage": "Finishing",
+    "building": "New finishing barn",
+    "x": 5765,
+    "y": 4053,
+    "w": 1329,
+    "l": 826,
+    "door": "left",
+    "opens_to": "New barn corridor",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 413,
+      "to": "New barn corridor"
+     }
+    ],
+    "pens": "4 pens on each side of a feed alley"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Central corridor",
+    "roof": true,
+    "width": 156,
+    "pts": [
+     [
+      1805,
+      629
+     ],
+     [
+      1805,
+      6107
+     ]
+    ],
+    "joins": "Loading bay at the top end; outside double door at the bottom end; Cross corridor from the right; Side corridor from the left"
+   },
+   {
+    "name": "Side corridor",
+    "roof": true,
+    "width": 80,
+    "pts": [
+     [
+      398,
+      5700
+     ],
+     [
+      1727,
+      5700
+     ]
+    ],
+    "joins": "Office and pharmacy at the left end; Central corridor at the right end"
+   },
+   {
+    "name": "Cross corridor",
+    "roof": true,
+    "width": 166,
+    "pts": [
+     [
+      1883,
+      1735
+     ],
+     [
+      3212,
+      1735
+     ]
+    ],
+    "joins": "Central corridor and Passage"
+   },
+   {
+    "name": "Passage",
+    "roof": true,
+    "width": 216,
+    "pts": [
+     [
+      3212,
+      1710
+     ],
+     [
+      4224,
+      1710
+     ]
+    ],
+    "joins": "Cross corridor and New barn cross corridor"
+   },
+   {
+    "name": "New barn cross corridor",
+    "roof": true,
+    "width": 216,
+    "pts": [
+     [
+      4224,
+      1710
+     ],
+     [
+      5549,
+      1710
+     ]
+    ],
+    "joins": "Passage and New barn corridor"
+   },
+   {
+    "name": "New barn corridor",
+    "roof": true,
+    "width": 216,
+    "pts": [
+     [
+      5657,
+      478
+     ],
+     [
+      5657,
+      4879
+     ]
+    ],
+    "joins": "New barn cross corridor from the left; top end closed; outside opening at the bottom end"
+   },
+   {
+    "name": "Yard between the barns",
+    "roof": false,
+    "width": 1000,
+    "pts": [
+     [
+      2600,
+      -600
+     ],
+     [
+      2600,
+      300
+     ]
+    ],
+    "joins": "access road at the top; Truck ramp"
+   },
+   {
+    "name": "Truck ramp",
+    "roof": false,
+    "width": 200,
+    "pts": [
+     [
+      1903,
+      170
+     ],
+     [
+      2100,
+      170
+     ]
+    ],
+    "joins": "Loading bay and Yard between the barns"
+   }
+  ],
+  "flow": "Service and gestation on the left, farrowing on the right and at the bottom; weaned pigs go up the corridor to nursery, then to finishing in the same barn or through the passage to the new barn; finishers walk to the loading bay at the top end.",
+  "checks": [
+   "Cross corridor and New barn cross corridor are joined by Passage in one line",
+   "Quarantine lies between Farrowing 4 and Farrowing 5",
+   "The new barn's corridor is closed at the top end and open at the bottom",
+   "Loading bay stands across the top end of Central corridor",
+   "New finishing left 1 and left 2 are separated by New barn cross corridor",
+   "The corridors of the two barns run parallel",
+   "Loading bay meets Central corridor at an end, through the bottom wall",
+   "Finishing 1 to 3, Gestation, Gestation and service and Farrowing 2 stand on the left of Central corridor, with their doors in the right wall onto it",
+   "Gestation and service has a further door in the right wall to Central corridor",
+   "Finishing 4, Nursery 1, Nursery 2, Farrowing 3 to 6 and Quarantine stand on the right of Central corridor, with their doors in the left wall onto it",
+   "Farrowing 1 stands below Side corridor, with its door in the top wall onto it",
+   "Office and pharmacy meets Side corridor at an end, through the right wall",
+   "Hygiene lock and store stands above Cross corridor, with its door in the bottom wall onto it",
+   "New finishing left 1 to 4 stand on the left of New barn corridor, with their doors in the right wall onto it",
+   "New finishing right 1 to 5 stand on the right of New barn corridor, with their doors in the left wall onto it",
+   "Loading bay meets Truck ramp at an end, through the right wall",
+   "Central corridor meets Side corridor and Cross corridor",
+   "Cross corridor meets Passage",
+   "Passage meets New barn cross corridor",
+   "New barn cross corridor meets New barn corridor",
+   "Yard between the barns meets Truck ramp",
+   "Finishing 1 to 3 stand side by side and each shares a wall with the next",
+   "Farrowing 1 and Farrowing 2 share a wall",
+   "Nursery 1 and Nursery 2 share a wall",
+   "Farrowing 3 and Farrowing 4 share a wall",
+   "Farrowing 5 and Farrowing 6 share a wall",
+   "New finishing left 2 to 4 stand side by side and each shares a wall with the next",
+   "New finishing right 1 to 5 stand side by side and each shares a wall with the next",
+   "Finishing 3 and Gestation share a wall",
+   "Gestation and Gestation and service share a wall",
+   "Finishing 4 and Nursery 1 share a wall",
+   "Nursery 2 and Farrowing 3 share a wall",
+   "Farrowing 4 and Quarantine share a wall",
+   "Office and pharmacy has a door to the outside in the bottom wall",
+   "Hygiene lock and store has a door to the outside in the right wall",
+   "Central corridor is 156 cm wide"
+  ],
+  "assumed": [
+   "The passage is drawn with dashed lines and read as roofed",
+   "Finishers of the new barn are taken to come back through the passage to the bay; not stated",
+   "The truck way and ramp are rough lines",
+   "Doors between the two sow rooms are wide openings on the drawing",
+   "Door spot along the wall not read from the source, set in the middle: Finishing 1 to 4, Gestation, Farrowing 1 to 6, Nursery 1, Nursery 2, Quarantine, Office and pharmacy, Hygiene lock and store, New finishing left 1 to 4 and New finishing right 1 to 5"
+  ]
+ },
+ {
+  "id": "farm-eu-8",
+  "title": "One 130 m sow barn: group sows in one half, farrowing in the other, one straight central corridor",
+  "country": "Denmark",
+  "source": "https://dma.mst.dk/vis-sag/download/52312860-e930-48da-aa49-1261970e53c7 (permit annex, page 2, barn 5; other pages show further barns of the same site)",
+  "seen": "plan",
+  "sows": null,
+  "kind": "sow barn of a larger site",
+  "shape": "one long building, two halves in line, rooms on both sides of one straight corridor",
+  "weight": 2,
+  "target": "From the gate you go in at the left end of one very long barn, 130 by 40 m. One straight corridor, 1.7 m wide, runs through it from end to end. In the first half there are sow bays on both sides, eight above and eight below, each 9.2 m wide. In the second half there are farrowing rooms, four above and four below, each 14 m wide with 44 pens and two alleys. All rooms are as deep as half the barn, 19.3 m. Every bay and every room has a door on the corridor and one outside in the long wall. Nothing else is in this barn; office, nursery and more gestation are in other barns.",
+  "rooms": [
+   {
+    "name": "Sow bay 1",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 0,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 2",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 924,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 3",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 1848,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 4",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 2772,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 5",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 3696,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 6",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 4620,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 7",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 5544,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 8",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 6468,
+    "y": 0,
+    "w": 924,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 9",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 0,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 10",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 924,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 11",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 1848,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 12",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 2772,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 13",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 3696,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 14",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 4620,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 15",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 5544,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Sow bay 16",
+    "stage": "Gestation",
+    "building": "Sow barn",
+    "x": 6468,
+    "y": 2110,
+    "w": 924,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 462,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 462,
+      "to": "outside"
+     }
+    ],
+    "pens": "loose group with a row of feeding stalls on both long sides"
+   },
+   {
+    "name": "Farrowing A1",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 7392,
+    "y": 0,
+    "w": 1413,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   },
+   {
+    "name": "Farrowing A2",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 8805,
+    "y": 0,
+    "w": 1413,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   },
+   {
+    "name": "Farrowing A3",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 10218,
+    "y": 0,
+    "w": 1413,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   },
+   {
+    "name": "Farrowing A4",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 11631,
+    "y": 0,
+    "w": 1413,
+    "l": 1930,
+    "door": "bottom",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   },
+   {
+    "name": "Farrowing B1",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 7392,
+    "y": 2110,
+    "w": 1413,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   },
+   {
+    "name": "Farrowing B2",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 8805,
+    "y": 2110,
+    "w": 1413,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   },
+   {
+    "name": "Farrowing B3",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 10218,
+    "y": 2110,
+    "w": 1413,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   },
+   {
+    "name": "Farrowing B4",
+    "stage": "Farrowing",
+    "building": "Sow barn",
+    "x": 11631,
+    "y": 2110,
+    "w": 1413,
+    "l": 1930,
+    "door": "top",
+    "opens_to": "Central corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 353,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1060,
+      "to": "Central corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 706,
+      "to": "outside"
+     }
+    ],
+    "pens": "44 pens 275 x 175 in 4 rows of 11, two alleys 140"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Central corridor",
+    "roof": true,
+    "width": 166,
+    "pts": [
+     [
+      0,
+      2020
+     ],
+     [
+      13046,
+      2020
+     ]
+    ],
+    "joins": "outside doors at both ends"
+   }
+  ],
+  "flow": "Sows walk straight along the corridor from the gestation half to the farrowing half and back; weaned piglets go to another barn on the site.",
+  "checks": [
+   "Sow bays and farrowing rooms stand in one line on each side",
+   "Central corridor runs the full length of the barn",
+   "No farrowing room lies between sow bays",
+   "Rooms face each other in pairs across Central corridor",
+   "Sow bay 1 to 8 and Farrowing A1 to A4 stand above Central corridor, with their doors in the bottom wall onto it",
+   "Sow bay 9 to 16 and Farrowing B1 to B4 stand below Central corridor, with their doors in the top wall onto it",
+   "Farrowing A1 to A4 each have a further door in the bottom wall to Central corridor",
+   "Farrowing B1 to B4 each have a further door in the top wall to Central corridor",
+   "Sow bay 1 to 8 stand side by side and each shares a wall with the next",
+   "Sow bay 9 to 16 stand side by side and each shares a wall with the next",
+   "Farrowing A1 to A4 stand side by side and each shares a wall with the next",
+   "Farrowing B1 to B4 stand side by side and each shares a wall with the next",
+   "Sow bay 8 and Farrowing A1 share a wall",
+   "Sow bay 16 and Farrowing B1 share a wall",
+   "Sow bay 1 to 8 and Farrowing A1 to A4 have a door to the outside in the top wall",
+   "Sow bay 9 to 16 and Farrowing B1 to B4 have a door to the outside in the bottom wall",
+   "Central corridor is 166 cm wide"
+  ],
+  "assumed": [
+   "Doors on the corridor are not readable on the scan; they are put at the alleys",
+   "Limits of the farrowing rooms are placed at every second alley to give 8 rooms of 44 pens",
+   "Herd size is not shown",
+   "Whether the end doors lead to other barns is not readable",
+   "Door spot along the wall not read from the source, set in the middle: all rooms"
+  ]
+ },
+ {
+  "id": "farm-cn-1",
+  "title": "347 sows farrow to finish in two long barns joined by a pig lane at one end",
+  "country": "South Korea",
+  "source": "https://www.koreapork.or.kr/upload/AX_4829042498.pdf (site plan on PDF page 20 top right; table page 15; unit drawings pages 25-32)",
+  "seen": "plan",
+  "sows": 347,
+  "kind": "farrow to finish",
+  "shape": "two parallel long barns, every room in one row off a corridor on one long side; open pig lane joins the left ends, loading platform at the right end",
+  "weight": 2,
+  "target": "From the gate you drive up to the farm office, which stands in the fence line: change, shower, change, and you are on the clean side. The upper barn is one long roof with a corridor 1.1 m wide along its lower wall. From the left end it has three big nursery rooms, then six farrowing rooms, then the open breeding and gestation room with group and boar pens behind it. Gilts and a small site office are at its right end. At the left end a narrow pig lane turns down into the lower barn. There the corridor, 1 m wide, runs along the upper wall and serves five big finishing rooms and two sick rooms in one row. From its right end a lane leads to the loading platform on the fence, and the truck stays outside.",
+  "rooms": [
+   {
+    "name": "Nursery 3",
+    "stage": "Nursery",
+    "building": "Upper barn",
+    "x": 133,
+    "y": 460,
+    "w": 1545,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 515,
+      "to": "Upper corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 1030,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 70"
+   },
+   {
+    "name": "Nursery 2",
+    "stage": "Nursery",
+    "building": "Upper barn",
+    "x": 1678,
+    "y": 460,
+    "w": 1544,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 515,
+      "to": "Upper corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 1030,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 70"
+   },
+   {
+    "name": "Nursery 1",
+    "stage": "Nursery",
+    "building": "Upper barn",
+    "x": 3222,
+    "y": 460,
+    "w": 1545,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 515,
+      "to": "Upper corridor"
+     },
+     {
+      "wall": "bottom",
+      "at": 1030,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 70"
+   },
+   {
+    "name": "Farrowing 6",
+    "stage": "Farrowing",
+    "building": "Upper barn",
+    "x": 4767,
+    "y": 460,
+    "w": 576,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 5",
+    "stage": "Farrowing",
+    "building": "Upper barn",
+    "x": 5343,
+    "y": 460,
+    "w": 577,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 4",
+    "stage": "Farrowing",
+    "building": "Upper barn",
+    "x": 5920,
+    "y": 460,
+    "w": 576,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 3",
+    "stage": "Farrowing",
+    "building": "Upper barn",
+    "x": 6496,
+    "y": 460,
+    "w": 577,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 2",
+    "stage": "Farrowing",
+    "building": "Upper barn",
+    "x": 7073,
+    "y": 460,
+    "w": 576,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 1",
+    "stage": "Farrowing",
+    "building": "Upper barn",
+    "x": 7649,
+    "y": 460,
+    "w": 576,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Breeding and gestation",
+    "stage": "Breeding + Gestation",
+    "building": "Upper barn",
+    "x": 8226,
+    "y": 460,
+    "w": 3641,
+    "l": 1473,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 60,
+      "to": "Upper corridor"
+     },
+     {
+      "wall": "right",
+      "at": 736,
+      "to": "Group and boar pens"
+     }
+    ],
+    "pens": "12 rows of about 22 stalls running top to bottom"
+   },
+   {
+    "name": "Group and boar pens",
+    "stage": "Boars",
+    "building": "Upper barn",
+    "x": 11867,
+    "y": 460,
+    "w": 409,
+    "l": 1473,
+    "door": "left",
+    "opens_to": "Breeding and gestation",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 736,
+      "to": "Breeding and gestation"
+     }
+    ],
+    "pens": "1 column of 6 pens"
+   },
+   {
+    "name": "Gilts",
+    "stage": "Gilts",
+    "building": "Upper barn",
+    "x": 12276,
+    "y": 460,
+    "w": 972,
+    "l": 970,
+    "door": "top",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 486,
+      "to": "outside"
+     }
+    ],
+    "pens": "2 columns of 5 pens, lane between"
+   },
+   {
+    "name": "Site office",
+    "stage": "office",
+    "building": "Upper barn",
+    "x": 12276,
+    "y": 1432,
+    "w": 972,
+    "l": 501,
+    "door": "bottom",
+    "opens_to": "Upper corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 486,
+      "to": "Upper corridor"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Finishing 5",
+    "stage": "Finishing",
+    "building": "Lower barn",
+    "x": 941,
+    "y": 2854,
+    "w": 2159,
+    "l": 1974,
+    "door": "top",
+    "opens_to": "Lower corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 704,
+      "to": "Lower corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1455,
+      "to": "Lower corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 85"
+   },
+   {
+    "name": "Finishing 4",
+    "stage": "Finishing",
+    "building": "Lower barn",
+    "x": 3100,
+    "y": 2854,
+    "w": 2158,
+    "l": 1974,
+    "door": "top",
+    "opens_to": "Lower corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 704,
+      "to": "Lower corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1455,
+      "to": "Lower corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 85"
+   },
+   {
+    "name": "Finishing 3",
+    "stage": "Finishing",
+    "building": "Lower barn",
+    "x": 5258,
+    "y": 2854,
+    "w": 2159,
+    "l": 1974,
+    "door": "top",
+    "opens_to": "Lower corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 704,
+      "to": "Lower corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1455,
+      "to": "Lower corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 85"
+   },
+   {
+    "name": "Finishing 2",
+    "stage": "Finishing",
+    "building": "Lower barn",
+    "x": 7417,
+    "y": 2854,
+    "w": 2158,
+    "l": 1974,
+    "door": "top",
+    "opens_to": "Lower corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 704,
+      "to": "Lower corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1455,
+      "to": "Lower corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 85"
+   },
+   {
+    "name": "Finishing 1",
+    "stage": "Finishing",
+    "building": "Lower barn",
+    "x": 9575,
+    "y": 2854,
+    "w": 2159,
+    "l": 1974,
+    "door": "top",
+    "opens_to": "Lower corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 704,
+      "to": "Lower corridor"
+     },
+     {
+      "wall": "top",
+      "at": 1455,
+      "to": "Lower corridor"
+     }
+    ],
+    "pens": "3 columns of 8 pens, two lanes 85"
+   },
+   {
+    "name": "Sick room 1",
+    "stage": "Sick",
+    "building": "Lower barn",
+    "x": 11734,
+    "y": 2854,
+    "w": 747,
+    "l": 1974,
+    "door": "top",
+    "opens_to": "Lower corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 374,
+      "to": "Lower corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, one lane"
+   },
+   {
+    "name": "Sick room 2",
+    "stage": "Sick",
+    "building": "Lower barn",
+    "x": 12481,
+    "y": 2854,
+    "w": 757,
+    "l": 1974,
+    "door": "top",
+    "opens_to": "Lower corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 378,
+      "to": "Lower corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, one lane"
+   },
+   {
+    "name": "Farm office with showers",
+    "stage": "office",
+    "building": "Farm office",
+    "x": 12828,
+    "y": 5463,
+    "w": 839,
+    "l": 624,
+    "door": "bottom",
+    "opens_to": "Vehicle road",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 420,
+      "to": "Vehicle road"
+     },
+     {
+      "wall": "top",
+      "at": 420,
+      "to": "outside"
+     }
+    ],
+    "pens": "changing room, shower, changing room in the fence line"
+   },
+   {
+    "name": "Loading platform",
+    "stage": "loading",
+    "building": "Loading platform",
+    "x": 13667,
+    "y": 4297,
+    "w": 266,
+    "l": 563,
+    "door": "top",
+    "opens_to": "Pig lane to loading",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 133,
+      "to": "Pig lane to loading"
+     },
+     {
+      "wall": "right",
+      "at": 282,
+      "to": "Vehicle road"
+     }
+    ],
+    "pens": "none"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Upper corridor",
+    "roof": true,
+    "width": 110,
+    "pts": [
+     [
+      123,
+      2005
+     ],
+     [
+      13258,
+      2005
+     ]
+    ],
+    "joins": "Pig lane left at the left end; outside door at the right end; a door stands across it between farrowing and breeding"
+   },
+   {
+    "name": "Pig lane left",
+    "roof": false,
+    "width": 100,
+    "pts": [
+     [
+      173,
+      2060
+     ],
+     [
+      173,
+      2783
+     ],
+     [
+      921,
+      2783
+     ]
+    ],
+    "joins": "left end of Upper corridor and left end of Lower corridor"
+   },
+   {
+    "name": "Lower corridor",
+    "roof": true,
+    "width": 100,
+    "pts": [
+     [
+      921,
+      2783
+     ],
+     [
+      13258,
+      2783
+     ]
+    ],
+    "joins": "Pig lane left at the left end; Pig lane to loading at the right end"
+   },
+   {
+    "name": "Pig lane to loading",
+    "roof": false,
+    "width": 100,
+    "pts": [
+     [
+      13258,
+      2783
+     ],
+     [
+      13800,
+      2783
+     ],
+     [
+      13800,
+      4297
+     ]
+    ],
+    "joins": "Lower corridor and Loading platform"
+   },
+   {
+    "name": "Vehicle road",
+    "roof": false,
+    "width": 450,
+    "pts": [
+     [
+      12972,
+      8583
+     ],
+     [
+      12972,
+      6312
+     ],
+     [
+      14170,
+      6312
+     ],
+     [
+      14170,
+      0
+     ]
+    ],
+    "joins": "gate and vehicle disinfection at the bottom; Farm office with showers; Loading platform; dead end at the top"
+   }
+  ],
+  "flow": "Served sows go along the corridor to farrowing and come back at weaning; piglets go left to nursery at 25 days, out of the left end and down the lane to finishing at about 81 days, then right along the corridor to the platform at about 186 days.",
+  "checks": [
+   "The corridors of the two barns face each other",
+   "The corridor runs along the lower wall in the upper barn and along the upper wall in the lower barn",
+   "Pig lane left is the only way for pigs between the two barns",
+   "Group and boar pens are reached through Breeding and gestation",
+   "Each nursery and finishing room has two doors in the same wall",
+   "Nursery 1 to 3, Farrowing 1 to 6, Breeding and gestation and Site office stand above Upper corridor, with their doors in the bottom wall onto it",
+   "Nursery 1 to 3 each have a further door in the bottom wall to Upper corridor",
+   "Finishing 1 to 5, Sick room 1 and Sick room 2 stand below Lower corridor, with their doors in the top wall onto it",
+   "Finishing 1 to 5 each have a further door in the top wall to Lower corridor",
+   "Loading platform meets Pig lane to loading at an end, through the top wall",
+   "Farm office with showers stands above Vehicle road, with its door in the bottom wall onto it",
+   "Loading platform has a further door in the right wall to Vehicle road",
+   "Pig lane left meets Upper corridor and Lower corridor",
+   "Lower corridor meets Pig lane to loading",
+   "Nursery 1 to 3 stand side by side and each shares a wall with the next",
+   "Farrowing 1 to 6 stand side by side and each shares a wall with the next",
+   "Finishing 1 to 5 stand side by side and each shares a wall with the next",
+   "Sick room 1 and Sick room 2 share a wall",
+   "Nursery 1 and Farrowing 6 share a wall",
+   "Farrowing 1 and Breeding and gestation share a wall",
+   "Breeding and gestation and Group and boar pens share a wall",
+   "Group and boar pens and Gilts share a wall",
+   "Finishing 1 and Sick room 1 share a wall",
+   "Gilts and Farm office with showers have a door to the outside in the top wall",
+   "Upper corridor is 110 cm wide"
+  ],
+  "assumed": [
+   "The scale is worked out from the printed barn area and checks with the printed farrowing room size",
+   "Corridor widths come from the unit drawings of the same standard",
+   "Lane width is not printed; 100 used, and the plan does not say if lanes are roofed: taken as open",
+   "The vehicle disinfection stands on the road and the manure plant apart; both are left out of the rooms",
+   "Door spots inside each room wall are set at the lane or the middle",
+   "Door spot along the wall not read from the source, set in the middle: Farrowing 1 to 6, Breeding and gestation, Group and boar pens, Gilts, Site office, Sick room 1, Sick room 2, Farm office with showers and Loading platform"
+  ]
+ },
+ {
+  "id": "farm-cn-2",
+  "title": "347 sows farrow to finish in four stepped barns with pig lanes from barn end to barn end",
+  "country": "South Korea",
+  "source": "https://www.koreapork.or.kr/upload/AX_4829042498.pdf (site plan on PDF page 17 bottom right; table page 15; unit drawings pages 25-32)",
+  "seen": "plan",
+  "sows": 347,
+  "kind": "farrow to finish",
+  "shape": "four parallel barns one under the other, left ends in line, right ends stepped; side corridor in each barn; pig lanes zigzag between the barn ends to one loading platform",
+  "weight": 2,
+  "target": "From the gate you come through the disinfection to the truck yard and shower in at the farm office in the fence line on the right. The top barn has six farrowing rooms at the left, then the open breeding and gestation room, group pens, gilts and a small site office, all off a corridor along its lower side. At its left end a pig lane drops to the nursery barn, where the corridor runs along the upper side with ten small rooms below it. From the right end of the nursery corridor a lane steps down past the right ends of the two finishing barns. Each finishing barn has eight rooms in one row below a corridor 1 m wide. At the bottom the lane turns right to the loading platform. The road goes round the outside of the fence, so trucks never cross a pig lane.",
+  "rooms": [
+   {
+    "name": "Farrowing 1",
+    "stage": "Farrowing",
+    "building": "Top barn",
+    "x": 2817,
+    "y": 586,
+    "w": 577,
+    "l": 1487,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Top corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 2",
+    "stage": "Farrowing",
+    "building": "Top barn",
+    "x": 3394,
+    "y": 586,
+    "w": 577,
+    "l": 1487,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Top corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 3",
+    "stage": "Farrowing",
+    "building": "Top barn",
+    "x": 3971,
+    "y": 586,
+    "w": 576,
+    "l": 1487,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Top corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 4",
+    "stage": "Farrowing",
+    "building": "Top barn",
+    "x": 4547,
+    "y": 586,
+    "w": 577,
+    "l": 1487,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Top corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 5",
+    "stage": "Farrowing",
+    "building": "Top barn",
+    "x": 5124,
+    "y": 586,
+    "w": 577,
+    "l": 1487,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Top corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Farrowing 6",
+    "stage": "Farrowing",
+    "building": "Top barn",
+    "x": 5701,
+    "y": 586,
+    "w": 577,
+    "l": 1487,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 288,
+      "to": "Top corridor"
+     }
+    ],
+    "pens": "2 columns of 8 crates, centre aisle 90"
+   },
+   {
+    "name": "Breeding and gestation",
+    "stage": "Breeding + Gestation",
+    "building": "Top barn",
+    "x": 6278,
+    "y": 586,
+    "w": 3618,
+    "l": 1487,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 60,
+      "to": "Top corridor"
+     },
+     {
+      "wall": "right",
+      "at": 744,
+      "to": "Group and boar pens"
+     }
+    ],
+    "pens": "12 rows of about 22 stalls running top to bottom"
+   },
+   {
+    "name": "Group and boar pens",
+    "stage": "Boars",
+    "building": "Top barn",
+    "x": 9896,
+    "y": 586,
+    "w": 414,
+    "l": 1487,
+    "door": "left",
+    "opens_to": "Breeding and gestation",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 744,
+      "to": "Breeding and gestation"
+     }
+    ],
+    "pens": "1 column of 6 pens"
+   },
+   {
+    "name": "Gilts",
+    "stage": "Gilts",
+    "building": "Top barn",
+    "x": 10310,
+    "y": 586,
+    "w": 972,
+    "l": 986,
+    "door": "top",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 486,
+      "to": "outside"
+     }
+    ],
+    "pens": "2 columns of about 5 pens, lane between"
+   },
+   {
+    "name": "Site office",
+    "stage": "office",
+    "building": "Top barn",
+    "x": 10310,
+    "y": 1573,
+    "w": 972,
+    "l": 500,
+    "door": "bottom",
+    "opens_to": "Top corridor",
+    "doors": [
+     {
+      "wall": "bottom",
+      "at": 486,
+      "to": "Top corridor"
+     }
+    ],
+    "pens": "none"
+   },
+   {
+    "name": "Nursery 1",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 2817,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 2",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 3363,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 3",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 3910,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 4",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 4456,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 5",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 5002,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 6",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 5548,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 7",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 6095,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 8",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 6641,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 9",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 7187,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Nursery 10",
+    "stage": "Nursery",
+    "building": "Nursery barn",
+    "x": 7734,
+    "y": 2974,
+    "w": 546,
+    "l": 1487,
+    "door": "top",
+    "opens_to": "Nursery corridor",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 500,
+      "to": "Nursery corridor"
+     }
+    ],
+    "pens": "1 column of 8 pens, lane 70 on the right side"
+   },
+   {
+    "name": "Finishing 1",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 2817,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 2",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 3573,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 3",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 4329,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 4",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 5085,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 5",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 5841,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 6",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 6597,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 7",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 7353,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 8",
+    "stage": "Finishing",
+    "building": "Finishing barn A",
+    "x": 8109,
+    "y": 5248,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor A",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor A"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 9",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 2817,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 10",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 3573,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 11",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 4329,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 12",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 5085,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 13",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 5841,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 14",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 6597,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 15",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 7353,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Finishing 16",
+    "stage": "Finishing",
+    "building": "Finishing barn B",
+    "x": 8109,
+    "y": 7779,
+    "w": 756,
+    "l": 1745,
+    "door": "top",
+    "opens_to": "Finishing corridor B",
+    "doors": [
+     {
+      "wall": "top",
+      "at": 710,
+      "to": "Finishing corridor B"
+     }
+    ],
+    "pens": "1 column of 7 pens, lane 85 on the right side"
+   },
+   {
+    "name": "Farm office with showers",
+    "stage": "office",
+    "building": "Farm office",
+    "x": 11226,
+    "y": 4790,
+    "w": 1487,
+    "l": 2045,
+    "door": "right",
+    "opens_to": "outside",
+    "doors": [
+     {
+      "wall": "right",
+      "at": 1022,
+      "to": "outside"
+     },
+     {
+      "wall": "left",
+      "at": 1022,
+      "to": "outside"
+     }
+    ],
+    "pens": "changing room, shower, changing room in the fence line"
+   },
+   {
+    "name": "Loading platform",
+    "stage": "loading",
+    "building": "Loading platform",
+    "x": 10596,
+    "y": 7407,
+    "w": 686,
+    "l": 372,
+    "door": "left",
+    "opens_to": "Pig lane right",
+    "doors": [
+     {
+      "wall": "left",
+      "at": 315,
+      "to": "Pig lane right"
+     },
+     {
+      "wall": "bottom",
+      "at": 640,
+      "to": "Vehicle road"
+     }
+    ],
+    "pens": "none"
+   }
+  ],
+  "ways": [
+   {
+    "name": "Top corridor",
+    "roof": true,
+    "width": 110,
+    "pts": [
+     [
+      2817,
+      2145
+     ],
+     [
+      11283,
+      2145
+     ]
+    ],
+    "joins": "Pig lane left at the left end; outside door at the right end; a door stands across it between farrowing and breeding"
+   },
+   {
+    "name": "Pig lane left",
+    "roof": false,
+    "width": 100,
+    "pts": [
+     [
+      2817,
+      2145
+     ],
+     [
+      2760,
+      2145
+     ],
+     [
+      2760,
+      2903
+     ],
+     [
+      2817,
+      2903
+     ]
+    ],
+    "joins": "left end of Top corridor and left end of Nursery corridor"
+   },
+   {
+    "name": "Nursery corridor",
+    "roof": true,
+    "width": 110,
+    "pts": [
+     [
+      2817,
+      2903
+     ],
+     [
+      8280,
+      2903
+     ]
+    ],
+    "joins": "Pig lane left at the left end; Pig lane right at the right end"
+   },
+   {
+    "name": "Pig lane right",
+    "roof": false,
+    "width": 100,
+    "pts": [
+     [
+      8280,
+      2903
+     ],
+     [
+      8340,
+      2903
+     ],
+     [
+      8340,
+      5048
+     ],
+     [
+      8930,
+      5048
+     ],
+     [
+      8930,
+      7722
+     ],
+     [
+      10596,
+      7722
+     ]
+    ],
+    "joins": "right end of Nursery corridor, right ends of Finishing corridor A and Finishing corridor B, Loading platform"
+   },
+   {
+    "name": "Finishing corridor A",
+    "roof": true,
+    "width": 100,
+    "pts": [
+     [
+      2817,
+      5177
+     ],
+     [
+      8866,
+      5177
+     ]
+    ],
+    "joins": "Pig lane right at the right end; left end closed"
+   },
+   {
+    "name": "Finishing corridor B",
+    "roof": true,
+    "width": 100,
+    "pts": [
+     [
+      2817,
+      7708
+     ],
+     [
+      8866,
+      7708
+     ]
+    ],
+    "joins": "Pig lane right at the right end; left end closed"
+   },
+   {
+    "name": "Vehicle road",
+    "roof": false,
+    "width": 700,
+    "pts": [
+     [
+      12927,
+      11883
+     ],
+     [
+      12927,
+      8150
+     ],
+     [
+      11354,
+      8150
+     ],
+     [
+      8852,
+      10296
+     ],
+     [
+      1673,
+      10296
+     ],
+     [
+      1673,
+      0
+     ]
+    ],
+    "joins": "gate and vehicle disinfection at the bottom right; Loading platform; round the bottom and left side past the feed bins"
+   }
+  ],
+  "flow": "Sows circle between breeding-gestation and farrowing in the top barn. The weaned group goes left out of that barn down to one nursery room, eight weeks later right out of the nursery and down to one finishing room, then by the same lane to the platform.",
+  "checks": [
+   "Farrowing and nursery barns are joined at their left ends, nursery and finishing barns at their right ends",
+   "Pig lane right passes the ends of both finishing barns",
+   "The nursery corridor and the finishing corridors run along the upper side of their barns",
+   "No pig lane reaches the left ends of the finishing barns",
+   "Pig lane right and Vehicle road do not cross",
+   "Farrowing 1 to 6, Breeding and gestation and Site office stand above Top corridor, with their doors in the bottom wall onto it",
+   "Nursery 1 to 10 stand below Nursery corridor, with their doors in the top wall onto it",
+   "Loading platform meets Pig lane right at an end, through the left wall",
+   "Finishing 1 to 8 stand below Finishing corridor A, with their doors in the top wall onto it",
+   "Finishing 9 to 16 stand below Finishing corridor B, with their doors in the top wall onto it",
+   "Loading platform has a further door in the bottom wall to Vehicle road",
+   "Pig lane right meets Nursery corridor, Finishing corridor A and Finishing corridor B",
+   "Pig lane left meets Top corridor and Nursery corridor",
+   "Farrowing 1 to 6 stand side by side and each shares a wall with the next",
+   "Nursery 1 to 10 stand side by side and each shares a wall with the next",
+   "Finishing 1 to 8 stand side by side and each shares a wall with the next",
+   "Finishing 9 to 16 stand side by side and each shares a wall with the next",
+   "Farrowing 6 and Breeding and gestation share a wall",
+   "Breeding and gestation and Group and boar pens share a wall",
+   "Group and boar pens and Gilts share a wall",
+   "Gilts has a door to the outside in the top wall",
+   "Farm office with showers has a door to the outside in the right wall",
+   "Farm office with showers has a door to the outside in the left wall",
+   "Top corridor is 110 cm wide"
+  ],
+  "assumed": [
+   "The scale is worked out from the printed barn area and checks with the printed farrowing room size",
+   "Corridor widths come from the unit drawings of the same standard",
+   "Lane width is not printed; 100 used, and the plan does not say if lanes are roofed: taken as open",
+   "The vehicle disinfection stands on the road and the manure plant apart; both are left out of the rooms",
+   "Door spots inside each room wall are set at the lane or the middle",
+   "Door spot along the wall not read from the source, set in the middle: Farrowing 1 to 6, Breeding and gestation, Group and boar pens, Gilts, Site office and Farm office with showers"
+  ]
+ }
+]

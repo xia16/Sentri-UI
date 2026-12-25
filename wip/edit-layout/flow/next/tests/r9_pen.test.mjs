@@ -130,3 +130,8 @@ test('stall numbers: 1..X in each pen, from the first-pen end along the feeding 
   // a type with no stalls has no numbers
   assert.equal(C([{ id: 'g', name: 'G', uses: ['Finishing'], w: 245, l: 425, preset: 'grow' }]).flSnBuild({ pens: [Object.assign({}, pen, { t: 'g' })] }).length, 0);
 });
+
+test('a gate may stand on the pen’s floor, in a wall there', () => {
+  const g = E.normParts([{ kind: 'wall', at: 'floor', opt: { w: 400, l: 5, x: 0, z: 0 } }, { kind: 'gate', at: 'middle', opt: { x: 50, z: 0, side: 'front', w: 80 } }], 'Pen');
+  assert.equal(g[1].at, 'middle'); assert.equal(g[1].opt.x, 50);
+});

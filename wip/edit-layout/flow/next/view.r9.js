@@ -35,6 +35,7 @@ Object.assign(Component.prototype, {
     if (k === 'lane') return own ? 2 : 5;
     if (k === 'door') return own ? 3 : 5;
     if (k === 'device' || k === 'odev') return own ? 4 : 5;
+    if (k === 'space') return own ? 4 : 6;
     if (k === 'nopens' || k === 'drop') return 6;
     if (k === 'pen') return L.pen && (L.pen.jr === 0 || L.vwEnd) ? 7 : 8;
     return 6;
@@ -49,17 +50,28 @@ Object.assign(Component.prototype, {
     Object.keys(lanes).forEach((rid) => {
       const ls = lanes[rid], rs = ls.map(rectOf), m = ls.some((L) => L.vwWas) ? 0 : 4;
       const touch = rs.some((a, i) => rs.some((b, j) => j > i && a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m));
-      if (touch) ls.forEach((L) => { L.vis = false; });
+      if (!touch) return;
+      // a hall with very many rows, in the room itself: every second, third ... letter, as many as have space
+      const by = roomView && rid === u.roomId && ls.length > 8 ? ls.map((L, i) => ({ L: L, r: rs[i] })).sort((p, q) => p.L.lane - q.L.lane) : null;
+      for (const st of by ? [2, 3, 4, 6, 8, 12] : []) {
+        const k = by.filter((q, i) => i % st === 0); if (k.some((p, i) => i && p.r.l < k[i - 1].r.r + m && p.r.r > k[i - 1].r.l - m && p.r.t < k[i - 1].r.b + m && p.r.b > k[i - 1].r.t - m)) continue;
+        by.forEach((q, i) => { if (i % st) q.L.vis = false; }); return;
+      }
+      ls.forEach((L) => { L.vis = false; });
     });
     cands.forEach((L, i) => {
       if (!L.vis) return;
+      // while a new lane is placed, a lane's letter under one of the + spots steps aside (its pens still carry it)
+      if (L.kind === 'door' && this.FL && this.FL.add === 'lane' && this.FL.dots) { const b = rectOf(L); if (this.FL.dots.some((d) => d.x > b.l - 34 && d.x < b.r + 34 && d.y > b.t - 24 && d.y < b.b + 24)) { L.vis = false; return; } }
+      if (L.kind === 'lane' && this.FL && this.FL.add === 'lane' && this.FL.dots) { const b = rectOf(L); if (this.FL.dots.some((d) => d.x > b.l - 20 && d.x < b.r + 20 && d.y > b.t - 20 && d.y < b.b + 20)) { L.vis = false; return; } }
       if (L.kind === 'pen' && L.pen) { const n = this.vwRunN ? this.vwRunN(L) : 0; L.vwEnd = n > 0 && L.pen.jr === n - 1; }
-      const rank = this.vwRank(L, u, roomView), pin = rank === 0;
-      // pen codes of a run whose pens are only a few pixels apart say nothing: none of them shows
-      if (!pin && L.kind === 'pen' && L.pen && this.vwStr) { const px = this.vwStr[L.roomId + ':' + L.pen.lane + ':' + L.pen.run + '|p']; if (px != null && px < (L.vwWas ? 5.5 : 6.5)) { L.vis = false; return; } }
+      const rank = L.kind === 'room' && L.nm ? 0 : this.vwRank(L, u, roomView), pin = rank === 0; // (the names on the farm have found their places already)
+      // pen codes of a run whose pens are only a few pixels apart say nothing: none of them shows (in the room that is edited only the first, the last and every fifth are there)
+      if (!pin && L.kind === 'pen' && L.pen && this.vwStr && !(roomView && L.roomId === u.roomId && this.flowOn && this.flowOn(u))) { const px = this.vwStr[L.roomId + ':' + L.pen.lane + ':' + L.pen.run + '|p']; if (px != null && px < (L.vwWas ? 5.5 : 6.5)) { L.vis = false; return; } }
       // what you hover or picked, names (they slide in) and the ghost stay even at the edge; the rest show whole or not at all
       const edge = !(L.kind === 'zone' || L.kind === 'sec' || L.kind === 'ghost' || L.kind === 'ground' || L.kind === 'gm' || L.hot || (L.on && L.kind !== 'pen'));
-      items.push({ key: L.key, rank: rank, r: rectOf(L), pin: pin, was: !!L.vwWas, edge: edge, i: i });
+      let r0 = rectOf(L); if (L.kind === 'door' && this.FLOWMODE && this.flowOn && this.flowOn(u) && L.h >= 44) r0 = { l: r0.l + 9, r: r0.r - 9, t: r0.t + 9, b: r0.b - 9 }; // (its touch edge is not seen: the name makes way only where the name itself would lie on another)
+      items.push({ key: L.key, rank: rank, r: r0, pin: pin, was: !!L.vwWas, edge: edge, i: i });
       byKey.set(L.key, L);
     });
     const keep = this.vwPick(items, W, H);
@@ -194,6 +206,7 @@ Object.assign(Component.prototype, {
     if (!d) return;
     d.group.traverse((x) => { if (x.isInstancedMesh) x.dispose(); });
     if (d.group.parent) d.group.parent.remove(d.group);
+    if (d.rm && d.rm.quiet) d.rm.quiet.visible = true;
     this.dirty = true;
   },
   // every drawn frame (cheap: nothing is built unless the room or the zoom changes)
@@ -211,7 +224,7 @@ Object.assign(Component.prototype, {
     const k0 = d.k, k = want ? Math.min(1, k0 + (dt || 0.016) / 0.36) : Math.max(0, k0 - (dt || 0.016) / 0.28);
     if (k === k0 && d.e != null) return;
     const e = want ? 1 - Math.pow(1 - k, 3) : k * k * (3 - 2 * k);
-    d.k = k; d.e = e; d.group.visible = k > 0.002; d.group.scale.y = Math.max(0.001, e);
+    d.k = k; d.e = e; d.group.visible = k > 0.002; d.group.scale.y = Math.max(0.001, e); if (d.rm.quiet) d.rm.quiet.visible = e < 0.5;
     // frames round a hovered or picked pen sit on the models' walls while they are up
     const fy = (this.vwBase() + d.top - this.Y.YF - 0.03) * e;
     if (Math.abs(fy - (this.vwFy || 0)) > 0.004 || k === 0 || k === 1) { this.vwFy = fy; if (rm && rm.hlH && this.pkRoom === rm.id) { rm.hlKey = ''; this.syncHl(); } }
@@ -221,6 +234,22 @@ Object.assign(Component.prototype, {
   // ---------- V3: the pigs in the models ----------
   // called by pigsBuild in View: places every pig of the room in its pen's model and sets where pen codes stand.
   // Returns false (the earlier stalls and rails then draw) outside View's flow.
+  // spaces in a lane that are no pens (a store, a wash area): a plain floor with low walls round it, and its name
+  vwSpaces(r, g, sps, X0, Z0, loc) {
+    const T = this.T, Y = this.Y, K = 0.01, hw = 0.5, t = 0.07; this.vwSpM = this.vwSpM || { f: new T.MeshStandardMaterial({ color: '#DAD7CC', roughness: 1 }), w: new T.MeshStandardMaterial({ color: '#BDB9AC', roughness: 0.95 }) };
+    (sps || []).forEach((s, k) => {
+      const x = X0 + s.u * K, z = Z0 - s.v * K, sx = s.su * K - 0.04, sz = s.sv * K - 0.04;
+      [[x, z, sx, 0.05, sz, 'f'], [x - sx / 2 + t / 2, z, t, hw, sz, 'w'], [x + sx / 2 - t / 2, z, t, hw, sz, 'w'], [x, z - sz / 2 + t / 2, sx, hw, t, 'w'], [x, z + sz / 2 - t / 2, sx, hw, t, 'w']].forEach((b) => {
+        const m = new T.Mesh(this.unitBox, this.vwSpM[b[5]]); m.position.set(b[0], Y.YF, b[1]); m.scale.set(b[2], b[3], b[4]); m.receiveShadow = true; m.raycast = () => {}; g.add(m);
+      });
+      this.label('space:' + r.id + ':' + k, 'space', s.name, x, Y.YF + 0.3, z, loc);
+    });
+  },
+  // the space under a floor point (metres, in the room), as a pen a click can pick
+  vwSpaceAt(rm, gx, gz) {
+    const dv = this.Dv().room[rm.id], v = new this.T.Vector3(gx + this.off.x, 0, gz + this.off.z); if (!dv || !(dv.spaces || []).length) return null; rm.g.worldToLocal(v);
+    const s = dv.spaces.find((q) => Math.abs(v.x - rm.X0 - q.u * 0.01) < q.su * 0.005 && Math.abs(v.z - rm.Z0 + q.v * 0.01) < q.sv * 0.005); return s ? { lane: s.lane, run: s.run, jr: 0, space: s } : null;
+  },
   vwFill(rm, o) {
     if (!this.vwOn() || !PIGS_MODULE.penFill) return false;
     const P = PIGS_MODULE, gm = o.gm, X0 = o.X0, cell = o.cell, base = this.vwBase(), y0 = o.y0;

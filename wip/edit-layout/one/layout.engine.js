@@ -8,6 +8,7 @@ const FRONT = 190; // from the door wall to the first pen
 const BACK = 90; // behind the last pen
 const AISLE = 120;
 const GAP = 30; // between two runs of one lane
+const STRIP = 60; // a strip of floor narrower than this is not a walkway anyone uses
 const WALK = 40; // a run that starts this far from the one before it starts a new segment of the lane: a walkway, not a join
 const EMPTY_DEPTH = 240; // how deep an empty lane or row stands, cm
 const EMPTY_LEN = 1800; // how long an empty lane stands, cm
@@ -15,10 +16,12 @@ const INLINE_GAP = 120; // the walkway between a lane and the lane that carries 
 const INLINE_EMPTY = 600; // how long an empty lane stands when it carries on after another
 const CONT_LEN = 360; // room kept for the next segment of a lane that was told to carry on
 const MIRROR = 'mirror-pairs';
-const END_GAP = 15; // between the lanes and an end row, and between two end rows
+const END_GAP = 15; // between the lanes and an end row, and between two end rows, when the row has no gap of its own
+const ROW_WALK = 100; // the walkway a new row across the room starts with, between it and the lanes
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const letter = (i) => String.fromCharCode(65 + i);
+// A to Z, then AA, AB ... : a hall can have more than 26 rows
+const letter = (i) => (i >= 26 ? String.fromCharCode(64 + Math.floor(i / 26)) : '') + String.fromCharCode(65 + (i % 26));
 const round = (v) => Math.round(v);
 const num = (v) => typeof v === 'number' && isFinite(v);
 
@@ -129,12 +132,23 @@ function onEdge(P, p) {
 const rectPoly = (u, v, su, sv) => [[u - su / 2, v - sv / 2], [u + su / 2, v - sv / 2], [u + su / 2, v + sv / 2], [u - su / 2, v + sv / 2]];
 
 // ---------- one room ----------
+// The walkways round the lanes, in cm: between them, and to the four walls. left and right are the walls' own (missing = wall);
+// front is from the door wall to the first pen, back is behind the last one. 0 = the pens stand against that wall.
 function aisleOf(room) {
-  const a = room.aisle;
-  if (a == null) return { wall: AISLE, between: AISLE };
-  if (typeof a === 'number') return { wall: a, between: a };
-  return { wall: a.wall != null ? a.wall : AISLE, between: a.between != null ? a.between : AISLE };
+  const a = room.aisle && typeof room.aisle === 'object' ? room.aisle : { wall: room.aisle, between: room.aisle };
+  const v = (x, y) => (num(x) ? Math.max(0, x) : y), wall = v(a.wall, AISLE);
+  return { wall: wall, between: v(a.between, AISLE), left: v(a.left, wall), right: v(a.right, wall), front: v(a.front, FRONT), back: v(a.back, BACK), setL: num(a.left), setR: num(a.right), setB: num(a.back) };
 }
+// one wall's walkway written into the room. A room that was given its first size when it was made lets go of it on that side
+function sideTo(r, side, cm) {
+  const a = room0(r.aisle);
+  a[side] = Math.max(0, round(cm));
+  if (a.auto) { a.auto = Object.assign({}, a.auto); delete a.auto[side]; if (!Object.keys(a.auto).length) delete a.auto; }
+  r.aisle = a;
+  const k = side === 'right' ? 'w' : side === 'back' ? 'l' : '';
+  if (k && r.base) { delete r.base[k]; if (!num(r.base.w) && !num(r.base.l)) delete r.base; }
+}
+const room0 = (a) => (a && typeof a === 'object' ? Object.assign({}, a) : num(a) ? { wall: a, between: a } : {});
 // a lane's name: the letter its pens are numbered with. A lane may be given its own (rowNames keeps them unique);
 // the others take the letters by place, skipping any letter a named lane already holds
 export function rowNames(room) {
@@ -162,7 +176,26 @@ export const wallOfRot = (rot) => ['south', 'east', 'north', 'west'][(((Math.rou
 // Old documents have no list: { door: { offset } } is the main door on the front wall.
 export const DOOR_W = 160; // the opening
 const DOOR_GAP = 40; // between two doors on one wall
-const DOOR_EDGE = DOOR_W / 2 + 30; // from a corner
+const DOOR_SIDE = 10; // from a corner
+const DOOR_WALL = 60; // the shortest wall that takes one
+// a door is as wide as it was given, and never wider than its wall; its middle keeps half of that and a little more from a corner
+export const doorWide = (len, w) => Math.max(40, Math.min(num(w) && w > 0 ? w : DOOR_W, len - 2 * DOOR_SIDE));
+export const doorEdge = (len, w) => Math.min(len / 2, doorWide(len, w) / 2 + DOOR_SIDE);
+// doors that were given no width share a wall that is short of room: they get narrower, down to 60 cm, with 20 cm of wall between them
+const DOOR_MIN = 60, DOOR_JAMB = 20;
+const leastWide = (x) => (num(x.set) ? x.w : Math.min(x.w, DOOR_MIN));
+export const doorFits = (doors, wi, len, off, set, skip) => { const me = leastWide({ w: doorWide(len, set), set: set }); return !doors.some((x, k) => k !== skip && x.wall === wi && Math.abs(x.offset - off) < (leastWide(x) + me) / 2 + DOOR_JAMB); };
+function shareWall(L) {
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i], b = L[j]; if (a.wall !== b.wall || !doorClash(a, b)) continue;
+    const by = Math.abs(a.offset - b.offset), fa = num(a.set) ? null : leastWide(a), fb = num(b.set) ? null : leastWide(b); if (fa == null && fb == null) continue;
+    let left = 2 * (by - (by >= 2 * DOOR_MIN ? DOOR_GAP : DOOR_JAMB)); // what the two can be wide together
+    if (fa != null && fb != null) { const m = left / 2, s = a.w < b.w ? a : b, t = s === a ? b : a; s.w = Math.max(leastWide(s), Math.min(s.w, m)); t.w = Math.max(leastWide(t), Math.min(t.w, left - s.w)); } else { const x = fa != null ? a : b, y = x === a ? b : a; x.w = Math.max(leastWide(x), Math.min(x.w, left - y.w)); }
+    a.w = Math.round(a.w); b.w = Math.round(b.w);
+  }
+  return L;
+}
+export const doorClash = (a, b) => Math.abs(a.offset - b.offset) < (a.w + b.w) / 2 + DOOR_GAP;
 const WALL_NAMES = ['front', 'right', 'back', 'left'];
 function edgeOf(cps, i) {
   const n = cps.length, a = cps[i], b = cps[(i + 1) % n];
@@ -197,7 +230,7 @@ function frontEdge(cps, u) {
 // the doors as derived: where each stands, and which way the pens are counted
 function readDoors(room, cps, autoU) {
   let list;
-  if (Array.isArray(room.doors) && room.doors.length) list = room.doors.map((d) => { const o = { wall: d.wall, offset: d.offset, main: !!d.main }; if (d.id) o.id = d.id; if (d.to) o.to = d.to; return o; });
+  if (Array.isArray(room.doors) && room.doors.length) list = room.doors.map((d) => { const o = { wall: d.wall, offset: d.offset, main: !!d.main }; if (d.id) o.id = d.id; if (d.to) o.to = d.to; if (d.auto) o.auto = true; if (num(d.w)) o.w = d.w; if (num(d.lim)) o.lim = d.lim; if (d.far != null) o.far = !!d.far; return o; });
   else {
     const u = room.door && num(room.door.offset) ? room.door.offset : autoU;
     const fe = frontEdge(cps, u);
@@ -205,16 +238,16 @@ function readDoors(room, cps, autoU) {
   }
   let mi = list.findIndex((d) => d.main);
   if (mi < 0) mi = 0;
-  return list.map((d, k) => {
+  return shareWall(list.map((d, k) => {
     let wi = wallIndex(room, cps, d.wall);
     if (wi < 0) wi = 0;
     const e = edgeOf(cps, wi);
     let off = num(d.offset) ? d.offset : e.len / 2;
-    off = e.len >= 2 * DOOR_EDGE ? Math.min(e.len - DOOR_EDGE, Math.max(DOOR_EDGE, off)) : e.len / 2;
-    const x = { i: k, main: k === mi, wall: wi, side: sideOfNormal(e.nu, e.nv), offset: off, len: e.len, u: e.a[0] + e.tu * off, v: e.a[1] + e.tv * off, nu: e.nu, nv: e.nv, tu: e.tu, tv: e.tv };
-    if (d.id) x.id = d.id; if (d.to) x.to = d.to;
+    const dw = num(d.w) ? d.w : d.lim, ed = doorEdge(e.len, dw); off = Math.min(e.len - ed, Math.max(ed, off));
+    const x = { i: k, main: k === mi, wall: wi, side: sideOfNormal(e.nu, e.nv), offset: off, w: doorWide(e.len, dw), len: e.len, u: e.a[0] + e.tu * off, v: e.a[1] + e.tv * off, nu: e.nu, nv: e.nv, tu: e.tu, tv: e.tv };
+    if (d.id) x.id = d.id; if (d.to) x.to = d.to; if (d.auto) x.auto = true; if (num(d.w)) x.set = d.w; else if (num(d.lim)) x.lim = d.lim; if (d.far != null) x.far = !!d.far;
     return x;
-  });
+  }));
 }
 
 // ---------- devices (a capability preview: nothing reads from them yet) ----------
@@ -318,6 +351,8 @@ function devicesOf(room, cps, pens) {
       const there = list.filter((c) => pens.some((p) => p.code === c));
       route = routeOf(there, pens, cps);
       if (route) { u = route.u; v = route.v; at = 'floor'; }
+      // no walkway wide enough for its line: it stands with its pens, never in the room's corner
+      else if (there.length) { const ps = pens.filter((p) => there.indexOf(p.code) >= 0); u = Math.round(ps.reduce((q, p) => q + p.u, 0) / ps.length); v = Math.round(ps.reduce((q, p) => q + p.v, 0) / ps.length); }
       where = there.length ? 'Serves ' + penRanges(there) : 'Serves no pens yet';
       if (there.length < list.length) where += ' (' + (list.length - there.length) + ' not there now)';
     } else if (x.wall != null && cps && cps.length) {
@@ -341,8 +376,38 @@ function orientOf(main, aLeft, L) {
   const A = aLeft !== false;
   if (main.side === 'front') return { rev: !A, vflip: false };
   if (main.side === 'back') return { rev: A, vflip: true };
-  if (main.side === 'left') return { rev: !A, vflip: main.v > L / 2 };
-  return { rev: A, vflip: main.v > L / 2 };
+  // a door in a side wall counts from the end it was nearer to when it was put there (far): a room that grows later does not turn its numbers round
+  const far = main.far != null ? main.far : main.v > L / 2;
+  return { rev: main.side === 'left' ? !A : A, vflip: far };
+}
+// the main door in a side wall remembers which end it is nearer to
+function doorEnd(r, tm) { const g = roomGeom(r, tm), k = g.doors.findIndex((x) => x.main), x = g.doors[k]; if (!Array.isArray(r.doors) || !r.doors[k]) return; if (x.side === 'left' || x.side === 'right') r.doors[k].far = x.v > g.dL / 2; else delete r.doors[k].far; }
+
+// another door becomes the main one, or it moves to another wall: the pens are counted from it, and nothing in the room moves.
+// g0 is the room before. Lanes that would swap sides keep theirs (their letters too); lanes counted from the other end now have
+// their groups, their single pens, the walkways at both ends and the lanes across the room listed from there
+function standStill(r, g0, tm) {
+  let g = roomGeom(r, tm);
+  if (g.rev !== g0.rev && (r.lanes || []).length) { if (r.aLeft === false) delete r.aLeft; else r.aLeft = false; g = roomGeom(r, tm); }
+  if (g.vflip === g0.vflip || !(r.lanes || []).length) return;
+  if (r.lanes.some((l) => l.inline || l.cont)) return;
+  r.lanes.forEach((l) => { delete l.start; });
+  r.lanes.forEach((l) => {
+    const us = l.runs || [], n = us.length, tot = us.reduce((a, u) => a + u.n, 0);
+    l.runs = us.map((u, j) => { const q = Object.assign({}, us[n - 1 - j]), gp = j > 0 ? us[n - j].gap : undefined; if (gp == null) delete q.gap; else q.gap = gp; return q; });
+    if (l.pens) { const m = {}; Object.keys(l.pens).forEach((k) => { m[tot + 1 - (+k)] = l.pens[k]; }); l.pens = m; }
+  });
+  const a = Object.assign({}, r.aisle && typeof r.aisle === 'object' ? r.aisle : {}), au = Object.assign({}, a.auto);
+  a.front = g0.BACK; a.back = g0.FRONT;
+  // (lanes that stopped short of the far wall start that much later when they are counted from there)
+  if (!(r.ends || []).length) {
+    const rest = g0.lanes.map((ln) => Math.round(g0.dL - g0.v0 - (ln.voff || 0) - ln.len)), lo = Math.max(0, Math.min(...rest)); a.front = lo;
+    g0.lanes.forEach((ln, i) => { const l = r.lanes[ln.i]; if ((l.runs || []).length && rest[i] > lo) l.start = rest[i] - lo; });
+  }
+  const f = au.front; if (au.back != null) au.front = au.back; else delete au.front; if (f != null) au.back = f; else delete au.back;
+  if (Object.keys(au).length) a.auto = au; else delete a.auto;
+  r.aisle = a;
+  (r.ends || []).forEach((e) => { e.at = e.at === 'door' ? 'far' : 'door'; });
 }
 
 // the room's frame: u across from the left wall as you walk in, v away from the door wall. Lanes run along v.
@@ -357,6 +422,8 @@ export function roomGeom(room, tm, hits) {
   const lanesIn = room.lanes || [];
   const endsIn = room.ends || [];
   const n = lanesIn.length;
+  // an empty room: the size it was drawn with, else 9 by 24 m
+  const bare = { w: room.base && room.base.w > 0 ? room.base.w : 900, l: room.base && room.base.l > 0 ? room.base.l : 2400 };
   const names = rowNames(room);
   const tyOf = (u) => tm[u.type] || { id: u.type, name: '?', uses: ['Gestation'], perPen: { Gestation: 1 }, w: 100, l: 100 };
   // the lanes: how deep each is and what its runs are, before anyone knows which side is A
@@ -378,15 +445,20 @@ export function roomGeom(room, tm, hits) {
       }
       const o = { k: kk, type: u.type, w: t.w, d: t.l, h: heightOf(t.uses[0]), n: u.n, off: off, i0: nn, ws: ws, offs: offs, span: c - off, gap: gb, walk: gb >= WALK, pattern: u.pattern, phase: u.phase || 0 };
       if (t.pair) o.pair = true;
-      nn += u.n;
+      if (t.share) o.share = t.share;
+      if (t.space) o.space = t.name; else nn += u.n;
       return o;
     });
     const R = { dm: dm, len: c, nn: nn, runs: runs, empty: false, cont: null };
-    if (!runs.length) { R.empty = true; R.dm = EMPTY_DEPTH; R.len = l.inline ? INLINE_EMPTY : EMPTY_LEN; }
+    if (!runs.length) { const k = l.kept; R.empty = true; R.dm = k && num(k.d) ? k.d : EMPTY_DEPTH; R.len = l.inline ? INLINE_EMPTY : k && num(k.l) ? k.l : EMPTY_LEN; }
     else if (l.cont) { const cg = num(l.cont.gap) ? l.cont.gap : INLINE_GAP; R.cont = { at: c, gap: cg }; R.len = c + cg + CONT_LEN; }
     return R;
   };
   const dims = lanesIn.map((l, i) => runsOf(l, hits[i]));
+  // an empty lane beside lanes with pens is as long as they are: it does not make the room longer
+  { const far = Math.max(0, ...dims.filter((x, i) => !x.empty && !(lanesIn[i] && lanesIn[i].inline)).map((x) => x.len)); if (far >= 300) dims.forEach((x, i) => { if (x.empty && !(lanesIn[i] && lanesIn[i].inline)) x.len = Math.min(x.len, far); }); }
+  // nor longer than a room that was drawn smaller than an empty lane
+  if (room.base && num(room.base.l) && room.base.l > 0) { const cap = Math.max(200, room.base.l - al.front - al.back); dims.forEach((x, i) => { if (x.empty && !(lanesIn[i] && (lanesIn[i].inline || lanesIn[i].kept))) x.len = Math.min(x.len, cap); }); }
   // a lane may carry on straight after another (inline): it stands in the same column, past the walkway
   const idxByName = {};
   names.forEach((nm, i) => { idxByName[nm] = i; });
@@ -396,7 +468,7 @@ export function roomGeom(room, tm, hits) {
   const resolveV = (i, depth) => {
     if (voffs[i] != null) return voffs[i];
     const h = rootOf[i] === i ? -1 : hostOf[i];
-    if (h < 0 || depth > 8) { voffs[i] = 0; return 0; }
+    if (h < 0 || depth > 8) { voffs[i] = lanesIn[i] && num(lanesIn[i].start) ? Math.max(0, lanesIn[i].start) : 0; return voffs[i]; }
     const g = num(lanesIn[i].inline.gap) ? Math.max(0, lanesIn[i].inline.gap) : INLINE_GAP;
     voffs[i] = resolveV(h, depth + 1) + dims[h].len + g;
     return voffs[i];
@@ -410,37 +482,56 @@ export function roomGeom(room, tm, hits) {
     const order = leaders.slice();
     if (rev) order.reverse();
     const lanes = new Array(n);
-    let cx = al.wall + shift;
-    order.forEach((i, k) => { const d = dims[i]; lanes[i] = { i: i, name: names[i], gap: i > 0 ? gapOf(room, al, i) : null, x0: cx, x1: cx + colDm[i], runs: d.runs, len: d.len, n: d.nn, voff: voffs[i], root: i, inline: false, empty: d.empty, cont: d.cont }; cx += colDm[i] + (k < order.length - 1 ? gapOf(room, al, Math.max(i, order[k + 1])) : al.wall); });
+    let cx = al.left + shift;
+    order.forEach((i, k) => { const d = dims[i]; lanes[i] = { i: i, name: names[i], gap: i > 0 ? gapOf(room, al, i) : null, x0: cx, x1: cx + colDm[i], runs: d.runs, len: d.len, n: d.nn, voff: voffs[i], root: i, inline: false, empty: d.empty, cont: d.cont }; cx += colDm[i] + (k < order.length - 1 ? gapOf(room, al, Math.max(i, order[k + 1])) : al.right); });
     dims.forEach((d, i) => { if (rootOf[i] !== i) { const h0 = lanes[rootOf[i]]; lanes[i] = { i: i, name: names[i], gap: null, x0: h0.x0, x1: h0.x1, runs: d.runs, len: d.len, n: d.nn, voff: voffs[i], root: rootOf[i], inline: true, empty: d.empty, cont: d.cont }; } });
-    return { lanes: lanes, W: n ? cx : 900 };
+    return { lanes: lanes, W: n ? cx : bare.w };
   };
   const wl = standAt(room.aLeft === false, 0).W;
   // end rows: a row of pens across the room, at the far end or by the main door.
   // A pen's w runs along the row (its frontage), its l is how deep it stands.
   const edims = endsIn.map((e, k) => {
     const R = runsOf(e);
-    return { k: k, at: e.at === 'door' ? 'door' : 'far', runs: R.runs, len: R.empty ? Math.max(400, wl - 2 * al.wall) : R.len, depth: R.dm, n: R.nn, empty: R.empty };
+    return { k: k, at: e.at === 'door' ? 'door' : 'far', gap: num(e.gap) ? Math.max(0, e.gap) : END_GAP, runs: R.runs, len: R.empty ? Math.max(400, wl - al.left - al.right) : R.len, depth: R.dm, n: R.nn, empty: R.empty };
   });
   const maxLen = Math.max(0, ...dims.map((d, i) => voffs[i] + d.len));
   const doorRows = edims.filter((e) => e.at === 'door'), farRows = edims.filter((e) => e.at === 'far');
   // the lanes start after the clearance by the door and any end row standing there
-  let v0 = FRONT;
-  doorRows.forEach((e) => { e.v0 = v0; v0 += e.depth + END_GAP; });
+  let v0 = al.front;
+  doorRows.forEach((e) => { e.v0 = v0; v0 += e.depth + e.gap; });
   let vEnd = v0 + maxLen;
-  farRows.forEach((e, q) => { e.v0 = vEnd + (n || q > 0 || doorRows.length ? END_GAP : 0); vEnd = e.v0 + e.depth; });
-  const endW = Math.max(0, ...edims.map((e) => e.len + 2 * al.wall));
+  // a row across may run from wall to wall: only one that is short enough keeps the walkways along the side walls
+  const endW = Math.max(0, ...edims.map((e) => (n && e.len > wl - al.left - al.right ? e.len : e.len + al.left + al.right)));
   // an end row wider than the lanes widens the room; the lanes then stand in the middle of it
-  const shift = n && endW > wl ? (endW - wl) / 2 : 0;
+  // (a lane told how far it stands from a wall keeps that)
+  const shift = n && endW > wl ? (al.setL ? 0 : al.setR ? endW - wl : (endW - wl) / 2) : 0;
   const stand = (rev) => standAt(rev, shift);
   let st = stand(room.aLeft === false);
-  let W = Math.max(n ? st.W + shift : 900, endW);
-  let L = n || edims.length ? Math.max(vEnd + BACK, 600) : 2400;
+  let W = Math.max(n ? st.W + shift : bare.w, endW);
+  // a row at the far end stands behind the lanes it reaches across: a short one tucks in between longer lanes
+  { const wNow = room.base && num(room.base.w) ? Math.max(W, room.base.w) : W; let at = null, reg = null;
+    // and one that fits wholly beside a longer lane, behind the shorter ones, stands there: [the lane on its left, the one on its right, where the shorter ones end]
+    const cols = st.lanes.filter((l) => !l.inline).sort((x, y) => x.x0 - y.x0), endOf = (c) => Math.max(...st.lanes.filter((l) => l.root === c.root).map((l) => l.voff + l.len));
+    const regions = []; for (let i = 0; i < cols.length; i++) for (let j = i; j < cols.length; j++) { if (i === 0 && j === cols.length - 1) continue; const A = cols[i - 1], B = cols[j + 1]; regions.push({ l: A ? A.i : -1, r: B ? B.i : -1, w: (B ? B.x0 : wNow) - (A ? A.x1 : 0), v: Math.max(...cols.slice(i, j + 1).map(endOf)) }); }
+    farRows.forEach((e, q) => {
+      const g0 = n || q > 0 || doorRows.length ? e.gap : 0, room2 = (x) => !e.empty && x.w >= e.len && (at != null ? at : v0 + x.v) + g0 + e.depth <= v0 + maxLen + 5;
+      const R = q === 0 ? regions.filter(room2).sort((x, y) => x.v - y.v || y.w - x.w)[0] : reg && room2(reg) ? reg : null;
+      if (R) { reg = R; e.by = R; e.v0 = (at != null ? at : v0 + R.v) + g0; at = e.v0 + e.depth; return; }
+      if (reg) { at = Math.max(at, v0 + maxLen); reg = null; }
+      const a = (wNow - e.len) / 2, b = a + e.len, m = e.empty ? [] : st.lanes.filter((l) => l.x0 < b - 5 && l.x1 > a + 5).map((l) => l.voff + l.len);
+      e.v0 = (at != null ? at : v0 + (m.length ? Math.max(...m) : maxLen)) + (n || q > 0 || doorRows.length ? e.gap : 0); at = e.v0 + e.depth; vEnd = Math.max(vEnd, at);
+    }); }
+  let L = n || edims.length ? Math.max(vEnd + al.back, al.setB ? 200 : 600) : bare.l;
   // a room made empty keeps its first length however few pens stand in it; it still grows when the pens need more
   if (room.base && num(room.base.l)) L = Math.max(L, room.base.l);
   if (room.base && num(room.base.w)) W = Math.max(W, room.base.w);
+  // pens deeper than the room was: one lane against a wall keeps a way along its front, until the room is given a size
+  if (n === 1 && !edims.length && !dims[0].empty && room.base && room.base.w > 0 && !al.left && !al.right && !(room.outline && room.outline.length)) W = Math.max(W, st.W + ROW_WALK);
   // pens drawn by hand may stand past the rectangle the lanes make: the room grows to hold them
   (room.pens || []).forEach((p) => p.polygon.forEach((q) => { W = Math.max(W, q[0] + 60); L = Math.max(L, q[1] + BACK); }));
+  // an empty room with a set size is that size, not the size a new room starts with
+  // (the same with a lane in it that has no pens yet: its place is shown inside the walls)
+  if (room.outline && room.outline.length && dims.every((x) => x.empty) && !edims.length && !(room.pens || []).length) { W = Math.max(...room.outline.map((p) => p[0])) - Math.min(0, ...room.outline.map((p) => p[0])); L = Math.max(...room.outline.map((p) => p[1])) - Math.min(0, ...room.outline.map((p) => p[1])); }
   const dW = W, dL = L;
   let ou = 0, ov = 0;
   if (room.outline && room.outline.length) {
@@ -454,22 +545,51 @@ export function roomGeom(room, tm, hits) {
   let autoU = W / 2;
   if (!(Array.isArray(room.doors) && room.doors.length) && !(room.door && num(room.door.offset))) {
     const cand = [];
-    if (al.wall > 0) { cand.push(al.wall / 2); cand.push(W - al.wall / 2); }
+    if (al.left > 0) cand.push(al.left / 2);
+    if (al.right > 0) cand.push(W - al.right / 2);
     const byX = st.lanes.slice().sort((a, b) => a.x0 - b.x0);
     for (let k = 0; k + 1 < byX.length; k++) if (byX[k + 1].x0 - byX[k].x1 >= 80) cand.push((byX[k].x1 + byX[k + 1].x0) / 2);
+    // (no walkway was asked for: what is left beside the outer lanes is one)
+    if (!cand.length && byX.length) { if (byX[0].x0 >= 80) cand.push(byX[0].x0 / 2); if (W - byX[byX.length - 1].x1 >= 80) cand.push((byX[byX.length - 1].x1 + W) / 2); }
     if (cand.length) autoU = cand.reduce((b, c) => (Math.abs(c - W / 2) < Math.abs(b - W / 2) ? c : b), cand[0]);
   }
-  const doors = readDoors(room, cps, Math.min(Math.max(autoU, 110), W - 110));
+  let doors = readDoors(room, cps, Math.min(Math.max(autoU, 110), W - 110));
+  // a main door that was only pinned (nobody moved it): once a lane stands in front of it, it opens on the walkway nearest to it
+  const own = Array.isArray(room.doors) && room.doors.length, pin = doors.find((x) => x.main && (x.auto || (!own && !(room.door && num(room.door.offset)))) && x.side === 'front');
+  if (pin && st.lanes.some((l) => !l.inline && pin.u > l.x0 - 10 && pin.u < l.x1 + 10)) {
+    const by = st.lanes.filter((l) => !l.inline).sort((p, q) => p.x0 - q.x0), gaps = [];
+    let lo = 0; by.forEach((l) => { if (l.x0 - lo >= 80) gaps.push([lo, l.x0]); lo = Math.max(lo, l.x1); }); if (W - lo >= 80) gaps.push([lo, W]);
+    const to = gaps.map((q) => [(q[0] + q[1]) / 2, q[1] - q[0]]).sort((p, q) => Math.abs(p[0] - pin.u) - Math.abs(q[0] - pin.u))[0], at = to && to[0];
+    if (at != null) { const list = doors.map((x) => storeDoor(room, x)); list[pin.i].offset = round(Math.max(0, pin.offset + (at - pin.u) * (pin.tu || 1))); /* (no wider than a narrow walkway) */ if (!num(list[pin.i].w) && to[1] < DOOR_W) list[pin.i].lim = round(to[1]); doors = readDoors(Object.assign({}, room, { doors: list }), cps, autoU); }
+  }
   const main = doors.find((d) => d.main);
   const o = orientOf(main, room.aLeft, dL);
   if (o.rev !== (room.aLeft === false)) { st = stand(o.rev); }
   // each end row is centred across the room; it is counted from the side lane A is on
   const ends = edims.map((e) => ({ i: n + e.k, k: e.k, name: names[n + e.k], at: e.at, v0: e.v0, depth: e.depth, len: e.len, n: e.n, runs: e.runs, empty: e.empty, u0: (dW - e.len) / 2 }));
+  // (one beside a longer lane stands in the middle of the space there)
+  edims.forEach((e, k) => { if (!e.by) return; const a = st.lanes[o.rev !== (room.aLeft === false) ? e.by.r : e.by.l], b = st.lanes[o.rev !== (room.aLeft === false) ? e.by.l : e.by.r], lo = a ? a.x1 : 0, hi = b ? b.x0 : dW; ends[k].u0 = Math.round((lo + hi - e.len) / 2); });
+  ends.forEach((e) => { if (num(endsIn[e.k].gap)) e.gap = endsIn[e.k].gap; });
   const ow = W + 2 * TW, ol = L + 2 * TW;
   const odd = quarter(room) % 2 === 1;
-  return { pillars: (room.pillars || []).map((p, i) => ({ i: i, u: p.u, v: p.v, s: p.s || PILLAR })), W: W, L: L, dW: dW, dL: dL, ou: ou, ov: ov, TW: TW, FRONT: FRONT, BACK: BACK, v0: v0, aisle: al, lanes: st.lanes, ends: ends, doors: doors, doorX: main.side === 'front' ? main.u : W / 2, vflip: o.vflip, rev: o.rev, entry: main.side, ow: ow, ol: ol, fw: odd ? ol : ow, fl: odd ? ow : ol };
+  const gmOut = { pillars: (room.pillars || []).map((p, i) => ({ i: i, u: p.u, v: p.v, s: p.s || PILLAR })), W: W, L: L, dW: dW, dL: dL, ou: ou, ov: ov, TW: TW, FRONT: al.front, BACK: al.back, v0: v0, aisle: { wall: al.wall, between: al.between }, lanes: st.lanes, ends: ends, doors: doors, doorX: main.side === 'front' ? main.u : W / 2, vflip: o.vflip, rev: o.rev, entry: main.side, ow: ow, ol: ol, fw: odd ? ol : ow, fl: odd ? ow : ol };
+  // which side of its lane a pen keeps to when the lane has deeper ones (1: the far side as x or v runs, -1: the near one)
+  // (in a room with a set size the strip along the wall that nobody asked for is no walkway either: pens that stand there do not leave it when deeper ones join them)
+  const as = room.aisle && typeof room.aisle === 'object' ? room.aisle : {}, byWall = (ln, s) => !!(room.outline && room.outline.length && as.auto && num(as.auto[s]) && as.auto[s] === as[s]) && !gmOut.lanes.some((x) => (s === 'left' ? x.x0 < ln.x0 - 1 : x.x1 > ln.x1 + 1));
+  gmOut.lanes.forEach((ln) => { const f = laneFace(room, gmOut, ln), g = laneGaps(gmOut, ln), back = f > 0 ? g[0] : g[1], front = f > 0 ? g[1] : g[0]; ln.hold = (back <= 30 && front > 30) || (back <= front && byWall(ln, f > 0 ? 'left' : 'right')) ? -f : f; });
+  gmOut.ends.forEach((e) => { const door = e.at === 'door', into = door ? 1 : -1, fl = (endsIn[e.k] || {}).flip ? -into : into, back = door ? e.v0 : L - e.v0 - e.depth; e.hold = back <= 30 && fl === into ? -fl : fl; });
+  return gmOut;
 }
 const PILLAR = 40; // a pillar's side, cm
+// the way a lane's fronts face, 1 to the right and -1 to the left: the wider walkway beside it, unless it was turned
+function laneGaps(gm, ln) { const byX = gm.lanes.filter((x) => !x.inline).sort((a, b) => a.x0 - b.x0), k = byX.indexOf(ln.inline ? gm.lanes[ln.root] : ln); return [k > 0 ? ln.x0 - byX[k - 1].x1 : ln.x0, k < byX.length - 1 ? byX[k + 1].x0 - ln.x1 : gm.dW - ln.x1]; }
+function laneFace(r, gm, ln) {
+  const [left, right] = laneGaps(gm, ln);
+  const f = right > left + 1 ? 1 : left > right + 1 ? -1 : ((ln.x0 + ln.x1) / 2 <= gm.dW / 2 ? 1 : -1);
+  return (r.lanes[ln.i] || {}).flip ? -f : f;
+}
+// how the lanes with pens in them face, by letter, seen from the side lane A is on (a room whose lanes swap sides swaps them all)
+export function facings(r, tm) { const gm = roomGeom(r, tm), out = {}; gm.lanes.forEach((ln) => { if (((r.lanes[ln.i] || {}).runs || []).length) out[ln.name] = laneFace(r, gm, ln) * (gm.rev ? -1 : 1); }); return out; }
 function pillarHits(room, g) {
   const out = {};
   (room.pillars || []).forEach((p) => {
@@ -544,33 +664,32 @@ export function derive(doc, opts) {
     const gm = roomGeom(r, tm);
     const fp = fpOf(r, gm);
     const sec = secOf(r.section), zone = sec ? zoneOf(sec.zone) : (r.zone ? zoneOf(r.zone) : null);
-    const code = (zone ? zone.code + '-' : '') + (sec ? sec.code + '-' : (zone ? '' : 'NEW-')) + (r.num || 1);
+    const code = (zone ? zone.code + '-' : '') + (sec ? sec.code + '-' : (zone ? '' : suggestCode(String(r.name || '').replace(/\s*\d+$/, '')) + '-')) + (r.num || 1);
     const cps = cornersOf(r, gm);
     // lane pens: one rectangle each, numbered along the lane from the door
-    const pens = [];
+    const pens = [], spaces = [];
     // pens are counted from the main door: when that is at the far end, the lanes are laid out from there
     const vf = (v) => (gm.vflip ? gm.dL - v : v);
-    // a lane is as deep as its deepest pen; shallower pens line up at the lane's front (the trough side), so no pen reaches into a corridor
+    // a lane is as deep as its deepest pen. Shallower pens stay against the wall (or the lane) behind them, with a wider walkway in front; with a walkway behind them as well they line up at the front, the trough side (ln.hold)
     // a lane's fronts face the wider corridor beside it (two lanes back to back face away from each other); flip turns them
-    const byX = gm.lanes.filter((x) => !x.inline).sort((a, b) => a.x0 - b.x0);
     const along = gm.vflip ? -1 : 1;
     gm.lanes.forEach((ln) => {
-      const L = r.lanes[ln.i] || {}, k = byX.indexOf(ln.inline ? gm.lanes[ln.root] : ln), left = k > 0 ? ln.x0 - byX[k - 1].x1 : ln.x0, right = k < byX.length - 1 ? byX[k + 1].x0 - ln.x1 : gm.dW - ln.x1;
-      let f = right > left + 1 ? 1 : left > right + 1 ? -1 : ((ln.x0 + ln.x1) / 2 <= gm.dW / 2 ? 1 : -1);
-      if (L.flip) f = -f;
+      const L = r.lanes[ln.i] || {}, f = laneFace(r, gm, ln), hd = ln.hold;
       ln.runs.forEach((ru) => {
         for (let j = 0; j < ru.n; j++) {
+          if (ru.space) { spaces.push({ name: ru.space, lane: ln.i, run: ru.k, type: ru.type, u: hd > 0 ? ln.x1 - ru.d / 2 : ln.x0 + ru.d / 2, v: vf(gm.v0 + (ln.voff || 0) + ru.off + (ru.offs ? ru.offs[j] : j * ru.w) + ru.w / 2), su: ru.d, sv: ru.w }); continue; }
           const jj = ru.i0 + j, ov = (L.pens || {})[jj + 1] || {}, w = ru.ws ? ru.ws[j] : ru.w, off = ru.offs ? ru.offs[j] : j * ru.w, pf = ov.flip ? -f : f;
-          pens.push({ code: ln.name + (jj + 1), lane: ln.i, run: ru.k, j: jj, jr: j, type: ru.type, u: f > 0 ? ln.x1 - ru.d / 2 : ln.x0 + ru.d / 2, v: vf(gm.v0 + (ln.voff || 0) + ru.off + off + w / 2), su: ru.d - 14, sv: w - Math.min(10, w * 0.16), w: w, front: [pf, 0], along: [0, along], mirror: ru.pair ? pairMirror(j, pf * along) : ru.pattern ? ru.pattern === MIRROR && (j + (ru.phase || 0)) % 2 === 1 : L.pattern === MIRROR && jj % 2 === 1, h: ru.h, bad: false, outside: false, overlap: false });
+          pens.push({ code: ln.name + (jj + 1), lane: ln.i, run: ru.k, j: jj, jr: j, type: ru.type, u: hd > 0 ? ln.x1 - ru.d / 2 : ln.x0 + ru.d / 2, v: vf(gm.v0 + (ln.voff || 0) + ru.off + off + w / 2), su: ru.d - 14, sv: w - Math.min(10, w * 0.16), w: w, front: [pf, 0], along: [0, along], mirror: ru.pair ? pairMirror(j, pf * along) : ru.pattern ? ru.pattern === MIRROR && patMirror(ru, j, pf * along) : L.pattern === MIRROR && jj % 2 === 1, h: ru.h, bad: false, outside: false, overlap: false });
         }
       });
     });
     // end rows: pens side by side across the room, counted from the side lane A is on, lettered after the lanes
     // an end row faces into the room, towards the lanes; flip turns it to face its wall
-    gm.ends.forEach((e) => { const E = (r.ends || [])[e.k] || {}; let fv = e.at === 'door' ? 1 : -1; if (E.flip) fv = -fv; const fl = fv; fv *= along; e.runs.forEach((ru) => {
+    gm.ends.forEach((e) => { const E = (r.ends || [])[e.k] || {}; let fv = e.at === 'door' ? 1 : -1; if (E.flip) fv = -fv; const fl = e.hold; fv *= along; e.runs.forEach((ru) => {
       for (let j = 0; j < ru.n; j++) {
+        if (ru.space) { const us = e.u0 + ru.off + (ru.offs ? ru.offs[j] : j * ru.w) + ru.w / 2; spaces.push({ name: ru.space, lane: e.i, end: e.k, run: ru.k, type: ru.type, u: gm.rev ? gm.dW - us : us, v: vf(fl > 0 ? e.v0 + e.depth - ru.d / 2 : e.v0 + ru.d / 2), su: ru.w, sv: ru.d }); continue; }
         const jj = ru.i0 + j, ov = (E.pens || {})[jj + 1] || {}, w = ru.ws ? ru.ws[j] : ru.w, ul = e.u0 + ru.off + (ru.offs ? ru.offs[j] : j * ru.w) + w / 2;
-        pens.push({ code: e.name + (jj + 1), lane: e.i, end: e.k, run: ru.k, j: jj, jr: j, type: ru.type, w: w, front: [0, ov.flip ? -fv : fv], along: [gm.rev ? -1 : 1, 0], mirror: ru.pair ? pairMirror(j, ((ov.flip ? -fv : fv) > 0 ? -1 : 1) * (gm.rev ? -1 : 1)) : ru.pattern ? ru.pattern === MIRROR && (j + (ru.phase || 0)) % 2 === 1 : E.pattern === MIRROR && jj % 2 === 1, u: gm.rev ? gm.dW - ul : ul, v: vf(fl > 0 ? e.v0 + e.depth - ru.d / 2 : e.v0 + ru.d / 2), su: w - Math.min(10, w * 0.16), sv: ru.d - 14, h: ru.h, bad: false, outside: false, overlap: false });
+        pens.push({ code: e.name + (jj + 1), lane: e.i, end: e.k, run: ru.k, j: jj, jr: j, type: ru.type, w: w, front: [0, ov.flip ? -fv : fv], along: [gm.rev ? -1 : 1, 0], mirror: ru.pair ? pairMirror(j, ((ov.flip ? -fv : fv) > 0 ? -1 : 1) * (gm.rev ? -1 : 1)) : ru.pattern ? ru.pattern === MIRROR && patMirror(ru, j, ((ov.flip ? -fv : fv) > 0 ? -1 : 1) * (gm.rev ? -1 : 1)) : E.pattern === MIRROR && jj % 2 === 1, u: gm.rev ? gm.dW - ul : ul, v: vf(fl > 0 ? e.v0 + e.depth - ru.d / 2 : e.v0 + ru.d / 2), su: w - Math.min(10, w * 0.16), sv: ru.d - 14, h: ru.h, bad: false, outside: false, overlap: false });
       }
     }); });
     // pens drawn by hand: any shape. Drawn at the far end of one lane they carry on that lane's numbers
@@ -611,6 +730,7 @@ export function derive(doc, opts) {
     const byType = {};
     pens.concat(drawn).forEach((p) => { const t = tm[p.type]; if (!t) return; places += typeInfo(t).per; byType[p.type] = (byType[p.type] || 0) + 1; });
     const d = { id: r.id, name: r.name, code: code, section: r.section || '', zone: zone ? zone.id : '', at: r.at, rot: r.rot || 0, aLeft: r.aLeft !== false, door: { wall: wallOfRot(r.rot || 0), x: gm.doorX, offset: r.door && num(r.door.offset) ? r.door.offset : null }, doors: gm.doors, entry: gm.entry, vflip: gm.vflip, geom: gm, fp: fpOf(r, gm), outline: cps, hasOutline: !!(r.outline && r.outline.length), pens: pens, drawn: drawn, places: places, byType: byType, outside: outN, overlaps: overN, empty: !pens.length && !drawn.length, devices: devicesOf(r, cps, pens.concat(drawn)) };
+    if (spaces.length) d.spaces = spaces;
     rooms.push(d); room[r.id] = d;
   });
   // rooms that sit on each other
@@ -660,17 +780,28 @@ export function origin(room, tm) {
   return { x: c.x + x * Math.cos(th) + z * Math.sin(th), z: c.z - x * Math.sin(th) + z * Math.cos(th) };
 }
 function keepOrigin(doc, room, fn) {
-  const tm = typesMap(doc);
-  const a = origin(room, tm);
+  const a = origin(room, typesMap(doc));
   fn();
-  const b = origin(room, tm);
+  const b = origin(room, typesMap(doc)); // (read again: a pen type can change on the way)
   room.at.x = round(room.at.x + a.x - b.x); room.at.z = round(room.at.z + a.z - b.z);
 }
 // ---------- a room whose size was not given grows with what is put in it ----------
 // A room with an outline keeps the size it was given: its walls never move by themselves. A room without one (open) is at
 // least its base size and grows to fit its lanes. It grows away from the wall that stays: the door wall when it gets longer,
 // the side away from a lane added on the left or right. Its doors stay where they stand. It never grows into another room.
-const GROW_OPS = new Set(['add_lane', 'set_lane', 'add_end_row', 'set_end_row', 'remove_end_row', 'place_lane', 'add_run', 'set_run', 'remove_run', 'split_run', 'remove_lane', 'set_cont', 'move_lane', 'draw_pen', 'add_pillar', 'set_pillar', 'remove_pillar']);
+// the walls of a room with a set size stay where they are on the farm, whatever is done to its lanes, walkways or doors
+const MOVES_ROOM = new Set(['set_room_size', 'fit_room', 'turn_room', 'face_room', 'move_room', 'place_room', 'copy_room', 'remove_room']);
+function holding(ctx, o, fn) {
+  const r = o.room != null && !MOVES_ROOM.has(o.op) ? ctx.d.rooms.find((x) => x.id === o.room || x.name === o.room) : null;
+  if (!r || !r.at || !(r.outline && r.outline.length)) return fn(ctx, o);
+  const at = JSON.stringify(r.at), line = JSON.stringify(r.outline), rot = r.rot || 0, a = origin(r, typesMap(ctx.d));
+  fn(ctx, o);
+  if (ctx.d.rooms.indexOf(r) < 0 || JSON.stringify(r.at) !== at || JSON.stringify(r.outline) !== line || (r.rot || 0) !== rot) return undefined;
+  const b = origin(r, typesMap(ctx.d));
+  r.at.x = round(r.at.x + a.x - b.x); r.at.z = round(r.at.z + a.z - b.z);
+  return undefined;
+}
+const GROW_OPS = new Set(['add_lane', 'set_lane', 'add_end_row', 'set_end_row', 'remove_end_row', 'place_lane', 'add_run', 'fill_lane', 'set_walkway', 'set_pen_size', 'set_run', 'remove_run', 'split_run', 'split_lane', 'remove_lane', 'set_cont', 'move_lane', 'draw_pen', 'add_pillar', 'set_pillar', 'remove_pillar']);
 export const roomOpen = (room) => !(room && room.outline && room.outline.length);
 // a point of the room (u across, v along its outline, cm) on the farm, cm
 export function worldAt(room, g, u, v) {
@@ -685,6 +816,48 @@ function clashNames(d, r) {
 }
 // a room that grows moves the rooms in its way along, as far as it grew on that side, and they move the ones beyond them:
 // the gaps between them stay. All or nothing: when a moved room would then stand on another, nothing moves (null).
+// Which of its walls a room holds on to when its size changes, by weight: the wall its door is in (it opens on the walkway there), a wall it
+// shares with another room, a wall that is in line with one of a room nearby (a row of rooms that ends flush keeps ending flush)
+const SIDES = ['z1', 'x0', 'z0', 'x1']; // front, left, back and right of a room that is not turned
+function heldSides(d, r, f0, entry) {
+  const tm = typesMap(d), T = 3, on = { x0: 0, x1: 0, z0: 0, z1: 0 }, e = ['front', 'left', 'back', 'right'].indexOf(entry), put = (k, w) => { on[k] = Math.max(on[k], w); };
+  // (a quarter turn takes the front wall from the bottom of the farm to its right)
+  if (e >= 0) put(SIDES[(e + 4 - quarter(r)) % 4], 3);
+  d.rooms.forEach((x) => { if (x === r || !x.at) return; const f = fpOf(x, roomGeom(x, tm)), dz = Math.min(f.z1, f0.z1) - Math.max(f.z0, f0.z0), dx = Math.min(f.x1, f0.x1) - Math.max(f.x0, f0.x0);
+    if (dz > 50) { if (Math.abs(f.x1 - f0.x0) <= T) put('x0', 2); if (Math.abs(f.x0 - f0.x1) <= T) put('x1', 2); }
+    if (dx > 50) { if (Math.abs(f.z1 - f0.z0) <= T) put('z0', 2); if (Math.abs(f.z0 - f0.z1) <= T) put('z1', 2); }
+    if (dz > -600) { if (Math.abs(f.z0 - f0.z0) <= T) put('z0', 1); if (Math.abs(f.z1 - f0.z1) <= T) put('z1', 1); }
+    if (dx > -600) { if (Math.abs(f.x0 - f0.x0) <= T) put('x0', 1); if (Math.abs(f.x1 - f0.x1) <= T) put('x1', 1); } });
+  return on;
+}
+// after a change of size: the room is put back against the wall it holds on to. Gives how far that moved it, or null
+function holdWalls(d, r, f0, on, ax) {
+  const f1 = fpOf(r, roomGeom(r, typesMap(d))), was = { x: r.at.x, z: r.at.z };
+  // (as much on both sides: it grows to the right, or to the bottom of the farm, so two rows across a corridor grow the same way)
+  if (ax !== 'z' && (on.x0 || on.x1)) r.at.x = round(r.at.x + (on.x1 > on.x0 ? f0.x1 - f1.x1 : f0.x0 - f1.x0));
+  if (ax !== 'x' && (on.z0 || on.z1)) r.at.z = round(r.at.z + (on.z1 > on.z0 ? f0.z1 - f1.z1 : f0.z0 - f1.z0));
+  const by = { x: r.at.x - was.x, z: r.at.z - was.z }; return by.x || by.z ? by : null;
+}
+// Where they stood is kept with them (aside), and when the room gets smaller again they come back: this puts them where they were, for the
+// room to push them as far as it still needs. Not when one of them, or the room, was moved, turned or resized by hand since. Gives the size
+// the room had then and how to take it back, or null
+const asideLive = (x, f) => [f.x0, f.z0, f.x1, f.z1].every((v, i) => Math.abs(v - x.aside.to[i]) <= 2);
+// (the room grew on without moving them further: they still know where they stood)
+function stillAside(d, r, f0, f1) { d.rooms.forEach((x) => { if (x.aside && x.aside.by === r.id && asideLive(x, f0)) x.aside.to = [f1.x0, f1.z0, f1.x1, f1.z1]; }); }
+function bringBack(d, r, f0) {
+  const xs = d.rooms.filter((x) => x.at && x.aside && x.aside.by === r.id); if (!xs.length) return null;
+  const a0 = xs.map((x) => x.aside).sort((p, q) => (p.from[2] - p.from[0]) * (p.from[3] - p.from[1]) - (q.from[2] - q.from[0]) * (q.from[3] - q.from[1]))[0], same = (p, q) => p.every((v, i) => Math.abs(v - q[i]) <= 2);
+  const live = same(a0.to, [f0.x0, f0.z0, f0.x1, f0.z1]) && xs.every((x) => same(x.aside.at, [x.at.x, x.at.z]) && same(x.aside.to, a0.to)), was = xs.map((x) => [x, x.aside, x.at.x, x.at.z]);
+  xs.forEach((x) => { delete x.aside; }); if (!live) return null;
+  const hit0 = xs.map((x) => clashNames(d, x)), undo = () => { was.forEach((q) => { q[0].aside = q[1]; q[0].at.x = q[2]; q[0].at.z = q[3]; }); };
+  was.forEach((q) => { q[0].at.x = q[1].was[0]; q[0].at.z = q[1].was[1]; });
+  if (xs.some((x, i) => clashNames(d, x).some((nm) => nm !== r.name && hit0[i].indexOf(nm) < 0))) { undo(); xs.forEach((x) => { delete x.aside; }); return null; }
+  return { f: { x0: a0.from[0], z0: a0.from[1], x1: a0.from[2], z1: a0.from[3] }, undo: undo };
+}
+// a lane whose pens are taken out keeps the place they had, for the pens that come instead
+function keepPlace(r, g0) {
+  (r.lanes || []).forEach((l, i) => { const g = g0.lanes[i]; if ((l.runs || []).length) delete l.kept; else if (g && !g.empty && !l.kept && (r.lanes || []).length === g0.lanes.length && g.name === rowNames(r)[i]) l.kept = { d: round(g.x1 - g.x0), l: round(g.len) }; });
+}
 function pushAside(d, r, f0, hit0) {
   const tm = typesMap(d), fp = (x) => fpOf(x, roomGeom(x, tm)), f1 = fp(r), E1 = 1;
   const grow = { x1: f1.x1 - f0.x1, x0: f0.x0 - f1.x0, z1: f1.z1 - f0.z1, z0: f0.z0 - f1.z0 };
@@ -707,18 +880,31 @@ function pushAside(d, r, f0, hit0) {
   if (wave.length || !at0.size) return back();
   const moved = Array.from(at0.keys());
   if (moved.some((x) => clashNames(d, x).length) || clashNames(d, r).some((nm) => hit0.indexOf(nm) < 0)) return back();
+  at0.forEach((a, x) => { const p = x.aside && x.aside.by === r.id && asideLive(x, f0) && x.aside.at[0] === a.x && x.aside.at[1] === a.z ? x.aside : null; x.aside = { by: r.id, was: p ? p.was : [a.x, a.z], at: [x.at.x, x.at.z], from: p ? p.from : [f0.x0, f0.z0, f0.x1, f0.z1], to: [f1.x0, f1.z0, f1.x1, f1.z1] }; });
   return moved.map((x) => x.name);
 }
-const pushedSay = (p) => p[0] + (p.length > 1 ? ' and ' + (p.length - 1) + (p.length > 2 ? ' more rooms' : ' more room') : '') + ' moved over to make room';
+// a room with no pens in it yet makes way itself: it goes to the nearest free ground and the rooms already set up stay where they are.
+// Gives what to say, or null when it has pens (then the others are pushed) or finds no ground
+function makeWay(d, r) {
+  if ((r.lanes || []).concat(r.ends || []).some((l) => (l.runs || []).length)) return null;
+  const f = fpOf(r, roomGeom(r, typesMap(d))), s = freeShift(d, [r], [f], 0); if (!s.dx && !s.dz) return null;
+  r.at.x = round(r.at.x + s.dx); r.at.z = round(r.at.z + s.dz);
+  if (roomClash(d, r)) { r.at.x = round(r.at.x - s.dx); r.at.z = round(r.at.z - s.dz); return null; }
+  return r.name + ' moved ' + (Math.round(Math.hypot(s.dx, s.dz) / 10) / 10) + ' m to stay clear of the next room';
+}
+const pushedSay = (p) => (p.length > 2 ? p.length + ' rooms' : p.join(' and ')) + ' moved over to make room';
 function growing(ctx, o, fn) {
   const d = ctx.d, r = o.room != null ? d.rooms.find((x) => x.id === o.room) || d.rooms.find((x) => String(x.name).toLowerCase() === String(o.room).toLowerCase()) : null;
-  if (!r || !r.at || !roomOpen(r)) return fn(ctx, o);
+  if (!r || !r.at) return fn(ctx, o);
+  // (a room with a set size: pens that do not fit stand out past a wall, and the walls stay where they are on the farm)
+  if (!roomOpen(r)) { const g = roomGeom(r, typesMap(d)); keepOrigin(d, r, () => { fn(ctx, o); keepPlace(r, g); }); return undefined; }
   const was = JSON.stringify(r), nch = ctx.changes.length, info0 = ctx.info, hit0 = clashNames(d, r);
   const left = o.op === 'place_lane' && o.beside != null && o.side === 'left';
   const g0 = roomGeom(r, typesMap(d)), f0 = fpOf(r, g0);
   const keepFront = !g0.vflip, pick = (g) => worldAt(r, g, left ? g.W : 0, keepFront ? 0 : g.L);
-  const a = pick(g0);
+  const a = pick(g0), on = o.push ? heldSides(d, r, f0, '') : null;
   fn(ctx, o);
+  keepPlace(r, g0);
   const g1 = roomGeom(r, typesMap(d));
   const dW = g1.W - g0.W, dL = g1.L - g0.L;
   if (!dW && !dL) return;
@@ -728,13 +914,19 @@ function growing(ctx, o, fn) {
   const move = (wall, off) => { const k = typeof wall === 'number' ? ((Math.round(wall) % 4) + 4) % 4 : WALL_NAMES.indexOf(wall || 'front'); return off + (k === 0 ? (left ? dW : 0) : k === 2 ? (left ? 0 : dW) : k === 1 ? (keepFront ? 0 : dL) : k === 3 ? (keepFront ? dL : 0) : 0); };
   if (Array.isArray(r.doors)) r.doors.forEach((x) => { if (num(x.offset)) x.offset = round(move(x.wall, x.offset)); });
   else if (r.door && num(r.door.offset)) r.door.offset = round(move('front', r.door.offset));
+  // (across, a wall shared or in line with another room stays where it is, whichever side the lane came on; along, the door wall does)
+  const slid = on && dW ? holdWalls(d, r, f0, on, quarter(r) % 2 ? 'z' : 'x') : null;
+  const f3 = fpOf(r, g1), less = f3.x1 - f3.x0 < f0.x1 - f0.x0 - 1 || f3.z1 - f3.z0 < f0.z1 - f0.z0 - 1, f2 = o.push && less ? bringBack(d, r, f0) : null;
   let hit = clashNames(d, r).filter((nm) => hit0.indexOf(nm) < 0), pushed = null;
-  if (hit.length && o.push && (pushed = pushAside(d, r, f0, hit0))) hit = [];
+  if (hit.length && o.push && (pushed = pushAside(d, r, f2 ? f2.f : f0, hit0))) hit = [];
+  if (hit.length && f2) f2.undo();
+  if (o.push && !less) stillAside(d, r, f0, f3);
   if (hit.length) {
     const back = JSON.parse(was); Object.keys(r).forEach((k) => { delete r[k]; }); Object.assign(r, back);
     ctx.changes.length = nch; ctx.info = info0;
     fail(hit[0] + ' is in the way: ' + r.name + ' can’t grow into it');
   }
+  if (slid) ctx.slid = ctx.slid ? { x: ctx.slid.x + slid.x, z: ctx.slid.z + slid.z } : slid;
   ctx.changes.push(r.name + (dW > 0 || dL > 0 ? ' grew to ' : ' is now ') + (g1.W / 100) + ' × ' + (g1.L / 100) + ' m');
   if (pushed) ctx.changes.push(pushedSay(pushed));
 }
@@ -753,9 +945,10 @@ function byRef(list, ref, kind) {
 const roomRef = (d, ref) => byRef(d.rooms, ref, 'room');
 const typeRef = (d, ref) => byRef(d.types, ref, 'pen type');
 // the parts of a pen type: what is fitted in it and where (feeder, drinker, gate and stall banks on a wall; lamp, mat and creep box in a corner; the crate on the floor)
-export const PART_KINDS = ['feeder', 'drinker', 'lamp', 'mat', 'box', 'gate', 'stalls', 'crate'];
+export const PART_KINDS = ['feeder', 'drinker', 'lamp', 'mat', 'box', 'gate', 'stalls', 'crate', 'area', 'wall', 'thing'];
 const PWALLS = ["front", "back", "left", "right"], CORNERS = ['fl', 'fr', 'bl', 'br'];
-export const PART_AT = { feeder: PWALLS.concat("middle"), drinker: PWALLS.concat("middle"), gate: PWALLS, stalls: PWALLS.concat("middle"), lamp: CORNERS, mat: CORNERS, box: CORNERS, crate: ['left', 'center', 'right'] };
+export const PART_AT = { feeder: PWALLS.concat("middle"), drinker: PWALLS.concat("middle"), gate: PWALLS.concat("middle"), stalls: PWALLS.concat("middle"), lamp: CORNERS.concat('middle'), mat: CORNERS.concat('middle'), box: CORNERS, crate: ['left', 'center', 'right'], area: ['floor'], wall: ['floor'], thing: ['floor'] };
+const THING_SHAPES = ['box', 'round', 'basket', 'rail', 'rack', 'slope'], GATE_KINDS = ['bars', 'solid', 'pop', 'open'];
 export function normParts(parts, what) {
   if (!Array.isArray(parts)) fail((what || 'The pen') + ': parts must be a list');
   return parts.map((p, i) => {
@@ -763,10 +956,24 @@ export function normParts(parts, what) {
     const at = p.at == null ? PART_AT[p.kind][0] : p.at;
     if (PART_AT[p.kind].indexOf(at) < 0) fail((what || 'The pen') + ': a ' + p.kind + " goes at " + PART_AT[p.kind].join(', ') + ", not '" + at + "'");
     const o = { kind: p.kind, at: at };
-    if (p.pos != null) { if (!num(p.pos) || p.pos < 0 || p.pos > 100) fail('A part sits 0 to 100 percent along its wall, not ' + p.pos); o.pos = round(p.pos); }
-    if (p.turn != null && p.turn !== 0) { if ([45, 90, 180, 270].indexOf(p.turn) < 0) fail('A part turns 0, 45, 90, 180 or 270 degrees, not ' + p.turn); o.turn = p.turn; }
-    if (p.kind === 'stalls') { const n = p.n == null ? 4 : p.n; if (!(n >= 1 && n <= 40) || n !== Math.floor(n)) fail('A bank is 1 to 40 stalls, not ' + n); o.n = n; }
+    if (p.pos != null) { if (!num(p.pos) || p.pos < 0 || p.pos > 100) fail('A part sits 0 to 100 percent along its wall, not ' + p.pos); o.pos = Math.round(p.pos * 100) / 100; }
+    if (p.turn != null && p.turn !== 0) { if (p.kind === 'crate' ? !(p.turn > 0 && p.turn < 360) : !(p.turn > 0 && p.turn < 360 && p.turn % 45 === 0)) fail(p.kind === 'crate' ? 'A crate turns by less than a full circle, not ' + p.turn + ' degrees' : 'A part turns in steps of 45 degrees, not ' + p.turn); o.turn = Math.round(p.turn); }
+    if (p.kind === 'stalls') { const n = p.n == null ? 4 : p.n; if (!(n >= 1 && n <= 80) || n !== Math.floor(n)) fail('A bank is 1 to 80 stalls, not ' + n); o.n = n; }
     if (p.opt && typeof p.opt === 'object') o.opt = clone(p.opt);
+    // an area of the pen's floor (lying bays, a feeding area, a sorting pen): its middle from the pen's middle, and its size, in cm
+    if (p.kind === 'wall') { const q = o.opt || {}; if (!num(q.w) || !num(q.l) || Math.max(q.w, q.l) < 30) fail((what || 'The pen') + ': a wall needs its length, w or l in cm'); }
+    // anything else that stands in the pen (a straw rack, a scale, a dummy sow, a ramp): its name, its place and its size
+    if (p.kind === 'thing') { const q = o.opt || {}; if (!num(q.w) || !num(q.l) || q.w < 5 || q.l < 5) fail((what || 'The pen') + ': a thing needs a size, w and l in cm'); }
+    if (p.kind === 'thing' && o.opt.shape != null && THING_SHAPES.indexOf(o.opt.shape) < 0) fail('A thing is a ' + THING_SHAPES.join(', ') + ", not '" + o.opt.shape + "'");
+    if (p.kind === 'gate' && o.opt && o.opt.kind != null && GATE_KINDS.indexOf(o.opt.kind) < 0) fail('A gate is ' + GATE_KINDS.join(', ') + ", not '" + o.opt.kind + "'");
+    if (p.kind === 'gate' && o.opt && o.opt.hinge != null && ['left', 'right', 'back', 'front'].indexOf(o.opt.hinge) < 0) fail("A gate hinges at its left, right, back or front end");
+    if (p.kind === 'stalls' && o.opt && o.opt.rear != null && ['none', 'flap', 'lock'].indexOf(o.opt.rear) < 0) fail("A stall's rear gate is none, flap or lock");
+    if (p.kind === 'stalls' && o.opt && o.opt.trough != null && ['long', 'none'].indexOf(o.opt.trough) < 0) fail("The stalls' trough is long, none, or left out for one each");
+    if (p.kind === 'feeder' && o.opt && o.opt.exit != null && ['left', 'right', 'ahead'].indexOf(o.opt.exit) < 0) fail("A station's way out is left, right or ahead");
+    if (o.opt && o.opt.slant != null && !(num(o.opt.slant) && Math.abs(o.opt.slant) <= 89)) fail('A part is slanted by less than a quarter turn either way, not ' + o.opt.slant + ' degrees');
+    // (floor 'out': a corner that is not part of the pen, for a pen that is not a rectangle)
+    if (p.kind === 'area' && o.opt && o.opt.floor != null && ['bed', 'slats', 'mesh', 'solid', 'mat', 'out'].indexOf(o.opt.floor) < 0) fail('An area’s floor is bed, slats, mesh, solid, mat or out');
+    if (p.kind === 'area') { const q = o.opt || {}; if (!num(q.w) || !num(q.l) || q.w < 40 || q.l < 40) fail((what || 'The pen') + ': an area needs a size, w and l in cm'); }
     return o;
   });
 }
@@ -774,15 +981,49 @@ const secRef = (d, ref) => byRef(d.sections, ref, 'section');
 const zoneRef = (d, ref) => byRef(d.zones, ref, 'zone');
 function uniqueId(list, base) { let id = slug(base), k = 2; while (list.some((x) => x.id === id)) { id = slug(base) + '-' + k; k++; } return id; }
 function nextCode(d) { let n = 0; d.zones.forEach((z) => { n = Math.max(n, parseInt(String(z.code).replace(/\D/g, ''), 10) || 0); }); return 'Z' + (n + 1); }
-function nextRoomName(d, secId, from) {
-  const rs = d.rooms.filter((r) => r.section === secId);
-  const ref = from || rs[rs.length - 1];
-  let base = ref ? ref.name.replace(/\s*\d+$/, '') : 'Room';
-  if (!base) base = 'Room';
-  let max = 0;
-  rs.forEach((r) => { if (r.name.replace(/\s*\d+$/, '') === base) { const m = /(\d+)$/.exec(r.name); if (m) max = Math.max(max, +m[1]); } });
-  return base + ' ' + (max + 1);
+// a room name as a series: Farrowing 4 goes on with 5, Nursery N12 with N13, Barn 1-9 with 1-10, Finishing 7a with 7b, Store a with Store b
+const seriesOf = (name) => {
+  const s = String(name || ''), a = /^(.*?)(\d+)([a-z])$/i.exec(s); if (a) return { base: a[1] + a[2], n: a[3].toLowerCase().charCodeAt(0) - 96, letter: true, up: a[3] !== a[3].toLowerCase() };
+  const b = /^(.*\S )([a-z])$/i.exec(s); if (b) return { base: b[1], n: b[2].toLowerCase().charCodeAt(0) - 96, letter: true, up: b[2] !== b[2].toLowerCase() };
+  const m = /^(.*?)(\d+)$/.exec(s); return m && m[1].trim() ? { base: m[1], n: +m[2] } : { base: (m ? 'Room' : s.trim() || 'Room') + ' ', n: m ? +m[2] : 1 };
+};
+const seriesName = (q, n) => (q.letter ? (n > 26 ? null : q.base + String.fromCharCode((q.up ? 64 : 96) + n)) : q.base + n);
+// the next k names in the series of a room (or of the last room there), free in its section
+// rooms in a row beyond a new one, along al (x or z), that make way for it: moved on by just as much as they stand in its box, those
+// close behind them too; open ground of more than 4 m takes the push up. Marks them as moved
+function pushOn(ctx, rows, box, al, back, gap) {
+  const a0 = al + '0', a1 = al + '1', over = rows.filter((e) => overlapBox(e.f, box, 0)); if (!over.length) return;
+  const by = back ? box[a0] - gap - Math.max.apply(null, over.map((e) => e.f[a1])) : box[a1] + gap - Math.min.apply(null, over.map((e) => e.f[a0]));
+  let end = back ? Math.min.apply(null, over.map((e) => e.f[a0])) : Math.max.apply(null, over.map((e) => e.f[a1]));
+  rows.slice().sort((p, q) => (back ? q.f[a1] - p.f[a1] : p.f[a0] - q.f[a0])).forEach((e) => { if (over.indexOf(e) < 0 && (back ? end - e.f[a1] : e.f[a0] - end) > 400 + Math.abs(by)) return; end = back ? Math.min(end, e.f[a0]) : Math.max(end, e.f[a1]); e.r.at[al] += by; ctx.moved.add(e.r.id); });
 }
+// a new room (box) that stands on another by a metre at most across its row: that one steps aside by just as much, and what it would
+// then stand on goes with it. It is not sent along the row to behind the last new room. fixed: the rooms that stay; only: which boxes may go. When there is no
+// ground for that, nothing moves
+function stepAside(ctx, box, ax, fixed, only) {
+  const d = ctx.d, a0 = ax + '0', a1 = ax + '1', al = ax === 'x' ? 'z' : 'x', stay = new Set(fixed.map((r) => r.id)), hit = footprints(d).filter((e) => e.f && !stay.has(e.r.id) && overlapBox(e.f, box, 0));
+  hit.forEach((e) => {
+    if (only && !only(e.f)) return;
+    const up = e.f[a0] + e.f[a1] > box[a0] + box[a1], by = up ? box[a1] - e.f[a0] : box[a0] - e.f[a1], along = Math.min(e.f[al + '1'], box[al + '1']) - Math.max(e.f[al + '0'], box[al + '0']); if (Math.abs(by) > 100 || Math.abs(by) > along) return;
+    const go = new Map([[e.r.id, e.r]]); let ok = true;
+    for (let more = true; more && ok;) { more = false; const F = footprints(d).filter((q) => q.f); F.forEach((q) => { if (!go.has(q.r.id)) return; const b = Object.assign({}, q.f); b[a0] += by; b[a1] += by; F.forEach((t) => { if (go.has(t.r.id) || !overlapBox(t.f, b, 0) || overlapBox(t.f, q.f, 0)) return; if (stay.has(t.r.id)) ok = false; else { go.set(t.r.id, t.r); more = true; } }); }); }
+    if (ok) go.forEach((r, id) => { r.at[ax] += by; ctx.moved.add(id); });
+  });
+}
+// rooms that were moved along and now stand on others take those along too
+function takeAlong(ctx, was, fixed) {
+  const d = ctx.d, stay = new Set(fixed.map((r) => r.id)), gone = new Map(); d.rooms.forEach((r) => { const w = was.get(r.id); if (w && r.at && (w.x !== r.at.x || w.z !== r.at.z)) gone.set(r.id, { x: r.at.x - w.x, z: r.at.z - w.z }); });
+  for (let more = gone.size > 0, k = 0; more && k < 60; k++) { more = false; const F = footprints(d).filter((q) => q.f); F.forEach((q) => { const by = gone.get(q.r.id); if (!by) return; F.forEach((t) => { if (gone.has(t.r.id) || stay.has(t.r.id) || !overlapBox(t.f, q.f, 0)) return; t.r.at.x += by.x; t.r.at.z += by.z; gone.set(t.r.id, by); ctx.moved.add(t.r.id); more = true; }); }); }
+}
+const standing = (d) => new Map(d.rooms.filter((r) => r.at).map((r) => [r.id, { x: r.at.x, z: r.at.z }]));
+export function nextRoomNames(d, secId, from, k) {
+  const rs = d.rooms.filter((r) => r.section === secId), ref = from || rs[rs.length - 1], out = [];
+  let q = seriesOf(ref ? ref.name : 'Room'), max = 0; const same = (p) => p.base.toLowerCase() === q.base.toLowerCase() && !!p.letter === !!q.letter;
+  rs.forEach((r) => { const p = seriesOf(r.name); if (same(p)) max = Math.max(max, p.n); });
+  for (let n = max + 1; out.length < k; n++) { const nm = seriesName(q, n); if (nm) { out.push(nm); continue; } q = { base: q.base.trim() + ' ' }; n = 0; }
+  return out;
+}
+function nextRoomName(d, secId, from) { return nextRoomNames(d, secId, from, 1)[0]; }
 function nextNum(d, secId) { let n = 0; d.rooms.forEach((r) => { if (r.section === secId) n = Math.max(n, r.num || 0); }); return n + 1; }
 
 // two neighbouring runs of one type are one run; the same type further along the lane stays its own run
@@ -805,7 +1046,7 @@ function normRuns(d, runs, what) {
 const endAt = (at) => { if (at == null || at === 'far' || at === 'door') return at || 'far'; fail("a row goes at 'far' or 'door', not '" + at + "'"); };
 function normEnds(d, ends) {
   if (!Array.isArray(ends)) fail('ends must be a list');
-  return ends.map((e, i) => { const o = { at: endAt(e.at), runs: normRuns(d, e.runs || (e.type ? [{ type: e.type, n: e.n }] : null), 'Row ' + letter(i)) }; if (e.name) o.name = nameVal(e.name); rowLook(e, o); return o; });
+  return ends.map((e, i) => { const o = { at: endAt(e.at), runs: normRuns(d, e.runs || (e.type ? [{ type: e.type, n: e.n }] : null), 'Row ' + letter(i)) }; if (e.name) o.name = nameVal(e.name); if (e.gap != null) o.gap = gapVal(e.gap); rowLook(e, o); return o; });
 }
 function normLanes(d, lanes) {
   if (!Array.isArray(lanes)) fail('lanes must be a list');
@@ -831,6 +1072,7 @@ function normLanes(d, lanes) {
 const PATTERNS = ['same', 'mirror-pairs'], GAP_KINDS = ['feed', 'dung', 'handling'];
 function rowLook(l, o) {
   if (l.flip) o.flip = true;
+  if (num(l.start) && l.start > 0) o.start = round(l.start);
   if (l.pattern && l.pattern !== 'same') { if (PATTERNS.indexOf(l.pattern) < 0) fail("A lane's pattern is 'same' or 'mirror-pairs', not '" + l.pattern + "'"); o.pattern = l.pattern; }
   if (l.gapKind) { if (GAP_KINDS.indexOf(l.gapKind) < 0) fail("A corridor is a feed, dung or handling alley, not '" + l.gapKind + "'"); o.gapKind = l.gapKind; }
   if (l.pens && typeof l.pens === 'object') { const p = {}; Object.keys(l.pens).forEach((k) => { const v = penLook(l.pens[k]); if (v) p[k] = v; }); if (Object.keys(p).length) o.pens = p; }
@@ -914,7 +1156,7 @@ function groupSectionOf(d, rooms, name, code, zoneId) {
 }
 
 const storeWall = (room, wi) => (room.outline && room.outline.length ? wi : WALL_NAMES[wi % 4]);
-const storeDoor = (room, x) => { const o = { wall: storeWall(room, x.wall), offset: round(x.offset), main: x.main }; if (x.id) o.id = x.id; if (x.to) o.to = x.to; return o; };
+const storeDoor = (room, x) => { const o = { wall: storeWall(room, x.wall), offset: round(x.offset), main: x.main }; if (x.id) o.id = x.id; if (x.to) o.to = x.to; if (x.auto) o.auto = true; if (num(x.set)) o.w = x.set; else if (num(x.lim)) o.lim = x.lim; if (x.main && x.far != null && (x.side === 'left' || x.side === 'right')) o.far = x.far; return o; };
 function doorRef(g, ref) {
   if (ref === 'main') return g.doors.findIndex((x) => x.main);
   if (!num(ref) || ref < 0 || ref >= g.doors.length) fail('No door ' + (ref == null ? '' : "'" + ref + "'") + ' in that room');
@@ -941,9 +1183,23 @@ const centreOf = (h) => ({ x: round((h.x0 + h.x1) / 2), z: round((h.z0 + h.z1) /
 
 // a pen type's wall height in cm (the stall's own height for a stall)
 const wallHOf = (v) => { if (!num(v) || v < 30 || v > 250) fail('A wall is 30 to 250 cm high, not ' + v); return round(v); };
+// a pen's floor: all slats, slats over a part of it (where, how deep), solid, bedded, or a raised deck
+const floorOf = (v) => {
+  if (!v || ['slats', 'part', 'mesh', 'solid', 'bed', 'raised'].indexOf(v.kind) < 0) fail("A floor is slats, part, mesh, solid, bed or raised");
+  if (v.kind !== 'part') return { kind: v.kind };
+  const at = v.at || 'back'; if (['back', 'front', 'ends', 'middle', 'left', 'right'].indexOf(at) < 0) fail("The slats lie at the back, the front, both ends, the middle, the left or the right, not '" + at + "'");
+  if (v.d != null && !(num(v.d) && v.d >= 20 && v.d <= 3000)) fail('The slats are 0.2 to 30 m deep');
+  return v.d != null ? { kind: 'part', at: at, d: round(v.d) } : { kind: 'part', at: at };
+};
+// the walls round a pen, a kind for each side: bars, solid or open (none)
+const wallsOf = (v) => { const o = {}; ['front', 'back', 'left', 'right'].forEach((k) => { const q = (v || {})[k]; if (['bars', 'solid', 'open'].indexOf(q) < 0) fail('Each side of a pen is bars, solid or open, not ' + q); o[k] = q; }); return o; };
 // a pair type: two pens built together, the second the mirror of the first, so the wall between them carries the shared parts.
 // s is the sign of (pen 1's right-hand side) . (the way the lane counts): when it is negative the first pen is the mirrored one
 const pairMirror = (j, s) => (s < 0 ? j % 2 === 0 : j % 2 === 1);
+// pens in pairs of a type whose feeder (or drinker) stands on one side wall ('share'): pen 1 and 2 have it between them, whichever way the
+// lane faces, so a lane turned round or copied across the walkway still starts with a whole pair. Without it the first pen is as it was built
+const patMirror = (ru, j, s) => { const k = j + (ru.phase || 0); return ru.share ? pairMirror(k, ru.share === 'left' ? -s : s) : k % 2 === 1; };
+const shareOf = (t, o) => { if (o.share !== undefined) { if (o.share === 'left' || o.share === 'right') t.share = o.share; else delete t.share; } };
 const OPS = {
   add_pen_type(ctx, o) {
     const d = ctx.d;
@@ -960,10 +1216,14 @@ const OPS = {
     if (o.preset) nt.preset = o.preset;
     if (o.mine) nt.mine = true;
     if (o.hidden) nt.hidden = true;
+    // a space in a lane that is no pen (a store, a wash area, an office): it takes its place, has a name and no number, and holds no pigs
+    if (o.space) { nt.space = true; nt.hidden = true; }
     if (o.spec) nt.spec = clone(o.spec);
     if (o.base) nt.base = o.base;
     if (o.wallH != null) nt.wallH = wallHOf(o.wallH);
-    if (o.pair) nt.pair = true;
+    if (o.floor) nt.floor = floorOf(o.floor);
+    if (o.walls) nt.walls = wallsOf(o.walls);
+    if (o.pair) nt.pair = true; shareOf(nt, o);
     if (o.parts) nt.parts = normParts(o.parts, "Pen type '" + o.name + "'");
     d.types.push(nt);
     ctx.made.push(id);
@@ -980,7 +1240,9 @@ const OPS = {
     if (o.l > 0) t.l = o.l;
     if (o.base) t.base = o.base;
     if (o.wallH != null) t.wallH = wallHOf(o.wallH);
-    if (o.pair !== undefined) { if (o.pair) t.pair = true; else delete t.pair; }
+    if (o.floor) t.floor = floorOf(o.floor);
+    if (o.walls) t.walls = wallsOf(o.walls);
+    if (o.pair !== undefined) { if (o.pair) t.pair = true; else delete t.pair; } shareOf(t, o);
     if (o.parts) t.parts = normParts(o.parts, "Pen type '" + t.name + "'");
     if (o.hidden !== undefined) { if (o.hidden) t.hidden = true; else delete t.hidden; }
     if (o.mine) t.mine = true;
@@ -1002,7 +1264,9 @@ const OPS = {
     if (o.w > 0) nt.w = o.w;
     if (o.l > 0) nt.l = o.l;
     if (o.wallH != null) nt.wallH = wallHOf(o.wallH);
-    if (o.pair !== undefined) { if (o.pair) nt.pair = true; else delete nt.pair; }
+    if (o.floor) nt.floor = floorOf(o.floor);
+    if (o.walls) nt.walls = wallsOf(o.walls);
+    if (o.pair !== undefined) { if (o.pair) nt.pair = true; else delete nt.pair; } shareOf(nt, o);
     if (o.uses) { o.uses.forEach((u) => { if (USES.indexOf(u) < 0) fail("'" + u + "' is not a use"); }); nt.uses = o.uses.slice(); }
     if (o.perPen) nt.perPen = Object.assign({}, o.perPen);
     else if (o.per != null && nt.uses.length === 1) nt.perPen = { [nt.uses[0]]: o.per };
@@ -1013,6 +1277,31 @@ const OPS = {
     ctx.made.push(nt.id);
     ctx.info = { type: nt.id, name: nt.name };
     ctx.changes.push(o.hidden ? 'An edited copy of ' + t.name : 'Pen type ' + nt.name + ' added');
+  },
+  // the pens of one run get their own size. A type of that name and make in that size is used again; else a hidden copy is made
+  // (or, when this run is the only one that has the copy, the copy itself changes)
+  set_pen_size(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), i = rowIndex(r, o.lane), row = rowsOf(r)[i], k = o.run || 0, ru = (row.runs || [])[k], nm = nameAt(r, i);
+    if (!ru) fail('Run ' + (k + 1) + ' not found in lane ' + nm);
+    const t = typeRef(d, ru.type), w = round(Number(o.w != null ? o.w : t.w)), l = round(Number(o.l != null ? o.l : t.l));
+    if (!(w >= 40 && w <= 6000 && l >= 40 && l <= 6000)) fail('A pen is from 0.4 to 60 m each way');
+    const name = o.name != null ? String(o.name).trim() : t.name; if (!name) fail('It needs a name');
+    const sig = (x) => JSON.stringify([x.name, x.parts ? 0 : x.base || x.preset || x.id, x.parts || 0, x.uses, x.uses.map((u) => (x.perPen || {})[u]), x.wallH || 0, !!x.pair, x.floor || 0, x.walls || 0]);
+    const uses = (id) => d.rooms.reduce((a, q) => a + rowsOf(q).reduce((b, x) => b + (x.runs || []).filter((u) => u.type === id).length, 0) + (q.pens || []).filter((p) => p.type === id).length, 0);
+    const u0 = (t.uses || [])[0], pigs = o.per > 0 && u0 && o.per !== (t.perPen || {})[u0];
+    let id = t.id;
+    if (w !== t.w || l !== t.l || name !== t.name || pigs) {
+      const want = sig(Object.assign({}, t, { name: name }, o.parts ? { parts: normParts(o.parts, 'The pen') } : {}, o.per > 0 ? { perPen: Object.assign({}, t.perPen, { [t.uses[0]]: o.per }) } : {}));
+      const same = d.types.find((x) => x.id !== t.id && x.w === w && x.l === l && sig(x) === want);
+      if (same) id = same.id;
+      else if (t.hidden && uses(t.id) === 1) { t.w = w; t.l = l; t.name = name; if (o.parts) t.parts = normParts(o.parts, 'The pen'); if (o.per > 0) t.perPen[t.uses[0]] = o.per; d.rooms.forEach((q) => { if (rowsOf(q).some((x) => (x.runs || []).some((u) => u.type === t.id))) ctx.rebuild.add(q.id); }); }
+      else { OPS.copy_pen_type(ctx, { type: t.id, hidden: true, name: name, w: w, l: l, parts: o.parts || undefined, perPen: o.per > 0 ? Object.assign({}, t.perPen, { [t.uses[0]]: o.per }) : undefined }); id = ctx.info.type; ctx.changes.pop(); }
+    }
+    ru.type = id;
+    mergeRuns(row);
+    ctx.info = { lane: i, name: nm, run: Math.min(k, row.runs.length - 1), type: id };
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Lane ' + nm + ': ' + (t.space ? name : 'pens') + ' of ' + w / 100 + ' × ' + l / 100 + ' m' + (pigs ? ' for ' + o.per + (o.per === 1 ? ' pig' : ' pigs') : ''));
   },
   set_farm(ctx, o) {
     if (!o.name || !String(o.name).trim()) fail('A farm needs a name');
@@ -1042,7 +1331,7 @@ const OPS = {
     const z = !sec && o.zone ? zoneRef(d, o.zone) : null;
     const name = o.name && String(o.name).trim() ? String(o.name).trim() : (sec ? nextRoomName(d, sec.id) : 'Room 1');
     if (d.rooms.some((r) => r.name.toLowerCase() === name.toLowerCase())) fail("Room '" + name + "' already exists");
-    const r = { id: o.id || uniqueId(d.rooms, name), name: name, section: sec ? sec.id : '', num: o.num || (sec ? nextNum(d, sec.id) : 1), at: null, rot: 0, aLeft: o.aLeft !== false, lanes: [] };
+    const r = { id: o.id || uniqueId(d.rooms, name), name: name, section: sec ? sec.id : '', num: o.num || (sec ? nextNum(d, sec.id) : 1 + d.rooms.filter((x) => !x.section && (x.zone || '') === (z ? z.id : '')).reduce((a, x) => Math.max(a, x.num || 1), 0)), at: null, rot: 0, aLeft: o.aLeft !== false, lanes: [] };
     if (z) r.zone = z.id;
     if (o.aisle != null) r.aisle = o.aisle;
     if (o.lanes) r.lanes = normLanes(d, o.lanes);
@@ -1074,8 +1363,45 @@ const OPS = {
     if (o.num != null) r.num = o.num;
     if (o.base !== undefined) { if (o.base === null) delete r.base; else r.base = { w: num(o.base.w) ? round(o.base.w) : 0, l: round(o.base.l) }; }
     if (o.section !== undefined) { const s = o.section ? secRef(d, o.section) : null; if (!s) r.section = ''; else if (r.section !== s.id) { r.section = s.id; delete r.zone; r.num = nextNum(d, s.id); } }
+    // into a zone (out of a section that is not in it), or with '' out of the one it is in
+    if (o.zone !== undefined) { const z = o.zone ? zoneRef(d, o.zone) : null, s = d.sections.find((x) => x.id === r.section); if (!z || !s || s.zone !== z.id) { if (s) r.section = ''; if (z) r.zone = z.id; else delete r.zone; } ctx.site = true; }
     ctx.rebuild.add(r.id);
     ctx.changes.push('Room ' + r.name + ' changed');
+  },
+  // the whole room turned on the spot, a quarter at a time (clockwise): its doors, lanes and devices turn with it. Rooms in the way move over
+  turn_room(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), tm = typesMap(d), by = o.by == null ? 90 : o.by;
+    if (!num(by) || by % 90) fail('A room turns by quarters: 90, 180 or 270');
+    if (!r.at) fail(r.name + ' has no place on the farm yet');
+    const f0 = fpOf(r, roomGeom(r, tm)), was = r.rot || 0, wat = { x: r.at.x, z: r.at.z };
+    // (the rooms that moved over for it before come back first: turned there and back, a row stands as it stood)
+    const B = bringBack(d, r, f0);
+    r.rot = (((Math.round((was + by) / 90)) % 4) + 4) % 4 * 90;
+    const g = roomGeom(r, tm);
+    r.at = { x: round((f0.x0 + f0.x1 - g.fw) / 2), z: round((f0.z0 + f0.z1 - g.fl) / 2) };
+    const way = roomClash(d, r) ? makeWay(d, r) : null; let pushed = null;
+    if (roomClash(d, r) && !(pushed = pushAside(d, r, B ? B.f : f0, []))) { r.rot = was; r.at = wat; if (B) B.undo(); fail('No space to turn ' + r.name + ' here'); }
+    ctx.rebuild.add(r.id); ctx.moved.add(r.id);
+    ctx.changes.push(r.name + ' turned');
+    if (way) ctx.changes.push(way);
+    if (pushed) ctx.changes.push(pushedSay(pushed));
+  },
+  // an empty room gets its main door on another side (to: 0 the lower side of the farm, 1 the right, 2 the upper, 3 the left) and its walls stay
+  // where they are. Its lanes will run away from that door, or, when the door is in the long wall of a room on its left or right, along that wall
+  face_room(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), tm = typesMap(d), k = ((Math.round(o.to) % 4) + 4) % 4;
+    if (!num(o.to)) fail('to is 0 (down), 1 (right), 2 (up) or 3 (left)');
+    if (!r.at) fail(r.name + ' has no place on the farm yet');
+    if ((r.lanes || []).length || (r.ends || []).length || (r.pens || []).length || (r.pillars || []).length || (r.outline && r.outline.length && r.outline.length !== 4)) fail(r.name + ' is not empty: turn it instead');
+    const g = roomGeom(r, tm), f0 = fpOf(r, g), side = quarter(r) % 2, X = side ? g.L : g.W, Z = side ? g.W : g.L, turn = k % 2 === 0 || X >= Z;
+    const rot = turn ? k * 90 : 0, q = (rot / 90) % 2, W = q ? Z : X, L = q ? X : Z;
+    r.rot = rot; delete r.door; delete r.doors;
+    if (r.outline && r.outline.length) r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; else r.base = { w: W, l: L };
+    r.at = { x: round(f0.x0), z: round(f0.z0) };
+    // (in the long wall it stands before the first pens)
+    if (!turn) { const off = Math.min(L / 2, 95); OPS.move_door(ctx, { room: r.id, door: 'main', wall: k === 1 ? 'right' : 'left', offset: k === 1 ? off : L - off }); }
+    ctx.rebuild.add(r.id); ctx.moved.add(r.id);
+    ctx.changes.push('The main door of ' + r.name + ' is on another side');
   },
   set_lanes(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
@@ -1208,14 +1534,29 @@ const OPS = {
   // the room's size, in cm: its walls become that rectangle and stay put when lanes come or go. w: null lets the room fit its pens again
   set_room_size(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
-    if (o.w === null) { keepOrigin(d, r, () => { delete r.outline; }); ctx.rebuild.add(r.id); ctx.changes.push(r.name + ' fits its pens'); return; }
-    if (!num(o.w) || !num(o.l) || o.w < 100 || o.l < 100 || o.w > 30000 || o.l > 30000) fail('A room size is w and l in cm, from 100 to 30000');
-    const W = round(o.w), L = round(o.l), was = r.outline, wat = r.at && { x: r.at.x, z: r.at.z }, f0 = r.at ? fpOf(r, roomGeom(r, typesMap(d))) : null;
-    keepOrigin(d, r, () => { r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; });
+    if (o.w === null) {
+      // (pens that stood out past a wall get their floor now: the rooms next to it make way for that, or it keeps the size it had)
+      const line = r.outline, wat = r.at && { x: r.at.x, z: r.at.z }, g0 = r.at && line ? roomGeom(r, typesMap(d)) : null;
+      const us = g0 && line.map((p) => p[0]), vs = g0 && line.map((p) => p[1]), T = g0 ? g0.TW : 0, a = g0 && worldAt(r, g0, Math.min(...us) - T, Math.min(...vs) - T), b = g0 && worldAt(r, g0, Math.max(...us) + T, Math.max(...vs) + T);
+      const f0 = g0 && { x0: round(Math.min(a.x, b.x)), x1: round(Math.max(a.x, b.x)), z0: round(Math.min(a.z, b.z)), z1: round(Math.max(a.z, b.z)) }; // (its walls, not the floor its pens take)
+      keepOrigin(d, r, () => { delete r.outline; });
+      let pushed = null;
+      if (o.push && f0 && roomClash(d, r)) {
+        const nm = clashNames(d, r)[0]; pushed = pushAside(d, r, f0, []);
+        if (!pushed) { r.outline = line; if (wat) r.at = wat; fail(nm + ' is in the way: ' + r.name + ' can’t grow into it'); }
+      }
+      ctx.rebuild.add(r.id); ctx.changes.push(r.name + ' fits its pens'); if (pushed) ctx.changes.push(pushedSay(pushed)); return;
+    }
+    if (!num(o.w) || !num(o.l) || o.w < 60 || o.l < 60 || o.w > 30000 || o.l > 30000) fail('A room size is w and l in cm, from 60 to 30000');
+    const W = round(o.w), L = round(o.l), was = r.outline, wat = r.at && { x: r.at.x, z: r.at.z }, gm0 = r.at ? roomGeom(r, typesMap(d)) : null, f0 = r.at ? fpOf(r, gm0) : null, on = !f0 ? null : o.side ? /* (one wall was pulled, as it lies on the farm: the three others stay) */ { x0: o.side === 'x0' ? 0 : 9, x1: o.side === 'x0' ? 9 : 0, z0: o.side === 'z0' ? 0 : 9, z1: o.side === 'z0' ? 9 : 0 } : o.clear ? heldSides(d, r, f0, gm0.entry) : null;
+    keepOrigin(d, r, () => { r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; delete r.base; });
+    if (on) ctx.slid = holdWalls(d, r, f0, on);
     let pushed = null;
+    const way = o.clear && o.push && roomClash(d, r) ? makeWay(d, r) : null;
     if (o.clear && roomClash(d, r) && !(o.push && f0 && (pushed = pushAside(d, r, f0, [])))) { if (was) r.outline = was; else delete r.outline; if (wat) r.at = wat; fail('The room next to it is in the way'); }
     ctx.rebuild.add(r.id);
     ctx.changes.push(r.name + ' is ' + (W / 100) + ' × ' + (L / 100) + ' m');
+    if (way) { ctx.changes.push(way); ctx.moved.add(r.id); }
     if (pushed) ctx.changes.push(pushedSay(pushed));
   },
   add_end_row(ctx, o) {
@@ -1232,6 +1573,7 @@ const OPS = {
     if (!(r.ends || [])[k]) fail('Row ' + (k == null ? '' : "'" + (typeof k === 'number' ? nameAt(r, (r.lanes || []).length + k) : k) + "' ") + 'not found in ' + r.name);
     if (o.runs) r.ends[k].runs = normRuns(d, o.runs, 'Row ' + nameAt(r, (r.lanes || []).length + k));
     if (o.at != null) r.ends[k].at = endAt(o.at);
+    if (o.gap != null) r.ends[k].gap = gapVal(o.gap);
     ctx.rebuild.add(r.id);
     ctx.changes.push('Row ' + nameAt(r, (r.lanes || []).length + k) + ' of ' + r.name + ' changed');
   },
@@ -1239,6 +1581,8 @@ const OPS = {
     const d = ctx.d, r = roomRef(d, o.room);
     const k = o.end;
     if (!(r.ends || [])[k]) fail('Row not found in ' + r.name);
+    // an empty room apart, the rows and lanes that stay keep their letters when any of them carries a name
+    if (rowsOf(r).some((x) => x.name)) pinNames(r);
     const L0 = (r.lanes || []).length, before = rowNames(r);
     r.ends.splice(k, 1);
     if (!r.ends.length) delete r.ends;
@@ -1302,19 +1646,20 @@ const OPS = {
     const wi = wallIndex(r, cps, o.wall == null ? 'right' : o.wall);
     if (wi < 0) fail("wall must be front, right, back or left, not '" + o.wall + "'");
     const e = edgeOf(cps, wi);
-    if (e.len < 2 * DOOR_EDGE) fail('That wall is too short for a door');
-    const free = (off) => !g.doors.some((x) => x.wall === wi && Math.abs(x.offset - off) < DOOR_W + DOOR_GAP);
-    let off = Math.min(e.len - DOOR_EDGE, Math.max(DOOR_EDGE, num(o.offset) ? o.offset : e.len / 2));
+    if (e.len < DOOR_WALL) fail('That wall is too short for a door');
+    const wd = doorWide(e.len, o.w), ed = doorEdge(e.len, o.w), free = (off) => !g.doors.some((x) => x.wall === wi && doorClash(x, { offset: off, w: wd })), el = num(o.w) ? ed : doorEdge(e.len, DOOR_MIN);
+    let off = Math.min(e.len - ed, Math.max(ed, num(o.offset) ? o.offset : e.len / 2));
     if (!free(off)) {
-      if (num(o.offset)) fail('There is a door there already');
-      const step = DOOR_W + DOOR_GAP + 20;
+      // (where it was put, it gets as wide as the doors beside it leave room for)
+      if (num(o.offset)) { off = Math.min(e.len - el, Math.max(el, o.offset)); if (!doorFits(g.doors, wi, e.len, off, o.w)) fail('There is a door there already'); } else {
+      const step = wd + DOOR_GAP + 20;
       let found = null;
-      for (let k = 1; k < 40 && found == null; k++) [e.len / 2 + k * step, e.len / 2 - k * step].forEach((c) => { if (found == null && c >= DOOR_EDGE && c <= e.len - DOOR_EDGE && free(c)) found = c; });
+      for (let k = 1; k < 40 && found == null; k++) [e.len / 2 + k * step, e.len / 2 - k * step].forEach((c) => { if (found == null && c >= ed && c <= e.len - ed && free(c)) found = c; });
       if (found == null) fail('There is no room for another door on that wall');
-      off = found;
+      off = found; }
     }
     const list = g.doors.map((x) => storeDoor(r, x));
-    list.push({ wall: storeWall(r, wi), offset: round(off), main: false });
+    list.push(Object.assign({ wall: storeWall(r, wi), offset: round(off), main: false }, num(o.w) ? { w: round(o.w) } : {}));
     r.doors = list; delete r.door;
     ctx.rebuild.add(r.id);
     ctx.changes.push('Door added to ' + r.name);
@@ -1326,12 +1671,13 @@ const OPS = {
     let wi = cur.wall;
     if (o.wall != null) { wi = wallIndex(r, cps, o.wall); if (wi < 0) fail("wall must be front, right, back or left, not '" + o.wall + "'"); }
     const e = edgeOf(cps, wi);
-    if (e.len < 2 * DOOR_EDGE) fail('That wall is too short for a door');
-    const off = Math.min(e.len - DOOR_EDGE, Math.max(DOOR_EDGE, num(o.offset) ? o.offset : (wi === cur.wall ? cur.offset : e.len / 2)));
-    if (g.doors.some((x, i) => i !== k && x.wall === wi && Math.abs(x.offset - off) < DOOR_W + DOOR_GAP)) fail('There is a door there already');
+    if (e.len < DOOR_WALL) fail('That wall is too short for a door');
+    const w = num(o.w) ? round(o.w) : cur.set, ed = doorEdge(e.len, num(w) ? w : wi === cur.wall ? cur.lim : undefined), off = Math.min(e.len - ed, Math.max(ed, num(o.offset) ? o.offset : (wi === cur.wall ? cur.offset : e.len / 2)));
+    if (!doorFits(g.doors, wi, e.len, off, w, k)) fail('There is a door there already');
     const list = g.doors.map((x) => storeDoor(r, x));
     list[k] = { wall: storeWall(r, wi), offset: round(off), main: cur.main };
-    r.doors = list; delete r.door;
+    if (o.auto) list[k].auto = true; if (num(w)) list[k].w = w; else if (num(cur.lim) && wi === cur.wall) list[k].lim = cur.lim;
+    r.doors = list; delete r.door; if (cur.main) { doorEnd(r, typesMap(d)); standStill(r, g, typesMap(d)); }
     ctx.rebuild.add(r.id);
     ctx.changes.push((cur.main ? 'Main door' : 'Door') + ' of ' + r.name + ' moved');
   },
@@ -1352,7 +1698,7 @@ const OPS = {
     if (g.doors[k].main) fail('That is the main door already');
     const list = g.doors.map((x) => storeDoor(r, x));
     list.forEach((x, i) => { x.main = i === k; });
-    r.doors = list; delete r.door;
+    r.doors = list; delete r.door; doorEnd(r, typesMap(d)); standStill(r, g, typesMap(d));
     ctx.rebuild.add(r.id);
     ctx.changes.push('Pens of ' + r.name + ' are now numbered from the new main door');
   },
@@ -1378,7 +1724,14 @@ const OPS = {
       const ref = roomRef(d, o.near.room), side = sideOf(o.near.side || 'east'), g = roomGeom(r, tm);
       at = beside(fpOf(ref, roomGeom(ref, tm)), g.fw, g.fl, side, num(o.near.gap) ? o.near.gap : 260);
     } else fail('move_room needs at, by or near');
-    if (o.exact) r.at = { x: round(at.x), z: round(at.z) }; else placeRoom(ctx, r, at, 0);
+    // squeeze: put into a gap that is a little too narrow (up to 50 cm on either side), it stays there and the rooms beside it give way by just
+    // that much; where they cannot, it goes to the nearest free spot as ever
+    if (o.squeeze) {
+      const was = standing(d), had = new Set(ctx.moved); r.at = { x: round(at.x), z: round(at.z) };
+      const g = roomGeom(r, tm), box = { x0: r.at.x, z0: r.at.z, x1: r.at.x + g.fw, z1: r.at.z + g.fl }, ov = (f, k) => Math.min(f[k + '1'], box[k + '1']) - Math.max(f[k + '0'], box[k + '0']);
+      ['x', 'z'].forEach((k) => stepAside(ctx, box, k, [r], (f) => ov(f, k) <= 50 && ov(f, k) <= ov(f, k === 'x' ? 'z' : 'x')));
+      if (footprints(d).some((e) => e.f && e.r !== r && overlapBox(e.f, box, 0))) { d.rooms.forEach((q) => { const w = was.get(q.id); if (w && q !== r) q.at = { x: w.x, z: w.z }; }); ctx.moved = had; placeRoom(ctx, r, at, 0); }
+    } else if (o.exact) r.at = { x: round(at.x), z: round(at.z) }; else placeRoom(ctx, r, at, 0);
     ctx.moved.add(r.id);
   },
   // ----- paths on the site between rooms: points [x, z] in cm, site coordinates (as a room's at). Suggested ones are marked auto until the farmer keeps or deletes them -----
@@ -1392,7 +1745,7 @@ const OPS = {
     let id = o.id; if (!id) { let k = d.paths.length + 1; while (d.paths.some((p) => p.id === 'p' + k)) k++; id = 'p' + k; }
     if (d.paths.some((p) => p.id === id)) fail('There is a path ' + id + ' already');
     const np = o.auto ? { id: id, pts: clean, auto: true } : { id: id, pts: clean };
-    if (o.w != null) { if (!num(o.w) || o.w < 60 || o.w > 600) fail('A path is 0.6 to 6 m wide'); if (round(o.w) !== 120) np.w = round(o.w); }
+    if (o.w != null) { if (!num(o.w) || o.w < 60 || o.w > 2000) fail('A path is 0.6 to 20 m wide'); if (round(o.w) !== 120) np.w = round(o.w); }
     d.paths.push(np);
     ctx.info = { id: id }; ctx.site = true;
     ctx.changes.push(o.auto ? 'A path suggested' : 'A path drawn');
@@ -1400,12 +1753,14 @@ const OPS = {
   remove_path(ctx, o) {
     const d = ctx.d, i = (d.paths || []).findIndex((p) => p.id === o.id);
     if (i < 0) fail('No path ' + o.id);
-    d.paths.splice(i, 1); ctx.site = true; ctx.changes.push('A path deleted');
+    const p = d.paths.splice(i, 1)[0]; ctx.site = true; ctx.changes.push('A path deleted');
+    // (remembered, so that no suggestion lays it again by itself)
+    (d.pathsOff = d.pathsOff || []).push({ pts: p.pts });
   },
-  // the suggested paths go (the drawn ones stay): before suggesting again
-  clear_auto_paths(ctx) {
+  // the suggested paths go (the drawn ones stay): before suggesting again. all: the ones the farmer deleted may come back too
+  clear_auto_paths(ctx, o) {
     const d = ctx.d, n = (d.paths || []).filter((p) => p.auto).length;
-    d.paths = (d.paths || []).filter((p) => !p.auto); ctx.site = true;
+    d.paths = (d.paths || []).filter((p) => !p.auto); ctx.site = true; if (o && o.all) delete d.pathsOff;
     ctx.changes.push(n ? n + (n === 1 ? ' suggested path' : ' suggested paths') + ' cleared' : 'No suggested paths');
   },
   move_zone(ctx, o) {
@@ -1466,6 +1821,40 @@ const OPS = {
     const tm = typesMap(d);
     let prev = src;
     const made = [];
+    // both sides of a corridor: as many rooms on one side as on the other (the odd one beside the room), their main doors on the
+    // corridor. o.across is how wide the corridor is; the rows run along the wall the main door is in, to the other end with o.back.
+    // The numbers go along the room's own side and then along the other one; with o.pairs they go to and fro over the corridor
+    if (o.across != null) {
+      if (!num(o.across) || o.across < 60 || o.across > 2000) fail('A corridor is 0.6 to 20 m wide');
+      const wd = round(o.across), sg = roomGeom(src, tm), sf = fpOf(src, sg), S = doorSites(d, [src.id]), dr = S.find((s) => s.main) || S[0] || { nx: 0, nz: 1 };
+      const ax = Math.abs(dr.nx) > 0.5 ? 'x' : 'z', al = ax === 'x' ? 'z' : 'x', way = (ax === 'x' ? dr.nx : dr.nz) > 0 ? 1 : -1, step = sf[al + '1'] - sf[al + '0'] + gap;
+      const list = [], mineN = Math.ceil((times + 1) / 2), sg1 = o.back ? -1 : 1;
+      if (o.pairs) for (let k = 1; k <= times; k++) list.push([k % 2 === 1, Math.floor(k / 2)]); else { for (let i = 1; i < mineN; i++) list.push([false, i]); for (let i = 0; i < times + 1 - mineN; i++) list.push([true, i]); }
+      const names = nextRoomNames(d, src.section, src, times);
+      list.forEach(([opp, i], k) => {
+        const c = clone(src);
+        c.name = names[k]; c.id = uniqueId(d.rooms, c.name); c.num = nextNum(d, src.section);
+        if (opp) c.rot = ((src.rot || 0) + 180) % 360;
+        const g = roomGeom(c, tm), size = { x: g.fw, z: g.fl }, at = {};
+        at[al] = sf[al + '0'] + sg1 * i * step; at[ax] = !opp ? src.at[ax] : way > 0 ? sf[ax + '1'] + wd : sf[ax + '0'] - wd - size[ax];
+        c.at = { x: round(at.x), z: round(at.z) };
+        // what stands there already moves on along the row
+        const box = { x0: c.at.x, z0: c.at.z, x1: c.at.x + g.fw, z1: c.at.z + g.fl }, a0 = al + '0', a1 = al + '1', x0 = ax + '0', x1 = ax + '1';
+        const was = standing(d), fix = [src].concat(made); stepAside(ctx, box, ax, fix);
+        // (and one that ends just past where the opposite row begins goes back by that much: the new room faces the one it was copied from)
+        stepAside(ctx, box, al, fix, (f) => (o.back ? f[a1] > box[a1] + 1 : f[a0] < box[a0] - 1));
+        const row = footprints(d).filter((e) => e.f && e.r !== c && e.r !== src && e.f[x1] > box[x0] && e.f[x0] < box[x1] && (o.back ? e.f[a1] <= box[a1] + 1 : e.f[a0] >= box[a0] - 1) && made.indexOf(e.r) < 0);
+        pushOn(ctx, row, box, al, !!o.back, gap); takeAlong(ctx, was, fix);
+        d.rooms.push(c); if (footprints(d).some((e) => e.f && e.r !== c && overlapBox(e.f, box, 0))) placeRoom(ctx, c, c.at, 0);
+        ctx.rebuild.add(c.id); made.push(c);
+      });
+    } else {
+    // (o.end: at the end of the row of rooms with its own name, not between two of them)
+    if (o.end && src.at) {
+      const dn = side === 'south' || side === 'north', bk = side === 'north' || side === 'west', al = dn ? 'z' : 'x', ax = dn ? 'x' : 'z', base = (r) => String(r.name).replace(/\s*\d+[a-z]?$/i, '').toLowerCase();
+      const like = footprints(d).filter((e) => e.f && e.r !== src && base(e.r) === base(src)); let f = fpOf(src, roomGeom(src, tm));
+      for (let n = 0; n < like.length; n++) { const q = like.find((e) => { const gp = bk ? f[al + '0'] - e.f[al + '1'] : e.f[al + '0'] - f[al + '1'], ov = Math.min(f[ax + '1'], e.f[ax + '1']) - Math.max(f[ax + '0'], e.f[ax + '0']); return gp > -2 && gp <= gap + 160 && ov > (f[ax + '1'] - f[ax + '0']) / 2; }); if (!q) break; prev = q.r; f = q.f; }
+    }
     for (let k = 0; k < times; k++) {
       const c = clone(src);
       c.name = nextRoomName(d, src.section, src);
@@ -1477,12 +1866,15 @@ const OPS = {
       // neighbours that stand where the copy goes make room: the copy and everything beyond it in that row shift on
       if (o.shove) {
         const box = { x0: c.at.x, z0: c.at.z, x1: c.at.x + g.fw, z1: c.at.z + g.fl };
-        const row = footprints(d).filter((e) => e.f && e.r !== c && e.f.z1 > box.z0 && e.f.z0 < box.z1 && e.f.x0 >= box.x0 - 1);
-        if (row.some((e) => overlapBox(e.f, box, 0))) { const dx = g.fw + gap; row.forEach((e) => { e.r.at.x += dx; }); }
+        const dn = side === 'south' || side === 'north', bk = side === 'north' || side === 'west', al = dn ? 'z' : 'x', ax = dn ? 'x' : 'z';
+        const was = standing(d), fix = [src].concat(made); stepAside(ctx, box, ax, fix);
+        const row = footprints(d).filter((e) => e.f && e.r !== c && e.r !== prev && made.indexOf(e.r) < 0 && e.r !== src && e.f[ax + '1'] > box[ax + '0'] && e.f[ax + '0'] < box[ax + '1'] && (bk ? e.f[al + '1'] <= box[al + '1'] + 1 : e.f[al + '0'] >= box[al + '0'] - 1));
+        pushOn(ctx, row, box, al, bk, gap); takeAlong(ctx, was, fix);
         d.rooms.push(c);
       } else { d.rooms.push(c); if (!o.exact) placeRoom(ctx, c, c.at, 0); }
       ctx.rebuild.add(c.id);
       made.push(c); prev = c;
+    }
     }
     ctx.made = ctx.made.concat(made.map((c) => c.id));
     ctx.changes.push(made.length === 1 ? made[0].name + ' added' : made[0].name + ' to ' + made[made.length - 1].name + ' added');
@@ -1619,7 +2011,8 @@ const OPS = {
       const nm = o.name ? nameVal(o.name) : freeName(r);
       if (rowNames(r).indexOf(nm) >= 0) fail('Lane ' + nm + ' is already in ' + r.name);
       r.ends = r.ends || [];
-      r.ends.push({ at: at, runs: [], name: nm });
+      r.ends.push({ at: at, runs: [], name: nm, gap: o.gap != null ? gapVal(o.gap) : ROW_WALK });
+      if (o.gap == null) r.ends[r.ends.length - 1].gapAuto = ROW_WALK; // nobody gave it this width yet
       ctx.info = { lane: r.lanes.length + r.ends.length - 1, name: nm, end: r.ends.length - 1 };
       ctx.rebuild.add(r.id);
       ctx.changes.push('Row ' + nm + ' added');
@@ -1690,6 +2083,22 @@ const OPS = {
     ctx.rebuild.add(r.id);
     ctx.changes.push(n + ' ' + (n === 1 ? t.name.toLowerCase() : t.name.toLowerCase() + 's') + ' added to lane ' + nameAt(r, i));
   },
+  // an empty lane takes the pens of another lane of the room: its groups, the walkways between them, mirrored or not
+  fill_lane(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), i = rowIndex(r, o.lane), row = rowsOf(r)[i], k = rowIndex(r, o.like), src = rowsOf(r)[k];
+    if (k === i) fail('Pick another lane to copy');
+    if ((row.runs || []).length) fail('Lane ' + nameAt(r, i) + ' already has pens');
+    if (!(src.runs || []).length) fail('Lane ' + nameAt(r, k) + ' has no pens yet');
+    row.runs = clone(src.runs);
+    if (src.pattern) row.pattern = src.pattern;
+    if (src.pens) row.pens = clone(src.pens);
+    if (num(src.start) && i < (r.lanes || []).length && !row.inline) row.start = src.start;
+    delete row.cont;
+    const n = row.runs.reduce((a, u) => a + u.n, 0);
+    ctx.info = { lane: i, name: nameAt(r, i), n: n };
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Lane ' + nameAt(r, i) + ' is the same as lane ' + nameAt(r, k) + ' · ' + n + (n === 1 ? ' pen' : ' pens'));
+  },
   // one run changed: n pens (0 takes the run out), the gap before it, mirrored pairs or the same each time, another pen type
   set_run(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room), i = rowIndex(r, o.lane), row = rowsOf(r)[i], k = o.run, ru = (row.runs || [])[k];
@@ -1755,6 +2164,24 @@ const OPS = {
     ctx.rebuild.add(r.id);
     ctx.changes.push('Pen' + (n > 1 ? 's' : '') + ' ' + nameAt(r, i) + (first + 1) + (n > 1 ? '–' + nameAt(r, i) + (first + n) : '') + ' ' + (n > 1 ? 'are' : 'is') + ' a ' + t.name.toLowerCase());
   },
+  // a walkway across the lanes: this lane's pens part after pen `after`, `gap` cm wide; with `all` every other lane that runs the same way
+  // parts at the pen line nearest to it, so one alley crosses the room
+  split_lane(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), i = rowIndex(r, o.lane), rows = rowsOf(r), g = roomGeom(r, typesMap(d)), gap = gapVal(o.gap == null ? ROW_WALK : o.gap), n = g.lanes.length;
+    if (gap < WALK) fail('A walkway is at least ' + WALK + ' cm wide');
+    const lines = (ln) => { const out = []; ln.runs.forEach((ru) => { if (ru.space) return; for (let j = 0; j < ru.n; j++) { const off = ru.offs ? ru.offs[j] : j * ru.w, w = ru.ws ? ru.ws[j] : ru.w; out.push({ pen: ru.i0 + j + 1, v: (ln.voff || 0) + ru.off + off + w }); } }); return out; };
+    const me = i < n ? g.lanes[i] : null, mine = me ? lines(me) : null, cut = mine && mine.find((x) => x.pen === o.after), tot = (row) => (row.runs || []).reduce((a, u) => a + u.n, 0);
+    if (!(o.after >= 1) || o.after >= (mine ? mine.length : tot(rows[i]))) fail('Lane ' + nameAt(r, i) + ' has no pens on both sides of that');
+    const part = (row, after) => {
+      let a = 0; const k = row.runs.findIndex((u) => { if (after <= a + u.n) return true; a += u.n; return false; }), u = row.runs[k], left = after - a;
+      if (left < u.n) { const b = Object.assign({}, u, { n: u.n - left, gap: gap }); if (u.pattern) { const ph = ((u.phase || 0) + left) % 2; if (ph) b.phase = ph; else delete b.phase; } u.n = left; row.runs.splice(k + 1, 0, b); } else if (row.runs[k + 1]) row.runs[k + 1].gap = Math.max(num(row.runs[k + 1].gap) ? row.runs[k + 1].gap : 0, gap);
+    };
+    const did = [nameAt(r, i)]; part(rows[i], o.after);
+    if (o.all && cut) g.lanes.forEach((ln) => { if (ln.i === i || ln.empty) return; const ls = lines(ln); if (ls.length < 2) return; const q = ls.slice(0, -1).sort((a, b) => Math.abs(a.v - cut.v) - Math.abs(b.v - cut.v))[0]; if (Math.abs(q.v - cut.v) > 400) return; part(r.lanes[ln.i], q.pen); did.push(ln.name); });
+    ctx.info = { lane: i, name: nameAt(r, i), lanes: did };
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Walkway across ' + (did.length > 1 ? did.length + ' lanes' : 'lane ' + did[0]) + ' after ' + nameAt(r, i) + o.after);
+  },
   // a whole lane taken out (its pens with it); the lanes after it keep their letters
   remove_lane(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room), i = laneIndex(r, o.lane);
@@ -1781,17 +2208,106 @@ const OPS = {
     const cols = g.lanes.filter((x) => !x.inline).sort((a, b) => a.x0 - b.x0), p = cols.indexOf(col), L = cols[p - 1], R = cols[p + 1];
     const by = round(Number(o.by));
     if (!num(by)) fail('Say how far to move: by, in cm');
-    if (!L && !R) fail('A lane on its own has nothing to move against');
-    const gl = L ? col.x0 - L.x1 : null, gr = R ? R.x0 - col.x1 : null;
-    let b = by;
-    if (L) b = Math.max(b, -gl);
-    if (R) b = Math.min(b, gr);
+    const wide = roomOpen(r) ? g.W : Math.max(...r.outline.map((q) => q[0]));
+    const gl = round(L ? col.x0 - L.x1 : col.x0), gr = round(R ? R.x0 - col.x1 : wide - col.x1);
+    const b = Math.min(Math.max(by, -gl), Math.max(gr, -gl));
     if (b === 0 && by !== 0) { return; }
-    if (L) r.lanes[Math.max(L.i, col.i)].gap = gapVal(gl + b);
-    if (R) r.lanes[Math.max(R.i, col.i)].gap = gapVal(gr - b);
-    ctx.info = { lane: col.i, left: L ? gl + b : null, right: R ? gr - b : null };
+    if (L) r.lanes[Math.max(L.i, col.i)].gap = gapVal(gl + b); else sideTo(r, 'left', gl + b);
+    if (R) r.lanes[Math.max(R.i, col.i)].gap = gapVal(gr - b); else sideTo(r, 'right', gr - b);
+    ctx.info = { lane: col.i, by: b, left: L ? gl + b : null, right: R ? gr - b : null };
     ctx.rebuild.add(r.id);
     ctx.changes.push('Lane ' + nameAt(r, col.i) + ' moved' + (L ? ' · ' + (gl + b) + ' cm from lane ' + nameAt(r, L.i) : '') + (R ? ' · ' + (gr - b) + ' cm from lane ' + nameAt(r, R.i) : ''));
+  },
+  // how wide the walkway on one side of a lane is, in cm: side 'left' or 'right' (to the lane or the wall there), 'front' (from the door wall,
+  // or from the lane it stands after, to its first pen), 'back' (behind its last pen). 0 = against it. A room that grows to fit changes its size;
+  // in a room with a set size the lane moves over instead. A row across the room has 'lanes' (between it and the lanes) and its own wall.
+  set_walkway(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), i = rowIndex(r, o.lane), nm = nameAt(r, i), to = gapVal(o.to), n = (r.lanes || []).length, open = roomOpen(r), g = roomGeom(r, typesMap(d));
+    // a room with a set size: the width just given holds, the other walkways take the difference
+    const fit = (hold) => { if (!open && r.outline.length === 4) OPS.fit_walkways(ctx, { room: r.id, hold: hold }); };
+    const done = () => { ctx.info = { lane: i, name: nm, side: o.side, to: to }; ctx.rebuild.add(r.id); ctx.changes.push('Lane ' + nm + ': ' + to + ' cm ' + ({ left: 'on its left', right: 'on its right', front: 'before its first pen', back: 'behind its last pen', lanes: 'to the lanes' })[o.side]); };
+    if (['left', 'right', 'front', 'back', 'lanes'].indexOf(o.side) < 0) fail("A walkway's side is 'left', 'right', 'front', 'back' or 'lanes', not '" + o.side + "'");
+    if (i >= n) {
+      const e = r.ends[i - n];
+      if (o.side === 'lanes') { e.gap = to; delete e.gapAuto; fit({ end: i - n }); }
+      else if (o.side === (e.at === 'door' ? 'front' : 'back')) { sideTo(r, o.side, to); fit({ side: o.side }); }
+      else fail('A lane across the room has a walkway to the lanes and one to its wall');
+      return done();
+    }
+    if (o.side === 'lanes') fail('Lane ' + nm + " runs along the room: its sides are 'left', 'right', 'front' and 'back'");
+    const me = g.lanes[i], col = me.inline ? g.lanes[me.root] : me;
+    if (o.side === 'left' || o.side === 'right') {
+      const cols = g.lanes.filter((x) => !x.inline).sort((a, b) => a.x0 - b.x0), p = cols.indexOf(col), N = cols[o.side === 'left' ? p - 1 : p + 1];
+      // (in a room with a set size what stands past it moves along, and the walkways nobody gave a width take the difference: fit_walkways)
+      if (open || r.outline.length === 4) { const k = N ? Math.max(N.i, col.i) : -1; if (N) { r.lanes[k].gap = to; delete r.lanes[k].gapAuto; } else sideTo(r, o.side, to); if (!open) OPS.fit_walkways(ctx, { room: r.id, hold: N ? { lane: k } : { side: o.side } }); return done(); }
+      const wide = Math.max(...r.outline.map((q) => q[0])), cur = o.side === 'left' ? col.x0 - (N ? N.x1 : 0) : (N ? N.x0 : wide) - col.x1;
+      OPS.move_lane(ctx, { room: r.id, lane: col.i, by: o.side === 'left' ? to - cur : cur - to });
+      return;
+    }
+    if (o.side === 'front') {
+      if (me.inline) { r.lanes[i].inline.gap = to; return done(); }
+      const doorRow = (r.ends || []).filter((e) => e.at === 'door').pop(), roots = g.lanes.filter((x) => !x.inline), was = doorRow ? (num(doorRow.gap) ? doorRow.gap : END_GAP) : g.FRONT;
+      const at = roots.map((x) => (x.i === i ? to : was + (x.voff || 0))), lo = Math.min(...at);
+      if (doorRow) doorRow.gap = lo; else sideTo(r, 'front', lo);
+      roots.forEach((x, k) => { if (at[k] > lo) r.lanes[x.i].start = round(at[k] - lo); else delete r.lanes[x.i].start; });
+      fit(doorRow ? { end: r.ends.indexOf(doorRow) } : { side: 'front' });
+      return done();
+    }
+    if (!open) fail(r.name + ' has a set size: what is left behind the last pen follows from it');
+    const end = (x) => (x.voff || 0) + x.len, far = Math.max(...g.lanes.map(end));
+    sideTo(r, 'back', Math.max(0, to - (far - end(me))));
+    done();
+  },
+  // a room with a set size keeps it, and its walkways give way until the lanes fit. A walkway nobody gave a width is as wide as usual or, when
+  // that does not fit, narrower, all by the same share (and wide again once there is space); only when that is not enough the others give too,
+  // the one just typed (hold) last. Nothing changes when the pens alone are too big for the room.
+  // out: true lets the walkway behind the lanes be used up first (a lane that gets a pen more does not move the others)
+  fit_walkways(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), tm = typesMap(d), h = o.hold || {};
+    if (!(r.outline && r.outline.length === 4)) return;
+    const span = (k) => Math.max(...r.outline.map((p) => p[k])) - Math.min(...r.outline.map((p) => p[k])), g0 = roomGeom(r, tm), al = aisleOf(r), a0 = room0(r.aisle), au = a0.auto || {};
+    // a width worked out here is remembered next to it (auto, gapAuto): it counts as nobody's for as long as it is still that number
+    const side = (k, usual) => { const mine = num(a0[k]) && au[k] !== a0[k]; return { k: k, set: mine, held: h.side === k && h.lane == null, v: mine ? a0[k] : usual, to: (x, auto) => { const a = room0(r.aisle); a[k] = x; a.auto = Object.assign({}, a.auto); if (auto) a.auto[k] = x; else delete a.auto[k]; r.aisle = a; } }; };
+    const gapP = (q, usual, held) => { const mine = num(q.gap) && q.gapAuto !== q.gap; return { gap: true, set: mine, held: held, v: mine ? q.gap : usual, to: (x, auto) => { q.gap = x; if (auto) q.gapAuto = x; else delete q.gapAuto; } }; };
+    const across = [side('left', al.wall), side('right', al.wall)].concat(g0.lanes.filter((l) => !l.inline && l.gap != null).map((l) => gapP(r.lanes[l.i], al.between, h.lane === l.i)));
+    const along = [side('front', FRONT), side('back', BACK)].concat((r.ends || []).map((e, k) => gapP(e, ROW_WALK, h.end === k)));
+    const snap = () => JSON.stringify([r.aisle, (r.lanes || []).map((l) => [l.gap, l.gapAuto]), (r.ends || []).map((e) => [e.gap, e.gapAuto])]), was0 = snap();
+    const back = (t) => { const b = JSON.parse(t), put = (q, v) => { if (v[0] == null) delete q.gap; else q.gap = v[0]; if (v[1] == null) delete q.gapAuto; else q.gapAuto = v[1]; }; if (b[0] == null) delete r.aisle; else r.aisle = b[0]; (r.lanes || []).forEach((l, i) => put(l, b[1][i])); (r.ends || []).forEach((e, i) => put(e, b[2][i])); };
+    [[across, span(0), 'dW'], [along, span(1), 'dL']].forEach((q) => {
+      const need = () => roomGeom(r, tm)[q[2]], fits = () => need() <= q[1] + 0.5, was = snap();
+      if (need() - (o.out && q[2] === 'dL' ? al.back : 0) <= q[1] + 0.5 && !q[0].some((p) => !p.set && p.v > 0)) return;
+      if (o.out && q[2] === 'dL' && need() - al.back <= q[1] + 0.5) return;
+      const auto = q[0].filter((p) => !p.set);
+      // across the room the strips along the side walls go first: a strip too narrow to walk is no walkway, so the lanes stand against the walls
+      // and the walkways between them take what is left (one lane: against the first wall, one walkway beside it)
+      // (always worked out from the usual widths, so that the same room gives the same walkways however often it is asked: saving a pen type once
+      // turned an alley of 2 m into three strips of 66 cm)
+      if (q[2] === 'dW') auto.forEach((p) => p.to(p.v, true));
+      if (q[2] === 'dW' && !fits()) {
+        const wl = auto.filter((p) => !p.gap), gp = auto.filter((p) => p.gap && p.v > 0), put = (ps, f) => { ps.forEach((p) => p.to(Math.floor(p.v * f), true)); return fits(); }, big = (ps, top) => { let lo = 0, hi = top; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (put(ps, m)) lo = m; else hi = m; } put(ps, lo); };
+        const any = q[0].some((p) => p.gap && p.v > 0), wallsOut = () => wl.forEach((p) => p.to(0, true));
+        wallsOut();
+        if (wl.length && fits()) {
+          if (any) { big(wl, 1); if (Math.min(...wl.map((p) => num(r.aisle[p.k]) ? r.aisle[p.k] : p.v)) < STRIP) { wallsOut(); if (gp.length) big(gp, 64); } return; }
+          if (wl.length === 2) { big(wl, 1); if (r.aisle.left < 90) { /* (one lane: two strips of 75 cm are no use where one walkway of 1.5 m is) */ wl[0].to(0, true); const t = wl[1]; let lo = 0, hi = 4; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; t.to(Math.floor(t.v * m), true); if (fits()) lo = m; else hi = m; } t.to(Math.floor(t.v * lo), true); } return; }
+        }
+        else if (wl.length && gp.length && put(gp, 0)) { big(gp, 1); return; }
+        back(was);
+      }
+      // (soft: what was added has to fit in; the widths that were typed stay, and the pens past the wall are said on the screen)
+      for (const ps of o.soft ? [auto] : [auto, q[0].filter((p) => p.set && !p.held), q[0].filter((p) => p.set)]) {
+        const mid = ps.some((p) => p.gap && p.v > 0), at = (f) => { ps.forEach((p) => p.to(Math.floor(p.v * (f > 1 && mid && !p.gap ? 1 : f)), !p.set)); return fits(); };
+        if (ps !== auto) auto.forEach((p) => p.to(0, true));
+        // (when the walkway along the far wall has its own width, the open ones take all that is left: pens against both walls, the alley between)
+        const fill = ps === auto && ps.length && q[0][1].set && ps.some((p) => p.v > 0); let lo = 0, hi = 1;
+        if (ps === auto && at(1)) { if (!fill) return; while (hi < 256 && at(hi)) { lo = hi; hi *= 2; } }
+        if (!ps.length || !at(0)) continue;
+         for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (at(m)) lo = m; else hi = m; }
+        at(lo); return;
+      }
+      back(was);
+    });
+    if (snap() !== was0) { ctx.rebuild.add(r.id); ctx.changes.push('The walkways of ' + r.name + ' fit its size'); }
   },
   // the room made long (and wide) enough for every pen in it: only for a room whose size was set by hand
   fit_room(ctx, o) {
@@ -1799,6 +2315,8 @@ const OPS = {
     if (!(r.outline && r.outline.length === 4)) fail(r.name + ' already grows to fit its pens');
     const g = roomGeom(r, typesMap(d)), xs = r.outline.map((p) => p[0]), zs = r.outline.map((p) => p[1]);
     const W = round(Math.max(Math.max(...xs) - Math.min(...xs), g.dW)), L = round(Math.max(Math.max(...zs) - Math.min(...zs), g.dL));
+    // (with push the rooms in its way move over, as they do for a typed size)
+    if (o.push) { OPS.set_room_size(ctx, { room: r.id, w: W, l: L, clear: true, push: true }); return; }
     const was = r.outline, wat = r.at && { x: r.at.x, z: r.at.z };
     keepOrigin(d, r, () => { r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; });
     if (roomClash(d, r)) { r.outline = was; if (wat) r.at = wat; fail('The room next to it is in the way'); }
@@ -1838,7 +2356,7 @@ function pinNames(r) {
 }
 function freeName(r) {
   const used = new Set(rowNames(r));
-  for (let k = 0; k < 26; k++) if (!used.has(letter(k))) return letter(k);
+  for (let k = 0; k < 702; k++) if (!used.has(letter(k))) return letter(k);
   fail('There are no letters left for another lane');
 }
 const rowsOf = (r) => (r.lanes || []).concat(r.ends || []);
@@ -1896,16 +2414,16 @@ export function doorSites(doc, ids) {
     const g = roomGeom(r, tm), own = Array.isArray(r.doors) && r.doors.length ? r.doors : null;
     g.doors.forEach((x, k) => {
       const p = worldAt(r, g, x.u + x.nu * TW, x.v + x.nv * TW), n = dirAt(r, g, x.nu, x.nv), t = dirAt(r, g, x.tu, x.tv), src = own ? own[k] : null;
-      out.push({ room: r.id, k: k, main: x.main, id: (src && src.id) || '', to: (src && src.to) || null, x: p.x, z: p.z, nx: n.x, nz: n.z, tx: t.x, tz: t.z, wall: x.wall, offset: x.offset, len: x.len });
+      out.push({ room: r.id, k: k, main: x.main, id: (src && src.id) || '', to: (src && src.to) || null, x: p.x, z: p.z, nx: n.x, nz: n.z, tx: t.x, tz: t.z, wall: x.wall, offset: x.offset, len: x.len, w: x.w, set: x.set, lim: x.lim });
     });
   });
   return out;
 }
 // two doors face each other across touching walls: one doorway
-const doorsFace = (a, b) => a.room !== b.room && a.nx * b.nx + a.nz * b.nz < -0.98 && Math.abs((b.x - a.x) * a.nx + (b.z - a.z) * a.nz) <= LINK_GAP && Math.abs((b.x - a.x) * a.tx + (b.z - a.z) * a.tz) <= LINK_SIDE;
+const doorsFace = (a, b) => a.room !== b.room && a.nx * b.nx + a.nz * b.nz < -0.98 && Math.abs((b.x - a.x) * a.nx + (b.z - a.z) * a.nz) <= LINK_GAP && Math.abs((b.x - a.x) * a.tx + (b.z - a.z) * a.tz) <= Math.min(LINK_SIDE, Math.max(40, Math.min(a.w || DOOR_W, b.w || DOOR_W) / 2));
 const ptSegCm = (px, pz, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (pz - a[1]) * dz) / l2)); return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t); };
 // a path reaches a door when it passes within a metre of it (or half its width and 40 cm)
-const pathReaches = (p, s) => { const lim = Math.max(100, (p.w || 120) / 2 + 40); for (let i = 0; i < (p.pts || []).length - 1; i++) if (ptSegCm(s.x, s.z, p.pts[i], p.pts[i + 1]) <= lim) return true; return false; };
+const pathReaches = (p, s) => { const lim = Math.max(100, (p.w || 120) / 2 + 40, (s.w || 0) / 2 + 20); for (let i = 0; i < (p.pts || []).length - 1; i++) if (ptSegCm(s.x, s.z, p.pts[i], p.pts[i + 1]) <= lim) return true; return false; };
 // what a door could lead to: the door across the wall, the paths that reach it, the outside
 export function doorOptions(doc, roomId, k) {
   const S = doorSites(doc), me = S.find((s) => s.room === roomId && s.k === k);
@@ -1933,7 +2451,8 @@ function writeTo(d, rid, k, to) {
   if (to) L[k].to = to; else delete L[k].to;
 }
 // every link worked out again: the farmer's choices that still hold stay; doorways are found; the rest go
-function relinkDoors(d) {
+function relinkDoors(d, touched) {
+  const lims = new Map(); d.rooms.forEach((r) => (Array.isArray(r.doors) ? r.doors : []).forEach((x, k) => { if (num(x.lim)) lims.set(r.id + ':' + k, x.lim); delete x.lim; }));
   const S = doorSites(d), paths = d.paths || [], key = (s) => s.room + ':' + s.k, said = [];
   const byId = (rid, did) => (did ? S.find((s) => s.room === rid && s.id === did) || null : null);
   const holds = (s, t) => {
@@ -1956,6 +2475,9 @@ function relinkDoors(d) {
     if (!(a.to && a.to.kind === 'room' && a.to.id === b.room)) said.push(ra.name + ' and ' + rb.name + ' share a doorway');
   });
   S.forEach((s) => writeTo(d, s.room, s.k, next[key(s)]));
+  // a doorway without a width of its own is as wide as the narrower side of it leaves room for
+  const has = new Map(); S.forEach((a) => { const t = next[key(a)], b = t && t.kind === 'room' && !num(a.set) ? S.find((s) => s.room === t.id && (d.rooms.find((x) => x.id === t.id).doors[s.k] || {}).id === t.door) : null; if (!b || num(b.set)) return; const m = Math.min(a.w, b.w); if (m < doorWide(a.len) || m < doorWide(b.len)) { d.rooms.find((x) => x.id === a.room).doors[a.k].lim = m; has.set(key(a), m); } });
+  if (touched) S.forEach((s) => { if (lims.get(key(s)) !== has.get(key(s))) touched.add(s.room); });
   return said;
 }
 // where a door leads: what it records, or else the path that reaches it (worked out as it is asked: a path being drawn or dragged
@@ -1968,8 +2490,8 @@ export function doorTo(doc, roomId, k) {
   return p ? { kind: 'path', id: p.id, auto: true } : null;
 }
 // the ops after which the links are worked out again (rooms, doors or paths moved, made or taken away)
-const LINK_OPS = new Set(['move_room', 'move_zone', 'move_section', 'copy_room', 'remove', 'add_room', 'set_room', 'set_room_size', 'set_outline', 'fit_room', 'auto_layout', 'group', 'ungroup',
-  'add_door', 'move_door', 'remove_door', 'add_path', 'remove_path', 'clear_auto_paths', 'set_path', 'link_doors', 'set_door_to']);
+const LINK_OPS = new Set(['move_room', 'turn_room', 'face_room', 'move_zone', 'move_section', 'copy_room', 'remove', 'add_room', 'set_room', 'set_room_size', 'set_outline', 'fit_room', 'auto_layout', 'group', 'ungroup',
+  'add_door', 'join_door', 'move_door', 'set_door', 'remove_door', 'add_path', 'remove_path', 'clear_auto_paths', 'set_path', 'link_doors', 'set_door_to']);
 const OPS0 = { move_door: OPS.move_door, remove_door: OPS.remove_door, add_door: OPS.add_door, copy_room: OPS.copy_room };
 // a doorway moves as one: the other side slides with it, along the same wall only, and stops where either wall ends
 OPS.move_door = function (ctx, o) {
@@ -1982,30 +2504,51 @@ OPS.move_door = function (ctx, o) {
   if (o.wall != null && wallIndex(r, cornersOf(r, g), o.wall) !== g.doors[k].wall) fail('This doorway joins ' + rb.name + ': it slides along this wall only');
   const sg = A.tx * B.tx + A.tz * B.tz < 0 ? -1 : 1;
   let dl = (num(o.offset) ? o.offset : A.offset) - A.offset;
-  const lo = Math.max(DOOR_EDGE - A.offset, sg > 0 ? DOOR_EDGE - B.offset : B.offset - (B.len - DOOR_EDGE));
-  const hi = Math.min(A.len - DOOR_EDGE - A.offset, sg > 0 ? B.len - DOOR_EDGE - B.offset : B.offset - DOOR_EDGE);
+  const ea = doorEdge(A.len, num(A.set) ? A.set : A.lim), eb = doorEdge(B.len, num(B.set) ? B.set : B.lim), lo = Math.max(ea - A.offset, sg > 0 ? eb - B.offset : B.offset - (B.len - eb));
+  const hi = Math.min(A.len - ea - A.offset, sg > 0 ? B.len - eb - B.offset : B.offset - eb);
   dl = Math.max(Math.min(lo, 0), Math.min(Math.max(hi, 0), dl));
   const gb = roomGeom(rb, typesMap(d)), ob = B.offset + sg * dl;
-  if (gb.doors.some((x, i) => i !== B.k && x.wall === B.wall && Math.abs(x.offset - ob) < DOOR_W + DOOR_GAP)) fail('There is a door in the way in ' + rb.name);
+  if (!doorFits(gb.doors, B.wall, B.len, ob, B.set, B.k)) fail('There is a door in the way in ' + rb.name);
   const rawB = rb.doors[B.k], keepB = { id: rawB.id, to: rawB.to };
   OPS0.move_door(ctx, { room: r.id, door: k, offset: A.offset + dl }); restore(r, k, keep);
   OPS0.move_door(ctx, { room: rb.id, door: B.k, offset: ob }); restore(rb, B.k, keepB);
   ctx.changes.splice(ctx.changes.length - 2, 2, 'Doorway between ' + r.name + ' and ' + rb.name + ' moved');
+};
+// how wide a door is, 60 cm to 12 m; the other side of a doorway gets the same width. It stays where it is as far as the wall allows
+OPS.set_door = function (ctx, o) {
+  const d = ctx.d, r = roomRef(d, o.room), g = roomGeom(r, typesMap(d)), k = doorRef(g, o.door), D = g.doors[k], raw = Array.isArray(r.doors) ? r.doors[k] : null;
+  if (!num(o.w) || o.w < 60 || o.w > 1200) fail('A door is 0.6 to 12 m wide');
+  if (o.w > D.len) fail('That wall is ' + String(round(D.len) / 100) + ' m long');
+  const keep = raw ? { id: raw.id, to: raw.to } : {}, to = keep.to && keep.to.kind === 'room' ? keep.to : null, rb = to ? d.rooms.find((x) => x.id === to.id) : null, B = rb ? doorSites(d, [rb.id]).find((s) => s.id === to.door) : null;
+  const one = (room, i, kp, at) => { OPS0.move_door(ctx, { room: room.id, door: i, offset: at, w: o.w }); const nd = room.doors[i]; if (kp.id) nd.id = kp.id; if (kp.to) nd.to = kp.to; ctx.changes.pop(); };
+  if (B && o.w > B.len) fail('The wall of ' + rb.name + ' is ' + String(round(B.len) / 100) + ' m long');
+  one(r, k, keep, D.offset);
+  if (B) {
+    // (both sides have to stand in one place: what a corner moves on one side moves the other)
+    const A = doorSites(d, [r.id])[k], sg = A.tx * B.tx + A.tz * B.tz < 0 ? -1 : 1, rawB = rb.doors[B.k], kb = { id: rawB.id, to: rawB.to };
+    one(rb, B.k, kb, B.offset + sg * (A.offset - D.offset));
+    const B1 = doorSites(d, [rb.id])[B.k], back = sg * (B1.offset - B.offset); if (Math.abs(back - (A.offset - D.offset)) > 0.5) one(r, k, keep, D.offset + back);
+  }
+  ctx.changes.push('Door of ' + r.name + ': ' + String(round(o.w) / 100) + ' m wide');
 };
 // a doorway goes as one: both sides come out, unless the other side is its room's main door
 OPS.remove_door = function (ctx, o) {
   const d = ctx.d, r = roomRef(d, o.room), g = roomGeom(r, typesMap(d)), k = doorRef(g, o.door), raw = Array.isArray(r.doors) ? r.doors[k] : null;
   const to = raw && raw.to && raw.to.kind === 'room' ? raw.to : null, rb = to ? d.rooms.find((x) => x.id === to.id) : null;
   const B = rb ? doorSites(d, [rb.id]).find((s) => s.id === to.door) : null;
-  if (B && B.main && !g.doors[k].main) fail('This doorway is the main door of ' + rb.name + ': make another door its main door first');
+  // (the only door of a room without pens: that room has the door it came with again)
+  const again = B && B.main && rb.doors.length === 1 && !hasPens(rb);
+  if (B && B.main && !again && !g.doors[k].main) fail('This doorway is the main door of ' + rb.name + ': make another door its main door first');
   OPS0.remove_door(ctx, o);
-  if (B) { OPS0.remove_door(ctx, { room: rb.id, door: B.k }); ctx.changes.splice(ctx.changes.length - 2, 2, 'Doorway between ' + r.name + ' and ' + rb.name + ' removed'); }
+  if (B) { if (again) { delete rb.doors; ctx.rebuild.add(rb.id); ctx.changes.push(''); } else OPS0.remove_door(ctx, { room: rb.id, door: B.k }); ctx.changes.splice(ctx.changes.length - 2, 2, 'Doorway between ' + r.name + ' and ' + rb.name + ' removed'); }
 };
+const hasPens = (r) => (r.lanes || []).concat(r.ends || []).some((l) => (l.runs || []).length) || !!(r.pens || []).length;
+// nobody has placed a door in this room yet, and no pens are numbered from the one it has
+const doorUnset = (r) => !(r.door && num(r.door.offset)) && (!Array.isArray(r.doors) || (r.doors.length === 1 && !!r.doors[0].auto)) && !hasPens(r);
 // a door put on a wall that stands against another room's wall goes through both: the other side is added too
-OPS.add_door = function (ctx, o) {
-  OPS0.add_door(ctx, o);
-  const d = ctx.d, r = roomRef(d, o.room), tm = typesMap(d), A = doorSites(d, [r.id]).pop();
-  if (!A) return;
+const throughDoor = function (ctx, r, A, own) {
+  const d = ctx.d, tm = typesMap(d);
+  if (!A) return false;
   for (const q of d.rooms) {
     if (q === r || !q.at) continue;
     const gq = roomGeom(q, tm), cps = cornersOf(q, gq);
@@ -2015,11 +2558,25 @@ OPS.add_door = function (ctx, o) {
       const dx = A.x - a.x, dz = A.z - a.z;
       if (Math.abs(dx * n.x + dz * n.z) > LINK_GAP) continue;
       const off = dx * t.x + dz * t.z;
-      if (off < DOOR_EDGE || off > e.len - DOOR_EDGE) continue;
-      try { OPS0.add_door(ctx, { room: q.id, wall: storeWall(q, wi), offset: round(off) }); ctx.changes.splice(ctx.changes.length - 2, 2, 'Doorway added between ' + r.name + ' and ' + q.name); } catch (err) { if (!(err instanceof Problem)) throw err; }
-      return;
+      const ed = doorEdge(e.len, A.set); if (e.len < DOOR_WALL || off < ed - 1 || off > e.len - ed + 1) continue;
+      const at = Object.assign({ room: q.id, wall: storeWall(q, wi), offset: round(off) }, num(A.set) ? { w: A.set } : {});
+      // (a room whose only door is the one it came with, and that has no pens to number from it: that door becomes this one)
+      try { if (own && doorUnset(q)) OPS0.move_door(ctx, Object.assign({ door: 0 }, at)); else OPS0.add_door(ctx, at); ctx.changes.pop(); ctx.changes.push('Doorway added between ' + r.name + ' and ' + q.name); } catch (err) { if (!(err instanceof Problem)) throw err; return false; }
+      return true;
     }
   }
+  return false;
+};
+OPS.add_door = function (ctx, o) {
+  OPS0.add_door(ctx, o);
+  const r = roomRef(ctx.d, o.room), n = ctx.changes.length;
+  if (throughDoor(ctx, r, doorSites(ctx.d, [r.id]).pop(), true)) ctx.changes.splice(n - 1, 1);
+};
+// a door that is there already and stands against another room's wall goes through it: the other side is added
+OPS.join_door = function (ctx, o) {
+  const d = ctx.d, r = roomRef(d, o.room), A = doorSites(d, [r.id])[doorRef(roomGeom(r, typesMap(d)), o.door)];
+  if (A && A.to && A.to.kind === 'room') return;
+  if (!throughDoor(ctx, r, A)) fail('No room stands against that door of ' + r.name);
 };
 // a copy of a room starts with doors that lead nowhere yet
 OPS.copy_room = function (ctx, o) {
@@ -2069,10 +2626,10 @@ OPS.set_path = function (ctx, o) {
   }
   if (o.by != null) { if (!num(o.by.x) || !num(o.by.z)) fail('Say how far to move the path: by { x, z } in cm'); pts = pts.map((q) => [round(q[0] + o.by.x), round(q[1] + o.by.z)]); }
   let w = p.w;
-  if (o.w !== undefined) { if (o.w === null) w = undefined; else { if (!num(o.w) || o.w < 60 || o.w > 600) fail('A path is 0.6 to 6 m wide'); w = round(o.w); } }
+  if (o.w !== undefined) { if (o.w === null) w = undefined; else { if (!num(o.w) || o.w < 60 || o.w > 2000) fail('A path is 0.6 to 20 m wide'); w = round(o.w); } }
   p.pts = pts;
   if (w == null || w === 120) delete p.w; else p.w = w;
-  delete p.auto;
+  if (!o.keep) delete p.auto; // (keep: it only followed another path, so a suggested one is still suggested)
   ctx.info = { id: p.id }; ctx.site = true;
   ctx.changes.push('Path changed');
 };
@@ -2082,7 +2639,7 @@ OPS.set_path = function (ctx, o) {
 // opts.mutate edits the document in place (the page does this so it can keep what it drew).
 export function applyOps(doc, ops, opts) {
   const res = applyOpsRaw(doc, ops, opts);
-  if ((ops || []).some((o) => o && LINK_OPS.has(o.op)) || res.changes.some((c) => / moved over to make room$/.test(c))) { try { const said = relinkDoors(res.doc); if (!res.changes.some((c) => /^Doorway added between/.test(c))) said.forEach((c) => res.changes.push(c)); } catch (e) { if (e instanceof Problem) res.problems.push(e.problem); else throw e; } }
+  if ((ops || []).some((o) => o && LINK_OPS.has(o.op)) || res.changes.some((c) => / moved over to make room$/.test(c))) { const touched = new Set(res.rebuild); try { const said = relinkDoors(res.doc, touched); if (!res.changes.some((c) => /^Doorway added between/.test(c))) said.forEach((c) => res.changes.push(c)); } catch (e) { if (e instanceof Problem) res.problems.push(e.problem); else throw e; } res.rebuild = Array.from(touched); }
   return res;
 }
 function applyOpsRaw(doc, ops, opts) {
@@ -2093,9 +2650,10 @@ function applyOpsRaw(doc, ops, opts) {
     if (!fn) { ctx.problems.push(o && o.op ? "Unknown op '" + o.op + "'" : 'Op ' + (i + 1) + ' has no name'); return; }
     const snap = opts && opts.mutate ? null : null;
     void snap;
-    try { if (GROW_OPS.has(o.op)) growing(ctx, o, fn); else fn(ctx, o); } catch (e) { if (e instanceof Problem) ctx.problems.push(e.problem); else throw e; }
+    // (a size given or taken away counts as growing too: the wall by the door stays where it is, so a room keeps its place on a corridor)
+    try { if (GROW_OPS.has(o.op) || (o.op === 'set_room' && o.base !== undefined && o.aLeft == null)) growing(ctx, o, fn); else holding(ctx, o, fn); } catch (e) { if (e instanceof Problem) ctx.problems.push(e.problem); else throw e; }
   });
-  return { doc: d, changes: ctx.changes, problems: ctx.problems, rebuild: Array.from(ctx.rebuild), rebuildAll: ctx.rebuildAll, moved: Array.from(ctx.moved), gone: Array.from(ctx.gone), made: ctx.made, info: ctx.info };
+  return { doc: d, changes: ctx.changes, problems: ctx.problems, rebuild: Array.from(ctx.rebuild), rebuildAll: ctx.rebuildAll, moved: Array.from(ctx.moved), gone: Array.from(ctx.gone), made: ctx.made, info: ctx.info, slid: ctx.slid || null };
 }
 
 export const ENGINE_OPS = Object.keys(OPS);

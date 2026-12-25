@@ -1,0 +1,12 @@
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('c14', async (U) => { await U.farm(); await U.edit(); const pg = U.page; await U.press('Add room', 900); await U.at(1010, 780, 2300); await U.type('R'); await U.key('Enter', 420); await U.press('Add the first lane', 900); await U.press('Add pens', 500);
+  await U.press('Grow-finish pen', 700); await U.type('1'); await U.key('Enter', 600); await U.tap('[data-fl-in="pz:w:0"]', 250); await U.type('18.15'); await U.key('Enter', 700); await U.tap('[data-fl-in="pz:l:0"]', 250); await U.type('12.1'); await U.key('Enter', 700);
+  await U.tap('[data-fl="ed:edit:0"]', 1900); const b = await (await U.A.frameElement()).boundingBox();
+  const scr = (x, z) => U.peek((q) => { const f = window.__flow, g = f.flE.group.position, s = f.flS(new f.T.Vector3(g.x + q[0], 0.06, g.z + q[1])), v = f.flEl.getBoundingClientRect(); return [s.x + v.left, s.y + v.top, innerWidth]; }, [x, z]).then((p) => [b.x + p[0] * b.width / p[2], b.y + p[1] * b.width / p[2]]);
+  const drag = async (a, z) => { await pg.mouse.move(a[0], a[1]); await pg.mouse.down(); await pg.mouse.move((a[0] + z[0]) / 2, (a[1] + z[1]) / 2, { steps: 5 }); await pg.mouse.move(z[0], z[1], { steps: 7 }); await U.wait(120); await pg.mouse.up(); await U.wait(900); };
+  const ar = () => U.peek(() => window.__flow.FL.ed.parts.filter((p) => p.kind === 'area').map((p) => [p.opt.name, p.opt.w, p.opt.l, Math.round(p.opt.x), Math.round(p.opt.z)]));
+  const set = async (k, v) => { await U.tap('[data-fl-in="' + k + '"]', 200); await pg.keyboard.press('Meta+a'); await U.type(String(v)); await U.key('Enter', 600); };
+  await U.exact('[data-edpart="area"]'); const h = await U.A.locator('[data-edpart="area"]').boundingBox(); await U.shot('0');
+  await drag([h.x + 60, h.y + h.height / 2], await scr(-2.9, -4.5)); U.say('dropped at -2.9,-4.5', await ar()); await U.shot('1');
+  await set('edp-w', 6.35); U.say('w', await ar()); await set('edp-l', 3); U.say('l', await ar()); await U.shot('2');
+  const n = (await ar())[0]; await drag(await scr(n[3] / 100, n[4] / 100), await scr(-2.9, -4.5)); U.say('dragged', await ar()); await U.shot('3'); });

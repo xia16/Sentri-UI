@@ -27,6 +27,7 @@ function joined() {
   const d = two({ x: 3000, z: 0 });
   const ga = geo(d, 'a');
   run(d, { op: 'move_room', room: 'b', at: { x: ga.fw, z: 0 }, exact: true });
+  run(d, { op: 'move_door', room: 'b', door: 'main' }); // (placed by the farmer: a door nobody placed would become the doorway)
   run(d, [{ op: 'add_door', room: 'a', wall: 'right', offset: 600 }]);
   return d;
 }
@@ -34,7 +35,9 @@ function joined() {
 test('E2-1: an old document without doors or to loads and derives exactly as before', () => {
   ['acres', 'groupgest', 'sketch', 'weaner'].forEach((n) => {
     const doc = JSON.parse(fs.readFileSync(new URL('../farms/' + n + '.json', import.meta.url), 'utf8'));
-    const a = JSON.stringify(E.derive(JSON.parse(JSON.stringify(doc)))), b = JSON.stringify(BASE.derive(JSON.parse(JSON.stringify(doc))));
+    // (a door also says how wide it is: 160 cm, as it always was)
+    const der = E.derive(JSON.parse(JSON.stringify(doc))); Object.values(der.room).forEach((r) => (r.doors || []).forEach((x) => { assert.equal(x.w, 160); delete x.w; }));
+    const a = JSON.stringify(der, (k, v) => (k === 'hold' ? undefined : v)), b = JSON.stringify(BASE.derive(JSON.parse(JSON.stringify(doc))));
     assert.equal(a, b, n + ' derives the same');
     // an op that works the links out changes nothing when no two doors face each other
     const d2 = JSON.parse(JSON.stringify(doc)), res = E.applyOps(d2, [{ op: 'link_doors' }], { mutate: true });
@@ -91,7 +94,7 @@ test('E2-5: moving one side of a doorway slides the other; another wall is refus
   assert.equal(r.problems.length, 1); assert.match(r.problems[0], /slides along this wall only/);
   run(d, { op: 'move_door', room: 'b', door: R(d, 'b').doors.findIndex((x) => !x.main), offset: 99999 });
   const s2 = E.doorSites(d).filter((s) => !s.main);
-  s2.forEach((s) => assert.ok(s.offset <= s.len - 110 + 1 && s.offset >= 110 - 1, 'inside its wall'));
+  s2.forEach((s) => assert.ok(s.offset <= s.len - s.w / 2 - 10 + 1 && s.offset >= s.w / 2 + 10 - 1, 'inside its wall'));
   assert.ok(Math.abs(s2[0].z - s2[1].z) < 2, 'still facing at the end of the wall');
 });
 

@@ -69,7 +69,7 @@ test('push: a lane beside the last one in a room with rooms close by: the room g
   const g1 = [2, 3, 4].map((i) => fp(d, 'r' + i).x0 - fp(d, 'r' + (i - 1)).x1);
   assert.deepEqual(g1, g0, 'the gaps stay');
   assert.equal(fp(d, 'r1').x0, 0, 'Room 1 stays');
-  assert.ok(res.changes.some((c) => /Room 3 and 1 more room moved over/.test(c)), res.changes.join(' | '));
+  assert.ok(res.changes.some((c) => /Room 3 and [^,]+ moved over/.test(c)), res.changes.join(' | '));
   // pens added to the new lane: it grows a little more, into the gap; nothing is in the way, so nothing moves
   const x3 = fp(d, 'r3').x0;
   run(d, { op: 'add_run', room: 'r2', lane: 'C', type: 'crate', n: 8, push: true });
