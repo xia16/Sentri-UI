@@ -1,0 +1,31 @@
+/* The map owns the whole screen. Only individual edge controls intercept touches. */
+.farm .mapWindow,.farm .camera{position:absolute;inset:0}
+.farm .mapWindow{z-index:0}
+.farm .mapWindow .mapTools,.farm:has(.roomDock) .mapWindow .mapTools{
+ position:absolute;display:block;inset:0;min-height:0;padding:0;pointer-events:none;background:none
+}
+.farm .mapWindow .mapTools .tool{position:absolute;pointer-events:auto;min-height:44px;line-height:1.1}
+.farm .mapWindow .mapTools .yardPick{left:12px;padding:0 11px;gap:5px;background:#fff;max-width:135px}
+.farm .mapWindow .mapTools .yardPick svg:first-child{display:block}
+.farm .mapWindow .mapTools .scale{right:12px;background:white;padding:0;width:44px;height:44px}
+.farm .mapWindow .mapTools .direction{
+ width:55px;min-width:44px;height:44px;border:none;box-shadow:none;background:none;
+ padding:0;color:#264c34;gap:0;isolation:isolate;font:650 14px/1.1 'Plus Jakarta Sans',sans-serif;
+ touch-action:manipulation
+}
+.farm .mapWindow .mapTools .direction:is(.left,.right){width:49px}
+.farm .mapWindow .mapTools .direction:before{
+ content:'';position:absolute;inset:4px 0;z-index:-1;border-radius:22px;
+ background:#fff;box-shadow:0 1px 2px #263a2416,0 3px 12px #213f2920,0 0 0 1px #22412717
+}
+.farm .mapWindow .mapTools .direction:active:before{background:#deebd5}
+.farm .mapWindow .mapTools .direction span{display:flex;align-items:center;justify-content:center;gap:3px}
+.farm .mapWindow .mapTools .direction.right span{flex-direction:row-reverse}
+.farm .mapWindow .mapTools .direction:is(.left,.right).selected{width:61px}
+.farm .mapWindow .mapTools .direction.selected{width:61px;font-size:13px}
+.farm.panning .mapTools .tool{pointer-events:none;opacity:.48}
+/* The one-building plan spells out room names, leaving less room for the crew. */
+@container (max-width:107px){
+ .world.closeUp .cellHead:has(.badge .peer) b{font-size:13px;letter-spacing:-.4px}
+ .world.closeUp .mapRoom .cellHead .badge,.world.closeUp .cellHead{gap:2px}
+}

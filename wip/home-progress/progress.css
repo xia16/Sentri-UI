@@ -1,0 +1,268 @@
+/* Local design study. The drawer is sized around complete rows and one exit. */
+.farm .briefingDock{--leaf:#285539;--secondary:#596956;--sep:#e6eae2;max-height:54%;border-radius:28px 28px 0 0;padding:0 19px max(15px,env(safe-area-inset-bottom));background:#fff;box-shadow:0 -5px 28px #253d2414}
+.briefingDock .handle{height:18px}
+.briefingDock .roomHeading{gap:12px;padding:2px 0 11px}
+.briefingDock .roomHeading .locator{color:var(--type);border-radius:14px;min-width:48px;height:48px;box-shadow:none;font-size:18px;letter-spacing:-.45px;font-weight:700}
+.briefingDock .roomHeading .stack{gap:3px}
+.briefingDock .roomHeading strong{font-size:21px;font-weight:680;letter-spacing:-.85px}
+.briefingDock .roomHeading small{font-size:13px;font-weight:510;color:var(--secondary)}
+.briefingDock .roomHeading .close{background:none;width:44px;height:44px;margin-right:0;color:#5c695c}
+.briefingDock .close svg{width:22px;height:22px}
+.briefingDock .previewScroll{padding:0;outline-offset:-2px}
+.briefingDock .entryActions{padding:13px 0 0}
+.briefingDock .primary,.taskFoot .primary{min-height:54px;font-size:16px;font-weight:640;letter-spacing:-.26px;border-radius:16px;gap:10px}
+.summaryLine{display:flex;align-items:center;gap:14px;padding:5px 1px 6px;color:#49604d;font-size:13px;font-weight:585;letter-spacing:-.15px}
+.lineMeter{display:block;height:5px;border-radius:8px;background:#e6ece4;overflow:hidden;flex:1}
+.lineMeter i{background:#467a54;height:100%;display:block;border-radius:inherit}
+.summaryLine .lineMeter{height:6px}
+.briefingDock .visitRow{background:none;border-radius:0;width:100%;display:flex;align-items:center;gap:12px;margin:0;text-align:left;padding:12px 1px;min-height:65px}
+.briefingDock button.visitRow:active,.taskRoom:active{background:#f2f6ef}
+.briefingDock .jobRow+.jobRow{border-top:1px solid var(--sep)}
+.briefingDock .visitRow strong{font-weight:650;letter-spacing:-.4px;font-size:16px;line-height:1.32;color:#222e25}
+.briefingDock .jobRow>svg,.taskRoom>svg{color:#798876}
+.taskNames,.focusText{min-width:0;display:flex;flex-direction:column;flex:1;gap:4px}
+.taskNames small,.walkText{font-size:13px;letter-spacing:-.14px;line-height:1.4;color:#606e5d;font-weight:480}
+.taskNames small{display:block}
+.sep{padding-inline:1px;color:#7b8876}
+.mine{color:var(--leaf);font-weight:675}
+.typeIcon,.walkMark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#eaf1e5;color:#386340;flex:none}
+.type-preg{background:#f0ecf7;color:#6d5593}
+.type-heat{background:#fae9e3;color:#994b39}
+.type-breed{background:#f0ecde;color:#715d25}
+.type-process,.type-vac{background:#e9eff6;color:#446587}
+.type-return{background:#e4f1ec;color:#28624e}
+.type-farrow{background:#fbecde;color:#935528}
+.rowCount{flex:none;display:block;font-size:16px;font-weight:680;line-height:1.35;letter-spacing:-.3px;font-variant-numeric:tabular-nums;text-align:right}
+.rowCount em{font-size:14px;font-style:normal;font-weight:510;color:#65755f}
+.rowCount .lineMeter{display:block;margin-top:6px;width:46px;height:4px}
+.view-visit .jobRow .rowCount .lineMeter{display:none}
+.doneStamp{color:var(--leaf);background:#e4efdf;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.recorded .typeIcon{filter:grayscale(1)}
+.briefingDock .walkBand{background:#f3f5ee;border-radius:16px;min-height:58px;margin-top:6px;padding:11px 13px;gap:9px;flex-wrap:wrap;justify-content:flex-start}
+.walkMark{border-radius:0;background:none;color:#4a634a;width:25px;height:24px;align-self:flex-start}
+.walkText{display:flex;flex-direction:column;gap:5px;flex:1 0 auto}
+.briefingDock .walkText strong{font-size:15px}
+.walkText small,.walkState,.walkText>span{display:flex;align-items:center;gap:5px}
+.walkText small{font-weight:510;color:#495e47;font-size:12.5px;line-height:1.4}
+.walkText small svg{display:none}
+.walkState{color:#466247;justify-content:flex-end}
+.briefingDock .walkBand .walkIcons{gap:7px;display:flex;align-items:center}
+.briefingDock .walkBand .walkIcons span{display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums;font-size:12px;font-weight:610}
+.resumeLine,.transfer{display:flex;align-items:center;gap:9px;border-radius:15px;padding:13px;background:#f1f5ee;font-size:15px;color:#36573c}
+.transfer{padding:8px 11px;font-size:13px;background:#fbf2dd;color:#805223}
+.previousWork{display:flex;flex-wrap:wrap;gap:1px 14px}
+.historyLink{min-height:42px;color:#455b43;font-size:13px;gap:3px}
+.clearRoom{margin:8px 0;color:#64705e}
+.briefingDock.tight .visitRow{padding-block:8px;min-height:54px}
+.briefingDock.tight .summaryLine{padding:3px 1px}
+.briefingDock.tight .taskNames,.briefingDock.tight .walkText{gap:2px}
+.briefingDock.tight .roomHeading{padding-bottom:6px}
+.farm .briefingDock.stacked{max-height:min(62%,100% - 204px)}
+.briefingDock.stacked .visitRow{padding-block:6px;min-height:50px}
+.briefingDock .previewScroll.continues{mask-image:none}
+.briefingDock:has(.continues) .entryActions:before{display:none}
+.briefingDock:has(.continues) .entryActions{box-shadow:0 -7px 12px -11px #23342270}
+@container(max-height:740px){
+ .farm .briefingDock{max-height:57%;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .briefingDock .entryActions{padding-top:9px}
+ .briefingDock .entryActions .primary{min-height:48px}
+ .briefingDock .handle{height:14px}
+ .briefingDock .roomHeading .locator{height:43px;min-width:43px}
+ .briefingDock .roomHeading .stack{gap:1px}
+ .briefingDock .roomHeading strong{font-size:19px}
+}
+@container(max-width:369px){
+ .farm .briefingDock{padding-inline:14px}
+ .briefingDock .visitRow{gap:8px}
+ .briefingDock .visitRow strong{font-size:15px}
+ .taskNames small,.walkText small,.walkText{font-size:12px}
+ .briefingDock .typeIcon{width:33px;height:33px;border-radius:10px}
+ .briefingDock .walkBand{padding-inline:10px;gap:6px}
+ .briefingDock .walkBand .walkIcons{gap:5px}
+ .briefingDock .walkBand .walkIcons svg{width:14px}
+ .briefingDock .walkBand .walkIcons span{font-size:11.5px}
+ .rowCount .lineMeter{width:37px}
+ .rowCount{font-size:15px}
+}
+.briefingDock .spotlight{background:#edf4e8;border-radius:18px;padding:15px 17px;gap:14px}
+.briefingDock .spotlight strong{font-size:20px;color:#21482d;letter-spacing:-.7px}
+.focusLeft{font-size:13px;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.focusLeft b{font-size:28px;font-weight:640}
+.focusText>span{font-size:13px;color:#335e3b}
+.stampBatch{font-size:12px;color:#415740;padding:4px 7px;background:#f2f4ed;border-radius:7px;font-weight:650}
+.briefingDock.view-timeline .roomHeading{border-bottom:1px solid var(--sep)}
+.chron{display:grid;grid-template-columns:46px 1fr;gap:9px;margin-top:4px}
+.chronTime{font-size:13px;align-self:start;color:#365b40;padding-top:13px;line-height:1.4}
+.chron>div{border-left:2px solid #dfe9df}
+.chron .timeDot{width:10px;height:10px;border:2px solid white;border-radius:50%;background:#458259;margin-left:-7px}
+.chron .visitRow{border:none;gap:8px}
+.chron .walkBand{padding:8px 11px;margin-left:8px;width:calc(100% - 8px)}
+.chron .walkState,.chron .walkMark{display:none}
+.timeFoot{display:flex;gap:8px;align-items:center;color:var(--secondary);font-size:13px;margin-top:12px}
+#scenes{max-height:98dvh;overflow:auto;scrollbar-width:none}
+.studyTools{display:flex;align-items:center;justify-content:space-between;position:sticky;bottom:6px;background:#223229;color:white;border-radius:25px;padding-inline:4px;font-size:13px;box-shadow:0 6px 21px #20332426;z-index:10}
+.studyTools button{width:44px;border-radius:50%}
+/* Task detail */
+.taskPage{background:#f5f6f1;--leaf:#285539;color:#222f24}
+.taskNav,.taskDisplay,.days,.currentPass,.nextLocal,.timeSlot,.endedNote,.outcomes>div{display:flex;align-items:center}
+.taskNav{justify-content:space-between;margin:5px 20px 5px 12px;color:#315b3c;font-size:15px;flex:none}
+.taskNav .taskReturn{font-weight:610;gap:3px;padding-right:8px}
+.taskNav>span{background:#304637;color:white;border-radius:8px;padding:4px 9px;font-size:13px;font-weight:620}
+.taskBody{flex:1;overflow:auto;overscroll-behavior:contain;padding:6px 19px 22px;min-height:0}
+.taskDisplay{gap:12px;margin-bottom:21px}
+.taskDisplay .typeIcon{width:43px;height:43px;border-radius:14px}
+.taskDisplay h1{font-weight:650;font-size:28px;line-height:1.2;letter-spacing:-1.15px}
+.checkStats{background:#244f38;color:#fff;padding:18px 19px 17px;border-radius:21px}
+.days{justify-content:space-between;font-size:14px;font-weight:590;border-bottom:1px solid #ffffff30;flex-direction:row-reverse;padding-bottom:15px;margin-bottom:14px}
+.days span{display:flex;gap:6px}
+.days i{border:1px solid #acc4ae;width:11px;height:11px;border-radius:50%}
+.days .todayMark{background:#e0efac;box-shadow:0 0 0 3px #d8e6bb32;border-color:#e0efac}
+.days .earlier{background:#a9c4a9}
+.currentPass{font-size:14px;font-weight:530;gap:7px;color:#dfecd7}
+.checkStats h2{margin:6px 0 12px;font-size:29px;letter-spacing:-1px;line-height:1.2;font-weight:640}
+.checkStats h2 span{font-size:16px;font-weight:490;letter-spacing:-.25px}
+.checkStats .lineMeter{height:7px;background:#ffffff35}
+.checkStats .lineMeter i{background:#c9e799}
+.checkStats p{margin-top:9px;color:#e0ecd7;font-size:13px;font-weight:480}
+.detailGroup{margin-top:21px}
+.detailGroup h2{font-weight:640;font-size:16px;letter-spacing:-.4px;margin:0 0 8px 2px}
+.roomGroup,.dayPlan,.outcomes{background:white;border-radius:19px;padding-inline:14px;box-shadow:0 0 0 1px #dce3d76b}
+.taskRoom{width:100%;gap:11px;padding:13px 0;justify-content:start}
+.taskRoom .locator{height:39px;width:39px;border-radius:12px;font-size:14px;font-weight:665}
+.taskRoom .stack{gap:2px}
+.taskRoom strong{font-size:15px;letter-spacing:-.28px;font-weight:640}
+.taskRoom small,.timeSlot small{font-size:13px;color:#66725f}
+.taskRoom+.taskRoom,.timeSlot+.timeSlot,.outcomes>div+div{border-top:1px solid #e7ebe3}
+.taskRoom.isHere .locator{background:#375e42;color:white}
+.timeSlot{gap:12px;padding:10px 1px;color:#425240}
+.timeSlot>svg{color:#47684b}
+.timeSlot>span:last-child{font-size:13px}
+.timeSlot strong{font-size:15px}
+.outcomes>div{justify-content:space-between;gap:12px;padding:11px 0;font-size:14px}
+.taskFoot{background:#fff;border-radius:23px 23px 0 0;box-shadow:0 -3px 20px #2c41260e;flex:none;display:flex;flex-direction:column;padding:13px 19px max(8px,env(safe-area-inset-bottom));gap:4px}
+.taskFoot .reviewEnd{color:#596855;font-size:14px;font-weight:560;min-height:44px}
+.nextLocal,.endedNote{font-size:14px;gap:8px;color:#34563a;padding:3px 0 9px;justify-content:center}
+.endDetails{line-height:1.5;color:#344635;padding:15px;background:#f4f5ee;border-radius:16px}
+.endDetails strong{display:block;margin:14px 0 4px;font-size:18px}
+.endDetails p,.safetyCopy{font-size:14px}
+.safetyCopy{padding:12px 2px;color:#616b5d}
+.endReview .sheetTitle p{display:none}
+.endFoot{padding:8px 18px 0;display:flex;flex-direction:column-reverse;gap:4px}
+.endFoot button{font-weight:600;font-size:16px;min-height:51px;border-radius:15px}
+.endFoot .endConfirm{background:#873a2c;color:white}
+.endFoot .cancelEnd{color:#3c5839}
+@container(max-width:359px){
+ .taskBody{padding:4px 14px 20px}
+ .taskDisplay h1{font-size:24px}
+ .taskRoom{gap:8px}
+ .taskRoom .stack small,.timeSlot>span:last-child{font-size:12px}
+ .taskRoom strong{font-size:14px}
+ .checkStats{padding:14px}
+ .checkStats h2{font-size:26px}
+ .checkStats h2 span{font-size:14px}
+ .taskFoot{padding:11px 14px 6px}
+ .taskFoot .primary{min-height:49px}
+}
+/* Selected direction. A single tally for the room. Each row names the work left. */
+.titleTask{display:flex;align-items:center;gap:7px}
+.titleTask>span{color:#536254;letter-spacing:.04px;font-size:11.5px;font-weight:640;background:#f0f3ed;line-height:1.6;padding:0 5px;border-radius:5px}
+.view-door .jobRow{gap:10px}
+.view-door .owners{gap:0;margin-right:-4px}
+.view-door .owners .face{height:29px;min-width:29px;box-shadow:0 0 0 2px #fff;font-weight:620;font-size:12px}
+.view-door .owners .face+.face{margin-left:-4px}
+.view-door .owners .tone0{background:#ebf3e7;color:#32573b;min-width:38px}
+.view-door .owners .tone0.emphasized{background:#e1eedd;color:#1e4c30}
+.view-door .jobRow.recorded .typeIcon{filter:none;background:#eef3ea}
+.view-door .jobRow.recorded .doneStamp{background:transparent}
+.view-door .jobRow.recorded .taskNames small{color:#396449}
+.view-door .jobRow.recorded strong{color:#516451}
+.view-door .jobRow.recorded .owners{opacity:.75}
+.view-door .jobRow .taskNames small{font-size:13px;letter-spacing:-.1px}
+.view-door .summaryLine{padding-bottom:8px}
+.walkState .extraTypes{font-size:11px;background:white;border-radius:6px;padding:2px 4px}
+.timeSlot{padding-block:13px}
+.timeSlot .stack{flex:1}
+.timeSlot.currentSlot strong{color:#295637}
+@container(max-width:369px){
+ .view-door .jobRow{gap:7px}
+ .view-door .titleTask{flex-wrap:wrap;gap:4px}
+ .view-door .titleTask>span{padding-inline:4px;font-size:11px}
+ .view-door .jobRow .taskNames small{font-size:12px}
+ .view-door .owners .face{min-width:25px;height:25px;font-size:11px;box-shadow:0 0 0 1.5px #fff}
+ .view-door .owners .tone0{min-width:32px;padding-inline:4px}
+ .view-door .owners .face+.face{margin-left:-3px}
+}
+.roundStack{flex:1;min-width:0;line-height:1.3}
+.roundSwitch{font-size:13px;min-height:43px;margin:-6px 0 -8px;font-weight:580;color:#305e3e}
+.roundSwitch svg{margin:0 3px}
+.briefingDock.stacked .walkState{display:none}
+.briefingDock.stacked .roundSwitch{font-size:12px;gap:4px}
+.briefingDock.limited .summaryLine{display:none}
+.briefingDock.limited .entryActions .primary{min-height:45px}
+.briefingDock.limited .walkBand{margin-top:3px}
+.briefingDock.limited .jobRow{min-height:46px;padding:4px 1px}
+.detailCaption{display:flex;align-items:center;justify-content:space-between;min-height:32px}
+.detailCaption .resultsLink{gap:4px;font-size:14px;letter-spacing:-.1px;font-weight:585;color:#325e3d;min-height:44px;margin:-11px 0 -4px;padding:0 4px 6px 9px}
+.answers h3{font-size:16px;margin:6px 0;padding:8px 0}
+.answers p{font-size:14px;color:#607259}
+.historyLink{min-height:44px;margin:5px auto 0;font-weight:580;gap:6px}
+.briefingDock .historyLink>svg:last-child{margin-left:1px}
+@container(max-width:342px){
+ .roundSwitch{gap:4px;font-size:12px}
+ .briefingDock .roomHeading{gap:8px}
+ .taskNames .sep{padding-inline:0}
+}
+@container(max-height:770px){
+ .taskDisplay{margin-bottom:13px}
+ .taskBody{padding-top:3px;padding-bottom:9px}
+ .taskDisplay h1{font-size:23px}
+ .checkStats{padding-block:13px}
+ .days{margin-bottom:11px;padding-bottom:10px}
+ .detailGroup{margin-top:11px}
+ .taskRoom{padding:9px 0}
+ .dayPlan .timeSlot{padding-block:10px}
+ .taskPage .taskFoot{padding-top:10px}
+ .taskFoot .primary{min-height:48px}
+}
+#scenes:has(.studyTools){padding-bottom:64px;position:relative}
+#scenes .studyTools{position:relative;bottom:0;margin-top:7px}
+.walkBand>svg:last-child{color:#72846d}
+.walkBand .walkText{min-width:0}
+.walkBand .walkState{margin-left:auto}
+.walkBand .walkText small{font-size:12.5px}
+.walkPreviewItem,.walkAgain,.walkPrep{display:flex;align-items:center;gap:12px}
+.walkPreview .sheetScroll{padding:0 20px 6px}
+.walkPreviewItem{padding:13px 0;line-height:1.35}
+.walkPreviewItem+.walkPreviewItem{border-top:1px solid #e4e9e1}
+.walkAgain,.walkPlain{font-size:14px;color:#536751;padding:12px 0 6px}
+.walkPrep{padding:13px 14px;background:#edf4e6;color:#34553c;border-radius:14px;font-size:14px;font-weight:610;margin:0 0 5px}
+@container(max-width:365px){
+ .briefingDock .walkBand{padding-inline:9px;gap:5px}
+ .briefingDock .walkBand .walkText{flex:1 1 100px}
+ .briefingDock .walkBand .walkText small{font-size:12px;letter-spacing:-.25px}
+ .briefingDock .walkBand .walkIcons{gap:4px}
+ .walkBand .walkMark{width:21px}
+ .walkBand .walkMark svg{width:19px}
+}
+@container(max-height:675px) {
+ .daySchedule h2{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}
+ .dayPlan{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:14px;padding-inline:6px}
+ .dayPlan .timeSlot{padding:8px 1px;display:block;text-align:center;line-height:1.35}
+ .dayPlan .timeSlot+.timeSlot{border-top:0;border-left:1px solid #e5ede2}
+ .dayPlan .timeSlot>svg{display:none}
+ .dayPlan .timeSlot strong,.dayPlan .timeSlot>span:last-child{font-size:12px}
+ .dayPlan .timeSlot>span:last-child{display:block;color:#566957;font-weight:460;margin-top:3px}
+ .taskBody{padding-bottom:4px}
+ .days{float:right;margin:1px 0 0;padding:0;border:none;font-size:13px}
+ .days span,.checkStats p{display:none}
+ .checkStats{border-radius:16px}
+ .checkStats h2{font-size:24px;margin:3px 0 9px}
+ .taskPage .taskNav{margin-block:0}
+ .taskDisplay .typeIcon{width:35px;height:35px}
+ .taskDisplay{margin-bottom:10px}
+ .taskRoom{padding-block:8px}
+}
+@container(max-height:610px) {
+ .briefingDock .roomHeading small{font-size:12px}
+ .briefingDock.limited .roomHeading small{letter-spacing:-.28px}
+}
