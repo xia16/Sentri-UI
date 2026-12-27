@@ -7,6 +7,8 @@
 > - Left out, because it is large or was refused: `shots/`, `sow-drawer/` (a look with lamps, refused as too much like a game), older builds and pictures. They are only on the computer that made them. `../.gitignore` lists them.
 > - `scratch/…` in the tables stands for pictures of test runs that were not kept. `claude/room-walk:…` is a file on that branch.
 > - The questions the owner has not answered are in `rounds/round-5.md`.
+> - Known fault: on phones 320 wide, `gates.cjs` reports one cut label in the feed change ("From 2.4 to 2.6 kg"). It was there before this folder was gathered.
+> - It is built with the typeface of the first redesign, `../room-flow/out/build/see.html`; that is why that one built page is kept.
 
 Started 22 December 2026. Round 13 (`../room-flow/old/round13.html`) and the first redesign (`../room-flow/`) stay as they are, for comparison.
 
