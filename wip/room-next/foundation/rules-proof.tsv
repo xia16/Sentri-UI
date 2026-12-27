@@ -1,0 +1,141 @@
+id	rule	where	route	result today	note
+D01	The walk passes every pig and pen in order	rules.cjs	g3 open:A01, stall 1, then only the right key	broken	Seen: g3 open:A01, stall 1, then only the right key: passes A01 · 10, A01, A02, A03, A04. Never opened: A02 · 1, A02 · 2, A02 · 3 and 17 more stalls.
+D02	The map can be dragged at every depth, also in a pen	rules.cjs	g3 open:A02, drag up, down, left, right	broken, planned round 3	Seen: g3 open:A02, drag up, down, left, right: no other pen and no aisle beyond it comes into sight.
+D03	Every room is drawn to scale, also with many group pens	rules.cjs	h2	broken	Seen: h2: B03 is 7.3 times as long as A03 in the barn and 2.2 times on the map (172 and 78 px). Pens are pressed on purpose in model.js. No written decision for that was found: ask the owner.
+D04	In a task the next step is still the next stall	rules.cjs	h1 task:heat open:A01; g3 task:ret open:A01 slot:1	proven	
+D05	In the walk the sick pig's problem comes first on her card	rules.cjs	s1 open:A05	broken	Seen: s1 open:A05: first "Morning heat check Expected today", then "Lame · day 3 Left hind". R1-08 says sick first. The morning task still stands above her illness.
+D06	The card shows every open task by what it is	rules.cjs	h1, f1, s1, g1, h2: every pig with something	proven	In the last repair of round 5 a long tag may drop its day ("Lame" for "Lame · day 2"), so the check accepts the name alone.
+D07	The arrow at the top left always goes Home	rules.cjs	h1 task:heat open:A20 and 7 more	proven	
+D08	"Start breeding" switches to the breeding task, Undo takes it back	rules.cjs	s1 task:heat open:A02	proven	
+D09	Watch, Feed and the others open and show what is there	rules.cjs	h1, g1, s1, n1, sk: every key	proven	
+D10	Several pigs at once, also in stalls, one form	taps.cjs	h1 record, tap five stalls	proven	Promise "five pigs in stalls, one form". Round 1 rule 13 gives the order of the steps.
+D11	A wider view shows the whole room, a tap goes closer	rules.cjs	sk at 320x640	broken	Seen: sk at 320x640: no key for the whole room, and the room does not fit on the screen.
+D12	Each state has one colour, the same in every task	rules.cjs	heat, breed, preg, ret, vac, far, proc	proven	
+D13	Feed changes are grouped by why they changed	rules.cjs	g1, h1, s1 kind:feed	proven	Also asks for the reason and the number of pens on the row.
+D14	The small map is never larger than 56 x 88 px	rules.cjs	all rooms on three phones	proven	Only the size is checked.
+D15	The sign of the task stands on every pen that is due	rules.cjs	h1 task:heat at 320	broken	Seen: h1 task:heat at 320: due, but no sign on A02, A03, A04, A08 and 1 more. At 320 px a pen with another sign loses the task sign on purpose (parts.css), R1-37 says it must stay.
+D16	After "In heat" the card says so	rules.cjs	s1 task:heat open:A02; h1 task:heat open:A08	proven	
+D17	Heat check and Breeding stand next to each other	rules.cjs	s1, h1 task:heat and task:breed; g3 after a heat	proven	
+D18	The Record list is split into this pig and this pen	rules.cjs	g3 open:B04 record; h2 stall 4; h2 loose	proven	
+D19	The map still pans and zooms while a card is open	rules.cjs	h1 task:heat open:A20	proven	
+D20	The key to turn the map stands in the top row	rules.cjs	s1, h1 with a task and a pig, q1	proven	No turn key inside an opened pen. The part about arrow keys is replaced by page 5 (walk keys).
+D21	Something can be recorded from inside any task	rules.cjs	7 tasks, with and without a pig, 3 phones	proven	
+D22	Every action is on offer, before a pig is picked	rules.cjs	record, in every state	broken	Seen: record, in every state: nowhere on offer: Body score, Cull, Care level, Breeder. Body score, Cull, Care level, Breeder are missing in every state.
+D23	Gilt heat check: paint and count, read the tag, or later	rules.cjs	q1 task:heat open:A01	broken, planned later round	Seen: q1 task:heat open:A01: no way to count painted gilts first and name them later. The card says: Check heat All 8 pigs Select A01 8 pigs A02. Not yet seen to pass on any build.
+D24	A pen keeps its shape when it opens	rules.cjs	h2 open:B01	broken, planned round 3	Seen: h2 open:B01: on the map 161 x 246, opened 346 x 1395 px; 10 stalls in a row on the map, 5 when opened. Not yet seen to pass on any build.
+D25	Stalls and pens of one room have the same scale	rules.cjs	g3	broken	Seen: g3: pen A02 is 6.3 stalls long in the barn and 3.2 on the map. Across from A04 stands B11, in the barn it is B18. Same cause as D03.
+D26	One colour, one meaning, on pens, stalls, loose pigs, plan	rules.cjs	h2 task:preg open:A02; s2 task:preg wide	proven	
+D27	Choosing one kind highlights, it never hides	rules.cjs	h1, g1, s1, h2: every kind and task	proven	
+D28	The arrows point the way she goes	rules.cjs	h1 lanes A, B, turned; g3 open:A01 stalls	proven	
+D29	A task with rounds is named with its round	rules.cjs	s1 at 07:10 and 14:10; s2 task:ret	proven	Service 2 has one return check a day, so no round in its name.
+D30	A gilt that is not ready is counted, not called in heat	rules.cjs	q1 task:heat open:A01, second heat of a gilt	broken	Seen: q1 task:heat open:A01, second heat of a gilt: the card of the pen says "1 in heat All 8 pigs Select".
+D31	A waiting status says what it waits for	rules.cjs	s1 at 10:10, 15:00, next day	proven	Accepts "2nd in 24 h", "2nd at 14:30", "2nd tomorrow" on the pen. The word mating must stand on her card.
+D32	During a check the pig's other work is named in full	rules.cjs	h1 task:heat open:A08	broken	Seen: h1 task:heat open:A08: not on the card: Amoxicillin 10 mL, Meloxicam 5 mL, Lame, Fever 40.1, Drinker not working. It shows a sign and "+2", the names are behind a tap. The owner list of 22 December, point 11, asks for the same.
+D33	A feed change says why	rules.cjs	g1, h1, s1, g3, gb kind:feed	proven	On the list the reason is in the row. On her card it may be one tap away.
+D34	Actions that fit only some pigs stand apart	rules.cjs	g3 open:B04, f1 open:B12, s2 open:A03 record	proven	
+D35	The white card has no boxes in it	rules.cjs	18 cards	proven	A filled row that is one single key counts as a key, not as a box.
+D36	No big Continue key when pigs are picked	rules.cjs	g1 record form:treat, Tap the pigs, A02, A03	broken	Seen: g1 record form:treat, Tap the pigs, A02, A03: a key "Go on" of 350 x 56 px, filled.
+D37	Kinds of work: one row, the name beside the sign	rules.cjs	s1 at 390	broken	Seen: s1 at 390: "Treat" stands under its sign, not beside it.
+D38	What cannot be used is still readable: contrast 4.5, never faded	rules.cjs	s1	broken	Seen: s1: "Empty" has 4.4 to 1. Contrast of every word on the usual screens, also of keys that are off.
+D39	The main keys are 56 px tall	rules.cjs	24 states on three phones	proven	
+D40	Every sheet has the same header	rules.cjs	13 sheets on two phones	proven	
+N01	A key to a place names the pen, never the pig	rules.cjs	h1, s1, g3, g1: walk keys, edge keys, lists	proven	
+N02	The map ends where the room ends	rules.cjs	g1, drag along the last lane at 390	broken	Seen: g1, drag along the last lane at 390: about 2426 px of floor without a single pen, 6.3 screens. The last lane is short (6 boars beside 50 stalls).
+N03	Nothing due: the next planned task stands there in grey	rules.cjs	all rooms, one pig of every kind	proven	Also proves T97 of time.tsv.
+N04	A group pen is entered, with tabs Stalls and Loose	rules.cjs	g3 A02; h2 A02, B01, B02, B03	proven	
+N05	No key says "Not yet" or only stands there	rules.cjs	30 states (gates.cjs: every key changes something)	proven	gates.cjs also checks that every key changes something.
+N06	Search and the scan sign stand in one pill	rules.cjs	room, task, pig, pen on three phones	proven	
+N07	What all share is said once, not on every pen	rules.cjs	f1 task:proc	broken	Seen: f1 task:proc: "Iron, tails" stands on 18 of 22 pens that are due. Same cause as 5-2. Conflict: time.tsv T81 asks for these words on the pen.
+N08	Clean colours: near-white, no muddy greys	not testable	-	not testable	A feeling for colour. Contrast and meaning of the colours are in D12, D26 and D38. The owner has to look.
+N09	Daily work never names one place as the only one	rules.cjs	every room and Home; h1 kind:fix, kind:feed	proven	
+N10	Finish names the round and says what was found	rules.cjs	s1, h1 task:heat finish-task, 07:10 and 14:10	proven	The title names the round. The key still says "Finish heat check".
+N11	A clear Finish for the room; the batch's other rooms are named	rules.cjs	every room; s2 task:ret finish-task	proven	
+N12	Start breeding stays until a mating is recorded	rules.cjs	s1 A02: opened, left, next morning, mated	proven	Also proves T16 of time.tsv.
+5-1	What she is always stands on her pen in the walk	rules.cjs	h2 open:A01 at 390	broken	Seen: h2 open:A01 at 390: 2474 is "Pregnant 48 d", her tile says "Amoxicillin 10 mL" and 1 more.
+5-2	In a task the action stands once, as the headline	rules.cjs	f1 task:proc open:B02	broken	Seen: f1 task:proc open:B02: the headline is "Iron, tails", and it stands again on 18 pens, e.g. B01. Same cause as N07.
+5-3	Search tasks say what was found, never what is left	rules.cjs	q1 task:heat	broken	Seen: q1 task:heat: pen A01 says "All 8 to check", before anybody was looked at and also after. Group pens only. "To check" means left, the rule allows only what was found.
+5-4	"Nothing left now" says what comes back today, Home too	rules.cjs	s1 and q1 with everything done	proven	
+5-5	Late is white with an amber edge; answers colour only their task	rules.cjs	s1 at 15:00; s2 B13; walk after answers	proven	The colours of all answers are in D12 and D26.
+5-6	A circle can be ticked, an arrow goes somewhere	rules.cjs	rows of 14 cards; h1 open:A08	proven	Grey rows for later work and rows with Undo are left out.
+5-7	Only the newest record can be undone; Finish by "Open again"	taps.cjs	s1 task:heat	proven	Promises "only the newest record can be undone" and "Open again undoes Finish". A dose keeps its own Undo.
+5-W1	Along the aisle: the place before and after, arrows up and down	rules.cjs	h1 task:heat, lanes A to D	proven	
+5-W2	Last place of a lane leads across the aisle	rules.cjs	h1 A50, B01, C50; s1 A15; g3 A15	proven	
+5-W3	Stall inside a pen: the stall before and after, left and right	rules.cjs	g3 open:A01 slot:3; h2 open:B01 slot:30	proven	
+5-W4	Loose pig: no stepping; "All loose" and scan instead	rules.cjs	h2 open:B03, a pig; gb task:preg open:A05	proven	
+5-K1	Close: pig, pen, task, then the room walk	taps.cjs	g3 task:heat, pen, pig	proven	Promise "X goes one step up each time". It was kept on this build; taps.cjs was since changed for round 3 and is kept on out/dev.html.
+5-K2	The arrow at the top left is not in a group pen	rules.cjs	g3, h2, gb, q1 pens on three phones	proven	
+5-K3	Start breeding: same sow, then back to heat check	taps.cjs	s1 task:heat open:A02 ans:in	proven	Promise "heat, breed at once, back to the check". The arrow part is replaced by round 1, see r1.7.
+5-K4	Finish stands in the card head; large when nothing is left	rules.cjs	every room; heat and return; sk all done	proven	
+5-K5	Last round of the room: finish and stay, or finish and leave	rules.cjs	q1 vaccinated, task:heat finish-task	proven	
+5-V1	Task open, no pig: go on, whom to see, what to bring	rules.cjs	s1 task:heat after B12; s1 task:breed 15:00	proven	
+5-V2	Not in this task: says so; the answer keys place stays empty	rules.cjs	s1 task:heat open:A02, then A04 at 390	broken	Seen: s1 task:heat open:A02, then A04 at 390: where "In heat" was, a tap now opens "Feed 3.6 to 2.4 kg Changes today". Her other work stands where the answer key was, so a second tap opens it.
+5-V3	An empty stall has its name, its faults and "Empty"	rules.cjs	h1 task:heat open:A12; g3 open:A02 slot:4	proven	
+5-V4	A pen's own fault is in sight on both tabs	rules.cjs	g3 open:A02; h2 open:A02, both tabs	proven	The fault stands in the card on both tabs, not above the tabs as page 5 says. In a narrow card the fault can stand behind the "more" key, with its wrench sign on the key. The check accepts that too.
+5-V5	One open thing: a sheet with one main key, closes by itself	rules.cjs	h1 task:heat open:A08; every kind	proven	The Watch sheet has no main key on purpose (R1-36).
+5-V6	Record with nothing open: first what, then which pigs	rules.cjs	s1 record, Treat	proven	
+r1.1	The log decides where a pig stands and how many	states.mjs + taps.cjs	s1 to sk; f1; n1	proven	T110 to T116; promises "a moved pig takes her condition along", "one dead piglet leaves 25".
+r1.2	The reason decides what happens to a dose	states.mjs + taps.cjs	s1 open:D04	proven	T100 to T107; promise "medicine is out: the dose stays, and somebody is asked".
+r1.3	A heat is counted once	states.mjs	s1 A02 over time	proven	T08 to T08g, T32b, T37. states.mjs reads src, not the built page.
+r1.4	No piglet for 45 minutes: amber on pen, room and Home	rules.cjs	f1 at 07:10, A18; Home	proven	
+r1.5	Amber words only for signs and two days behind	rules.cjs	s1, h1 task:heat (taps.cjs: stays after an answer)	proven	Which word is the common one is proven by taps.cjs "what most share stays the same through the round".
+r1.6	A pen says number and noun; its card names what is due	rules.cjs	gb task:preg, pen A05: 3 pregnant, 1 not	broken	Seen: gb task:preg, pen A05: 3 pregnant, 1 not: "1 not pregnant, 3 pregnant" runs over the edge of the pen and is cut. R1-11: fill a pen only when all have the same answer.
+r1.7	Breeding from the heat check is a step aside	taps.cjs	s1 task:heat open:A02	proven	Promise "the arrow after a mating walks on in the heat check".
+r1.8	Right is on, left is back, in every lane	rules.cjs	h1 task:heat, all the way and back	proven	
+r1.9	A scan never leaves the place	taps.cjs	s1 task:heat, scan	proven	Promises about a pig of another pen, a sow from another room, a stray pig, an unknown tag.
+r1.10	Home shows what is open, late first	rules.cjs	Home at 07:10, 15:00, next morning	proven	
+r1.11	In the walk white is due, flat is nothing now	rules.cjs	h1 at 320	broken	Seen: h1 at 320: B41 is due for Pregnancy check and has no sign, and 15 more. Only at 320 px, same cause as D15.
+r1.12	A note is words under the headline; a room fault on top	rules.cjs	h1 A08; s1 B02; n1	proven	
+r1.13	First the action, then the pigs, then one form	taps.cjs	h1 record, tap five stalls	proven	Promise "five pigs in stalls, one form".
+r1.14	Feed: pens that get another amount say so	rules.cjs	g1, h1, s1 kind:feed (taps.cjs: read first)	proven	
+T06b	Afternoon opens and the morning was never finished: it says so	rules.cjs	s1 at 14:10	proven	From time.tsv, not in states.mjs.
+T06c	Expected later: her card still asks for the check and says when	rules.cjs	s1, h1 task:heat, all who are not due yet	proven	From time.tsv, not in states.mjs.
+T52	Dose given: the mark goes, the last one ends the course	rules.cjs	f1 open:B09; s1 open:D04; both ticked	proven	From time.tsv, not in states.mjs. Also proves T53.
+T61	Fixed: the mark goes and the card says when	rules.cjs	s1 open:B11, ticked	proven	From time.tsv, not in states.mjs. Also proves T60.
+T71	Recovered: the mark goes, untouched it stays	rules.cjs	s1 open:A05; next day; Recovered	proven	From time.tsv, not in states.mjs. Also proves T70.
+5-C1	The same pig has the same colour on the map and in the list	rules.cjs	s1, h1, s2, f1, all tasks	proven	Written in round 5: a clean-up took the amber off "2 d overdue" on the map and no check saw it.
+D41	Every pig says what she is under her number, also in a task	rules.cjs	every room, every task	proven	Added in round 5 from the full list of rulings.
+D42	No stall is marked or counted as checked	rules.cjs	s1, h1, g3, q1 task:heat	proven	Added in round 5 from the full list of rulings.
+D43	The walk keys only change the place: Finish never stands there	rules.cjs	every room, last place	proven	Added in round 5 from the full list of rulings.
+D44	After Finish the task is closed and the room says so	rules.cjs	s1, h1, g3	proven	Added in round 5 from the full list of rulings.
+D45	One way to change the task: a switch in the card or the name in the head, never both	rules.cjs	every room, every task	proven	Added in round 5 from the full list of rulings.
+D46	What was recorded today shows on that pen and on her card	rules.cjs	s1 open:A02, f1 open:B05	proven	Added in round 5 from the full list of rulings.
+D47	At the end of a lane the map shows where every way goes, a tap takes it	rules.cjs	s1, h1, turned too	proven	Added in round 5 from the full list of rulings.
+D48	First the action, then the pigs: the walk has no Select	rules.cjs, taps R5	every room	proven	Added in round 5 from the full list of rulings.
+D49	A stall is high enough: 64 px, 52 on the smallest phone	rules.cjs	s1, g1, f1, n1	proven	Added in round 5 from the full list of rulings.
+D50	Two group pens stand further apart than two stalls, and the walkway inside a pen is narrow	rules.cjs	g3, gb, h2, sk, q1	proven	Added in round 5 from the full list of rulings.
+D51	A batch has a look of its own: a small dark tag	rules.cjs	six cards	proven	Added in round 5 from the full list of rulings.
+D52	Up to three signs on a stall and six in a pen, then a number	pictures	h1 open:A08, h2	seen	Added in round 5 from the full list of rulings.
+D53	Record comes up in the place of the card, without a shade, and the map above stays	rules.cjs	five places	proven	Added in round 5 from the full list of rulings.
+D54	Search is near the thumb, also when it is open	rules.cjs	g1 find	proven	Added in round 5 from the full list of rulings.
+D55	The heat check has an overview: what came and what is expected, day by day, and the place where the whole check ends	taps.cjs R5	s1 task:heat, headline	proven	Added in round 5 from the full list of rulings.
+D56	A task opened from Home ends at Home	taps.cjs R5	from Home	proven	Added in round 5 from the full list of rulings.
+D57	A gilt before her third heat can be bred, tucked away: grey, it asks once	taps.cjs	q1 task:heat, 9966	proven	Added in round 5 from the full list of rulings.
+D58	Moves are one task for a batch	states.mjs, taps.cjs	g1 task:move	proven	Added in round 5 from the full list of rulings.
+D59	How something is done stands behind a small ?	pictures	s1 form:fat, form:score, form:temp, form:treat, heatlog	seen	Added in round 5 from the full list of rulings.
+D60	Where the look is not settled, two or three versions stand side by side	looks.html		seen	Added in round 5 from the full list of rulings.
+D61	The walk key goes on to the end and never comes back to a place it has been	rules.cjs	every room, the walk and every task, day 0 and 1	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D62	The map does not move when a kind of work or a task is opened or closed	rules.cjs	every room, every kind and task, three phones, two scroll positions	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D63	While she picks pigs, a pen with numbered pigs opens. Only a pen without numbers is taken whole	rules.cjs	g3, gb, h2, q1, n1	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D64	A form never answers for her: a number she did not touch cannot be saved	rules.cjs	every form with a number	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D65	A heat check that is over asks for nobody, in no view	rules.cjs	s1, s2, g1, g3, h1, ended on day 0 and seen on days 0, 1 and 3	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D66	Late means the same on the room card, behind the name of the room and in Finish, and stands first	rules.cjs	every room, days 0, 1, 3 and 5	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D67	The dose on the card is one she can take. A tube she holds in her hand always counts	rules.cjs	s1 breeding on days 0, 1 and 2, one dose used up	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D68	A birth that is found late gets the day it was	rules.cjs	f1 A18 on day 0 and day 3	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D69	No word on a pen, in a list or on Home is cut	rules.cjs	every room and task, days 0, 1 and 3, three phones	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D70	A tick on a pen never stands beside work that is still open	rules.cjs	eight rooms, a dose or a repair done	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D71	Record covers half the screen at most. The pig in hand stays in sight, and the map comes back	rules.cjs	first, middle and last place of six rooms, three phones	proven	Added in round 5. Looks in every room where it can happen, not only where it was found.
+D72	A pen does not move when something opens or closes on it	rules.cjs	every pen with loose pigs, each of its tasks and the cross, three phones	proven	Added after the second check of round 5. Fails on the page as it was before the repair.
+D73	A pen that was just closed is in sight on the map, with a ring until the next tap	rules.cjs	every pen with loose pigs, closed directly and by way of the plan, three phones	proven	Added after the second check of round 5. Fails on the page as it was before the repair.
+D74	On the plan no key covers a sign without counting it, and no sign covers the name of a pen	rules.cjs	the plan of every room at the top, the middle and the door, two days, three phones	proven	Added after the second check of round 5. Fails on the page as it was before the repair.
+D75	What a form saves is what it shows	rules.cjs	every form whose fields depend on each other, each answer and then each other answer	proven	Added after the second check of round 5. Fails on the page as it was before the repair.
+D76	A look at a pen further on does not count the pens before it as walked	rules.cjs	every room and every search: first place, a look at the fourth, go on	proven	Added after the second check of round 5. Fails on the page as it was before the repair.
+D77	On the plan every pen with work carries a sign, or a line that leads to one	rules.cjs	the plan of every room, two days, three phones	proven	Added after the second check of round 5. Fails on the page as it was before the repair.
+D78	A pen with stalls counts as walked only after its last pig that is asked for, or when she went on	rules.cjs	every search in rooms with pens that have stalls	proven	Added after the second check of the repairs of round 5. Fails on the page as it was before the repair.
+D79	Signs and the end of a check, in either order: she is looked at again when the card says so	rules.cjs	s1, g3, h1, both orders, seen again at 14:10	proven	Added after the second check of the repairs of round 5. Fails on the page as it was before the repair.
+D80	Piglets found late never move the day of the birth by themselves	rules.cjs	f1 A18, one, two and three taps, day 1 and 3	proven	Added after the second check of the repairs of round 5. Fails on the page as it was before the repair.
+D81	A row of the room says why it is late, also after days that were worked	rules.cjs	every room, one to five worked days, then a morning left out	proven	Added after the second check of the repairs of round 5. Fails on the page as it was before the repair.
+D82	While she fills in a form she sees the pig it is about	rules.cjs	every form for a stall, a stall in a pen and a loose pig, three phones	proven	Added after the second check of the repairs of round 5. Fails on the page as it was before the repair.
+D83	A key on the plan moves no stall	rules.cjs	every room, with and without a place in hand, three days, three phones	proven	Added after the second check of the repairs of round 5. Fails on the page as it was before the repair.
+D84	A sow with signs who stays in the check is named on the card of the room	rules.cjs	s1, g3, h1: signs, then end. 07:10 and 14:10, with and without the rounds before, three phones	proven	Added after the third check of the repairs of round 5. Fails on the page as it was before the repair.
+D85	A step back with the keys does not move the place where she goes on	rules.cjs	every search in every room: three places on, one and two back	proven	Added after the third check of the repairs of round 5. Fails on the page as it was before the repair.
+D86	The small card counts what its headline counts	rules.cjs	every room, five days, morning and afternoon, three phones	proven	Added after the third check of the repairs of round 5. Fails on the page as it was before the repair.

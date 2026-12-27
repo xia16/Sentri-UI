@@ -1,0 +1,316 @@
+{
+ "stages": [
+  [
+   "Weaned 5 d",
+   "Weaned",
+   "Heat comes around day 5. The days say whether she is before it, on it, or past it."
+  ],
+  [
+   "In heat today",
+   "In heat",
+   "She can be bred for about two days. No number: her first day. 1 d: perhaps her last."
+  ],
+  [
+   "Bred 20 d",
+   "Bred",
+   "Around day 21 many empty sows come back in heat. From day 28 the scan can tell."
+  ],
+  [
+   "Not pregnant 3 d",
+   "Not pregnant",
+   "She can come in heat any day. Many days without it, and somebody must decide whether she stays."
+  ],
+  [
+   "Aborted 2 d",
+   "Aborted",
+   "Heat can come back any day. The more days without it, the sooner somebody must decide about her."
+  ],
+  [
+   "Pregnant 62 d",
+   "Pregnant",
+   "Vaccination, move and birth all hang on this number."
+  ],
+  [
+   "Farrowing for 3 h",
+   "Farrowing",
+   "A birth takes a few hours. The hours say whether she should be nearly through."
+  ],
+  [
+   "Farrowed 3 d",
+   "With her litter",
+   "Most trouble comes in the first three days. After that the number counts to weaning."
+  ],
+  [
+   "Gilt 205 d old",
+   "Gilt",
+   "The first heat mostly comes around this age. Long after it without a heat, somebody must decide about her."
+  ],
+  [
+   "Weaned 21 d",
+   "Young pigs",
+   "Weaned together, one number tells when vaccination, check and move are due."
+  ],
+  [
+   "Boar",
+   "Boar",
+   "He helps to find heat. No number changes what you do with him."
+  ]
+ ],
+ "lines": {
+  "Heat": [
+   "Is it her day?",
+   "On her day she gets a longer look than three days before. Past it, she may have been missed."
+  ],
+  "1st heat": [
+   "Has she had one?",
+   "Without a first heat she cannot be bred."
+  ],
+  "2nd heat": [
+   "Which heat, and when?",
+   "She is bred at her 3rd heat. The line says which heat is coming, so nobody breeds her too early."
+  ],
+  "Signs of heat": [
+   "Was she nearly there last time?",
+   "Swelling comes one to three days before she stands. So she gets a second look, even when she does not react at once."
+  ],
+  "1st mating": [
+   "How long has she waited?",
+   "Found today, this round is in time. Found yesterday, it may be her last chance."
+  ],
+  "2nd mating": [
+   "At what hour?",
+   "The hour says: go now, or come back. Too late does harm, fewer sows farrow and litters are smaller."
+  ],
+  "Return check": [
+   "How many looks are left?",
+   "Day 3 of 7: four more daily looks. Miss her heat in these days and she stands empty three more weeks."
+  ],
+  "Pregnancy check": [
+   "Can she wait?",
+   "The scan works on any of these days. The number says whether she can wait for the next round."
+  ],
+  "2nd pregnancy check": [
+   "When is it worth looking again?",
+   "Scanned too early, the picture is unclear again. The day says: leave her until then."
+  ],
+  "Farrowing": [
+   "How close is she? Once it has started: how long without a piglet?",
+   "Before, the days say who needs a crate and a look tonight. During, a long gap means one may be stuck: stay and help."
+  ],
+  "Sow check": [
+   "Does she need another look tomorrow?",
+   "Milk trouble mostly starts in these three days. The day says whether this was the last look."
+  ],
+  "Teeth, ear tag": [
+   "Is it today?",
+   "There is one day for it, before piglets move to other sows. Today says: do not put it off."
+  ],
+  "Iron, tails": [
+   "Can it wait?",
+   "Piglets are born with iron for a few days only. The number says whether tomorrow is still in time."
+  ],
+  "Coccidiosis": [
+   "Is it today?",
+   "It works when given before the scours start. A day later it helps less."
+  ],
+  "Castration": [
+   "Can it wait?",
+   "Small piglets are easier to hold. With days left, the work due today comes first."
+  ],
+  "Fostering": [
+   "Are there more piglets than teats?",
+   "16 piglets on 14 teats: two must go to another sow. The days say how long that still works."
+  ],
+  "Weaning": [
+   "Which day?",
+   "Sow and piglets leave on one day. The date says how long you have to get their next pens ready."
+  ],
+  "End-of-nursery check": [
+   "Which day?",
+   "Small pigs are picked out before the pen moves. The date says how long they still have to catch up."
+  ],
+  "Vaccination, E. coli": [
+   "Can it wait?",
+   "She needs weeks to build protection for her first milk. The number says whether the next round is still in time."
+  ],
+  "Vaccination, Circovirus": [
+   "How many pigs, and is it today?",
+   "The number of pigs says how many doses to take along."
+  ],
+  "Move to Farrowing 2": [
+   "Where to, and how many days are left?",
+   "The room says where she goes. The days say whether she still gets there well before labour."
+  ],
+  "Amoxicillin": [
+   "Is a dose open now?",
+   "The sign stands only while a dose is open. Given by a colleague, it is gone, so nobody gives it twice."
+  ],
+  "Feed, 2.4 kg": [
+   "How much from today?",
+   "The amount is what you set on the feeder. Without it you know something changes, but not what."
+  ],
+  "Drinker broken": [
+   "What is broken, and how long?",
+   "The name says what to repair. The days say how long the pigs have been without water."
+  ],
+  "Move to B14": [
+   "Where to, and how many?",
+   "Without the pen and the number you have to go back and ask."
+  ],
+  "Lame": [
+   "How long already?",
+   "Lame today is treated today. No better after two days, she needs the vet."
+  ],
+  "Scours": [
+   "How many piglets, and how long?",
+   "One is often enough to treat the whole litter. The days say whether the treatment works."
+  ],
+  "Kicks people": [
+   "Can she hurt me?",
+   "It must be seen before the gate is opened. So it has its own sign, and a harmless note has none."
+  ],
+  "Quarantine": [
+   "Until when?",
+   "Until then she must not meet the others."
+  ],
+  "Culling": [
+   "Which day?",
+   "She is not bred again, and medicine must be out of her body before that day."
+  ]
+ },
+ "corner": {
+  "Amoxicillin": "Treat",
+  "Feed, 2.4 kg": "Feed",
+  "Drinker broken": "Tool",
+  "Move to B14": "Move",
+  "Lame": "Eye",
+  "Kicks people": "Warn",
+  "Scours": "Eye"
+ },
+ "groups": [
+  [
+   "Production",
+   [
+    [
+     "Heat",
+     "Heat"
+    ],
+    [
+     "Signs of heat",
+     "Signs of heat"
+    ],
+    [
+     "1st mating",
+     "1st mating"
+    ],
+    [
+     "2nd mating",
+     "2nd mating"
+    ],
+    [
+     "Return check",
+     "Return check"
+    ],
+    [
+     "Pregnancy check",
+     "Pregnancy check"
+    ],
+    [
+     "2nd pregnancy check",
+     "2nd pregnancy check"
+    ],
+    [
+     "Farrowing",
+     "Farrowing"
+    ],
+    [
+     "Sow check",
+     "Sow check"
+    ],
+    [
+     "Teeth, ear tag",
+     "Teeth, ear tag"
+    ],
+    [
+     "Iron, tails",
+     "Iron, tails"
+    ],
+    [
+     "Coccidiosis",
+     "Coccidiosis"
+    ],
+    [
+     "Castration",
+     "Castration"
+    ],
+    [
+     "Fostering",
+     "Fostering"
+    ],
+    [
+     "Weaning",
+     "Weaning"
+    ],
+    [
+     "Gilts: 1st heat, 2nd heat",
+     "2nd heat",
+     "1st heat"
+    ],
+    [
+     "End-of-nursery check",
+     "End-of-nursery check"
+    ]
+   ]
+  ],
+  [
+   "Planned",
+   [
+    [
+     "Vaccination of sows",
+     "Vaccination, E. coli"
+    ],
+    [
+     "Vaccination of young pigs",
+     "Vaccination, Circovirus"
+    ],
+    [
+     "Move",
+     "Move to Farrowing 2"
+    ]
+   ]
+  ],
+  [
+   "Daily",
+   [
+    [
+     "Treatment",
+     "Amoxicillin"
+    ],
+    [
+     "Feed change",
+     "Feed, 2.4 kg"
+    ],
+    [
+     "Repair",
+     "Drinker broken"
+    ],
+    [
+     "Move, asked for",
+     "Move to B14"
+    ],
+    [
+     "Monitoring, the sow",
+     "Lame"
+    ],
+    [
+     "Monitoring, her litter",
+     "Scours"
+    ],
+    [
+     "Warning",
+     "Kicks people"
+    ]
+   ]
+  ]
+ ]
+}

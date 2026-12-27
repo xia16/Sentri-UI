@@ -1,0 +1,10 @@
+[
+ ["Breeding barn, no task chosen", [["2041", "Weaned 5 d"], ["2077", "In heat today", ":Warn:"], ["1985", "Bred 20 d", ":Feed:"], ["2102", "Not pregnant 3 d"], ["1874", "Weaned 2 d", ":Eye:"], ["2215", "Bred 1 d"], ["3301", "Gilt 205 d old"], ["1990", "Bred 28 d", ":Treat:"]]],
+ ["Farrowing room, no task chosen", [["1766", "Pregnant 110 d", ":Tool:"], ["1711", "Farrowing for 3 h"], ["1698", "Farrowed 1 d", ":Move:"], ["1733", "Farrowed 8 d"]]],
+ ["Task chosen: Heat check", [["2041", "=:dot: Today"], ["2042", "=:dot: Today", "+1"], ["2077", "=:Heat:", ":Warn:"], ["1874", "=in 3 d"], ["1993", "=:dot: 2 d late"], ["2110", "=:dot: Signs 1 d"], ["2111", "=Signs today"], ["2215", "=Bred 1 d"], ["2102", "=:dot: Any day"], ["1875", "=:dot: in 2 d"], ["1876", "=:dot: Tomorrow", "+2"]]],
+ ["Task chosen: Breeding", [["2077", "=:dot: Now"], ["2080", "=:dot: 1 d late"], ["2215", "=2nd in 2 h"], ["2216", "=:dot: 2nd 3 h late"], ["2217", "=Bred 1 d"]]],
+ ["Task chosen: Return check", [["1985", "=:dot: Day 3 of 7"], ["1986", "=4 Jan"], ["1987", "=:Heat:"]]],
+ ["Task chosen: Pregnancy check", [["1990", "=:dot: 2 d left"], ["1991", "=:dot: Today"], ["1992", "=:dot: 2 d late"], ["1994", "=Preg 28 d"], ["1995", "=Not preg"], ["1996", "=2nd in 3 d"]]],
+ ["Task chosen: Farrowing", [["1754", "=:dot: 2 d late"], ["1711", "=:dot: Piglet 12 min"], ["1802", "=in 4 d"], ["1712", "=:dot: No piglet 50 min"], ["1766", "=15 Feb"]]],
+ ["Task chosen: Vaccination", [["1801", "=:dot: 2 d left"], ["1808", "=:dot: 3 d late"], ["1809", "=:tick:"], ["1767", "=Preg 62 d"], ["1810", "=Preg 88 d", "+1"]]]
+]

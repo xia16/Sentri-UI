@@ -1,0 +1,13 @@
+
+/* the live phone */
+html, body { margin: 0; height: 100%; background: var(--ground); overflow: hidden; }
+.phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; } .stage { -webkit-mask: none; mask: none; bottom: 0 !important; } .map { position: relative; }
+.panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; } .host { position: absolute; z-index: 3; pointer-events: none; } .phone:not(.is-open) .host { display: none; }
+.r1 .mks.n3 { gap: 1px; } .r1 .mks.n3 .mk { width: 16px; height: 16px; border-radius: 5px; } .r1 .mks.n3 .mk svg { width: 12px; height: 12px; }
+.say { position: absolute; left: 50%; top: 104px; transform: translate(-50%, -8px); z-index: 9; background: #20291f; color: #fff; font: 600 15px/20px 'Plus Jakarta Sans', system-ui; padding: 11px 18px; border-radius: 22px; opacity: 0; transition: opacity .16s, transform .16s; pointer-events: none; white-space: nowrap; box-shadow: 0 0 0 2px #ffffffd9; } .say.on { opacity: 1; transform: translate(-50%, 0); }
+.tip { position: absolute; left: 0; right: 0; bottom: 28px; text-align: center; font: 600 16px/22px 'Plus Jakarta Sans', system-ui; color: #20291f; z-index: 3; pointer-events: none; } .tip[hidden] { display: none; } .tip span { background: #fffffff2; padding: 12px 20px; border-radius: 24px; box-shadow: 0 2px 10px #20291f24; display: inline-block; }
+/* with larger type the name of the pen never loses a figure, the signs give way */
+.stage .pl .r1 > i { flex: none; } .stage .pl .rs { min-width: 0; overflow: hidden; } .is-open .stage .pl .r2 { color: #20291f; }
+/* the pen that was just closed keeps a ring; across the aisle the map shows where the way goes */
+.stage .pl.came { outline: 2px solid var(--ink); outline-offset: -2px; } .stage .pl.goal { outline: 2px dashed var(--ink); outline-offset: -2px; } .stage .pl.here.empty { background: var(--paper) !important; border-style: solid; }
+@media (prefers-reduced-motion: no-preference) { @keyframes show { from { opacity: 0; } } @keyframes rise { from { transform: translateY(26px); } } .rise .panel { animation: rise .2s cubic-bezier(.2, .8, .3, 1); } .rise .host, .rise.is-open::after { animation: show .16s; } }

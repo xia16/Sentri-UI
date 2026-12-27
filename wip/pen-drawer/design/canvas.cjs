@@ -1,0 +1,13 @@
+// node design/canvas.cjs <out> : writes the canvas "Pen drawer, step by step" to <out>/project and every piece as a plain page to <out>/look for tests.
+const fs = require('fs'), path = require('path'), { LINK, STYLE } = require('./parts.cjs'), out = process.argv[2]; if (!out) throw new Error('where to?');
+const P = path.join(out, 'project'), L = path.join(out, 'look'); for (const d of [P, L]) fs.mkdirSync(d, { recursive: true });
+const pages = [require('./step1.cjs')(), require('./step2.cjs')(), require('./step3.cjs')(), ...require('./step4.cjs')(), require('./week.cjs').page(), require('./return.cjs').page(), require('./final.cjs').page(), require('./states-page.cjs').page(), require('./step10.cjs')(), require('./step11.cjs')()], last = pages.at(-1), boards = {}, order = [], notes = {};
+for (const p of pages) { for (const b of p.boards) {
+  fs.writeFileSync(path.join(P, b.f), `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${b.title}</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n${LINK}\n${STYLE}\n</helmet>\n${b.m}\n</x-dc>\n<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":${b.w},"height":${b.h}}}'>\nclass Component extends DCLogic {\nrenderVals() {\nreturn {};\n}\n}\n</script>\n</body>\n</html>\n`);
+  fs.writeFileSync(path.join(L, b.f.replace('.dc.html', '.html')), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="size" content="${b.w}x${b.h}">${LINK}${STYLE}<body>${b.m}`);
+  boards[b.f] = { x: b.x, y: b.y, w: b.w, h: b.h, title: b.title, page: p.page.id }; order.push(b.f); }
+  for (const [k, n] of Object.entries(p.notes)) notes[p.page.id + k] = { ...n, page: p.page.id }; }
+const at = '2026-12-25T09:44:00Z';
+fs.writeFileSync(path.join(P, 'canvas.json'), JSON.stringify({ v: 3, createdOnFiles: { v: 1, at }, title: 'Pen drawer, step by step', launch: { view: 'canvas', page: last.page.id }, pages: pages.map((p) => p.page), boards, order, notes, designSystems: [{ title: 'Sentri', namespace: 'sentri', artifact: 'https://claude.ai/artifact/RdQ4xnX1rzBiat8Z7YSjUT', version: null, copiedAt: at }] }, null, 1));
+console.log(order.length, 'pieces');
+for (const p of pages) for (const h of p.HARD || []) for (const s of ['A', 'B']) fs.writeFileSync(path.join(L, `hard-${s}-${h.n}.html`), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="size" content="410x153">${LINK}${STYLE}<body><div style="font-family: 'Plus Jakarta Sans', sans-serif; width: 410px; height: 153px; box-sizing: border-box; padding: 20px; background: #35393A; font-variant-numeric: tabular-nums">${h[s]}</div>`);

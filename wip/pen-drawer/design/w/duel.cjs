@@ -1,0 +1,9 @@
+// Round 2 of the side by side test: the same facts on the clean header alone and with the visual. The side changes from pair to pair.
+const set = require('./set.cjs'), { card, facts, key, wait } = set.parts, g = (v, n) => set.find((c) => c.v === v && c.n === n), t = (name, right, ...l) => ({ h: 113, m: card(name, right, '<div style="height: 4px"></div>' + facts(...l), 113) });
+const P = [
+  ['Heat', t('Heat', key('Check now'), ['Expected', '24 or 25 Dec'], ['Check until', '27 Dec']), g('Heat', 'expected')], ['Heat, waiting', t('Heat', wait('Check in 3 days'), ['Expected', '29 or 30 Dec'], ['Check until', '1 Jan']), g('Heat', 'before')],
+  ['Breeding, waiting', t('Breeding', wait('In 9 h'), ['1st mating', 'Yesterday 16:10'], ['2nd mating', 'Today 16:10']), g('Breeding line', 'waitEnd')], ['Breeding, 2nd due', t('Breeding', key('Start'), ['1st mating', 'Yesterday'], ['Semen', 'JY001'], ['2nd mating', 'Now']), g('Breeding line', 'second')],
+  ['Return', t('Return', key('Check now'), ['Heat possible', '23 to 29 Dec'], ['Bred', '5 Dec']), g('Return', 'middle')], ['Pregnancy', t('Pregnancy', key('Check now'), ['Check until', 'Sunday'], ['Bred', '27 Nov']), g('Pregnancy', 'due')],
+  ['Farrowing, waiting', t('Farrowing', wait('In 52 days'), ['Bred', '24 Oct'], ['Due', '15 Feb']), g('Farrowing', 'weeks')], ['Farrowing, running', t('Farrowing', key('Count'), ['Alive', '8'], ['Dead', '1'], ['Counted', '12 min ago']), g('Running numbers', 'between')],
+  ['Piglet processing', t('Piglet processing', key('Record'), ['Iron, dock tail', 'By Sat'], ['Coccidiosis', 'By Sun'], ['Castrate, ear tag', 'By Tue']), g('Piglets days', 'all')], ['Weaning', t('Weaning', wait('In 15 days'), ['Born', '19 Dec'], ['Piglets', '12'], ['Planned', '9 Jan']), g('Weaning', 'before')]];
+module.exports = P.flatMap(([v, a, b], i) => ([1, 2, 5, 6, 8].includes(i) ? [b, a] : [a, b]).map((c, j) => ({ v: `${i + 1}  ${v}`, n: 'AB'[j], w: 370, h: c.h, m: c.m })));

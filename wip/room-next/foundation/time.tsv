@@ -1,0 +1,77 @@
+id	task	state	pen says in the walk	pen says in the task	card says	next
+T01	heat	due, nothing special	Weaned 4 d	(sign only)	Check heat. In heat, Signs	T02 T03 T05
+T02	heat	in heat	Ready to breed	In heat	In heat. Start breeding	T10
+T03	heat	signs	Signs today	Signs	Signs. Look again + next round. In heat stays	T02 T04
+T04	heat	next round after signs	Signs today / Signs yesterday	Signs yesterday	Check heat. Signs yesterday	T02 T03 T05
+T05	heat	round finished, not marked	Weaned 4 d	No heat seen	No heat seen. In heat and Signs still work	T01 T02 T03
+T06	heat	expected today	Weaned 4 d	Expected today	Expected today	T02
+T07	heat	expected day passed	Weaned 7 d	2 d overdue	Check heat. Expected 2 days ago	T02
+T08	heat	gilt, 1 or 2 heats seen	Gilt 205 d	1 heat so far	Check heat. 1 heat so far, bred at the 3rd	T03 T01
+T10	breed	ready	Ready to breed	Ready to breed	Record mating	T11
+T11	breed	mating 1 recorded, just now	2nd mating tomorrow	2nd mating tomorrow	Mating 1. 2nd mating tomorrow 07:20	T12
+T12	breed	left and came back	2nd mating 07:20	2nd mating 07:20	Mating 1. 2nd mating tomorrow 07:20	T13
+T13	breed	mating 2 due	2nd mating now	2nd mating now	Record mating 2, Not standing	T14 T15
+T14	breed	late	2nd mating 2 h late	2nd mating 2 h late	Record mating 2, Not standing	T15
+T15	breed	last mating recorded	Bred today	Bred	Bred. Return check in 18 days	T20
+T16	breed	opened, nothing recorded	Ready to breed	Ready to breed	Record mating	T11
+T20	return	before day 18	Bred 5 d	(not in it)	Next: Return check in 13 days	T21
+T21	return	due	Bred 20 d	(nothing)	Returned, Signs	T22 T23
+T22	return	returned	Ready to breed	Returned	Returned to heat. Start breeding	T10
+T23	return	round finished, not marked	Bred 20 d	No return seen	No return seen. Next check tomorrow	T21
+T30	preg	due	Bred 28 d	(nothing)	Pregnant, Not pregnant, Recheck	T31 T32 T33
+T31	preg	pregnant	Pregnant 28 d	Pregnant	Pregnant. Next: Move to farrowing in 82 days	-
+T32	preg	not pregnant	Not pregnant	Not pregnant	Not pregnant. Heat check from tomorrow	T01
+T33	preg	recheck	Recheck in 7 d	Recheck in 7 d	Recheck in 7 days	T30
+T34	preg	late	Bred 30 d	2 d late	2 days late. Pregnant, Not pregnant, Recheck	T31
+T40	vac	due	Pregnant 85 d	(nothing)	Vaccinated	T41
+T41	vac	done	Pregnant 85 d	Vaccinated	Vaccinated. Next: Move to farrowing in 25 days	-
+T50	treat	dose due	mark	mark	Given	T51
+T51	treat	given	(mark goes)	(mark goes)	Dose 2 of 3 given. Next tomorrow	T50
+T52	treat	last dose given	(mark goes)	(mark goes)	Course finished	-
+T60	fix	open for days	mark	mark	Fixed	T61
+T61	fix	fixed	(mark goes)	(mark goes)	Fixed	-
+T70	watch	open	mark	mark	Lame, day 2. Recovered	T71
+T71	watch	recovered	(mark goes)	(mark goes)	Recovered	-
+T06b	heat	morning never finished, afternoon opens	Weaned 4 d	(sign only)	Room row: Morning not finished	T02 T03
+T06c	heat	expected later	Weaned 3 d	(sign only)	Check heat. Expected tomorrow	T01
+T09	heat	in heat since yesterday, not bred	Ready, day 2	Ready, day 2	In heat since yesterday. Record mating	T11
+T17	breed	not standing at mating 2	Bred 1 d	Not standing	Bred once, not standing. Undo	T20
+T18	breed	mating 2 not recorded, 48 h after 1	Bred 2 d	2nd missed	2nd mating missed	T20
+T24	return	signs	Signs today	Signs	Signs. Look again tomorrow	T22
+T36	preg	recheck day	Recheck today	Recheck	Second check. Same keys	T31 T32 T33
+T53	treat	course running, nothing due now	-	-	Amoxicillin, dose 2 of 3 given 08:10. Next tomorrow	T50
+T54	treat	yesterday's dose not recorded	mark, amber	mark, amber	Amoxicillin 1 day late	T51 T55
+T55	treat	not given	mark goes	mark goes	Not given, with reason. Undo	T50
+T72	feed	step due	in the Feed list	-	Batch, old and new amount, why, exceptions	T73
+T73	feed	changed	-	-	Changed 08:20. Undo	-
+T81	litter	jobs due	Farrowed 2 d	Iron, tails	Iron, tails. All done, Not all	T82
+T82	litter	done, next one planned	Farrowed 2 d	Done	Next: Castrate in 2 days	T81
+T84	litter	last day passed	Farrowed 6 d	1 d late	as T81	T82
+T91	farrow	giving birth	Farrowing	8 born	Farrowing since 05:40. +1 born, Finished	T92
+T92	farrow	finished	Farrowed today	12 born	12 born. Next: Iron, tails	T81
+T94	any	died or sold with work open	Empty	Empty	leaves every count	-
+T97	any	nothing planned	her stage	(not in it)	Nothing planned	-
+T120	breed	in heat, not bred for 3 days	Heat 4 d ago	(not in it)	Heat not used. Heat check starts again on day 18	T122
+T122	heat	18 days after a heat nobody used	Heat 18 d ago	no line (common)	Check heat	T02
+T123	farrow	sow with a litter dies or moves	No sow · 11 piglets	No sow · 11 piglets	Foster them. Undo until the end of the day	-
+T126	feed	feed change not made on its day	Bred 4 d	2.4 kg · 1 day late	Feed 3.6 to 2.4 kg, 1 day late	-
+T127	any	moved to a room without a pen for her yet	No pen yet, at the near door	No pen yet	Give her a pen. Her doses and conditions came along	-
+T130	treat	some of a pen, painted, dose due	Weaned 21 d, dark syringe	(quiet)	2 pigs (blue dot) · Amoxicillin 1 mL	T131 T132
+T131	treat	one of two given	syringe stays	(quiet)	2 pigs · Amoxicillin 1 mL · 1 left	T132
+T132	treat	given to all of them	sign gone	(quiet)	2 pigs · Amoxicillin 1 mL, given	-
+T133	vac	pen done, sick ones left out	Weaned 21 d	tick, 24 vaccinated	24 vaccinated · 2 left out: sick	-
+T134	vac	vaccine empty in the middle of a pen	needle stays	12 left	14 of 26 vaccinated. Vaccinated the other 12	T133
+T135	any	two groups in one pen	2 ages	what is due	2 ages: 26 weaned 21 days, 5 weaned 28 days	-
+T136	heat	painted, not named	3 in heat, no name	3 painted, no name	Name 3 painted pigs	T02
+T137	feed	changed in part of the pens	wheat sign on the open ones	the new amount	27 of 29 changed, C05, D02 left	-
+T138	count	counted number differs	question sign	(quiet)	1 pig missing. Found, or 25 is right	-
+T139	heat	looked at by somebody else in this round	Weaned 5 d	flat, grey sign	Check heat. Tom looked 07:26. The answers stay	T02 T03
+T140	any	every pen of the round is looked at	-	all flat or with a result	Every pen is looked at. Finish the check	-
+T141	breed	bred by two people within 4 hours	Bred today	Bred	Two doses: 07:12 Tom, 07:20 you. One mating	T20
+T142	any	recorded without signal	(as recorded)	(as recorded)	Saved on this phone. The key at the top counts what waits	T143
+T143	any	signal back, two people said different things	(the earlier record)	(the earlier record)	Yours was not accepted. Tom's stays, or yours	-
+T144	farrow	no piglet for 45 minutes, somebody looked	Farrowing	12 born	12 born. Looked 07:10. Amber again 45 minutes later	T145
+T145	farrow	no piglet for 45 minutes	No piglet 55 min	No piglet 55 min	No piglet for 55 min. One born, one dead, Finished, Looked	T144
+T146	vac	piglets, the day after the due day	Weaned 22 d	1 d late	1 day late	-
+T147	breed	2nd mating more than half a day late	2nd mating 14 h late	2nd mating 14 h late	When was it? Yesterday 09:02, as planned; Now; Another time	-
+T148	any	in another task, something else due today	(its own sign)	flat	Not in this heat check. A tag: 2nd mating 08:31. Below: Then return check, in 17 days	-

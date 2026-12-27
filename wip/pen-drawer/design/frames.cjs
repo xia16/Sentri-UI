@@ -1,0 +1,23 @@
+// Which common part: three frames on four very different tasks. Common = name, button, the date it goes by, the last day. Own = one zone.
+const { C, el, title, key, line, H, piece, LINK, STYLE } = require('./parts.cjs'); const fs = require('fs'), out = process.argv[2];
+const INK = (w) => w ? '#FFFFFF' : C.ink, SOFT = (w) => w ? C.pale : C.quiet;
+const t = (s, w, o = {}) => el('span', { fontSize: 16, lineHeight: '22px', color: SOFT(w), whiteSpace: 'nowrap', ...o }, s), b = (s, w, o = {}) => t(s, w, { color: INK(w), fontWeight: 600, letterSpacing: -.2, ...o });
+const lv = (a, v, w, o = {}) => el('div', { ...o }, el('div', { fontSize: 14, lineHeight: '18px', color: SOFT(w) }, a), el('div', { fontSize: 18, lineHeight: '24px', fontWeight: 600, letterSpacing: -.2, color: INK(w), whiteSpace: 'nowrap' }, v));
+const plate = (w, o, ...c) => el('div', { background: w ? '#34393A' : '#EEF0EF', borderRadius: 14, boxSizing: 'border-box', ...o }, ...c);
+// rough own zones, only to judge the frame
+const own = {
+  heat: (w, W) => el('div', { display: 'flex', gap: 4, height: '100%', alignItems: 'center' }, ...['23', '24', '25', '26', '27', '28', '29'].map((d, i) => el('div', { flex: 1, height: 44, borderRadius: 10, background: i === 2 ? C.ink : 'transparent', color: i === 2 ? '#FFFFFF' : i < 2 ? '#8B9091' : C.ink, textAlign: 'center', fontSize: W < 300 ? 14 : 16, lineHeight: '44px', fontWeight: 600 }, d))),
+  piglets: (w, W) => el('div', { display: 'flex', flexWrap: 'wrap', gap: W < 300 ? 5 : 6, height: '100%', alignContent: 'center', justifyContent: 'space-between' }, ...['Iron', 'Tails', 'Coccidiosis', 'Castrate', 'ID'].map((x, i) => el('span', { height: 24, padding: '0 8px', borderRadius: 8, fontSize: 14, lineHeight: '24px', fontWeight: 600, background: i < 2 ? C.ink : '#FFFFFF', color: i < 2 ? '#FFFFFF' : C.ink }, x))),
+  farrowing: (w, W) => el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '100%' }, ...[['8', 'alive'], ['1', 'dead'], ['12', 'min ago']].map(([n, x]) => el('span', { display: 'flex', alignItems: 'baseline', gap: 5 }, el('b', { fontSize: 28, lineHeight: '34px', fontWeight: 600, letterSpacing: -.8, color: C.ink }, n), t(x, 0, { fontSize: W < 300 ? 14 : 16 })))),
+  mating: (w, W) => el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '100%' }, lv('Dose', 'JY001', 0), lv('Interval', '24 h', 0), lv('1st', '24 Dec 07:05', 0)),
+};
+const T = [['heat', 'Heat', 'Check now', ['Expected', 'Today'], ['Until', '29 Dec']], ['piglets', 'Piglet processing', 'Record', ['Born', '3 days ago'], ['Until', '29 Dec']], ['farrowing', 'Farrowing', 'Count', ['Started', '06:10'], null], ['mating', '2nd mating', 'Start breeding', ['1st', 'Yesterday'], ['Due', 'Now']]];
+const top = (x, w) => line({ height: 46, alignItems: 'flex-start' }, title(w, x[1], 30), key(x[2], { minWidth: 0, padding: '0 16px 1px', marginTop: 1 }));
+const card = (h, ...c) => el('section', { height: h, boxSizing: 'border-box', borderRadius: 26, padding: '7px 8px 8px 22px', background: '#FFFFFF', boxShadow: '0 10px 16px -8px rgba(0,0,0,.6)' }, ...c);
+const F = {
+  'F1 line, then own': (x) => card(142, top(x), el('div', { display: 'flex', justifyContent: 'space-between', margin: '0 14px 0 0', height: 24 }, el('span', { display: 'flex', gap: 5 }, t(x[3][0]), b(x[3][1])), x[4] ? el('span', { display: 'flex', gap: 5 }, t(x[4][0]), b(x[4][1])) : ''), plate(0, { margin: '6px 0 0 -14px', height: 51, padding: '0 14px' }, own[x[0]](0, 340))),
+  'F2 left common, right own': (x) => card(122, top(x), el('div', { display: 'flex', gap: 14 }, el('div', { width: 96, flex: 'none' }, lv(x[3][0], x[3][1]), t(x[4] ? x[4].join(' ').replace('Due Now', 'Due now') : '', 0, { fontSize: 14, lineHeight: '18px' })), plate(0, { flex: 1, height: 61, padding: '0 10px', minWidth: 0 }, own[x[0]](0, 216)))),
+  'F3 columns, then own': (x) => card(158, top(x), el('div', { display: 'flex', gap: 0, height: 44 }, lv(x[3][0], x[3][1], 0, { width: 124 }), x[4] ? lv(x[4][0], x[4][1], 0, { width: 124 }) : ''), plate(0, { margin: '4px 0 0 -14px', height: 49, padding: '0 14px' }, own[x[0]](0, 340))),
+};
+fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(out + '/frames.html', `<!doctype html><meta charset="utf-8"><meta name="size" content="1230x740">${LINK}${STYLE}<body style="font-family:'Plus Jakarta Sans';background:${C.ground};padding:20px"><div style="display:flex;gap:30px">` + Object.entries(F).map(([n, f]) => `<div style="width:370px"><div style="color:#fff;font-size:16px;margin-bottom:10px">${n}</div>${T.map((x) => f(x) + '<div style="height:14px"></div>').join('')}</div>`).join('') + '</div>');

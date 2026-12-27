@@ -1,0 +1,7 @@
+// node blind.cjs <out> : the cards for a reader who does not know the design. a = in the drawer, b, c = the same card for other sows. Set RETURN_LOOK / BREEDING_LOOK for another version.
+const fs = require('fs'), path = require('path'), { chromium } = require('../tools/playwright'), { LINK, STYLE } = require('./parts.cjs'), F = require('./final.cjs'), { card } = require('./widget.cjs'), { CARDS } = require('./explore/chosen.cjs');
+const ASK = { heat: ['done'], return: ['done', 'before'], breeding: ['late', 'done', 'replaced'], pregnancy: ['unclear'], waiting: ['over'], running: ['oxytocin'], sow: ['born', 'died'], piglets: ['late'], weaning: ['young'] }, out = process.argv[2];
+(async () => { fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch(); let i = 0; for (const [k, ms] of Object.entries(ASK)) { i++;
+  for (const [j, m] of ['usual', ...ms].entries()) { const c = CARDS[k][m], h = j ? c.zone + 106 : 520, w = j ? 410 : 390, p = await b.newPage({ deviceScaleFactor: 2, viewport: { width: w, height: h } });
+    await p.setContent(`<!doctype html>${LINK}${STYLE}<body style="margin:0">${j ? card(F.face(c), h) : F.drawer(k)}`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); await p.screenshot({ path: path.join(out, `${i}-${'abcd'[j]}.png`) }); await p.close(); } }
+  await b.close(); console.log(fs.readdirSync(out).length, 'pictures'); })();

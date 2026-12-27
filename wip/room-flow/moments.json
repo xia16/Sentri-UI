@@ -1,0 +1,226 @@
+[
+ {
+  "id": "rest",
+  "name": "Coming into the room",
+  "room": "g3",
+  "before": [],
+  "after": [],
+  "was": "Pens show codes. How a sow is only appears once a pen is open.",
+  "now": "Every pen says who stands there and how she is. White means something to do."
+ },
+ {
+  "id": "lame",
+  "name": "A lame sow",
+  "room": "g3",
+  "before": [
+   "stall:B04"
+  ],
+  "after": [
+   "stall:B04"
+  ],
+  "was": "The map jumps to a second drawing. Lame is a small chip under Weaned 4 days ago.",
+  "now": "Same map, same scale. The card opens on what is wrong and what to do about it."
+ },
+ {
+  "id": "gate",
+  "name": "A broken gate",
+  "room": "g3",
+  "before": [
+   "stall:A02"
+  ],
+  "after": [
+   "stall:A02"
+  ],
+  "was": "Select a pig. The gate is a chip to open first.",
+  "now": "The gate is the headline, at stall 4 on the floor, with Fixed ready."
+ },
+ {
+  "id": "pig",
+  "name": "A sow in a group pen",
+  "room": "g3",
+  "before": [
+   "stall:A01",
+   "stall:A01#2374"
+  ],
+  "after": [
+   "stall:A01",
+   "stall:A01#2374"
+  ],
+  "was": "The aisle and the next pens are gone.",
+  "now": "The aisle and the pens on both sides stay, a tap away."
+ },
+ {
+  "id": "heat",
+  "name": "Starting the heat check",
+  "room": "g3",
+  "before": [
+   "enter:heat"
+  ],
+  "after": [
+   "enter:heat"
+  ],
+  "was": "No way to start except a tap on a pen. Pens show an icon.",
+  "now": "The arrow starts the lane. Each pen says when heat is due, and today's stand out."
+ },
+ {
+  "id": "found",
+  "name": "Found in heat",
+  "room": "s1",
+  "before": [
+   "enter:heat",
+   "stall:A03",
+   "heat:in"
+  ],
+  "after": [
+   "enter:heat",
+   "stall:A03",
+   "heat:in"
+  ],
+  "was": "The pen says In heat.",
+  "now": "The pen says what that means: Ready to breed. The next step lies where the answers were."
+ },
+ {
+  "id": "mating",
+  "name": "Mating her",
+  "room": "s1",
+  "before": [
+   "enter:heat",
+   "stall:A03",
+   "heat:in",
+   "breed:A03"
+  ],
+  "after": [
+   "enter:heat",
+   "stall:A03",
+   "heat:in",
+   "breed:A03"
+  ],
+  "was": "Leaves the heat check for the breeding task.",
+  "now": "Opens on the same card. The arrow goes on with the heat check."
+ },
+ {
+  "id": "check",
+  "name": "A lame sow in a check",
+  "room": "g1",
+  "before": [
+   "enter:ret",
+   "stall:A12"
+  ],
+  "after": [
+   "enter:ret",
+   "stall:A12"
+  ],
+  "was": "Lame sits above the question.",
+  "now": "The question comes first. Watch is a tab beside it and stays on her pen."
+ },
+ {
+  "id": "doses",
+  "name": "Doses in the sick room",
+  "room": "sk",
+  "before": [
+   "kind:dose"
+  ],
+  "after": [
+   "kind:dose"
+  ],
+  "was": "Folded by medicine. Open one, then a pen, then a pig.",
+  "now": "One row per pig in walking order. After Given, the key names the next one."
+ },
+ {
+  "id": "fever",
+  "name": "A fever recorded",
+  "room": "s1",
+  "before": [
+   "stall:B02",
+   "record",
+   "act:temp",
+   "key:4",
+   "key:1",
+   "save",
+   "close"
+  ],
+  "after": [
+   "stall:B02",
+   "record",
+   "act:temp",
+   "key:4",
+   "key:1",
+   "save",
+   "close"
+  ],
+  "was": "Her pen looks as before.",
+  "now": "Her pen turns amber and says 41 °C, fever, with a thermometer."
+ },
+ {
+  "id": "scan",
+  "name": "One not pregnant",
+  "room": "gb",
+  "before": [
+   "enter:preg",
+   "stall:A01",
+   "stall:A01#1106",
+   "preg:no",
+   "close",
+   "close"
+  ],
+  "after": [
+   "enter:preg",
+   "stall:A01",
+   "stall:A01#1106",
+   "preg:no",
+   "close",
+   "close"
+  ],
+  "was": "Back in the lane, A01 looks like the other pens.",
+  "now": "A01 says 1 not pregnant, 13 to check. It keeps saying so in the walk."
+ },
+ {
+  "id": "last",
+  "name": "The last dose",
+  "room": "s2",
+  "before": [
+   "kind:dose",
+   "stall:A07",
+   "tick:d1",
+   "stall:A12",
+   "tick:d2"
+  ],
+  "after": [
+   "kind:dose",
+   "stall:A07",
+   "tick:d1",
+   "stall:A12",
+   "tick:d2"
+  ],
+  "was": "Given. Nothing says that it was the last one.",
+  "now": "Both doses given, and one key back to the room."
+ },
+ {
+  "id": "feed",
+  "name": "A feed change",
+  "room": "s1",
+  "before": [
+   "kind:feed"
+  ],
+  "after": [
+   "kind:feed"
+  ],
+  "was": "Amounts and exceptions are folded away.",
+  "now": "Old and new amount, who gets something else and why, one key for the batch."
+ },
+ {
+  "id": "record",
+  "name": "Recording something else",
+  "room": "s1",
+  "before": [
+   "stall:A02",
+   "record"
+  ],
+  "after": [
+   "stall:A02",
+   "record"
+  ],
+  "was": "The order changes with where it is opened.",
+  "now": "One grid, one order, everywhere."
+ }
+]

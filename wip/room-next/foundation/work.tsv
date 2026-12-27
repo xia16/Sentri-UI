@@ -1,0 +1,45 @@
+id	on	situation	how often	room that shows it
+W01	pig	nothing due, nothing wrong	usual (87 of 100 days)	h1
+W02	pig	one production task, nothing else	usual	h1
+W03	pig	production task and one condition	weekly	h1
+W04	pig	production task, two conditions, a dose due, own feed amount, high temperature	rare	h1
+W05	pig	two medicines due today	rare	h1
+W06	pig	condition open for weeks (Lame, day 40)	real, nobody removes it	h1
+W07	pig	answered in the task and still lame	weekly	h1
+W08	pig	next task not planned	rare	h2
+W09	stall	empty	usual	h1
+W10	pen	two repairs in one pen	monthly	h1
+W11	room	no daily work at all	often	q1
+W12	room	exactly one of a kind	usual	g3
+W13	room	9 repairs, scattered, gaps between pens	bad week	h1
+W14	room	12 watched pigs	usual in a large room	h1
+W15	room	4 doses of 2 medicines	weekly	h1
+W16	room	feed changes in pens that do not follow each other	weekly	h1
+W17	room	three production tasks at once	every 3 weeks	g3
+W18	room	no production task	often	sk
+W19	room	four or more production tasks	rare	h1
+W20	group pen	50 loose, no stalls	real on farms with group housing	h2
+W21	group pen	10 stalls and 50 loose	owner's example	h2
+W22	group pen	60 stalls in one pen	Android sample	h2
+W23	group pen	2 loose	usual	h2
+W24	group pen	only 3 of 50 in the task	usual	h2
+W25	group pen	all 50 in a task that needs an answer each	every batch	h2
+W26	group pen	gate broken, seen from both tabs	monthly	h2
+W27	nursery pen	pigs without a number	usual	n1
+W28	batch	same round in three rooms	named by the owner	s2, gb, g3
+W29	batch	weaned over two days, so not all share one date	usual	s1
+W30	pig	tag cannot be read	weekly	h2
+W31	pig	stands in another pen than the record says	weekly	h2
+W32	room	visited three times in one day	usual	all
+W33	pig	late: mating 2, pregnancy check	weekly	s1, g1
+W34	room	a lane of 50	usual	g1
+W35	room	fault that belongs to the whole room (fan)	monthly	n1
+W36	group pen	130 or 260 loose	middle of farms with feeding stations	h2
+W37	group pen	7 of 30 with something, after mixing	after each mixing	h2
+W38	room	nothing at all today	5 to 26 days in 100	q1
+W39	pig	5 or 6 open things on one crate	1 early day in 20	f1
+W40	group pen	2 to 5 of 26 without a number are treated, found again by a paint mark	weekly in a nursery	n1
+W41	group pen	some moved in from another pen: two ages in one pen	at each sorting	n1
+W42	group pen	vaccinated in part: sick ones, or the bottle is empty	1 pen in 10	n1
+W43	group pen	gilts in heat painted now, tags read later	every heat check of loose gilts	q1
+W44	room	feed changed in most pens, not in all	now and then	g1

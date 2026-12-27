@@ -1,0 +1,979 @@
+{
+ "trace:find": {
+  "cause": "The Find sheet in NEW is round 13's lookup, carried over almost line for line. NEW `room.js:553-584` matches `round13/room.js:572-617`. The sheet has a search glyph, one input and a list. There is no scan icon, scan event, reader state or tick list for ear tags. The only change was that round 13's wide \"Find pig or pen\" pill shrank to a 44 px key saying \"Find\" (`room.js:555`, `room.css:533`).\n\nThe scan was never argued away. It fell out because of what each version was built from:\n1. The working base, round 10, had no search on the map at all.\n2. The brief for the second version of round 11 (`room-astra/BRIEF.md`) lists what must be there and what stays. It names neither search nor scan.\n3. The study beside it did say it (`old-map/STUDY.md:117-122`, a designer's note): \"Bring back the pill\", \"Liked at the bottom, never designed, and missing in round 10\", and it cites \"scan AND visual-tag pick\". The brief calls that study \"Advice, not orders\".\n4. That version wrote its own lookup, without scan. Rounds 12, 13 and NEW all come from it.\n\nThe nearest thing to a reason is one code comment, a designer's note at `room.js:553`: \"A lookup is navigation only. It never switches the active layer or counts as a feed inspection.\" It explains why a result records nothing. It does not mention scan. `room-astra/RESULT.md:15` explains only why search was put behind a magnifier: \"so more of the floor stays visible\".\n\nThe room also never used the product's own search and scan part (Lookup). The spec says \"Every host draws these parts. No host copies them\" (`features/find-pig/PRD.md`, Anchor). The room made its own copy and inherited none of the scan rules.",
+  "earlier": [
+   {
+    "version": "OLD unit map (8 Dec)",
+    "what": "A 52 px white pill, 'Pig or pen', with a scan glyph at its right end. It floats just above the card, in thumb reach, in every picture I opened: the room at rest, and loose pigs with the answer drawer up. It was drawn only; nothing happens on a tap.",
+    "where": "screens/old-1-room.png, old-5-loose-pigs.png; old-map/UnitMapFlows.js:285; HomeStepRoom13.js:511; STUDY.md:118 'Drawn only; no handler'"
+   },
+   {
+    "version": "Rounds 6 to 10",
+    "what": "No search for a pig or pen, and no ear tag scan. Rounds 9 and 10 have a scan for the dose label only, plus a typed dose search.",
+    "where": "Built pages in wip/room/out/r6 to r10: zero hits for 'Pig or pen', seek or lookup. r9 and r10 contain 'Scan the dose' and the field 'Dose or boar number'"
+   },
+   {
+    "version": "Round 11, first version (21 Dec 12:14). The best working version inside a room",
+    "what": "The old pill came back and works. The scan icon is on the pill and again inside the search field. It stands above the card at rest, in a task and with a pig open. Before typing it lists 'Waiting': who needs something, with pen, status and coloured mark. A3 finds A03. Any part of a tag works, last four digits first. Scan opens its own sheet with a camera frame and 'Enter by hand'. A read goes to her and opens her card. It lacks ticks, reader states, other rooms and messages for a tag it cannot use.",
+    "where": "wip/room/room.js:636-638, 807, 999-1006, 1019-1021; ROUND11.md:33 'The search takes a pen..., any part of a tag..., or a scan, and goes there.' My picture: scratch/srch-r11.png and srch-r11b.png"
+   },
+   {
+    "version": "Round 11, second version (Astra, 21 Dec 09:49)",
+    "what": "A new lookup, written without scan. A magnifier in the top row opens a small sheet at the top of the screen. This is the direct parent of rounds 12, 13 and NEW.",
+    "where": "room-astra/work/room.js:546-600; my picture srch-astra11.png in the same scratchpad"
+   },
+   {
+    "version": "Rounds 12 and 13",
+    "what": "The key moved back down as a wide pill, 'Find pig or pen'. There is still no scan icon. The sheet still opens at the top. It searches this room only: 'No match in Gestation 3'.",
+    "where": "round13/room.js:572-617 and 1018; my picture srch-r13.png"
+   },
+   {
+    "version": "Home, Search and scan (design system Lookup, owner reviewed 22 Oct 2026)",
+    "what": "The fullest version. One full page. The field holds the search glyph, a clear button only when something is typed, a scan icon and Cancel. The scan icon turns the field into the scan bar: 'Scanning', 'Scan to tick pigs', Stop. Each read adds her, already ticked, under her unit and pen. The row just read lights up. Reading her again only lights her row. The footer shows '3 pigs selected' and Actions. Ticks stay through searching, Stop and leaving. Typed digits are bold in the result. It searches every unit, this one first. If the reader is off it says 'Waiting for reader, Make sure Reader 1 is on'.",
+    "where": "features/find-pig/PRD.md:19-60; ux/design-system/components/Lookup/README.md; ux/system/home-astra-prototype.html. My picture: scratch/srch-home.png"
+   },
+   {
+    "version": "Inspection and Farrowing (same Lookup part)",
+    "what": "Inspection ticks active pigs of the current unit. A pig from another unit becomes one row: open her record or move her here. Farrowing opens each sow as soon as her tag is read, with no list; while she is open the reader waits. Dose per pig: a scan jumps to that pig's box.",
+    "where": "features/inspection/PRD.md:23-24; features/farrowing/PRD.md:32, 72; ux/system/inspection-astra-concept.js:970-981"
+   },
+   {
+    "version": "Built Android heat check (4 Dec)",
+    "what": "A 54 dp bar, 'Tag or pen', with a tinted key that says 'Scan' in words. The number keyboard opens. The field rises with the keyboard and the results sit right above it. Groups: loose in this pen, this room, other rooms, not found. Pens show as four keys. Reads from a reader in the hand count without any tap on Scan. The next sow along is a step. An empty stall takes her in. In the loose list a read ticks her. A pig listed elsewhere asks first and shows both places. It has messages for a sold pig and an unknown tag.",
+    "where": "android/features/heatcheck: ui/Bars.kt:57-92, ui/Sheets.kt:166-306, model/Rules.kt:226-265, HeatCheckRoute.kt:38-41"
+   },
+   {
+    "version": "NEW: everything missing compared with the above",
+    "what": "1 scan icon at rest. 2 scan icon in the field. 3 scan bar with Stop. 4 a read that opens or ticks her. 5 lit row and repeat read. 6 reader not connected. 7 messages for another room, sold or dead, unknown tag. 8 ticks, count and actions from results. 9 other rooms. 10 results under pen headers. 11 typed digits marked. 12 the whole tag when it is needed. 13 number keyboard: the field is a plain search field, so letters come first. 14 anything useful before typing; it shows only 'Like 1293 or A01'. 15 room for results: the sheet is at most 356 px high, about three and a half rows. The first column also switches between pen codes and tags. The clear cross is the browser's own blue one. No version had a list of recent pigs, so that was not lost. NEW did gain two things: each result shows her status and her marks.",
+    "where": "wip/room-flow/room.js:553-601; room.css:347-354; my pictures srch-new1.png, srch-new2.png, srch-new3.png, srch-new5.png in scratch"
+   }
+  ],
+  "lost_when": "There were two losses, and no note I found gives a reason for either.\n\nFirst loss: the search pill with its scan icon was on the old map of 8 December and is absent from the built pages of rounds 6 to 10. The first version of round 11 brought it back, working.\n\nSecond loss, the one the owner sees now: round 11 was made twice, side by side. The second version started from round 10's code, which had no ear tag search. It wrote a new lookup without scan (`room-astra/work/room.js`, saved 21 Dec 09:49). Rounds 12 and 13 and NEW were built on that version, so the working scan of the first version was left behind. Counting the word `seekscan` shows it: 5 in the round 11 page, 0 in Astra's version, round 12, round 13 and NEW.\n\nNEW did not cut the scan itself, but it did not notice it was gone, and it shrank the pill to a small \"Find\" key.\n\nOne scan is still there: the dose label in Breeding (\"Scan the dose\"). So the owner is right about ear tags. Dose scanning was not cut.",
+  "must_handle": [
+   "A big room. Gestation 1 in the sample has 203 tagged pigs. Typing 1 finds 73 of them; the sheet shows 40 and does not say so. Typing 12 finds 9.",
+   "Loose pigs. The sample Gestation barn has 299 sows in 20 pens, almost all 14 to a pen. The owner asks for 50 loose pigs in one pen. There the place does not say who she is, so a scan or a tag is the only way.",
+   "Several pigs for one action. Three pigs by Find in NEW cost 6 taps and 12 typed digits, and the sheet closes after each one. With a reader it should be one tap and three reads.",
+   "A pig that cannot have the chosen action. I tested Record, Heat seen in Gestation 3 with pig 1293: she is listed, I tap her, the sheet closes, she is not picked and nothing says why (room.js:648).",
+   "A pig from another room. NEW says only 'Not in Gestation 3'. She may be standing right there while the record is wrong. Inspection offers to move her; Android shows both places and asks.",
+   "A pig that died, was sold or was culled, and a tag no pig has: a new empty tag, or one not synced to this phone yet (features/find-pig/PRD.md, 'What a read can find').",
+   "The same tag read twice. She stays ticked and is only lit again.",
+   "The reader is off, out of range or not paired. No reader at all means no scan icon, and typing must still work.",
+   "Long tags. A designer's note of the owner's ruling says 'a tag may be 15 digits long' (unit-map-execution.md:89). Two pigs can share the last four digits. NEW would then show two rows that differ only by pen.",
+   "A room with no tags. The sample Nursery 1 has 504 pigs and no tags. The field should say 'Pen' and have no scan icon.",
+   "A heat check is 'a twice-a-day sweep over about two hundred sows' (features/heat-check/PRD.md). In stalls the arrows are faster than a scan. The scan matters for loose pigs and for a sow out of place.",
+   "Two kinds of scan in Breeding: her ear tag and the dose label. They must not look the same.",
+   "Gloves, one hand, keyboard up. Digits must come first, and results must stay visible above the keyboard."
+  ],
+  "direction": "**Use the shared search and scan part. Do not draw a third one.**\n\n**At rest, on the map**\n- Bring back the old pill: 52 px high, just above the card. Magnifier, 'Pig or pen', and a scan key at least 48 px wide at the right end.\n- It stands there at rest, in a task and with a pig open. It takes the row the 'Find' key takes now.\n- Where a neighbour pen shares that row, shrink the pill to two keys, magnifier and scan. Never drop the scan.\n\n**Tap the words: search**\n- Open Lookup's Find page at full height, with number keys first and a switch to letters.\n- Results: this room first, then other rooms. Under each room, one card per pen. The header is the pen ('A01, 2 pigs'). The row is the pig, with her stall, her status and her marks.\n- Typed digits are bold. Show the last four, and the whole tag once more than four are typed or two pigs share them.\n- Say how many are not shown when the list is cut.\n- A pig in this room: the map goes to her and opens her card, and the task stays on. A pig in another room: open her record, with the choice to move her here.\n\n**Tap the scan key: scan in place**\n- The pill itself becomes the scan bar: 'Scanning', one short line, Stop. The map stays in view, because the map is the list here. No separate page and no second status.\n- If a reader is already paired, its reads should count without tapping the key, as in the built Android app.\n- Reader off: the same bar says 'Waiting for reader'.\n- A read that cannot be used: one message that stays until closed, with the tag and the reason. Several pile up as '2 pigs not added'.\n\n**Opens one pig, or ticks several: per task**\n\n| Where | A read does | Why |\n|---|---|---|\n| Room walk, nothing chosen | Opens her card | One pig is in front of you |\n| Record, action chosen, 'Tap pigs on the map' | Ticks her, count goes up, Continue | The action comes before the pigs |\n| Heat check and return check, stalls | Opens her | One sow, one answer |\n| Heat check and return check, Loose tab | Ticks her; the answer goes to all ticked | Android already does this for the heat check, and it fits the 22 October rule |\n| Pregnancy check | Opens her; after the answer the next read opens the next sow | Every sow needs her own answer |\n| Breeding | Opens her card. The key on it reads 'Scan dose' | 'Scan an ear tag to open her sheet directly' (breeding PRD) |\n| Vaccination by pen | Pens by tap; a read ticks single pigs | One job for the pen |\n| Backfat sample | Opens the form for her; says so if she is not in the batch | One reading per pig |\n| Piglet processing | The sow's tag opens her litter | The litter is the unit of work |\n\nThe first row and the last three are my proposals. No ruling covers them.\n\n**While ticking:** ticked pigs show on the map and in the count. A tap on the count lists them under their pens, to untick. The search ticks too, and stays open for the next one.",
+  "conflicts": [
+   "Which version the owner means by 'before' is not said. The candidates are the old pill, round 11's search with scan, and Home's Search and scan page. All three have the scan icon in the field. Ask with the three pictures side by side.",
+   "Does a scan in the walk open or tick? features/find-pig/PRD.md:22, marked '(owner, 2026-10-22)' at line 20, says a read ticks in 'Home, Inspection's walk, Choose pigs, the heat check when it's designed'. The later room rule says the action comes first: OPEN.md, 'Actions on several pigs', a designer's note, 'What comes first stays as ruled on 9 December: the action before the pigs.' I followed the later one. The owner should confirm.",
+   "Heat check: the 22 October rule says ticks. The rooms since round 9 answer one sow at a time. My split, opens in stalls and ticks in Loose, serves both, and it is how the Android code works. It is not a ruling.",
+   "Search at the top or the bottom. unit-map-execution.md:45, a designer's note of the owner's ruling: 'Search sits on the map, not in the drawer (still at the bottom; he dislikes top search and top back).' NEW opens its sheet at the top. But Lookup's Find page, reviewed by the owner in October, also has its field at the top. Android puts the field above the keyboard. A choice for the owner.",
+   "One page or two. PRD.md:77 (owner, 12 Oct): 'search and scan are separate pages'. PRD.md:80 (owner, 22 Oct, later): 'Home searches and scans on one page.' Lookup's README still says they 'never merge'. The later ruling wins for Home. Nobody has ruled for the room.",
+   "Last four digits or the whole tag. unit-map-execution.md:84 and 89 say the last four on cards, keys and the drawer. Lookup's README says 'Tags are shown whole in mono, never truncated.'",
+   "Before typing. Lookup's README says 'Don't list anything before the worker types' (a design system rule, not marked as the owner's). Round 11 listed 'Waiting', which is useful in a room. Not ruled.",
+   "Colour. The scan bar is blue. The round 2 board notes in unit-map-execution.md say 'No blue anywhere on the map' (a designer's note). The bar would sit on the map.",
+   "Room or whole farm. The rounds search only the room. The PRD says every unit, the worker's own first. No owner words limit it to the room."
+  ]
+ },
+ "trace:pens": {
+  "cause": "What the code does. wip/room-flow/room.js:1184-1188 (Inside) puts three things in one column: the far stall row, the loose pigs, the near stall row. The neighbour pens are strips above and below (line 1186) and the aisle is a 30 px strip beside it. The top row still says \"Gestation 3\", not the pen. Loose pigs are 3 across (2 across for one or two pigs), each at least 74 px high, or 62 px from the 13th pig on (room.css:658-661).\n\nWhy it was drawn so (designer's words, not the owner's). room.js:1178: \"the pens before and after it lie above and below, and every pig stands where she stands\". moments.json:50: \"The aisle and the pens on both sides stay, a tap away.\" The aim was to keep the room in view, after the owner had asked for one map he can drag. But a loose pig does not stand anywhere, so the space between the stalls means nothing for her. The view also never feels like going into the pen.\n\nWhy nobody saw it. The sample rooms never had a big group. A pen with stalls has 2 loose pigs (room.js:201). The biggest pen without stalls has 14 (room.js:189).\n\nMeasured on a copy, phone 390 x 844. Row pitch is 69 px at 62 px tiles.\nPen with 10 stalls, room walk:\n- 6 loose: 102 x 74 px, all fit, no scroll.\n- 14 loose: 102 x 62. All 14 show, but only 5 of 10 stalls. 686 px of content in a 525 px window.\n- 30 loose: 9 whole tiles show, 5 of 10 stalls. 1031 px in 427 px, 2.4 screens (this pen also had the gate card open).\n- 50 loose: 15 whole tiles show, 5 of 10 stalls. 1514 px in 550 px, 2.75 screens. The near stall row (stalls 1 to 5) is under all 50 pigs.\nPen without stalls:\n- 6 and 14: all fit, no scroll.\n- 30: 18 show, 827 px in 525 px, 1.6 screens.\n- 50: 18 show, 1310 px in 525 px, 2.5 screens. In the pregnancy check 15 show, 2.9 screens.\n\nSo it scrolls, but nothing says so: the scroll bar is off (room.css:644), there is no fade, and the number of loose pigs is not written. The order is by tag only, so a lame pig 9424 in a pen of 50 is far below the fold.\n- Stepping: in the pregnancy check it took 50 presses to go through 50 loose pigs, in tag order. That is not the order she meets them.\n- Answers: a loose pig is answered one at a time. There is no ticking of several and no Count.\n- More stalls: a row is never broken. 20 stalls in a pen are 28 px wide each, 60 stalls are 6.8 px each.",
+  "earlier": [
+   {
+    "version": "OLD unit map (canvas, 8 Dec)",
+    "what": "Open: a tap on a group pen glides closer (560 ms) and the room fades out. The top row becomes the pen: 'B01 [Stalls 2 | Loose 3]'. It opens at the first stall that is due, else on Loose if loose pigs are due. Stalls stand upright, 4 across, number at the head, middle rows too. Loose pigs are keys two to a row, tag plus one fact; those due are white, the rest flat. Find one: 'Pig or pen' field with a scan sign. Count: Identify | Count. Step: left and right in the stalls; after the last stall the key says 'N loose'. Tick several, then In heat or Signs; Done passes the rest as not in heat. Leave: the round X closes the drawer, then a zoom-out key. Limit: it does NOT handle 50. The keys are squeezed into the pen's height with no scroll. By its formula and a 382 px pen: 68 px high at 6 pigs, 44 at 14, 16 at 30, 6.6 at 50. Its biggest sample pen has 8.",
+    "where": "claude/room-walk:wip/room-astra/old-map/UnitMapFlows.js:222 (key height), 275-278 (tabs), 331-335 (Identify | Count), 346-363 (opening, ticks, Done); screens/old-4-pen-with-stalls.png, old-5-loose-pigs.png, old-6-pen-middle-rows.png"
+   },
+   {
+    "version": "Built Android heat check (origin/main)",
+    "what": "The best answer so far. PenHead: pen name plus Stalls 2 | Loose 5, a number for what is left, a tick when done. A pen without stalls has no tabs. Loose keys are two to a row at a fixed 64 dp (174 wide on a 390 phone), and the list scrolls. By its sizes 50 pigs plus the add key come to about 1880 px. Pigs in the check come first. Pigs without a tag are one key: '3 no tag, Gilt pool'. A plus key adds a pig by tag. Tick several, then In heat or Signs. A scan of a pig in this pen ticks her. Identify | Count: Count shows two big counters. It opens on Count only when the pen has pigs without tags and no tagged loose ones. A count can't go below the pigs already named, or above the pigs in the pen. Done passes the rest as not in heat, with Undo. Biggest sample: 16 loose in one pen. Another room is one pen with 60 stalls, 45 pigs in them and 13 loose.",
+    "where": "git show origin/main:android/features/heatcheck/src/main/java/com/sentri/heatcheck/ : ui/Headings.kt PenHead, ui/Panel.kt Loose and Tally (from line 427), ui/Plan.kt:306 loosePlan, model/HeatCheck.kt:92 tiles, model/Rules.kt:118 and 205-215; picture android/features/heatcheck/docs/screens.png; samples android/features/heatcheck-examples/src/main/assets/gestation2.json, 5, 6"
+   },
+   {
+    "version": "Round 8",
+    "what": "No tabs. Stalls as wide cards in two columns, then Loose below, in one long list.",
+    "where": "claude/room-walk:wip/room/out/r8/see.html, route 'g3 stall:A02'; criticised in room/notes/OPEN.md:246-247"
+   },
+   {
+    "version": "Round 9",
+    "what": "The tabs are back. Top row 'A02 [Stalls 8 | Loose 2]', upright stalls 5 across, loose pigs two to a row, 66 px high, by tag. The numbers show only in a task. The X on the card leaves the pen.",
+    "where": "claude/room-walk:wip/room/out/r9/see.html, routes 'g3 stall:A02' and 'g3 enter:ret stall:A02 tab:loose'; room/notes/ROUND9.md:9,18,23-25"
+   },
+   {
+    "version": "Rounds 10 and 11",
+    "what": "No tabs and no inside. The pen is drawn on the map to scale, with loose pigs as tiles on its floor between the stall rows. The far stall row is cut off by the top row.",
+    "where": "claude/room-walk:wip/room/out/r10/see.html and r11/see.html, route 'g3 stall:A02'; room/notes/ROUND10.md:5"
+   },
+   {
+    "version": "Round 13",
+    "what": "The pen fills the screen again, but as one list: stall row, '58 pigs, 10 stalls · 50 loose', loose pigs 3 across at 111 x 99 px, stall row. No tabs, no Count. Pen name at the top right beside the room name. X, Room work, search and plus in a row above the card. Card says 'Select a pig'. With 50 loose: 9 show, 2103 px in a 546 px window, 3.9 screens.",
+    "where": "claude/room-walk:wip/room-astra/round13/room.js:1599-1629 (penInterior); wip/room-flow/old/round13.html"
+   },
+   {
+    "version": "NEW",
+    "what": "Same single column as round 13, with smaller tiles, plus neighbour strips and the aisle strip. The count of loose pigs that round 13 wrote is gone, and so is the pen name in the top row. What works and should stay: a key with the sign and the tag of each marked pig in the pen card ('9424'). One tap opens her and scrolls to her tile. The Watch list leads straight to her too. The X goes one level up: pig, pen, room.",
+    "where": "wip/room-flow/room.js:1184-1188, 655 (X), 1246-1249 (scroll); room.css:644-661"
+   }
+  ],
+  "lost_when": "The tabs were lost three times.\n1. Before round 3 of the unit map (8 Dec). unit-map-execution.md:66, designer's note: \"I had deleted the built app's Stalls | Loose tabs for group pens with stalls. They stay\".\n2. Round 8 of the room. OPEN.md:246, designer's note: \"Round 8 stacks both in one long list. The earlier ruling, two tabs, still stands\". Round 9 put them back (seen in its page).\n3. Round 10 (20 Dec), and they never came back. ROUND10.md:5 says it replaces round 9 and that \"the screen inside a pen\" is gone. The reason was the owner's wish to drag the map (OPEN.md:129). The designer left the tabs as an open point in OPEN.md:133: \"what the tabs do once a drag can leave the pen\". I found no later answer to it.\n\nI opened the pages of rounds 8, 9, 10, 11, 13 and NEW: only round 9 has the tabs. I did not open round 12.\nThe later study asked for them again (old-map/STUDY.md:102: \"The pen card carries Stalls | Loose as its first row\"), but round 13 did not build it.\n\nCount, ticking several pigs, and 'pigs in the check first' are in the Android app. OLD has Count and ticking. Round 13 and NEW have none of the three. I did not check in which room round Count went.",
+  "must_handle": [
+   "50 loose pigs in one pen. This can be real: the Android sample room Gestation 6 is one pen with 60 stalls and 58 pigs (45 in stalls, 13 loose). If that pen is free-access and the stalls are open, all 58 are loose. By our own figure of 2.11 to 2.29 m2 a sow (ROUND10.md) 50 sows need about 105 to 115 m2, so the drawn pens (26.6 and 30 m2) are too small for this case. A bigger pen type is missing from the samples.",
+   "Small groups: 2 loose in a pen with 10 stalls, 6 to 8 gilts, 14 sows in the Gestation barn. The same screen must not look empty.",
+   "Pens with 8, 10, 20 and 60 stalls inside, and pens with middle rows back to back (unit-map-execution.md:94). Rows need to break at 4 or 5 across. NEW and round 13 draw only two rows.",
+   "Pens with no stalls: no tabs. Nursery pens (10 pigs, no tags): one task for the whole pen, nothing to go into.",
+   "One marked pig among 50, for example 'Lame, day 1' on the 47th by tag. Also several: the sick pen sample has 9 pigs, 2 doses and 3 to watch.",
+   "A mark on a stall while the worker is on Loose, and the other way round. Example: 'Gate does not close' at stall 4 in A02.",
+   "A heat check where only some loose pigs are in it. Android samples: 7 of 13, 5 of 16, 1 of 6. The others must not stand in the way.",
+   "A check where every pig needs an answer: pregnancy check with 50 of 50 left. Loose pigs come to her in no order, so stepping by tag does not help.",
+   "Pigs without a tag: '3 no tag, Gilt pool'. They can only be counted. Gilts may also be marked with paint and counted first, then identified later (housing-modes.md:26, designer's note on the owner's 'we need to cover all cases').",
+   "Several pigs in heat at once in one pen: tick them, then one answer.",
+   "A pig who walked from a stall to the floor, or into another pen. A scan finds her in the wrong place.",
+   "Free-access stalls: locked for weeks counts as a stall, open means a group pen with a list of who is due and a scan (housing-modes.md:17).",
+   "Counting for a stock check is a different job: whole pen first, then the tags (features/inspection/PRD.md:58-62). It should not share a key with the heat check's Count."
+  ],
+  "direction": "This is my proposal, built on OLD, round 9 and the Android app. Only the points under 'owner said' in conflicts are ruled.\n\nStarting point: a stall has a place, a loose pig has none. So stalls are a drawing and loose pigs are a list. They need two tabs, not one column.\n\n1. Going in\n- A tap on a group pen glides closer until the pen fills the space between the top row and the card, 374 px wide. The room, the neighbour strips and the aisle strip go away.\n- The top row changes from the room to the pen: 'A02' at the left, then [Stalls | Loose], 48 px high, filling the rest. No Home arrow here.\n- One X on the card, always in the same spot: pig, then pen, then room. The map comes back where she left it.\n- The up and down keys on the pen's card still go to the next pen.\n\n2. The two tabs\n- The number on a tab is what still waits there, never the total. Nothing waits: no number. All done in a task: a tick.\n- In the room walk a tab carries the sign of the mark with its number, so an eye on Loose is seen from Stalls.\n- It opens on the tab with something waiting; if both have, on Stalls.\n- A pen without stalls has no tabs: 'A04, 14 pigs'.\n\n3. Stalls tab\n- Upright, number at the head, 4 or 5 across. More rows go below, middle rows back to back, and it scrolls. Never thinner than 60 px.\n\n4. Loose tab, made for 50\n- Two groups. First the pigs with something of their own: two across, 174 x 64 px, tag plus the words ('9424, Lame, day 1'). With the usual card about 6 rows fit, so 12 such pigs without scrolling.\n- Below them the rest, under one heading that says once what they share: '47 others, pregnant 48 d'. Only the last four digits, four across, 83 x 48 px. 50 pigs are 13 rows, about 730 px, 1.6 screens. Two across for all 50 would be about 1800 px, 4 screens.\n- If the whole pen is due, the heading says '50 to check' and the keys stay small. An answered pig moves down to 'Done'.\n- The heading gives the total. The list fades at the foot so it is clear that there is more.\n- Pigs without a tag are one wide key with their number.\n\n5. Finding one loose pig\n- Pig in front of her: scan, or type the last four digits. The field with its scan key stays right above the card on both tabs. A read picks her, puts a ring on her key and brings it into view. If she belongs elsewhere it says where, with 'Go there' and 'Put her here', as in the Android app.\n- Mark first, pig second: the pen on the map shows the sign. In the pen she is the first key in the list, with what to look for ('Left hind'). She is not opened by itself. From the Watch list a tap goes straight to her.\n\n6. Recording\n- Heat check: tick one or several, then In heat or Signs. Identify | Count only where pigs have no tag or are counted by paint. Keep the Android limits on the count.\n- A check that needs every pig: scan or tap, answer, and the list is ready for the next. The heading counts down '12 of 50 left'.\n- The keys beside a loose pig go only through pigs that still need something, then on to the next pen. They never walk through 50 tags.\n\nTry it with 2, 6, 14, 30 and 50 loose, and with 8, 20 and 60 stalls, before showing it.\n\nOpen for the owner:\n- May the pigs with nothing to do show only their number, with the status said once above them?\n- What do workers go by to spot one loose pig: ear tag, paint, a reader?\n- How big are the real loose groups, and do they have electronic tags?\n- In a heat check, does leaving the pen pass the rest as not in heat (Android: Done), or does only Finish do that (now)?",
+  "conflicts": [
+   "Going in against staying on the map. Owner today: 'also inside a group pen it should go into that pen. have tab bars (Stalls loose) we had this design before.' Owner on 20 Dec, OPEN.md:129: 'I don't quite understand why I can't pan around when I click into, because we have two views … when I'm on the outside zoom, why can't I see the individual stalls inside, let's say, a [free-stall pen]?' (the brackets are the note's). Round 10 followed the second and dropped the inside. Both can hold: stalls stay visible from outside, and a tap goes in. But with 50 pigs an up and down drag has to scroll the list, so it can't also leave the pen. Tell the owner this.",
+   "Tabs or no tabs. Owner on 17 Dec, step-room-round10-rulings.md:198: 'the room map is a free pane its literally a map users touch it why we do need tab bars?' That was about tabs for the aisles in the room's top row. It does not speak against Stalls | Loose inside a pen.",
+   "A list of pigs. housing-modes.md:24 gives as the owner's words: 'inside free pens we can't just show empty pens and a pig list; optimise for every pen type possible for each task, and ad hoc tasks too'. A plain list of 50 tags would break this. Putting the pigs that need something first is the answer to it.",
+   "Going in first is an older ruling. unit-map-execution.md:29, designer's summary under 'His rulings': 'A group pen: you go in first, then the same tap.' This agrees with today.",
+   "Group pens were put off. step-room-round10-rulings.md:98, designer's summary: 'Group pens, free stalls and custom pens get their own design pass. Don't design them yet.' I found no record of that pass, which helps explain the gap.",
+   "Status under every pig. The project memory file room-map-keep-old-design.md says 'Every pig keeps a status line' (a designer's note). My small keys for pigs with nothing to do drop it and say it once above. That fits the owner's complaint today about 'repeating things', but he should confirm.",
+   "Opening on the marked pig at once. ROUND10.md:54 (designer): 'With one pig in need it opens on her at once.' The memory file scenarios-before-screens.md lists 'opened a pig unasked' among the faults of NEW. I propose: put her first, do not open her.",
+   "Stepping by tag. OPEN.md:278 (designer's table) says a loose pig is followed by 'The next loose pig, by tag'. With 50 loose pigs that is 50 presses in an order that nobody walks.",
+   "Done in the pen. In the Android app Done records the rest of the loose pigs as not in heat. In NEW only Finish does. unit-map-execution.md:107 marks the Done rule as flagged for the owner, and I found no answer. The Android README also leaves open what a count means for tagged pigs, and whether counted heats without a tag go toward the target.",
+   "Bringing back OLD exactly would not solve today's complaint. OLD squeezes the keys to under 7 px at 50 pigs. The sizes and the scrolling should come from the Android app."
+  ]
+ },
+ "trace:heat": {
+  "cause": "FILES. NEW = wip/room-flow/room.js. ROUND 13 = claude/room-walk:wip/room-astra/round13/room.js. NOTES = claude/room-walk:wip/room/notes. LOG = (the log of the first session, not kept here).\n\nOWNER'S WORDS (LOG:4373, 22 Dec): \"for the heat due tomorrow heat due today , instead of repeating things isnt there a better way to indicate that there is something todo users already clicked heat check.\" The red box in his fifth picture is around \"Heat due tomorrow\" on B18 in Gestation 3.\n\nTHE CODE LINES\n1. room.js:793, `if (t.id === 'heat') return p.last || ps.forecast || p.fact`. Every waiting pen always gets a sentence. No line compares a sow with the rest of the batch.\n2. room.js:242, `heatDue`. It puts \"Heat due\" in front of every date, although the card already says \"Heat check\".\n3. room.js:238, a designer's comment: \"a heat check says on every pen when heat is expected there.\" The words were meant to be on every pen.\n4. room.js:241, `p.prod.due = p.prod.in || 1`, then line 241 also picks which sows say \"today\" by even spacing. THE \"TOMORROW\" IS INVENTED. In Service 1 the sample plan has 31 sows expected now (all weaned 5 days). The code turns 22 of them into \"tomorrow\", so that exactly 9 say \"today\" and match \"9 expected\" on the card. In Gestation 3 it does the same to 13 of 16.\n\nWHY IT WAS DONE. NEW followed three older notes: \"Heat check\" should be a due status (\"Heat due today\", \"Heat due in 3d\"); every pig has a status under her number; no raw data like \"Weaned 4d\" in a task. The comment at room.js:791 even says the job's name \"stands once, on the card\". It dropped the word \"check\" and kept the rest of the sentence 38 times.\n\nCOUNTS, run from the code on entering the task\n- Heat, Service 1, 38 pens: tomorrow 22, today 8, in 2 d 5, in 3 d 2, Signs yesterday 1.\n- Heat, Gestation 3, 18 pens: tomorrow 13, today 3, in 2 d 2.\n- Heat, Quarantine 1, 4 group pens: all \"8 in this check\", next to \"8 pigs\". Inside, 32 gilts: No heat yet 16, 1 heat seen 8, 2 heats seen 8.\n- Return, all pens the same words \"Check due · day N\": Gestation 1 34 of 34, Gestation barn 22 of 22, Service 2 16 of 16, Gestation 3 2 of 2 pens (20 of 20 pigs inside).\n- Pregnancy: Gestation 1 30 \"Check due · day 28\" and 2 \"Check 2 d late\". Service 2 8 the same, 1 late, 1 \"Preg check in 2 d\". Gestation barn 4 of 4 pens \"14 to check\", next to \"14 pigs\".\n- After Finish in Service 1, 36 pens say \"No heat seen\".\n\nTWO MORE FAULTS FROM THE SAME PLACE\n- The white of a waiting pen is weak, so the words carry the message. White against a pen outside the task measures 1.12 to 1 in NEW, 1.21 in OLD and round 11, 1.20 in round 13. In NEW a pen outside the task has the colour of the ground.\n- \"Signs yesterday\" has the same green ink and flame as \"Heat due today\". In OLD it was amber.",
+  "earlier": [
+   {
+    "version": "OLD unit map (8 Dec)",
+    "what": "TO DO: white and lifted, with tag and one short fact that differs from sow to sow: \"Last heat 17d\", \"Weaned 3d\", \"Served 19d\". \"Signs yesterday\" in amber words. The task's name is not on any pen. ANSWERED: In heat green wash with flame, Signs amber wash. Passed as not in heat: flat, no words. OUT OF THE TASK: flat, pen code only, no tag. Group pens: a pin with code and how many wait (B02 | 8). Said once on the card: \"Heat check - Morning\", batch, day, \"9 in heat · 2 signs\", \"target 12\". The numbers per day (\"Today 6 expected\", \"Fri 2 expected\") are one tap away. Pregnancy check was only marked on the map: white, with \"Served 28d\", \"29d\", \"30d\". There was no return check in this map. Its facts differ because its sample sows have mixed histories. A real batch weaned on one day would repeat here too.",
+    "where": "claude/room-walk:wip/room-astra/screens/old-9-heat-check.png and compare-old-9-10.png; claude/room-walk:wip/room-astra/old-map/UnitMapFlows.js:22-23, 33-38, 79, 151-154, 191-207"
+   },
+   {
+    "version": "Round 8 build (20 Dec, 03:48)",
+    "what": "TO DO: blue fill, flame and \"Heat due today\" on every waiting pen. The same thing said three times per pen. LATER: white with a clock, \"Heat due in 2 d\".",
+    "where": "claude/room-walk:wip/room/out/r8/see.html, my picture scratch/heatov-r8.png"
+   },
+   {
+    "version": "Round 9 (20 Dec, 08:36)",
+    "what": "HEAT: blue fill, flame and \"Heat check due\" on every waiting pen near by. From far only blue pens with codes. RETURN and PREGNANCY: the same with \"Return check due\" and \"Preg check due\". Late: yellow, \"Preg check late\". ANSWERED: green \"In heat\"; Signs plain white with a clock, so it looks like a pen outside the task. OUT OF THE TASK: white with its own status, for example \"Mating 2 at 08:31\". Card: \"31 left\", \"0 of 31\".",
+    "where": "claude/room-walk:wip/room-astra/screens/round9-map.png and compare-old-9-10.png; heat check from claude/room-walk:wip/room/out/r9/see.html, my picture scratch/heatov-r9.png"
+   },
+   {
+    "version": "Round 11 (21 Dec)",
+    "what": "Half way back to OLD. TO DO: white, lifted, no task name and no flame. \"Signs yesterday\" amber. ANSWERED: In heat green, Signs amber. OUT: flat, with status. But the fact is \"Weaned 5 d\" on nearly every pen, because the batch was weaned on one day. Sows due in 2 days lie flat with \"Heat due in 2 d\", so they look as if they can be skipped. Card: \"None in heat yet\", \"9 expected\".",
+    "where": "claude/room-walk:wip/room/out/r11/see.html, my picture scratch/heatov-r11.png; claude/room-walk:wip/room/notes/ROUND11.md:9-16, 68, 76"
+   },
+   {
+    "version": "ROUND 13, map at rest",
+    "what": "TO DO: white with a green edge, pen code and the task's sign on every waiting pen. No tag, no words. OUT: flat grey, code only. ANSWERED: after I marked A02 in heat and A03 with signs, both pens went flat grey like pens outside the task. The map does not show who is in heat. The task is named three times: top line \"Morning heat check\", card \"Heat check\", and \"Log heat or signs\". Return and pregnancy look the same with their own sign. Late pens are not marked on the pens at rest, only \"2 late\" on the card.",
+    "where": "wip/room-flow/old/round13.html, my pictures scratch/heatov-r13.png and heatov-r13b.png"
+   },
+   {
+    "version": "ROUND 13, once a pen is open",
+    "what": "\"Check heat\" on every waiting pen (Service 1: 38 of 38; 7 of them also have a date, drawn as \"Est. in 2 days\"). \"Check for return\" on 34 of 34 and \"Check pregnancy\" on 30 of 32 in Gestation 1. So it also repeats. One good thing: the date also stands on the sow's own card, \"Expected in 2 days\", with In heat and Signs live beside it.",
+    "where": "claude/room-walk:wip/room-astra/round13/room.js:293-295, 881-884, 1384-1388; my picture scratch/heatov-r13b.png"
+   },
+   {
+    "version": "NEW",
+    "what": "TO DO: white with tag, code and \"Heat due ...\" or \"Check due · day N\". Expected today: green words and a flame. ANSWERED: \"Ready to breed\" green, \"Signs · next 15:30\" blue, \"Returned to heat\" and \"Not pregnant\" red, \"Recheck in 3 d\" blue. OUT: the colour of the ground, with tag and status (\"Bred 1 d\"), so every pen on the screen has words. Late: amber. Card: task, batch, day, \"None in heat\", \"9 expected\". The sow's own card says \"Weaned 3 days · Parity 6\" and leaves out the expected date.",
+    "where": "wip/room-flow/room.js:239-242, 299, 791-801, 1027, 1097; room.css:488-499; my pictures scratch/heatov-new1.png, heatov-new2.png, heatov-new3.png, heatov-fin.png"
+   }
+  ],
+  "lost_when": "Lost between 8 December and 19 December. It was never fully brought back.\n\n- 8 Dec: the old map does not name the task on any pen. Each waiting sow has her own fact (UnitMapFlows.js:191-196).\n- 17 Dec: the note at claude/room-walk:wip/room/notes/rulings/step-room-round10-rulings.md:185 asks for a due status, \"Heat due today\", \"Heat due in 3d\". It is a designer's note of what the owner said.\n- 19 Dec, 15:03: the board RoomStall6.dc.html already has \"Heat due today\" as the standard waiting pen. The review list of the same minute complains that A02 is \"identical to pens never visited\" (claude/room-walk:wip/room/review/defects.txt:8). This is the first evidence I could open. Rounds 1 to 5 of that series I could not check.\n- 20 Dec: the study of the old map names both choices, old facts or \"Heat due today\", and picks the second (claude/room-walk:wip/room-astra/old-map/STUDY.md:188-190). A designer's choice.\n- 21 Dec, round 11: the task's name leaves the pens again, but \"Weaned 5 d\" repeats.\n- ROUND 13: \"Check heat\" on every pen once a pen is open.\n- NEW, 22 Dec: \"Heat due tomorrow\", with dates the code makes up. So the invented \"tomorrow\" is new in NEW. Round 13 has no such line.",
+  "must_handle": [
+   "A whole batch weaned on one day. In Service 1, 31 of 38 sows are weaned 5 days, so they share one expected date. The specs work the date out from last heat or weaning (ux/research/tasks/heat-check.html:90). In such a room the date belongs to the batch, not to one sow.",
+   "Few expected among many: 9 of 38 in Service 1, 3 of 18 in Gestation 3 (`exp` in room.js:138 and 204).",
+   "A sow expected in 2 or 3 days must still be checked today: 7 in Service 1, 2 in Gestation 3, 4 gilts in Quarantine 1. room.js:299 says: \"when heat is expected never blocks the check\".",
+   "A sow whose expected day has passed with no heat seen. The live app's filter has \"2 or more days ago\" and \"yesterday\" (heat-check.html:39). NEW has no such state: its date is never in the past.",
+   "A sow with no date. The specs say \"No data\" (heat-check.html:90, features/heat-check/feature.json). The Quarantine gilts have none in NEW.",
+   "Signs yesterday: look at her first. 1 sow in Service 1 (A03).",
+   "Size and pace: about 200 sows, twice a day (features/heat-check/PRD.md:9), for 7 days, with a heat rate target of 90% (heat-check.html:38, 93). The map must be readable without reading each line.",
+   "Nobody marks a sow as not in heat. So the map may not say \"left\" or \"checked\" for a pen that was only passed (OPEN.md:149-150).",
+   "A return check starts at day 18 after mating, lasts 7 days, twice a day (return-heat.html:75). All 34 sows in Gestation 1 are on day 21.",
+   "A pregnancy check that is late: 2 of 32 in Gestation 1, 1 of 10 in Service 2. This is a real difference and must stand out.",
+   "A pregnancy check that cannot be answered yet: Service 2 has one sow due in 2 days, and room.js:662 refuses an answer until then. This date does mean \"not today\". A heat date does not.",
+   "Group pens where every pig is in the check: 4 pens of 14 in Gestation barn (56 sows), 4 pens of 8 gilts in Quarantine 1. And pens where only some are, as in OLD: B02 with 8 waiting.",
+   "Gilts: a gilt is bred at her third heat (GILT_AT = 3, room.js:250). For the 8 gilts with 2 heats seen, a heat today means breeding. For the other 24 it does not.",
+   "50 loose pigs in one pen. A tile with only a tag is one line instead of two, so more fit without getting small.",
+   "Jobs of the walk stay visible in the task: Lame on A05, a broken drinker on B09, feed changes on bred sows (OPEN.md:30).",
+   "Glare and arm's length: words to act on are at least 13 px (rulings/farm-legibility.md:14). If the words go, white against the floor must be clearer than today's 1.12 to 1."
+  ],
+  "direction": "ONE RULE. The card says the task and everything the batch shares, once. A pen says only what makes this sow different. White says \"to do\".\n\nA WAITING PEN (about 155 x 60 px on a 390 phone)\n- White and lifted, tag in bold dark ink at about 22 px, code at the right in 13 px. No words, no flame.\n- One line under the tag only if there is something special. The first that is true wins:\n  1. Her answer: \"In heat\" (green wash, flame) or \"Signs\" (amber wash).\n  2. \"Signs yesterday\", amber words.\n  3. \"Expected 2 d ago\", if the day passed and no heat was seen.\n  4. Flame and \"Today\", only while these are fewer than half of the sows in the check.\n- A word that would stand on more than half of the pens moves to the card. If 31 of 38 are expected today, the card says so and no pen does.\n\nA PEN OUTSIDE THE TASK\n- Flat, clearly darker than now. OLD's #e6ebdd gives 1.21 to 1, take that or more.\n- Pen code and the marks of the walk only. No tag, no status, as in OLD. Today these pens have as many words as the waiting ones.\n\nTHE CARD\n- \"Heat check\", then \"Batch 48 · Day 5 of 7\".\n- Large: \"None in heat\". Under it, with the flame: \"9 expected today\". So the card explains the flame on the pens.\n\nA FUTURE DATE\n- Never on the map. It stands on the sow's own card: \"Weaned 3 days · expected in 2 days\", with In heat and Signs live under it, as round 13 did. NEW's card does not have it today, so it has to be added.\n\nHOW THE TWO EARLIER POINTS FIT\n- \"Each production overlay should communicate the action required\": the overlay is the map and the card together. The card names the action, white shows where.\n- \"and relevant task-specific information\": only the sows that differ have it: signs, today, day passed, late.\n- \"An estimated future heat date should not imply that today's scheduled check can be skipped\": a pen that says \"tomorrow\" or \"in 2 d\" says just that. Without it, her pen is as white as the others, so she gets checked.\n- Pregnancy is the exception. There a future date really blocks the answer, so that pen lies flat and says \"In 2 d\".\n\nRETURN CHECK. Card: \"Return check\", batch, day, \"None returned\", \"bred 20 days\" once. Pens: tag only. A line only for \"Signs yesterday\", or for a sow on another day than the batch.\n\nPREGNANCY CHECK. Card: \"32 pigs left\", \"2 late\". Pens: tag only. \"2 d late\" in amber on the late ones.\n\nGROUP PENS. Code and \"14 pigs\". Say \"3 of 14\" only when not all are in the check. Drop \"8 in this check\" and \"14 to check\". Inside, each pig is a tag. Gilts: a line only for \"2 heats seen\", because she is bred at the next one.\n\nAFTER FINISH. Only In heat and Signs keep colour and words. The rest lie flat, without 36 times \"No heat seen\". The card says \"1 in heat\", \"Finished 07:12\". Her own card keeps \"No heat seen\".\n\nWAITING PENS WITH WORDS, NOW AND THEN\n- Heat: Service 1 38 of 38, then 9. Gestation 3 18 of 18, then 3. Quarantine 4 of 4 pens, then 0, and 8 of 32 gilts inside.\n- Return: Gestation 1 34 of 34, then 0.\n- Pregnancy: Gestation 1 32 of 32, then 2.\n\nFIX THE DATA FIRST. Take out room.js:241. Give each sow a date from her weaning or last heat, and count \"expected today\" from those dates.\n\nSHOW THE OWNER TWO PICTURES, because of his words about round 10 (see conflicts). A: as above. B: the same, but a waiting pen with nothing special keeps the quiet line it has in the walk, \"Weaned 5 d\". I recommend A: B repeats one line on 29 of 38 pens in Service 1.\n\nQUESTIONS FOR THE OWNER\n1. Is an empty second line right on a waiting pen in a task?\n2. Do pens outside the task lose tag and status while a task is open?\n3. Does the farm know the expected day for each sow, or only a number for the batch?",
+  "conflicts": [
+   "AGAINST THE COMPLAINT, 17 Dec, step-room-round10-rulings.md:185, a designer's note of the owner's feedback: \"Statuses need colour and must say what they are ... 'Heat check' should be a due status ('Heat due today', 'Heat due in 3d').\" Line 186: \"Production tasks: each pen says what is to do, or when the next to-do is.\" This is where the repeated words come from. The complaint of 22 Dec is newer and in the owner's own words, so it should win.",
+   "STRONGEST WARNING, 20 Dec, OPEN.md:35, the owner's own words, about round 10's return and pregnancy checks: \"There is no status under each pig, no icons for the walk on the room map, all UIs seem to have been erased.\" Round 10 showed only tags on the waiting pens, much like version A here. OPEN.md:64 turned it into: \"Every pig has her status under her number, always\" (a designer's wording). Taken literally it rules out an empty second line. So version A has to keep the floor, aisle, doors and marks, and be shown beside version B.",
+   "15 Dec, step-room-round10-rulings.md:113, a designer's note under the heading \"owner on H1 to H6\": \"A production view's map shows that task's icon plus an expectation, e.g. 'Expected in heat today'. It does not show raw data like 'Weaned 4d'.\" It supports \"Today\" on the few and argues against version B. It clashes with the old map and with unit-map-execution.md:56, a designer's note, where the fact was days since weaning. Line 114 supports the date on her card: \"Tapping into a pig shows the detail\".",
+   "22 Dec, LOG:4036, section 4 of the pasted list. Its heading is \"Round 13 — Your original feedback\" and it speaks to the owner as \"you\", so it is a rewritten list he pasted, not his exact words. Its table gives for the heat check: \"Check heat · Expected today\" and \"Check heat · Expected in 2 days\". If that is meant for every pen, it is exactly the repetition he refused 11 minutes later. It holds if the card says \"Heat check\" and only the few say \"Today\".",
+   "The same list, section 4: \"Active overlays currently communicate too little beyond changing the background colour.\" So white alone is not enough either. The answer is the few real differences and the numbers on the card, not a sentence on each pen.",
+   "SUPPORTS THE COMPLAINT, say-it-once.md:11 (claude/room-walk:wip/room/notes/rulings/), a designer's wording of the owner's point: \"A state the screen already shows once ... never gets a second status pill or label.\" Line 17: \"task lines repeat rooms only where they differ from the step's rooms\". And no-obvious-instructions.md:8, the owner's own words: \"do not say things that are obvious, we don't need instructions like this.\"",
+   "SUPPORTS IT, 8 Dec, unit-map-execution.md:26-27, a designer's note of what the owner liked and disliked: liked \"pens needing a check clearly marked with no explosion of colours\"; disliked \"number tags everywhere, so it is not scannable\". Line 35, a designer's note: \"Sows outside the task show no tag.\" This clashes with the later \"status under each pig\".",
+   "COLOUR OF SIGNS. OLD and round 11 have Signs in amber. Round 13's key and NEW's pen have it in blue. status-colour-convention.md:13-15, agreed by the owner on 2 Nov: blue is \"Today / in progress\", amber is \"Late / needs you\". A sow with signs has to be looked at again, so amber fits better. The owner has not ruled on Signs by name in what I read.",
+   "COUNTS. unit-map-execution.md:127, owner's round 6 feedback written as a rule by a designer: heat check has \"no 'to check' count\". The dark keys in NEW (\"12\", \"17\") count waiting pens ahead in a heat check. ROUND11.md:31 allows this as \"what lies ahead\". It stays open.",
+   "CARD LINE. task-description-rule.md:13: the line under a task's name is batch and day, \"Nothing else on that line.\" So \"9 expected today\" belongs under \"None in heat\", not in that line."
+  ]
+ },
+ "trace:keys": {
+  "cause": "CODE. NEW room.js:958 `const VERB = { fault: 'Fixed', dose: 'Given', note: 'Done' }, NOT = { fault: 'Not yet', dose: 'Not given' };` and room.js:980, which draws `b1('how', j.id + '|' + NOT[k], NOT[k])` beside the main key.\n\nWHY IT WAS ADDED. It came with a card rule, not from a farm need. In round 9 a fault had one key, \"Fixed\" (ROUND9.md:56: its key is \"Given\", \"Fixed\" or \"Done\"). In round 10 the card was rebuilt after the owner called a watched sow's card \"really, really super bad\" (OPEN.md:166). The owner asked to toggle between tasks and see \"the details about the task itself, and the actions that they can take\" (OPEN.md:167). The designer turned that into \"Each tab is one question, one line of facts and its answers\" (ROUND10.md:51, a designer's note). A question needs a yes and a no, so \"Fixed\" got \"Not yet\" and \"Given\" got \"Not given\". I found no owner words asking for either.\n\nWHAT IT DOES. I tried it on pen A02:\n- The card says \"Not fixed yet 07:25\" in amber.\n- The pen turns amber on the map, and \"Bred 20 d\" is replaced by \"Not fixed yet\".\n- The filled green moves from Fixed to the up arrow.\n- The fault stays open. After closing, the room card still says \"Fix A02\", the same as before.\n- It asks no reason and leaves nothing for the next person.\n\nNEW's own test calls it \"putting off is not doing\" (tests.mjs:339). The up arrow already moves on without it. So the key says what silence says, and also makes the pen look worse.\n\nIt once did a little more. In rounds 10 and 11 any answer took the job off the count (`isOpen = !j.ans`, wip/room/room.js:353). Round 13 made put-off jobs stay open (round13/room.js:344-345). That was right, but it removed the key's last effect, and the key stayed.\n\nTHE SPECS HAVE NO SUCH STATE. An issue is \"open, then resolved\" (features/environment/PRD.md:13). A fault is something to \"resolve ... with an optional note\" (features/inspection/feature.json:1976).\n\nTHE ARROWS ROW. Rail() at room.js:1041 and railMid() at :954. The code comment gives the reason: \"so that the phone can be matched to the barn\". The map above already does that.",
+  "earlier": [
+   {
+    "version": "OLD (HomeStepRoom13, the room walk)",
+    "what": "One row per job. A job you tick off has one round tick at the left: 'Feed 3.0 to 3.5 kg' with an empty ring, then a green tick. A job with a form ends in '>'. A thing to watch has neither. No 'not yet' key anywhere. Between the arrows stands only the tag, '2542 >', no pen number. The picture shows no broken gate, so how OLD drew a fault is not proven.",
+    "where": "claude/room-walk:wip/room-astra/screens/old-8-room-walk.png; code comment at old-map/HomeStepRoom13.js:950"
+   },
+   {
+    "version": "OLD (UnitMapFlows, inside a pen)",
+    "what": "Top row: pen name 'B01' and two tabs, 'Stalls 2 | Loose 3'. With a sow in a stall open, the arrows are left and right and go from pig to pig. On the Loose tab there are no arrows. No keys to the pens before and after. Cross at the left to leave the pen.",
+    "where": "claude/room-walk:wip/room-astra/screens/old-4-pen-with-stalls.png and old-5-loose-pigs.png"
+   },
+   {
+    "version": "Round 9 (20 Dec, built 08:36)",
+    "what": "A fault had one key: 'Fixed'. 'Not yet' and 'Not given' appear 0 times in the built page.",
+    "where": "ROUND9.md:56; claude/room-walk:wip/room/out/r9/live.html"
+   },
+   {
+    "version": "Rounds 10 and 11 (20 and 21 Dec)",
+    "what": "First build with 'Fixed | Not yet' and 'Given | Not given'. There the answer took the job off the count.",
+    "where": "claude/room-walk:wip/room/out/r10/live.html (built 20 Dec 12:50); wip/room/room.js:353 and :907"
+   },
+   {
+    "version": "Round 13",
+    "what": "The gate is a small chip, 'Gate does not close'. A tap opens it with 'Fixed | Not yet'. Pressing Not yet now leaves the job open. The arrows row says only 'Pen A02', or 'A02 10 pigs' once the gate is open.",
+    "where": "claude/room-walk:wip/room-astra/round13/room.js:1321-1322; my picture scratch/ny_r13b.png"
+   },
+   {
+    "version": "NEW",
+    "what": "Both keys now stand on the pen card as soon as the pen is opened: Fixed 213 px wide, Not yet 129 px. The arrows row grew to 'Pen A02 / 10 pigs · Batch 46'. Keys to pens A03 (up) and A01 (down) were added on the map above it.",
+    "where": "wip/room-flow/room.js:958, :980, :954, :1184; my picture scratch/ny1.png"
+   }
+  ],
+  "lost_when": "THE ONE-KEY FAULT was lost in round 10, on 20 December. The round 9 page (built 08:36) has 'Not yet' 0 times. The round 10 page (built 12:50) has it 5 times. Rounds 11, 13 and NEW carried it on.\n\nTHE ROUND TICK FOR A JOB YOU TICK OFF was gone earlier. Round 9 already used a worded key. I did not find the exact round.\n\n'NO PEN NUMBER BETWEEN THE ARROWS' (owner, 12 December) was lost by round 9 at the latest. A designer's note there says \"The rail keeps only the pig and her pen\" (OPEN.md:307). Round 13 added '10 pigs' and NEW added 'Batch 46'.\n\nLEFT AND RIGHT ARROWS INSIDE A PEN were gone by round 10. ROUND10.md:35 says the arrows \"point up and down along a lane and inside a pen\".",
+  "must_handle": [
+   "TEST USED: when would a farmer press it, what do they know then, what is lost without it. FAILS = nothing is lost. HALF = a real use, but wrong place, wrong moment or a second copy. PASSES = keep. Everything was read from the code and tried in NEW.",
+   "FAILS. 'Not yet', broken gate or drinker (pen, stall, fix list): he knows it is still broken, and so does the app. Walking on says the same. The real thing to pass on is WHY (waiting for a part, needs the electrician, gate tied shut), and this key never asks.",
+   "HALF. 'Not given', dose card: a real use exists. The next person must know if dose 2 of 3 was missed and why (bottle empty, sow moved, vet stopped it). But NEW asks no reason and the dose stays open, so today it equals silence. The specs expect a skip: 'Skip a dose' is a held screen (features/prescriptions/PRD.md:9), and processing says 'A skip carries a reason' (features/piglet-processing/feature.json:829). Keep it only with a reason, and quieter.",
+   "'Not done': this key does not exist in NEW. The nearest are 'Not all 15' and 'Couldn't change'.",
+   "HALF. 'Couldn't change', feed card: the only 'no' key that asks why (Feeder broken, Feed ran out, Other), and a broken feeder also becomes a fault. That is useful to someone else. But it stands on every feed card, as large as the rest, for a rare case.",
+   "HALF. 'Another amount', feed card: real for a thin sow or one off her feed. It is also under + as 'Adjust feed', so it is there twice.",
+   "HALF. 'Feed changed, all 4 pens of batch 40', on the card of one pen (B19): he stands at one pen and the key records four. Fine once under the feed list, wrong on a pen. The feed spec also says feed is 'not a task to tick off' (features/feed-plan/PRD.md:5).",
+   "HALF. 'Sound again', 'Eating again', 'Well again', watched pig: real, because it stops the next person looking. But it is as large as 'Treat', and on crate B15 ('Scours, day 1, 4 piglets') it is the only key, full width. On day 1 it is the least likely answer.",
+   "FAILS. 'Finish, 36 open', vaccination with nothing done: I pressed it. The notice says 'Vaccination finished', yet 36 pens stay open and the task looks the same as before. It records nothing and says something untrue. Same for the pregnancy check with 9 open.",
+   "HALF. 'Finish' at the top of a task before the first pen: he has only just walked in. It is useful at the end of the last lane, or when he is called away. The owner already called this area 'super confusing' (OPEN.md:180).",
+   "PASSES. 'Hold to finish', heat check: it writes 'no heat seen' for the other sows (38 in Service 1). Others need to know the round was done, and nobody taps 38 times 'no'.",
+   "FAILS as words, not a key. 'None in heat, 9 expected' and 'None returned', between the arrows at the start: it reads like a result before anyone has looked. True only after Finish.",
+   "HALF. 'Back to A07, 1 pen left' and 'Back to B13', end of a lane or task: real, because it finds the pen that was missed. But the pregnancy check with 9 left names one pen and not how many are left behind it.",
+   "HALF. 'Back to the room', after the last dose or fix: it does what the cross does, in one tap in place of two. No information is lost without it.",
+   "HALF. 'Back to heat check', after the last mating: real when breeding was started from the heat check. 'Back to room walk' only repeats the cross.",
+   "FAILS. 'Leave Gestation 3', end of the walk: the same as the room name at the top left.",
+   "FAILS. The 'Return check' tab on group pen A02 in the walk: it opens the words 'Bred 20 days' and no key at all. The checks belong to single sows.",
+   "FAILS. The 'A03' and 'A01' keys above and below an open group pen: I tried both ways. Up arrow goes to A03, down arrow goes to A01. Each move is on the screen twice, and the two extra keys take 88 px of height that loose pigs need.",
+   "HALF. The pig chips on a group pen's card (sick pen C01: 2766, 4928, 1685, 3847, 6009): with 9 pigs in sight they repeat the map. With 50 loose pigs a short list of those that need something is a real help.",
+   "HALF. 'Done' on an ask such as 'Count the spare drinker nipples': Marta wants the number and the key throws it away. For a plain ask, Done is right.",
+   "FAILS as a key. 'Nothing picked', processing with all jobs off: a dead key that states what he just did.",
+   "HALF. 'Record early', mating before its time: rare but real. It must stay quieter than the time it is due.",
+   "HALF. Back beside the cross on a record sheet: two ways out. Back goes to the list of actions, the cross closes. Still an open question in OPEN.md (round 6, point 7).",
+   "HALF. Counts that read 'Fix Done' or 'Watch None', room card: only useful to take something back.",
+   "PASSES. 'Fixed', 'Given', 'Done' on a note: they stop the next person from coming for nothing or giving a dose twice.",
+   "PASSES. 'In heat', 'Signs', 'Returned', 'Pregnant', 'Not pregnant', 'Recheck': each sends the sow somewhere else. Signs means look again at 15:30. Not pregnant means breed at next heat.",
+   "PASSES. 'Start breeding', 'Record mating', 'Scan', 'Change' dose, 'Another dose', 'Scan again', 'Use JY003', 'Enter by hand', 'Next to breed'.",
+   "PASSES. 'Record 4 jobs' and 'Not all 15', processing: the second asks how many and why, and the rest stay due. This is the good example of a 'no' that earns its key.",
+   "PASSES. 'Farrowing started', piglets born minus and plus, 'Farrowing finished', 'Treat', 'Temperature', 'Undo' and 'Undo death', Record (+), the cross, Find, 'Start' a sample, 'Add pigs', 'All in C01', 'Continue', 'Other pens', the dark arrows with numbers, the tag that opens the profile.",
+   "PASSES. 'Next, A12' in a dose round: it jumps five stalls to the next dose, while the arrow goes to A08. It should also be there before an answer is given, so skipping needs no 'Not given'.",
+   "THE MARKED ROW ON A02. 'Pen A02': the map already prints A02 in the pen. '10 pigs': the closed pen on the map says it, and inside all ten are drawn. 'Batch 46': not on this map, only on the room's Return check key, and nothing on this card needs it. The middle is not a key: 162 x 60 px of plain text in the best thumb area.",
+   "THE ARROWS ON A PEN CARD. Down and up make sense for walking the lane. They do not make sense as the only way on inside a group pen: up from A02 went to A03 and passed ten sows. Only the pregnancy check steps into the pen (room.js:414-415).",
+   "FARM SITUATIONS: a fault reported yesterday that he cannot fix now; a fault on one stall of a ten-stall pen (stall 4); a fault seen by three people on three walks; a sick room with 5 doses and an empty bottle; a pen with 50 loose pigs."
+  ],
+  "direction": "RULE FOR EVERY KEY. A key is there only if it changes something for the pig, the pen or the next person. Walking on is the 'no'. A 'no' gets a key only when it carries a reason someone else acts on.\n\nFAULT (390 wide). One row, about 64 px high:\n- A round tick at the left, with a touch area of at least 44 px.\n- 'Gate does not close', under it 'Stall 4 · reported yesterday'.\n- '>' at the right, to the fault's record with an optional note ('Waiting for a hinge, Tom').\n- Tap the tick: it turns green and says 'Fixed 07:25' with Undo.\n- No second key. If he walks on, nothing is recorded and the wrench stays on the pen.\n- The age ('3 days') does the nagging, not a key.\n- This removes the row of two 54 px keys.\n\nDOSE. 'Given' is the one main key. 'Not given' becomes a quiet word that opens three reasons, for example None left, Pig not here, Vet stopped it. The reason shows on the pen for the next person. These reasons are my proposal and need the owner's check.\n\nWATCHED PIG. 'Treat' and 'Temperature' are the keys. 'Well again' is a quiet word, never the only wide key.\n\nFEED. One tick per change, under the list. On a pig or pen: the amount, and 'Another amount'. 'Couldn't change' moves inside that sheet.\n\nFINISH. Not at the top on arrival. It comes at the end of the last lane, and quietly before that. With pens still open it must not say 'finished'. It says '36 pens left' and leads to the first one.\n\nARROWS ROW, STALL. Keep the two 86 x 60 keys at the very bottom, always in the same place. In the middle one identifier only.\n\nARROWS ROW, GROUP PEN:\n- Top of the pen, as in OLD: 'A02' and two tabs, 'Stalls 8 | Loose 2'. The count of pigs lives there. With 50 loose pigs it reads 'Loose 50'.\n- Remove the A03 and A01 keys from the map. That gives 88 px back to the pigs.\n- With no pig chosen, the two arrows carry the pen they lead to: 'down A01' and 'A03 up', each about 170 px wide. The dead middle goes.\n- With a pig chosen, the arrows go from pig to pig, left and right along a row of stalls as in OLD. The cross goes back to the pen.\n- Batch 46 goes to the pen's record, not here.\n\nALSO REMOVE: 'Leave Gestation 3', 'Nothing picked', the empty Return check tab on a pen, and 'None in heat' before anyone has looked (say '9 expected').",
+  "conflicts": [
+   "THE OWNER HAD ALREADY RULED BOTH POINTS, on 12 December (step-room-round10-rulings.md). Line 42: \"for tasks that you can tick off we show the round thing, not the icon of the task\" and \"I really do not like that there are two massive buttons.\" Line 41, on the pen number under the tag between the arrows: \"D04, why shown again when users see it already\". NEW breaks both. The new complaint repeats them. The quoted words are the owner's; the lines around them are a designer's summary.",
+   "THE PEN NUMBER BETWEEN THE ARROWS. The 12 December ruling keeps the tag there (it opens the profile) and drops the pen number. Text passed on in this session, whose author is not confirmed, says workers may not remember pig numbers and the pen number is the better information. If that is the owner, the middle should show the pen, not the tag. One of the two, not both. Needs an answer.",
+   "ARROWS. Owner, 12 December: arrows \"always in the same spot regardless of task\" (line 21). Owner, 17 December: \"minimal tapping on the map itself\" (line 184). So the arrows stay. The new complaint is about what stands between them and what they skip. Dropping the A03 and A01 map keys agrees with both rulings.",
+   "UP AND DOWN OR LEFT AND RIGHT INSIDE A PEN. The older rule is left and right along a row of stalls in a pen, down and up along the lane, after an owner correction (unit-map-execution.md:90). Round 10 changed it to up and down inside a pen (ROUND10.md:35, a designer's note). I found no owner words behind that change.",
+   "WATCHING. Owner, 12 December: \"Monitor is just a number there is no completion\" (line 55). 'Sound again' and 'Well again' are a completion. On 20 December the owner asked to see \"the actions that they can take\" (OPEN.md:167). Not settled: who ends a watch, and how.",
+   "FEED. The spec says feed is 'guidance for the worker, not a task to tick off' (features/feed-plan/PRD.md:5), and the note at step-room-round10-rulings.md:44 asks to settle this before building. NEW has 'Feed changed'. The owner's words on 20 December ask for feed to be grouped, not for a tick.",
+   "FINISH. Owner, 12 December: \"Finish\", not \"Done\", because \"users can choose to skip things\" (line 14). So finishing with pens open must be possible. NEW then says 'Vaccination finished' while 36 stay open. The need is real, the wording is not.",
+   "A DESIGNER'S RULE BEHIND THIS: 'ONE FILLED KEY: the usual next thing' (NEW room.js:5). It makes 'Fixed' the large green key on a gate that is most likely still broken when he walks past. No owner ruling asks for that on a fault."
+  ]
+ },
+ "rulings:open": {
+  "checked": 66,
+  "losses": [
+   {
+    "ruling": "The walk passes every pig and pen in order. Owner: \"So it should traverse in order. It shouldn't skip any pigs or pens.\" (Designer note, line 156: \"In a group pen it is the next stall or pig in it.\")",
+    "source": "OPEN.md:154 (owner), 156 (designer note)",
+    "owner_words": true,
+    "now": "In the plain walk one tap on the up arrow passes a whole group pen. No stall or pig in it is visited. In the Gestation barn the arrows go from pen to pen past 14 sows each time.",
+    "evidence": "room.js:401 stopsIn: `if (!R.in[pen] || !st || !inHand(st)) return [pen]`. Played from A01 in Gestation 3, the new version goes A02, A03, A04. Round 13 goes A01#2374, A01#5969 and so on, empty stall 4 included. In the Gestation barn the new version goes A02, A03, A04. Round 13 goes from pig to pig.",
+    "also_in_round13": false,
+    "severity": "blocks work"
+   },
+   {
+    "ruling": "The map can be dragged at every depth, also inside a pen. Owner: \"I don't quite understand why I can't pan around when I click into\". (Designer note, line 132: \"a drag goes on to the aisle and the next pen\".)",
+    "source": "OPEN.md:129 (owner), 130-132 (designer notes)",
+    "owner_words": true,
+    "now": "The inside of a group pen is again a screen of its own, laid over a locked map. A short drag does nothing. A longer drag up or down jumps to the next pen. A drag sideways throws the worker out of the pen.",
+    "evidence": "room.js:1237 makes .rm-map inert while a pen is open. room.js:1421 and 1427 handle the drag. Tested in Gestation 3 A02: 45 px did nothing, 100 px down opened A03, 100 px right closed the pen. The map's scroll position never changed.",
+    "also_in_round13": true,
+    "severity": "blocks work"
+   },
+   {
+    "ruling": "Every room is drawn to scale. Owner: \"all of these should be to scale … take this one down … everything should be to scale.\" Also: \"everything should be to scale in terms of ratios … if I have a big room with tons of, let's say, group housing pens, they should all be scaled down as well\"",
+    "source": "OPEN.md:122 and 125 (owner)",
+    "owner_words": true,
+    "now": "Pens have made-up lengths. The code says a pen is \"as long as its status needs\". Every room has the same scale, big or small. So the pens drawn across the aisle from each other are not the ones that face each other in the barn. I found no later owner message that takes this back. On 22 Dec the owner asked to explore an \"abstract floor plan\" for the overview only.",
+    "evidence": "room.js:834-846 (floorFor, displayScale). In Gestation 3, A01 is 7.6 m along the aisle and a stall is 0.65 m, so about 12 to 1. They are drawn 138 px and 66 px, so about 2 to 1. A boar pen 2.4 m wide gets 72 px against 66 px for a stall.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "In a task the next step is still the next stall, also when it has nothing to do there. Owner: \"It shouldn't skip any pigs or pens. Because the experience is that they're walking through a lane\"",
+    "source": "OPEN.md:154 (owner), 156 (designer note: \"also when it is empty or has nothing to do in this task\")",
+    "owner_words": true,
+    "now": "With a task or a kind of work chosen, the lane is cut off after the last pen that has some of it. The phone says the lane or the check has ended while the worker still has pens in front of them.",
+    "evidence": "room.js:418, stepTo returns `{ end: cur }` when nothing further in the lane has the job. Heat check in Gestation 3: \"End of the heat check\" at B18, with B19 to B22 never passed. Return check: ends after A02, with A03 to A15 never passed. Watch in Service 1: B02, then at once \"End of lane B\". Round 13 goes on to B19, A03 and so on.",
+    "also_in_round13": false,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "In the walk the sick pig's problem comes first on her card. Owner: \"during the walk the first task that they will see is the off feed, or walk related tasks\"",
+    "source": "OPEN.md:167 (owner)",
+    "owner_words": true,
+    "now": "What is only watched is put behind anything that has an answer. A sow that is off feed opens on a note about her ear tag. That she is off feed is not written anywhere on the open card.",
+    "evidence": "room.js:932, tabOn: `walk.find((x) => !x.done && x.j && kindOf(x.j) !== 'watch') || …`. Service 1, stall B02 opens with \"Ear tag torn. Check it holds.\" and a filled Done key. Her tabs read Watch, Note, Feed, Breed. Round 13 shows \"Off feed · day 1\" and \"Ear tag torn\" side by side.",
+    "also_in_round13": false,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "The card shows every open task by what it is, \"for example \"Off feed\" and \"Processing\"\". Owner: \"I think users should see all of the outstanding tasks\"",
+    "source": "OPEN.md:167 (owner), 168 (designer note with the example)",
+    "owner_words": false,
+    "now": "The tab says only \"Watch\". Lame and off feed look the same until the tab is opened. In a heat check on a lame sow the word lame is not on the card. The owner's list of 22 Dec asks for the same thing again: show the actual condition and how long.",
+    "evidence": "room.js:922, `name: KNAME[kindOf(j)]`. Tabs read: Service 1 A05 \"Watch | Heat check\", Farrowing 1 B20 \"Watch | Feed | Process\", Gestation 1 A12 in the return check \"Return check | Watch\". Round 13 has the tag \"Lame · day 3\".",
+    "also_in_round13": false,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "The arrow at the top left goes Home, and inside a group pen there is no such arrow, \"So the arrow never means two things.\"",
+    "source": "OPEN.md:256 (designer note; the owner's words in it are \"That's what takes me back to home\")",
+    "owner_words": false,
+    "now": "Inside pen A02 the top left still says \"‹ Gestation 3\". It looks like the way back to the room, but it leaves the room for Home. Round 13 made that key close the pen.",
+    "evidence": "room.js:884-886, Header always uses data-act=\"home\", with the comment \"the arrow always goes Home, also from inside a group pen\". Seen in Gestation 3 with A02 open. Round 13 floorHeader uses data-act=\"close\", \"Back to Gestation 3\", and also shows \"Pen A02\".",
+    "also_in_round13": false,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "\"Start breeding\" switches to the breeding task. Owner: \"There should literally be like a success card here: pig is in heat, and then start breeding. Once they do that, it switches to the breeding task, and if they click undo, then it's undo.\"",
+    "source": "OPEN.md:299 (owner), 301 (designer note)",
+    "owner_words": true,
+    "now": "The key only opens another tab on the same card. The task stays Heat check, the map keeps its heat words and the arrows go on with the heat check. Nothing outside the card says that the worker is now breeding.",
+    "evidence": "room.js:672, case 'breed': `if (a !== 'all' && st.open) { st.tab = 't:breed'; … return; }`. After the tap in Service 1 A03 the state is task \"heat\", tab \"t:breed\". In round 13 the task becomes \"breed\" and the top row says Breeding.",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "The walk's keys open and show what is behind them: \"Tapping Watch, Feed and so on shows what is there.\"",
+    "source": "OPEN.md:231 (listed under \"in the owner's words (20 Dec, by voice)\", line 225)",
+    "owner_words": true,
+    "now": "When a kind has only one item there is no list and no highlight. The key opens that pen at once and the map slides there. In Gestation 1, Fix takes a worker who stands at A01 to C22.",
+    "evidence": "room.js:634-635, `if (one.length === 1) { st.kind = null; open(one[0].s); … }`. Tapping Fix in Gestation 3 gives open \"A02\" and no kind chosen. Round 13 keeps the place and only sets the kind. The owner's list of 22 Dec asks for that too, \"even when there is just one matching pig\".",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "Recording something for several pigs does not belong in the drawer. Owner: \"We need to find a suitable spot for that.\"",
+    "source": "OPEN.md:293 (the first sentence is the designer's summary, the quote is the owner's), 294 (designer note: a key on the map just above the drawer)",
+    "owner_words": true,
+    "now": "The plus for recording is back inside the drawer. It sits at the end of the row with Fix, Watch, Note, Feed and Asks. With six kinds in the row, every key gets narrower.",
+    "evidence": "room.js:1092, WalkBar puts plus() inside the card's first row. Seen in every room at rest, most crowded in Gestation 1. Round 13 keeps the plus above the drawer, beside the search field.",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "The map has a wider view of the room, and a tap goes closer. Owner: \"Before there was a max zoom out, which basically would show the entire room up to a certain point. If it's an extremely big room, we have a max zoom view, and when you click onto a room, it goes into more detail.\"",
+    "source": "OPEN.md:244 (owner); limited later by OPEN.md:135 (owner: pens must stay tappable, \"it shouldn't be zoomed all the way out\")",
+    "owner_words": true,
+    "now": "There is one size only. Pinching out does nothing, so the only sight of the whole room is the small map. The later ruling limits how far out the map may go, but does not take the wider view away. On 22 Dec the owner again asked for an overview.",
+    "evidence": "room.js:3 \"ONE MAP, ONE SCALE … never changes size by itself\". room.js:424, kOf uses Math.max(1, …), so it cannot get smaller. Pinch out in Gestation 1 left the scale at 1. That room shows 14 of its 206 pens. Round 13 has an overview at 57 px a stall and a closer view at 92 px, though its pinch out does nothing either.",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "One set of colours in every task: \"White is to do, green is good, amber needs somebody, in every task. Late has an amber edge, a \"no\" an amber wash.\" Owner: \"Different colors for different tasks for some reason.\"",
+    "source": "OPEN.md:33 (designer note on what was built), 35 (owner), 90 (designer note)",
+    "owner_words": true,
+    "now": "There are four washes for results. Signs and Recheck are blue, Not pregnant and Returned are pink, late is a full amber wash, good is green. With the pink, orange, purple and green marks on top, the map gets many tints at once. The owner said on 22 Dec that the last screen looks dirty in colour.",
+    "evidence": "room.css:491-494: done #d9ebd0, no #f9e4e2, late #fff1d1, wait #e6eef8. Seen in Gestation 1's pregnancy check: B03 is pink or blue beside the amber B02. The Signs key is blue as well (room.css:578).",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "Feed changes are grouped by why they changed (\"for example, the feed curve going up a step\"). Owner: \"1 type of feed curve change is a group\"",
+    "source": "OPEN.md:221 (owner), 231 (under the owner's words by voice)",
+    "owner_words": true,
+    "now": "The feed list gives the amounts and the batch, but no longer the reason. \"Pregnant 56 d\" is gone from each change. A worker who confirms from the list does not see why the feed goes up or down. On 22 Dec the owner asked to preserve the reason.",
+    "evidence": "room.js:1075, FeedList prints only feedStep, batch, number of pigs and place. c.stage is used only on a pen's own card (room.js:991). Gestation 1, new: \"1.2 to 1.3 kg × 2, Batch 41 · 29 pigs · C01–30\". Round 13: \"29 pigs · pregnant 56 d\".",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "The small map is small. Owner: \"The mini map is way too big.\" (Designer note on what was then built: \"never larger than 56 × 88 px, and goes again\".)",
+    "source": "OPEN.md:35 (owner), 32 and 87 (designer notes)",
+    "owner_words": true,
+    "now": "Its white box grows to 88 × 136 px, with a \"Turn round\" key of about 124 px under it. Together they cover pens B07 and B06. At rest it is a 46 px key that never goes away. The drawing in it is about 25 px, too small to read a lane from.",
+    "evidence": "room.js:18, MINI [25, 26] and MINI_BIG [72, 112]. Measured: 46×46 at rest, 88×136 grown in Gestation 1, 2 and 3. Seen in Service 1 with the small map open.",
+    "also_in_round13": true,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "The sign of the task stands in front of the status on every pen that is due. It is on the list of what was lost: \"Nothing on it goes away unless the owner said so.\"",
+    "source": "OPEN.md:51 and 97 (designer notes). ROUND11.md leaves it for the owner to decide",
+    "owner_words": false,
+    "now": "Pens that are due have only words, except sows expected in heat today. In the walk the map no longer shows production work at all. A sow due for her heat check looks the same as one with nothing due.",
+    "evidence": "room.js:829, an icon only for `f.today === 'Heat'` or a result. Gestation 1 at rest shows 14 identical grey-green pens, though lanes A and B are due for a return and a pregnancy check. Round 13 shows them white with the task's sign.",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "After the \"In heat\" answer the card says so. Owner: \"pig is in heat, and then start breeding\". (Designer note, line 300: \"a green tick, \"In heat\", \"Ready to breed\"\".)",
+    "source": "OPEN.md:299 (owner), 300 (designer note)",
+    "owner_words": true,
+    "now": "The answer the worker just gave is not repeated. The card and the pen both say \"Ready to breed\", and the card has a flame in place of the tick. Someone who pressed the wrong key cannot check it against the same words.",
+    "evidence": "room.js:1029, `h: 'Ready to breed'`, icon 'heat'. Card text in Service 1 A03: \"Heat check, Breeding, Ready to breed 07:10, Undo, Start breeding\". Round 13 says \"In heat\" with a tick.",
+    "also_in_round13": false,
+    "severity": "small"
+   },
+   {
+    "ruling": "\"Heat check and Breeding stay next to each other in the task bar, as ruled on 16 December.\"",
+    "source": "OPEN.md:304 (designer note that cites an earlier ruling)",
+    "owner_words": false,
+    "now": "Breeding is always moved to the end of the row. In a room with a third task, that task stands between the two.",
+    "evidence": "room.js:1087 sorts Breeding last. Gestation 3 after one sow in heat reads: Heat check, Return check, Breeding. Round 13 reads: Heat check, Breeding, Return check.",
+    "also_in_round13": false,
+    "severity": "small"
+   },
+   {
+    "ruling": "The Record list is split into \"This pig\" and \"This pen\". Owner: \"Some things you're adding are not actually added to the pig, for example equipment fault.\"",
+    "source": "OPEN.md:292 (owner for the reason, designer note for the split)",
+    "owner_words": true,
+    "now": "Everything is in one grid with no headings. Fault and Pen note stand beside In heat and Backfat, under the pig's number. Nothing says that a fault goes to the stall and not to the sow.",
+    "evidence": "room.js:1162-1164, one `grid(all)`. Seen in Service 1, A02, Record: title \"4835 · A02\", then 11 keys in one block. Round 13 opens with the heading \"This pig\".",
+    "also_in_round13": false,
+    "severity": "small"
+   },
+   {
+    "ruling": "What is done on a pen shows on it at once, with \"the words of what was done, its sign and its colour\". Owner: \"When I do an action on a pen, nothing changes on the room map.\"",
+    "source": "OPEN.md:35 (owner), 83 (designer note)",
+    "owner_words": true,
+    "now": "In the plain walk this works for every action I tried. Inside a task only a small mark is added. A sow with 40.5 °C stays a white pen that says \"Heat due tomorrow\", with a tiny red thermometer. An abortion gets the purple sign of a note.",
+    "evidence": "I played 14 actions in the walk and in two checks. In the heat check on A02 the words and colour stayed the same for lame, treatment, temperature, weight, backfat, feed, fault and note. room.js:801 takes the words from the task only. room.js:760 gives an abortion the note's colour. Round 13 shows nothing on the pen for the same fever.",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "\"The map still pans and zooms under an open drawer.\"",
+    "source": "OPEN.md:131 (designer note citing rulings/unit-map-execution.md, line 147 there)",
+    "owner_words": false,
+    "now": "Two fingers on the map close the open card. The worker loses the pig they were on by trying to look closer.",
+    "evidence": "room.js:1432, zoomTo: `if (!recording() && (st.open||st.end)) reduce(st, 'close')`. Tested in Gestation 1 with A05 open: zoom goes from 1 to 1.45 and the open pen becomes none. Pinching out closes the card and changes nothing else.",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "Each kind of walk work has its own colour, and \"No colour on colour.\" Owner on an earlier green draft: \"i do not like this directino is it not clean , and looks really dirty\"",
+    "source": "OPEN.md:210 (owner), 68 and 216 (designer notes). The green floor itself came back later with round 11",
+    "owner_words": true,
+    "now": "Feed's mark is green, the same family as every production sign. It lies on grey-green pens on a green floor. On a card, Feed and Breed or Process are both green tiles. Pens with only a feed bowl stay flat, so the mark says work and the pen says none.",
+    "evidence": "room.css:461 and 463: feed ink #2c6240 on #d9ead0, production ink #2c6240 on #e3eedb. The pen's own colour measures rgb(226,233,217). Seen on A01, A04, A07 and B05 in Service 1 at rest, and on the tabs of B02. In round 13 the two greens are alike too, but the bowl shows only while Feed is open.",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "The key to turn the map stands in the top row: \"then the turn key, then the arrow keys\"",
+    "source": "OPEN.md:262 (designer note)",
+    "owner_words": false,
+    "now": "The turn key is gone from the top row. It is hidden under the small map: first tap the small map, then \"Turn round\". Nothing on the screen says that it is there.",
+    "evidence": "room.js:880 shows the mini-turn key only when the small map is grown. The header (room.js:885) has the room's name only. Round 13 has the key beside the room's name.",
+    "also_in_round13": false,
+    "severity": "small"
+   },
+   {
+    "ruling": "Finish is not offered before there is a reason: \"Finish is the main key at the end of the last lane.\" Owner on the older drawer: \"this one side, both sides, and finish layout that we have when I click into a task … This part is super confusing.\"",
+    "source": "OPEN.md:180 (owner), 116 and 186 (designer notes)",
+    "owner_words": true,
+    "now": "Finish is a green key in the first line of every task, right beside the ✕, before one pen has been opened. In a heat check that key leads to recording every sow as not in heat. A hold still protects the last step.",
+    "evidence": "room.js:1098, TaskBar adds the Finish key unless the task is already done. Seen in Service 1 heat check, Nursery 1 vaccination (\"36 pens left\") and Farrowing 1 processing (\"25 litters left\").",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "A swipe changes the task inside production: \"A swipe switches tasks as well, as the owner asked after round 7.\"",
+    "source": "OPEN.md:171 (designer note), 228 (\"The owner was thinking aloud\"; the owner's words are only \"needs to be thought of more\")",
+    "owner_words": false,
+    "now": "A sideways swipe on the card is thrown away. To go from one task to another the worker has to close the task and pick the next one from the walk.",
+    "evidence": "room.js:1419, `if (drag.k === 'pn' && !moved && Math.abs(dx) > Math.abs(dy)) { drag = null; return; }`. Round 13 room.js:1934-1945 changes the task on a swipe while no pen is open.",
+    "also_in_round13": false,
+    "severity": "small"
+   }
+  ]
+ },
+ "rulings:rulings": {
+  "checked": 74,
+  "losses": [
+   {
+    "ruling": "The worker can turn the map round with a plain button. Note of the owner's feedback, 9 Dec: \"orientation RULED — a turn the user makes (plain button, no \"which door\" question), the turn happens by itself when walking, doors are landmarks\". Line 143: \"users must be able to turn the room 180°\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/unit-map-execution.md:161",
+    "owner_words": true,
+    "now": "There is no turn button. The map turns only by itself, at the end of a lane. A worker who comes in by the other door sees the room upside down and cannot change it.",
+    "evidence": "NEW room.js:884 Header draws only the back key with the room's name. room.js:628 still has case 'turn', but nothing on the screen calls it. Count of turn buttons in s1, g3, the heat check, feed and asks: 0 in NEW, 1 in round 13.",
+    "also_in_round13": false,
+    "severity": "blocks work"
+   },
+   {
+    "ruling": "Recording something is possible from inside any task. Note of the owner's feedback, 9 Dec: \"Actions: ··· is the action button in any task.\"",
+    "source": "claude/room-walk:wip/room/notes/rulings/unit-map-execution.md:140",
+    "owner_words": true,
+    "now": "The + is gone when a task is open and no pig is chosen, when Feed, Asks or another kind is open, and at the end of a lane. She must open a pig or leave the task to report a broken drinker.",
+    "evidence": "NEW room.js:1094 TaskBar has only Finish and the cross. room.js:1092 WalkBar swaps the + for the cross. room.js:1045 EndCard has only the cross. Count of record buttons on screen: s1 heat check 0, s1 feed 0, s1 asks 0, end of lane 0. Round 13 has 1 in each.",
+    "also_in_round13": false,
+    "severity": "blocks work"
+   },
+   {
+    "ruling": "Every action is on offer, and there are many more. Notes of the owner's feedback, 9 Dec: \"every possible action is shown, because the action is picked before the pigs\"; line 141: \"far too few actions: it needs many more\". A designer's list at lines 171-172 names Body score, Cull, Care level, Foster and Breeder.",
+    "source": "claude/room-walk:wip/room/notes/rulings/unit-map-execution.md:153",
+    "owner_words": true,
+    "now": "Service 1 offers 13 actions. Body score, Cull, Care level, Foster and Breeder are missing. With a pig open, actions that do not fit her are not greyed. They are simply absent.",
+    "evidence": "NEW room.js:501-520, the list ACTS has none of the five. room.js:1163 keeps only the fitting actions once a pig is open (sh.s ? eligible). Picture f1 stall:B01 record: no Returned, no Abortion, no Foster.",
+    "also_in_round13": true,
+    "severity": "blocks work"
+   },
+   {
+    "ruling": "The heat check of gilts works in three ways. Note of the owner's words, 30 Nov (\"we need to cover all cases\"): \"gilt heat check supports paint+count then identify, read tag on the spot, or identify at the move\". The owner put group pens off on 15 and 17 Dec, but did not withdraw this.",
+    "source": "claude/room-walk:wip/room/notes/rulings/housing-modes.md:26",
+    "owner_words": true,
+    "now": "Only one way exists: find her number among the tiles and tap it. If the tag cannot be read, a gilt in heat cannot be recorded. This gets worse with many loose pigs.",
+    "evidence": "Picture q1 enter:heat stall:A01: eight numbered tiles and no other way in. In NEW room.js:501-520 the action Count is for piglets only (lit: 1).",
+    "also_in_round13": true,
+    "severity": "blocks work"
+   },
+   {
+    "ruling": "A pen keeps its shape and size when it opens, and the map can still be moved. 30 Nov: \"Pens never change shape or size\", with the owner's words \"not exactly fisheye, we shouldn't mutate the shapes\". The owner by voice, OPEN.md:129: \"I don't quite understand why I can't pan around when I click into\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/walking-view.md:20",
+    "owner_words": true,
+    "now": "An open group pen is a different drawing that fills the screen. The pens next to it become one-line bars. The map cannot be moved. A long drag jumps to the next pen instead.",
+    "evidence": "NEW room.js:1184 Inside(). Measured: pen A01 in Gestation 3 is 158 x 138 px closed and 337 x 469 px open; A01 in room sk is 158 x 102 closed and 337 x 494 open. In A02 a drag of 40 px does nothing and a drag of 100 px down opens A03.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "The room is drawn to scale. The owner by voice, round 10: \"all of these should be to scale … take this one down … everything should be to scale.\"",
+    "source": "claude/room-walk:wip/room/notes/OPEN.md:122",
+    "owner_words": true,
+    "now": "Pens have fixed lengths by type. A pen with 10 stalls is drawn as long as about 2 single stalls. By the real sizes it is as long as about 12. So the map does not show how far she has to walk.",
+    "evidence": "NEW room.js:836 floorFor uses 138 for a pen with stalls, 102 for a group pen and 66 for a stall. Measured in g3: A01 is 138 px and stall B01 is 66 px. The type list gives 760 cm and 65 cm.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "Colour means the same thing in every task. Agreed by the owner on 2 Nov: \"Done: green\", \"Today / in progress: blue\", \"Late / needs you: amber / yellow\", \"Act now: red\". OPEN.md:91 (designer's note): \"Due looks the same in every task, and so do late, good and \"not\".\"",
+    "source": "claude/room-walk:wip/room/notes/rulings/status-colour-convention.md:11",
+    "owner_words": true,
+    "now": "Green is used for work still to do as well as for good results: heat expected today is green text, and the feed mark and the task keys are green. Signs of heat, which needs another check, is blue. A sow that is not pregnant or came back in heat is red, although nothing is urgent.",
+    "evidence": "NEW room.css:490 (expected today is green), 491 (done is green), 494 (signs is blue), 492 (a no is red), 461 (feed mark is green). Pictures g1 enter:ret stall:A12 ret:signs (blue) and gb preg:no (red pen and red panel). In round 13 the same pens are blue and red, but the result card is amber.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "Choosing one kind of work does not hide the rest. 16 Dec: \"Filters only highlight, never hide.\"",
+    "source": "claude/room-walk:wip/room/notes/rulings/step-room-round10-rulings.md:163",
+    "owner_words": true,
+    "now": "Choosing Dose, Feed or Asks takes every other mark off the pens. A worker who looks at doses no longer sees that a pig on her way is lame or that a drinker is broken.",
+    "evidence": "NEW room.js:764 marksOf drops each mark that is not of the chosen kind. Pictures: g3 with Dose chosen loses the eye on B04 and the wrench on A02; s1 with Asks chosen has no marks at all.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "The arrows point the way she goes. Note with the owner's correction, 8 Dec: \"The walk's arrows are always a pair: left and right along a row of stalls in a pen, down and up along the alley.\"",
+    "source": "claude/room-walk:wip/room/notes/rulings/unit-map-execution.md:90",
+    "owner_words": true,
+    "now": "Inside a pen with stalls the up arrow moves one stall to the left, then along the far row to the right.",
+    "evidence": "NEW room.js:395 inRow and 1041 Rail: left and right are used only for a row across the end of the room. Measured in g3 pen A01: each tap on the up arrow moves the chosen stall from x 275 to 211 to 146 to 82 to 17 at the same height.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "A task with rounds is named with its round. The owner, 11 Dec: \"Round one should just be the title, like Heat Check - Morning, no round 1 etc.\" Note of 16 Dec, today-walk-order.md:158: \"A task with several rounds a day is named WITH its round: \"Morning heat check\"\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/task-description-rule.md:8",
+    "owner_words": true,
+    "now": "The task key, the task card, the pig's card and the finish message all say only \"Heat check\". The owner raised this again on 22 Dec for the finish sheet; the other places have the same fault.",
+    "evidence": "NEW room.js:115 holds when: 'Morning', but nothing reads it for the heat check. Pictures s1 and s1 enter:heat. Round 13 says \"Morning heat check\" under the room's name.",
+    "also_in_round13": false,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "A result says what it means, and a gilt that is not ready is counted, not called in heat. 15 Dec: \"a result reads as its meaning, not the observation\"; line 133: \"A gilt that needs more heats counts the heat, e.g. \"Gilt 35d · 2nd heat\" with a tick.\"",
+    "source": "claude/room-walk:wip/room/notes/rulings/step-room-round10-rulings.md:130",
+    "owner_words": true,
+    "now": "Her place on the map says \"In heat\" with a tick. Only the card says it is her 2nd heat and that she is bred at the 3rd. From the map she looks ready to breed.",
+    "evidence": "NEW room.js:810: in: ['done', giltWaits(R.pigs[s]) ? 'In heat' : 'Ready to breed']. Picture q1 enter:heat, pig 1832 marked in heat.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "A status explains itself. Note of the owner's feedback, 17 Dec: \"Statuses need colour and must say what they are: \"Mating 2 · 08:20\" read as an unexplained waiting status\". Line 80 gives the wanted form: \"2nd breed in 2 h\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/step-room-round10-rulings.md:185",
+    "owner_words": true,
+    "now": "On a small phone the pens show the exact words that were refused. On a wider phone they say \"Mating 2 at 08:20\". Neither says that it is not time yet.",
+    "evidence": "Picture s1 enter:breed at 360 px: A04 \"Mating 2 · 08:31\", A01 \"Mating 2 · 08:20\", B02 \"Mating 2 · 08:44\". NEW room.js:815 shortOf makes the short form.",
+    "also_in_round13": true,
+    "severity": "misleads"
+   },
+   {
+    "ruling": "During a check, the pig's other work is named in full. 15 Dec: walk items appear \"as chips in that task's action drawer, e.g. \"Watch · lame 25d\", \"Off feed 2d\", \"Feed change\"\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/step-room-round10-rulings.md:93",
+    "owner_words": true,
+    "now": "The tab says only \"Watch\". She must tap it to learn that the sow is lame, while she stands in front of her.",
+    "evidence": "Picture g1 enter:ret stall:A12: tabs \"Return check\" and \"Watch\". NEW room.js:918-926 thingsOf gives the kind's name. Round 13 shows \"Lame · day 2\" on the same card.",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "A feed change says why. 12 Dec, with the owner's words \"why is this requested\": \"feed change too needs the reason\". OPEN.md:231: \"Feed is grouped by why it changed (for example, the feed curve going up a step)\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/step-room-round10-rulings.md:31",
+    "owner_words": true,
+    "now": "The feed list gives the old and new amount, the batch, the number of pigs and the pens. It gives no reason.",
+    "evidence": "NEW room.js:1072 FeedList does not use the reason, although each change carries it (stage, room.js:111). Pictures s1, g1 and g3 with Feed chosen. Round 13 shows \"16 pigs · bred 1–2 d\" and \"29 pigs · pregnant 56 d\".",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "Actions that fit only some pigs stand apart. Note of the owner's feedback, 9 Dec: \"one big list, with the special (status-gated) ones in another box with a subtitle\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/unit-map-execution.md:168",
+    "owner_words": true,
+    "now": "Everything is in one box. Greyed Returned and Abortion stand between Heat seen and Fault, with nothing that says why they are grey.",
+    "evidence": "NEW room.js:1161-1164: one order and one grid, no subtitle. Picture s1 record. Round 13 room.js:1575 has a second box named \"Only for some pigs\".",
+    "also_in_round13": false,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "The white card at the bottom has no boxes in it. 13 Dec: \"level 1 is white\", \"nothing boxed inside it\"; a tinted panel inside a white card has \"no visual hierarchy\" (the owner's words).",
+    "source": "claude/room-walk:wip/room/notes/rulings/surface-levels.md:12",
+    "owner_words": true,
+    "now": "At rest the card is up to ten boxes in two tints: a grey box for each kind and for the +, and a green box for each task. This is part of what makes the screen look dirty.",
+    "evidence": "NEW room.css:613 (.kinds button, background #f3f6ee) and 623 (.tasks button, background #e6f0de). Picture g1: 6 grey boxes, the grey + and 3 green boxes. Round 13 boxed only the tasks; its kinds stood free on the white.",
+    "also_in_round13": true,
+    "severity": "worse than before"
+   },
+   {
+    "ruling": "No big Continue button when pigs are picked. Note of the owner's feedback, 9 Dec: \"no big Continue button on the \"Select pigs\" card.\" Once pigs are chosen the card gets an arrow, and a tap on the card goes on.",
+    "source": "claude/room-walk:wip/room/notes/rulings/unit-map-execution.md:176",
+    "owner_words": true,
+    "now": "A full-width Continue button is there from the start, grey and dead. It then reads \"Continue, 2 pigs\".",
+    "evidence": "NEW room.js:1100-1104 PickCard: b1('pickGo','', n ? 'Continue, ' + plural(n, w) : 'Continue', { off: !n }). Picture s1 record act:treat with none and with two pigs picked.",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "The task opens to show more. 8 Dec: \"The task overview is back: the card expands for more information\". In the round 10 rulings, line 19, the owner missed the times when heat is expected.",
+    "source": "claude/room-walk:wip/room/notes/rulings/unit-map-execution.md:101",
+    "owner_words": true,
+    "now": "The task card does not open. It shows only a count such as \"9 expected\". Which sows, and what the last check found, is not there.",
+    "evidence": "NEW room.js:1094-1098 TaskBar: the title is not a button and there is no overview sheet. For round 13 I found no overview sheet either, but I did not try every way to open one.",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "A task is described by its batch and its day. The owner, 11 Dec: \"for tasks the description should always be which batch, how many days\"; \"It should be Batch, Day 2 of 5.\"",
+    "source": "claude/room-walk:wip/room/notes/rulings/task-description-rule.md:8",
+    "owner_words": true,
+    "now": "The task keys show the batch, sometimes a lane or what is late, and never the day.",
+    "evidence": "NEW room.js:1086 Strip. Picture g1: \"Return check, Batch 47\", \"Pregnancy, Batch 45, 2 late\", \"Vaccination, Batch 38\".",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "The kinds of work stand in one row, with the name beside the icon. 13 Dec: \"icon + name chips on one row that scrolls sideways (no wrapping, no icon-over-name grid)\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/surface-levels.md:15",
+    "owner_words": true,
+    "now": "The name stands under the icon, in tiles. On a small phone the tiles also wrap to two rows.",
+    "evidence": "Picture s1 at 360 px: Fix, Watch and Note in one row, Feed and Asks in a second. NEW room.css:613 (flex-direction: column). Round 13 also has the name under the icon, but in one row.",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "What cannot be used is still readable. House rule: \"Contrast is at least 4.5:1\"; \"Disabled is never faded.\" The line does not say that these are the owner's words.",
+    "source": "claude/room-walk:wip/room/notes/rulings/farm-legibility.md:18",
+    "owner_words": false,
+    "now": "Greyed actions and dead arrows are pale and hard to read in a barn.",
+    "evidence": "Measured: greyed Returned and Abortion are 13 px at 2.33:1 (NEW room.css:236). The dead arrow is #b4c1aa on #f4f7f1 (room.css:604 in the walk's arrow keys).",
+    "also_in_round13": true,
+    "severity": "small"
+   },
+   {
+    "ruling": "The main buttons are 56 px tall. The owner, 12 Oct: \"footer and dock buttons (the full-width bottom actions) are 56px tall\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/farm-legibility.md:19",
+    "owner_words": true,
+    "now": "The answer buttons on the card, such as In heat and Signs, are 54 px tall.",
+    "evidence": "NEW room.css:572: .rm .rm-pn .rm-b{height:54px}. Measured 54 px in NEW and 58 px in round 13.",
+    "also_in_round13": false,
+    "severity": "small"
+   },
+   {
+    "ruling": "Every sheet that opens has the same header. 13 Dec: \"Level 2 uses the house header: centred title (plus its one line), square button on the right\".",
+    "source": "claude/room-walk:wip/room/notes/rulings/surface-levels.md:13",
+    "owner_words": true,
+    "now": "The Record sheet has its title at the left and a bare cross. The next sheet, such as Treatment or Move, has a centred title and a square button. The header jumps between two steps of the same job.",
+    "evidence": "NEW room.css:214 and 216. Pictures f1 stall:B01 record (left, bare cross) and f1 stall:B01 record act:move (centred, square button).",
+    "also_in_round13": true,
+    "severity": "small"
+   }
+  ]
+ },
+ "verify:open": {
+  "verdicts": [
+   {
+    "i": 0,
+    "verdict": "real",
+    "why": "Played it. Gestation 3 from A01: NEW goes A02, A03, A04. Gestation barn: A02, A03. Round 13 goes A01#2374, A01#5969 and so on. Cause: room.js:401 with inHand (398). The owner's words at OPEN.md:154 stand: \"It shouldn't skip any pigs or pens.\" The older table at OPEN.md:276 (keys go pen to pen) is a designer's proposal from before that. The owner's 22 Dec list asks only that a tap opens the pen before a pig. Limit: once one pig in the pen is tapped, NEW does go stall by stall, empty ones too, but at the next group pen it skips again."
+   },
+   {
+    "i": 1,
+    "verdict": "real",
+    "why": "Dragged inside A02 in Gestation 3. 45 px did nothing, 100 px down opened A03, 100 px up opened A01, 100 px sideways closed the pen. The map never scrolled and is locked (inert, room.js:1237). No later ruling takes the drag back. On 22 Dec the owner wrote \"inside a group pen it should go into that pen. have tab bars (Stalls loose)\". That asks for a view of the pen, not for a locked map. Round 13 is no better: there no drag inside a pen does anything. With a single stall open the NEW map does drag."
+   },
+   {
+    "i": 2,
+    "verdict": "real",
+    "why": "Measured. A01 is 158x138 px, a stall 158x66, B19 158x102, a boar pen 72 px long against 66 for a stall. By the pen sizes, A01 to a stall should be about 12 to 1 and is drawn about 2 to 1. The code says so itself (room.js:834: a pen is \"as long as its status needs\"). Owner, OPEN.md:122: \"everything should be to scale\". I found no later owner word against it. The 22 Dec list asks for a readable minimum scale, which is not the same. The designer still lists this as waiting for the owner. Round 13 breaks it too (117 against 57 px)."
+   },
+   {
+    "i": 3,
+    "verdict": "real",
+    "why": "Played it. Heat check in Gestation 3: B17, B18, then \"End of the heat check\"; B19 to B22 never passed. Return check: after the last pig of A02 comes the end card; Round 13 goes on to A03. Watch in Service 1: B02, then the end of the lane. Cause: room.js:418. The owner's words are at OPEN.md:154. \"Also when it is empty or has nothing to do in this task\" is the designer's note at 156. No later ruling replaces either."
+   },
+   {
+    "i": 4,
+    "verdict": "real",
+    "why": "Service 1 B02 opens on \"Ear tag torn. Check it holds.\" and nothing on the open card says off feed, only a tab called Watch (room.js:932). But it is narrower than claimed. The owner's own example, crate B20 in Farrowing 1, opens rightly on \"Off feed, day 1\". It goes wrong only when the pig also has something that can be answered, such as a note. The owner's words are \"the off feed, or walk related tasks\", and a note is walk work too. The clearer break is the designer's note at OPEN.md:169, that the first task is the one that is open: the first tab is Watch, the open one is Note."
+   },
+   {
+    "i": 5,
+    "verdict": "real",
+    "why": "Confirmed on four cards. Service 1 A05 has the tabs Watch and Heat check. In the heat check the word lame is nowhere on her card or her pen. B20 has Watch, Feed, Process. Gestation 1 A12 in the return check has Return check and Watch. Cause: KNAME in room.js:922; the real name shows only with three or more tabs and two of one kind. Round 13 shows \"Lame · day 3\". The example \"Off feed\" and \"Processing\" is a designer's note (OPEN.md:168), but the owner's 22 Dec list says the same: show the actual condition and duration."
+   },
+   {
+    "i": 6,
+    "verdict": "real",
+    "why": "Seen with A02 open: the top left still reads \"‹ Gestation 3\" and leads Home (room.js:884-886). The note at OPEN.md:256 says \"Inside a group pen there is no such arrow\", so that half is broken. The other half is kept: in NEW the arrow always means Home, and the ✕ leaves the pen. It is Round 13 that gives the arrow two meanings. So the owner's own words, \"That's what takes me back to home\", are not broken. This is a small break of a designer's note. That it misleads is an opinion."
+   },
+   {
+    "i": 7,
+    "verdict": "real",
+    "why": "Service 1 A03, In heat, then Start breeding: the task stays \"heat\" and only the tab changes to breeding (room.js:672). The head says only \"Service 1\" and the next arrow goes on with the heat check. In Round 13 the task becomes breeding and the head says so. Owner, OPEN.md:299: \"it switches to the breeding task\". No later ruling replaces it. ROUND11.md:47 lets the next step return to the heat check, but that is a designer's note and it does not take back the switch."
+   },
+   {
+    "i": 8,
+    "verdict": "real",
+    "why": "In Gestation 1 with A01 open, Fix opened C22 and the map slid from 0 to 377 across. In Gestation 3, Fix opened A02 at once with no kind chosen (room.js:634-635). Round 13 stays at A01 and shows the list. OPEN.md:231 is a designer's wording under the heading \"in the owner's words\", not a quote. The owner's 22 Dec list is stronger: a work group \"should only change the overlay, even when there is just one matching pig\"."
+   },
+   {
+    "i": 9,
+    "verdict": "real",
+    "why": "Seen at rest in Service 1 and Gestation 1: the plus is the last key in the card's first row (WalkBar, room.js:1092). With six kinds in Gestation 1 the keys are clearly narrower. Round 13 has it above the card, beside the search field. The owner's words are \"We need to find a suitable spot for that\" (OPEN.md:293). \"Do not belong in the drawer\" is the designer's summary of it. No later ruling moves it back."
+   },
+   {
+    "i": 10,
+    "verdict": "real",
+    "why": "Pinching out in Gestation 1 left the scale at 1.00 and the map where it was; only pinching in works (up to 1.45). At rest 14 of 206 pens are whole on the screen. room.js:424 does not let it go below 1. OPEN.md:135 limits how far out the map goes but still speaks of a \"most zoomed out state\". The owner's 22 Dec list asks for an overview that is a floor plan, apart from the working view. NEW has no second view. Round 13 has two sizes, 57 px a stall and a closer one, though its pinch out does nothing either."
+   },
+   {
+    "i": 11,
+    "verdict": "real",
+    "why": "Only partly. The owner's words, \"Different colors for different tasks for some reason\", are not broken: NEW uses one set of colours in every task. What differs is the designer's table at OPEN.md:33. There a \"no\" is an amber wash and late only an amber edge. In NEW a \"no\" is pink, Signs and Recheck are blue, late is a full amber wash (room.css:491-494, seen on B03, B02 and A02). ROUND10.md:86 also says the owner ruled Signs amber. Round 13 has the same washes. The owner's 22 Dec remark about dirty colours stands on its own."
+   },
+   {
+    "i": 12,
+    "verdict": "real",
+    "why": "True, but the source is a poor fit. OPEN.md:221 and 231 ask for grouping, and NEW does group: one row for each step of a feed curve. What is missing is the reason. The list reads \"1.2 to 1.3 kg × 2, Batch 41 · 29 pigs · C01–30\" with a Changed key and no \"pregnant 56 d\". Round 13 has it in the list. In NEW it shows only on a pen's own card (\"Batch 41, pregnant 56 days\"). The ruling this breaks is in the owner's 22 Dec list: \"Preserve the reason behind feed adjustments so workers understand why they are making them.\""
+   },
+   {
+    "i": 13,
+    "verdict": "real",
+    "why": "Measured. At rest the small map is a 46x46 key, about the 48 px the owner had called \"way too big\" (OPEN.md:35, 87). Grown it is 88x136 in Gestation 1 and 3, and 96x126 in Service 1, with a Turn round key of 124x44 under it. In Service 1 they lie over B07 and B06. It is smaller than the 152x256 of round 10, but larger than the 56x88 built as the answer (OPEN.md:32, a designer's note). Round 13 is nearly the same: 44x46 and 80x128."
+   },
+   {
+    "i": 14,
+    "verdict": "real",
+    "why": "True inside a task. In the heat check \"Heat due tomorrow\" has no sign, only today's sows have the flame (room.js:829). An owner ruling of 15 Dec backs it: a production map shows the task's icon plus an expectation (step-room-round10-rulings.md). ROUND11.md:76 leaves the sign for the owner to decide, so it is still open. The half about the walk is wrong. On 17 Dec the owner ruled that the walk shows the production status, with icons only for non-production jobs. The 22 Dec list says the same: \"Bred 28 days ago\". NEW does that."
+   },
+   {
+    "i": 15,
+    "verdict": "real",
+    "why": "Small, and only partly. The card reads \"Ready to breed, 07:10, Undo, Start breeding\" with a flame, and never says \"In heat\" (room.js:1029). OPEN.md:300, a designer's note, wants a green tick and both phrases. But the success card the owner asked for is there, green, with Start breeding on it. The words also follow an earlier owner ruling of 15 Dec: never \"In heat 07:02\", a sow found in heat becomes \"Ready to breed\" with a tick. So the missing tick is a break by both rulings. The missing words are one only by the later one."
+   },
+   {
+    "i": 16,
+    "verdict": "real",
+    "why": "In Gestation 3 after one sow in heat, NEW lists Heat check, Return check, Breeding. Round 13 lists Heat check, Breeding, Return check. Cause: the sort at room.js:1087. The earlier ruling behind OPEN.md:304 exists: the owner's rulings of 16 Dec say heat check and breeding \"go hand in hand\" and are never split (step-room-round10-rulings.md:176). No later ruling replaces it. It shows only in rooms with a third task; in Service 1 the two stand together."
+   },
+   {
+    "i": 17,
+    "verdict": "real",
+    "why": "Record on Service 1 A02 shows one block of 11 keys under \"4835 · A02\", with Fault and Pen note at the end and no heading (room.js:1162-1164). Round 13 has the headings \"This pig\" and \"This stall\". The owner's words give the reason (OPEN.md:292). The split itself is the designer's note. The word Record, which came from the same point, is kept."
+   },
+   {
+    "i": 18,
+    "verdict": "superseded",
+    "why": "The owner's complaint was that \"nothing changes on the room map\". In NEW something changed for every record I tried. In the heat check on A02 a fever adds a red mark, lame an eye, a treatment a dose sign with a tick. In the walk a fever turns the pen amber with \"40.5 °C, fever\". The stricter wording (words, sign and colour each time) is a designer's note, OPEN.md:83. A later note replaced it, ROUND11.md:25: if something is due, the status stays and the mark joins it. I ran round 11 and it does the same as NEW. Round 13 shows nothing for the fever."
+   },
+   {
+    "i": 19,
+    "verdict": "real",
+    "why": "In Gestation 1 with A05 open, zooming in went from 1 to 1.45 and closed the card. Zooming out closed it and changed nothing else (room.js:1432). The source is weak: rulings/unit-map-execution.md:147 is about the Actions drawer and stands under \"My calls in it (not yet agreed)\". NEW keeps that one, since the map zooms under the open Record sheet. The note that fits a pig's card is ROUND11.md:38, \"Two fingers change the scale and leave the open pen open\", also a designer's. Dragging with the card open works. Round 13 does the same."
+   },
+   {
+    "i": 20,
+    "verdict": "superseded",
+    "why": "\"No colour on colour\" is the designer's note at OPEN.md:216, about one draft with pig shapes. Round 11 brought the green floor back after the owner said \"The old look, that was nice\" (OPEN.md:35, 60). ROUND11.md:11 makes a pen with nothing to do flat, in the colour of the floor. The other half is kept: fix, watch, dose, note and feed each have a colour of their own. It is true that feed and production share the same green ink (room.css:461, 463), and that a pen with only a bowl stays flat. That is a fair design fault, but not a broken ruling."
+   },
+   {
+    "i": 21,
+    "verdict": "real",
+    "why": "The top row in NEW has only the room's name; the turn key appears only after the small map is tapped (room.js:880, 885). Round 13 has it beside the name. OPEN.md:262 is a designer's note. The owner's need behind it is from 9 Dec: users must be able to turn the room 180° (rulings/unit-map-execution.md, round 7 feedback). NEW still allows that, but hides it. No later ruling moves the key."
+   },
+   {
+    "i": 22,
+    "verdict": "wrong",
+    "why": "The notes do not say that Finish must be absent. OPEN.md:186 says that before the end \"it is there for those who look for it, and quiet\", and ROUND10.md:46 calls it a quiet word there. NEW does this. At rest Finish is a small pale key, 71x44, dark green words on near-white (rgb 241,245,236). At the end of the last lane it becomes the filled green key; I walked Service 1 to the end and saw it. The side switch the owner found confusing is gone. That Finish records unopened sows is a separate open question."
+   },
+   {
+    "i": 23,
+    "verdict": "superseded",
+    "why": "The fact is right: a sideways swipe does nothing in NEW, while in Round 13 it went from heat check to breeding. But it was never ruled. OPEN.md:171 stands under \"my proposals\" and is about the tasks on a pig's card. OPEN.md:228 says the owner was thinking aloud. Later the owner said \"there needs to be a close button instead of me needing to toggle between tasks to do things\" (OPEN.md:250). Then, in round 10, that leaving a task leads to the walk and a tap opens the next one (OPEN.md:190). NEW works that way."
+   }
+  ]
+ },
+ "verify:rulings": {
+  "verdicts": [
+   {
+    "i": 0,
+    "verdict": "wrong",
+    "why": "NEW does have the button. Tap the small map at the top right and a key \"Turn round\" opens under it (room.js:880, data-act=\"turn\"; style in room.css:539). I tapped it on the built page, in the Service 1 walk and in the heat check. The room turned by half: Corridor moved from the foot to the top and the lanes changed sides. Picture: scratch/vr1/turn.png. So \"nothing on the screen calls it\" and \"cannot change it\" are both false. What is true and smaller: the key is one tap deeper and has no sign at rest, while round 13 showed it next to the room's name."
+   },
+   {
+    "i": 1,
+    "verdict": "real",
+    "why": "unit-map-execution.md:140 says \"··· is the action button in any task\" (a note of the owner's feedback, not a quote). I found no later line that takes it back. Count of visible record keys in NEW: Service 1 heat check 0, Feed 0, Asks 0, end of lane 0. Round 13 has 1 in each. To be fair: with a pig or a pen open inside a task the + is there (s1 enter:heat stall:A02 = 1), so it is missing only while nothing is open, in a kind's list and at the end of a lane."
+   },
+   {
+    "i": 2,
+    "verdict": "real",
+    "why": "unit-map-execution.md:153: \"every possible action is shown\", and line 141 asks for many more. I found no later ruling that cuts the list. Service 1 shows 13 actions. Body score, Cull, Care level, Foster and Breeder are not in ACTS (room.js:501-520). Four of the names come from a designer's list, but \"mark as breeder\" is given in line 153 as the owner's own example. Weaker part: the owner gave the rule \"because the action is picked before the pigs\", so leaving out unfit actions once a pig is already open is not clearly against these words."
+   },
+   {
+    "i": 3,
+    "verdict": "real",
+    "why": "housing-modes.md:26 stands. Only \"we need to cover all cases\" is in the owner's words; the three ways are the note's wording. The line of 15 Dec (step-room-round10-rulings.md:98) only puts group pens off (\"Don't design them yet\"), it does not cancel this. NEW has one of the three ways: read the tag, then tap her tile or type the number in Find (which has no scan). There is no count without a number and no identifying at the move. Record in pen A01 has Heat seen, but it still needs a chosen pig. So a gilt with an unreadable tag cannot be recorded."
+   },
+   {
+    "i": 4,
+    "verdict": "real",
+    "why": "The stronger source is OPEN.md:129, by voice on 20 Dec: \"I don't quite understand why I can't pan around when I click into\". Line 132 asks for one map in place of a separate screen. The points of 22 Dec ask that a tap opens the pen; they do not ask for another shape. Measured in NEW: A01 in Gestation 3 is 158 x 138 closed and 337 x 469 open. The sick room's A01 is 158 x 102 and then 337 x 494. In A02 a drag of 40 px does nothing, 100 px down opens A03, 100 px up opens A01. The neighbours become one-line bars. The older line walking-view.md:20 was already softened the same day (far pens fold)."
+   },
+   {
+    "i": 5,
+    "verdict": "real",
+    "why": "OPEN.md:122 quotes the owner as given: \"everything should be to scale\". Later briefs keep it (BRIEF.md:41, ROUND11.md:63). The 22 Dec list asks for an \"abstract floor plan\", but it does not take scale back. NEW uses fixed lengths by type: 138, 102, 84, 72 or 66 (room.js:836 and on). Measured: pen A01 is 138 px and stall B01 is 66 px, a ratio of about 2. By the type list (760 cm and 65 cm) it should be about 12. Its own comment says \"A pen is as long as its status needs\"."
+   },
+   {
+    "i": 6,
+    "verdict": "real",
+    "why": "The agreed legend is broken: green is \"done\", yet \"Heat due today\" and \"Signs yesterday\" are green text on work still to do (room.css:490), and the task keys are green. Not pregnant and Returned are red (492), while the convention keeps red for danger, deaths and overdue animals. ROUND10.md:86 also reports that the owner ruled signs amber; NEW makes them blue (494). Corrections: NEW is the same from task to task (due is a white pen, late amber, a no red, signs blue), so the heading is too strong. \"Today is blue\" was replaced by the white pen in round 11. Red may answer OPEN.md:92, which wants \"Not pregnant\" to look different from \"late\"."
+   },
+   {
+    "i": 7,
+    "verdict": "real",
+    "why": "step-room-round10-rulings.md:163: \"Filters only highlight, never hide.\" Nothing later replaces it. The 22 Dec list goes the same way (\"highlight all relevant locations\"). In NEW, marksOf keeps only the marks of the chosen kind (room.js:764 and on, ofKind). Pictures: Gestation 3 with Dose chosen loses the eye on B04 and the wrench on A02. Service 1 with Asks chosen has no marks at all. The pens themselves stay, only paler."
+   },
+   {
+    "i": 8,
+    "verdict": "real",
+    "why": "unit-map-execution.md:90 is a correction by the owner: \"left and right along a row of stalls in a pen\". BRIEF.md:44 repeats it. Only a designer's choice says otherwise (ROUND10.md:35 and the comment at room.js:395); no owner line does. I tapped the up arrow in pen A01: the chosen stall went from x 275 to 211, 146, 82, 17 at the same height, then along the far row from 17 to 275. The keys showed up and down all the time."
+   },
+   {
+    "i": 9,
+    "verdict": "real",
+    "why": "The ruling stands (11 Dec, and today-walk-order.md:158: \"Morning heat check\"), and the owner asked for it again on 22 Dec for the finish sheet. In NEW the task key, the task card and the pig's card say only \"Heat check\" (pictures s1, s1 enter:heat, s1 enter:heat stall:A02). The round is stored as when: 'Morning' in room.js, but it is not shown there. Round 13 shows \"Morning heat check\" under the room's name."
+   },
+   {
+    "i": 10,
+    "verdict": "real",
+    "why": "step-room-round10-rulings.md:131-133 stands. After In heat, gilt 1832 reads \"In heat\" with a tick on her tile, and the count she had before (\"1 heat seen\") is gone. Only the card says \"2nd heat\" and \"breed at her 3rd\" (room.js, floorResult). Small correction: a gilt who is ready reads \"Ready to breed\" (3994), so the two do differ on the map, but the worker has to know that difference."
+   },
+   {
+    "i": 11,
+    "verdict": "real",
+    "why": "step-room-round10-rulings.md:185 names the refused words \"Mating 2 · 08:20\". At 360 px NEW shows exactly that on A01, and the same form on A04 and B02. At 390 px it says \"Mating 2 at 08:20\". Neither says that she is waiting or for how long. The owner said it again on 22 Dec: the breeding view should show that she is awaiting the second breeding in X."
+   },
+   {
+    "i": 12,
+    "verdict": "real",
+    "why": "The 15 Dec answer (line 93) wants the chip to say \"Watch · lame 25d\". The 22 Dec list repeats it: show \"Lame · Day 2\", and avoid entry points that \"conceal the actual issue\". In NEW the card of A12 in the return check has the tabs \"Return check\" and \"Watch\", nothing more. Round 13 shows \"Lame · day 2\" on the same card."
+   },
+   {
+    "i": 13,
+    "verdict": "real",
+    "why": "Lines 31 and OPEN.md:231 stand, and the 22 Dec list says \"Preserve the reason behind feed adjustments\". NEW's feed list for Service 1 says \"1.8 to 1.2 kg x 2, Batch 48, 16 pigs\" and for Gestation 1 \"Batch 41, 29 pigs, C01-30\", with no reason. Corrections: pigs that get something else do have a reason in the list (\"Thin at weaning\"), and the card of a single pig says \"Batch 48, bred 1-2 days\". So the reason is one pig away, but missing from the list where the change is confirmed."
+   },
+   {
+    "i": 14,
+    "verdict": "real",
+    "why": "unit-map-execution.md:168 asks for the special actions \"in another box with a subtitle\". Nothing later cancels it, and round 13 has the box \"Only for some pigs\". NEW puts all 13 in one box, with Returned and Abortion between Heat seen and Fault. Correction: it is not true that nothing says why they are grey. The status they need stands under each name (\"Bred\", \"Pregnant\", \"Open\")."
+   },
+   {
+    "i": 15,
+    "verdict": "real",
+    "why": "surface-levels.md:12 stands: level 1 is white, \"nothing boxed inside it\". Later remarks allow a coloured result card in an open pig's drawer, not boxes on the card at rest. On 17 Dec the owner called a bar with boxed keys \"really crammed\". Picture g1 in NEW: 6 grey boxes for kinds, a grey box for the +, and 3 green task boxes, ten in all (room.css:613 and 623). In round 13 the kinds stand free on the white."
+   },
+   {
+    "i": 16,
+    "verdict": "real",
+    "why": "unit-map-execution.md:176: \"no big Continue button on the \\\"Select pigs\\\" card.\" Lines 182 and 190 only refine where the arrow goes. I found no later line that brings the button back. NEW shows a full-width Continue of 350 x 54 px, grey at first, then \"Continue, 2 pigs\"."
+   },
+   {
+    "i": 17,
+    "verdict": "superseded",
+    "why": "The 8 Dec line was redone several times. The owner said on 9 Dec that this task card was never an agreed look (line 197). On 15 Dec the overview was placed on Home, \"not in the room\" (step-room-round10-rulings.md:84). On 16 Dec it \"lives ONLY on the farm map\", never inside the unit (line 174). On 20 Dec the owner called the task drawer \"super confusing\", and the answer was to keep it to the task and what was found (OPEN.md:180-187). NEW also shows the expected times and the last signs on the pens (\"Heat due today\", \"Signs yesterday\"). My doubt: no line says in so many words that the card must not open."
+   },
+   {
+    "i": 18,
+    "verdict": "superseded",
+    "why": "For the task keys the owner later said what they want, by voice on 20 Dec (OPEN.md:190): \"maybe like a short version of it: production task name, batch something\". NEW does exactly that. The day is not lost: once the task is open its card says \"Batch 48 · day 5 of 7\" (picture s1 enter:heat) and \"Batch 45 · day 1 of 3\" (g1 enter:preg)."
+   },
+   {
+    "i": 19,
+    "verdict": "real",
+    "why": "surface-levels.md:15 is clear: one row that scrolls sideways, \"no wrapping, no icon-over-name grid\". I found no later ruling on this. At 390 px the name stands under the icon as soon as there are four kinds or more. At 360 px Service 1 wraps to 3 + 2 and Gestation 1 to 3 + 3. Only with three kinds or fewer does the name stand beside the icon."
+   },
+   {
+    "i": 20,
+    "verdict": "real",
+    "why": "farm-legibility.md:18: \"Contrast is at least 4.5:1\", \"Disabled is never faded\". The heading of that list calls it \"The current law, chosen by the owner\", so it does count as the owner's choice. The owner allowed grey for actions that do not fit, not unreadable grey. Measured in NEW: Returned and Abortion are 13 px at 2.33:1. The dead arrow is 1.74:1. The grey Continue text is 3.22:1."
+   },
+   {
+    "i": 21,
+    "verdict": "real",
+    "why": "The rule is broken by 2 px, but the example is the wrong one. farm-legibility.md:19 sets 56 px for \"the full-width bottom actions\"; other buttons need 44. In heat and Signs are half-width (171 x 54), so they pass. The full-width keys fail: Feed changed 350 x 54, Continue 350 x 54, Start breeding 328 x 54 (room.css:572). Round 13 has 58 for these. The arrows (60) and the keys of the forms (58) are fine."
+   },
+   {
+    "i": 22,
+    "verdict": "real",
+    "why": "surface-levels.md:13 asks for one header on everything that opens: centred title, square button on the right. I found no later change, and the 22 Dec list asks for \"a consistent component system across every drawer\". In NEW, Record has its title at the left and a bare cross (own rules at room.css:214-216). Move, the next step of the same job, has a centred title and a white square button. Picture: scratch/vr1/rec.png."
+   }
+  ]
+ }
+}

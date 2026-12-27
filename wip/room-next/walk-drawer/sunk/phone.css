@@ -1,0 +1,27 @@
+
+/* the live phone */
+html, body { margin: 0; height: 100%; background: var(--ground); overflow: hidden; }
+.phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; } .stage { -webkit-mask: none; mask: none; bottom: 0 !important; } .map { position: relative; }
+.panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; } .host { position: absolute; z-index: 3; pointer-events: none; } .phone:not(.is-open) .host { display: none; }
+.r1 .mks.n3 { gap: 1px; } .r1 .mks.n3 .mk { width: 16px; height: 16px; border-radius: 5px; } .r1 .mks.n3 .mk svg { width: 12px; height: 12px; }
+.say { position: absolute; left: 50%; top: 104px; transform: translate(-50%, -8px); z-index: 9; background: #20291f; color: #fff; font: 600 15px/20px 'Plus Jakarta Sans', system-ui; padding: 11px 18px; border-radius: 22px; opacity: 0; transition: opacity .16s, transform .16s; pointer-events: none; white-space: nowrap; box-shadow: 0 0 0 2px #ffffffd9; } .say.on { opacity: 1; transform: translate(-50%, 0); }
+.tip { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font: 600 16px/22px 'Plus Jakarta Sans', system-ui; color: #20291f; z-index: 3; pointer-events: none; } .tip[hidden] { display: none; } .tip span { color: #56605a; }
+/* with larger type the name of the pen never loses a figure, the signs give way */
+.stage .pl .r1 > i { flex: none; } .stage .pl .rs { min-width: 0; overflow: hidden; } .is-open .stage .pl .r2 { color: #20291f; }
+/* the pen that was just closed keeps a ring; across the aisle the map shows where the way goes */
+.stage .pl.came { outline: 2px solid var(--ink); outline-offset: -2px; } .stage .pl.goal { outline: 2px dashed var(--ink); outline-offset: -2px; } .stage .pl.here.empty { background: var(--paper) !important; border-style: solid; }
+@media (prefers-reduced-motion: no-preference) { @keyframes show { from { opacity: 0; } } @keyframes rise { from { transform: translateY(26px); } } .rise .panel { animation: rise .2s cubic-bezier(.2, .8, .3, 1); } .rise .host, .rise.is-open::after { animation: show .16s; } }
+
+.stage .sunk { opacity: 0; } .stage .pl.gone { border-color: transparent; box-shadow: none; background: none; } .stage .pl.gone::before, .stage .pl.gone::after, .stage .pl.gone > :not(.r1):not(.r2) { opacity: 0; } .stage .r1, .stage .r2, .stage .el { transition: opacity .12s; }
+/* with no pen open the room keeps the bar it has today, below the map */
+.old { position: absolute; left: 0; right: 0; bottom: 0; height: 138px; padding: 12px 8px 0; background: var(--ground); border-top: 2px solid #c9d8bd; display: flex; gap: 8px; z-index: 3; font: 500 17px/24px 'Plus Jakarta Sans', system-ui; color: #56605a; } .is-open .old { display: none; } .old > span { height: 48px; border-radius: 24px; background: #fff; box-shadow: 0 1px 6px #20291f1f; display: flex; align-items: center; gap: 10px; padding: 0 16px; } .old > span:first-child { flex: 1; } .old > span:last-child { color: #20291f; font-weight: 600; } .old svg { fill: none; stroke: #20291f; stroke-linecap: round; stroke-linejoin: round; } .old .sc { margin-left: auto; border-left: 1px solid #d9ddd8; padding-left: 16px; height: 48px; display: grid; place-items: center; }
+/* search, scan and record in the head */
+.head { position: relative; } .tt { display: none; } .has-tt .tt { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: block; } .has-tt .tw, .has-tt .mini { visibility: hidden; } .tt .tl { display: flex; } .tt button { width: 48px; height: 48px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: var(--ink); } .tt [data-key=add] { margin-left: 14px; } .tt svg { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+/* opened on a wide screen the phone keeps the size of a phone */
+@media (min-width: 620px) { body { display: grid; place-items: center; } .phone { width: 390px; height: min(844px, 100dvh); border-radius: 40px; overflow: hidden; box-shadow: 0 14px 40px #20291f26; } }
+
+/* while a pen is open the walk moves the map, not the snapping */
+.phone.is-open .stage.multi { scroll-snap-type: none; }
+
+/* three signs on a small phone: closer and a little smaller, so that the last one is whole */
+@media (max-width: 379px) { .r1 .mks.n3:has(.mk:nth-child(3)) { gap: 1px; } .r1 .mks.n3:has(.mk:nth-child(3)) .mk { width: 15px; height: 15px; border-radius: 4px; } .r1 .mks.n3 .mk svg { width: 11px; height: 11px; } }

@@ -1,0 +1,2 @@
+window.DIR = { name: 'Planes', idea: 'White key first, then raised planes for what else can be done, then low ones for what is only to know.' };
+window.DRAW = (X) => { const B = SUNK(X); return { ...B, draw: (s, h) => { const r = B.draw(s, h); r.panel = r.panel.replace(/(<div class="hd[^>]*>)<b>/, '$1<b data-title>').replace(/class="(k [^"]*next[^"]*|o on)"/, 'data-next class="$1"').replace(/(<div class="hd (?!wt)[\s\S]*?)<button class="k/, '$1<button data-next class="k').replace('data-key="more"', 'data-small data-key="more"'); return r; } }; };

@@ -1,0 +1,104 @@
+id	weight	ruling	owner words	source
+D01	blocks work	The walk passes every pig and pen in order. Owner: "So it should traverse in order. It shouldn't skip any pigs or pens." (Designer note, line 156: "In a group pen it is the next stall or pig in it.")	True	OPEN.md:154 (owner), 156 (designer note)
+D02	blocks work	The map can be dragged at every depth, also inside a pen. Owner: "I don't quite understand why I can't pan around when I click into". (Designer note, line 132: "a drag goes on to the aisle and the next pen".)	True	OPEN.md:129 (owner), 130-132 (designer notes)
+D03	misleads	Every room is drawn to scale. Owner: "all of these should be to scale … take this one down … everything should be to scale." Also: "everything should be to scale in terms of ratios … if I have a big room with tons of, let's say, group housing pens, they should all be scaled down as well"	True	OPEN.md:122 and 125 (owner)
+D04	misleads	In a task the next step is still the next stall, also when it has nothing to do there. Owner: "It shouldn't skip any pigs or pens. Because the experience is that they're walking through a lane"	True	OPEN.md:154 (owner), 156 (designer note: "also when it is empty or has nothing to do in this task")
+D05	misleads	In the walk the sick pig's problem comes first on her card. Owner: "during the walk the first task that they will see is the off feed, or walk related tasks"	True	OPEN.md:167 (owner)
+D06	misleads	The card shows every open task by what it is, "for example "Off feed" and "Processing"". Owner: "I think users should see all of the outstanding tasks"	False	OPEN.md:167 (owner), 168 (designer note with the example)
+D07	misleads	The arrow at the top left goes Home, and inside a group pen there is no such arrow, "So the arrow never means two things."	False	OPEN.md:256 (designer note; the owner's words in it are "That's what takes me back to home")
+D08	worse than before	"Start breeding" switches to the breeding task. Owner: "There should literally be like a success card here: pig is in heat, and then start breeding. Once they do that, it switches to the breeding task, and if they click undo, then it's undo."	True	OPEN.md:299 (owner), 301 (designer note)
+D09	worse than before	The walk's keys open and show what is behind them: "Tapping Watch, Feed and so on shows what is there."	True	OPEN.md:231 (listed under "in the owner's words (20 Dec, by voice)", line 225)
+D10	worse than before	Recording something for several pigs does not belong in the drawer. Owner: "We need to find a suitable spot for that."	True	OPEN.md:293 (the first sentence is the designer's summary, the quote is the owner's), 294 (designer note: a ke
+D11	worse than before	The map has a wider view of the room, and a tap goes closer. Owner: "Before there was a max zoom out, which basically would show the entire room up to a certain point. If it's an extremely big room, we have a max zoom view, and when you click onto a room, it goes into more detail."	True	OPEN.md:244 (owner); limited later by OPEN.md:135 (owner: pens must stay tappable, "it shouldn't be zoomed all
+D12	misleads	One set of colours in every task: "White is to do, green is good, amber needs somebody, in every task. Late has an amber edge, a "no" an amber wash." Owner: "Different colors for different tasks for some reason."	True	OPEN.md:33 (designer note on what was built), 35 (owner), 90 (designer note)
+D13	worse than before	Feed changes are grouped by why they changed ("for example, the feed curve going up a step"). Owner: "1 type of feed curve change is a group"	True	OPEN.md:221 (owner), 231 (under the owner's words by voice)
+D14	worse than before	The small map is small. Owner: "The mini map is way too big." (Designer note on what was then built: "never larger than 56 × 88 px, and goes again".)	True	OPEN.md:35 (owner), 32 and 87 (designer notes)
+D15	worse than before	The sign of the task stands in front of the status on every pen that is due. It is on the list of what was lost: "Nothing on it goes away unless the owner said so."	False	OPEN.md:51 and 97 (designer notes). ROUND11.md leaves it for the owner to decide
+D16	small	After the "In heat" answer the card says so. Owner: "pig is in heat, and then start breeding". (Designer note, line 300: "a green tick, "In heat", "Ready to breed"".)	True	OPEN.md:299 (owner), 300 (designer note)
+D17	small	"Heat check and Breeding stay next to each other in the task bar, as ruled on 16 December."	False	OPEN.md:304 (designer note that cites an earlier ruling)
+D18	small	The Record list is split into "This pig" and "This pen". Owner: "Some things you're adding are not actually added to the pig, for example equipment fault."	True	OPEN.md:292 (owner for the reason, designer note for the split)
+D19	small	"The map still pans and zooms under an open drawer."	False	OPEN.md:131 (designer note citing rulings/unit-map-execution.md, line 147 there)
+D20	small	The key to turn the map stands in the top row: "then the turn key, then the arrow keys"	False	OPEN.md:262 (designer note)
+D21	blocks work	Recording something is possible from inside any task. Note of the owner's feedback, 9 Dec: "Actions: ··· is the action button in any task."	True	claude/room-walk:wip/room/notes/rulings/unit-map-ex
+D22	blocks work	Every action is on offer, and there are many more. Notes of the owner's feedback, 9 Dec: "every possible action is shown, because the action is picked before the pigs"; line 141: "far too few actions: it needs many more". A designer's list at lines 171-172 names Body score, Cull, Care level, Foster and Breeder.	True	claude/room-walk:wip/room/notes/rulings/unit-map-ex
+D23	blocks work	The heat check of gilts works in three ways. Note of the owner's words, 30 Nov ("we need to cover all cases"): "gilt heat check supports paint+count then identify, read tag on the spot, or identify at the move". The owner put group pens off on 15 and 17 Dec, but did not withdraw this.	True	claude/room-walk:wip/room/notes/rulings/housing-mod
+D24	misleads	A pen keeps its shape and size when it opens, and the map can still be moved. 30 Nov: "Pens never change shape or size", with the owner's words "not exactly fisheye, we shouldn't mutate the shapes". The owner by voice, OPEN.md:129: "I don't quite understand why I can't pan around when I click into".	True	claude/room-walk:wip/room/notes/rulings/walking-vie
+D25	misleads	The room is drawn to scale. The owner by voice, round 10: "all of these should be to scale … take this one down … everything should be to scale."	True	claude/room-walk:wip/room/notes/OPEN.md:122
+D26	misleads	Colour means the same thing in every task. Agreed by the owner on 2 Nov: "Done: green", "Today / in progress: blue", "Late / needs you: amber / yellow", "Act now: red". OPEN.md:91 (designer's note): "Due looks the same in every task, and so do late, good and "not"."	True	claude/room-walk:wip/room/notes/rulings/status-colo
+D27	misleads	Choosing one kind of work does not hide the rest. 16 Dec: "Filters only highlight, never hide."	True	claude/room-walk:wip/room/notes/rulings/step-room-r
+D28	misleads	The arrows point the way she goes. Note with the owner's correction, 8 Dec: "The walk's arrows are always a pair: left and right along a row of stalls in a pen, down and up along the alley."	True	claude/room-walk:wip/room/notes/rulings/unit-map-ex
+D29	misleads	A task with rounds is named with its round. The owner, 11 Dec: "Round one should just be the title, like Heat Check - Morning, no round 1 etc." Note of 16 Dec, today-walk-order.md:158: "A task with several rounds a day is named WITH its round: "Morning heat check"".	True	claude/room-walk:wip/room/notes/rulings/task-descri
+D30	misleads	A result says what it means, and a gilt that is not ready is counted, not called in heat. 15 Dec: "a result reads as its meaning, not the observation"; line 133: "A gilt that needs more heats counts the heat, e.g. "Gilt 35d · 2nd heat" with a tick."	True	claude/room-walk:wip/room/notes/rulings/step-room-r
+D31	misleads	A status explains itself. Note of the owner's feedback, 17 Dec: "Statuses need colour and must say what they are: "Mating 2 · 08:20" read as an unexplained waiting status". Line 80 gives the wanted form: "2nd breed in 2 h".	True	claude/room-walk:wip/room/notes/rulings/step-room-r
+D32	worse than before	During a check, the pig's other work is named in full. 15 Dec: walk items appear "as chips in that task's action drawer, e.g. "Watch · lame 25d", "Off feed 2d", "Feed change"".	True	claude/room-walk:wip/room/notes/rulings/step-room-r
+D33	worse than before	A feed change says why. 12 Dec, with the owner's words "why is this requested": "feed change too needs the reason". OPEN.md:231: "Feed is grouped by why it changed (for example, the feed curve going up a step)".	True	claude/room-walk:wip/room/notes/rulings/step-room-r
+D34	worse than before	Actions that fit only some pigs stand apart. Note of the owner's feedback, 9 Dec: "one big list, with the special (status-gated) ones in another box with a subtitle".	True	claude/room-walk:wip/room/notes/rulings/unit-map-ex
+D35	worse than before	The white card at the bottom has no boxes in it. 13 Dec: "level 1 is white", "nothing boxed inside it"; a tinted panel inside a white card has "no visual hierarchy" (the owner's words).	True	claude/room-walk:wip/room/notes/rulings/surface-lev
+D36	small	No big Continue button when pigs are picked. Note of the owner's feedback, 9 Dec: "no big Continue button on the "Select pigs" card." Once pigs are chosen the card gets an arrow, and a tap on the card goes on.	True	claude/room-walk:wip/room/notes/rulings/unit-map-ex
+D37	small	The kinds of work stand in one row, with the name beside the icon. 13 Dec: "icon + name chips on one row that scrolls sideways (no wrapping, no icon-over-name grid)".	True	claude/room-walk:wip/room/notes/rulings/surface-lev
+D38	small	What cannot be used is still readable. House rule: "Contrast is at least 4.5:1"; "Disabled is never faded." The line does not say that these are the owner's words.	False	claude/room-walk:wip/room/notes/rulings/farm-legibi
+D39	small	The main buttons are 56 px tall. The owner, 12 Oct: "footer and dock buttons (the full-width bottom actions) are 56px tall".	True	claude/room-walk:wip/room/notes/rulings/farm-legibi
+D40	small	Every sheet that opens has the same header. 13 Dec: "Level 2 uses the house header: centred title (plus its one line), square button on the right".	True	claude/room-walk:wip/room/notes/rulings/surface-lev
+N01	high	A key to a place names the pen, never the pig ID	Pen number instead of pig ID	owner 22 Dec
+N02	high	The map ends where the room ends	massive empty space	owner 22 Dec
+N03	high	Nothing due: the next planned task stands there in grey	we should have a greyed out part that is their next task	owner 22 Dec
+N04	high	A group pen is entered; tabs Stalls and Loose	have tab bars (Stalls loose) we had this design before	owner 22 Dec
+N05	high	No key without an effect ("Not yet")	what is the purpose of not yet	owner 22 Dec
+N06	high	Search with the scan icon in one pill, as before	search and scan worse	owner 22 Dec
+N07	high	What all share is said once, not on every pen	heat due repeated	owner 22 Dec
+N08	high	Clean colours: near-white, no muddy greys	dirty colours	owner 22 Dec
+N09	high	Daily work never names one place as if it were the only one; more than one, and gaps, work	doesn't cover more fixes or jumping pens	owner 22 Dec
+N10	high	Finish names the round ("Finish morning heat check") and shows what the worker wants to know	should be finish heat check morning	owner 22 Dec
+N11	high	A clear Finish for the room as a whole; a batch can stand in several rooms	explicit finish for the room as a whole	owner 22 Dec
+N12	high	Start breeding stays until a mating is recorded; then the wait for the second one shows	awaiting second breeding in X	owner 22 Dec
+D41	high	Every pig says what she is under her number, also in a task	There is no status under each pig	owner 20 Dec, R003
+D42	high	No stall is marked or counted as checked	Oh, we don't mark stalls as checked	owner 20 Dec, R005, R022
+D43	high	The walk keys only change the place: Finish never stands there	what if I accidentally tap on the topmost one	owner 20 Dec, R006
+D44	high	After Finish the task is closed and the room says so	clicking done and it auto routes back	owner 11 Dec, R008
+D45	high	One way to change the task: a switch in the card or the name in the head, never both	the toggling between the tasks. This part is super confusing	owner 15 and 20 Dec, R014, R055
+D46	high	What was recorded today shows on that pen and on her card	When I do an action on a pen, nothing changes on the room map	owner 20 Dec, R004
+D47	high	At the end of a lane the map shows where every way goes, a tap takes it	it should show me if I want to switch lanes	owner 20 Dec, R021
+D48	high	First the action, then the pigs: the walk has no Select	there is no multi select when no actions have been opened its always select action first	owner 30 Nov, R025
+D49	medium	A stall is high enough: 64 px, 52 on the smallest phone	generous spacing and bigger pens	owner 8 Dec, R029
+D50	medium	Two group pens stand further apart than two stalls, and the walkway inside a pen is narrow	took too much space	owner 8 Dec, R028, R068
+D51	medium	A batch has a look of its own: a small dark tag	a unique look of its own	owner 16 and 17 Dec, R016
+D52	medium	Up to three signs on a stall and six in a pen, then a number	say six	owner 9 Dec, R034
+D53	high	Record comes up in the place of the card, without a shade, and the map above stays	the screen above stays exactly the same	owner 9 Dec, R035
+D54	medium	Search is near the thumb, also when it is open	(paraphrase) no search bar at the top	owner 8 Dec, R105
+D55	high	The heat check has an overview: what came and what is expected, day by day, and the place where the whole check ends	there also needs to be a place to end the task; make this clear	owner 12 Dec, R080, R081
+D56	medium	A task opened from Home ends at Home	(paraphrase) Done takes them back to Home	owner 9 Dec, R109
+D57	high	A gilt before her third heat can be bred, tucked away: grey, it asks once	(designer note)	owner 14 Dec, R001
+D58	high	Moves are one task for a batch	never one by one	owner 14 and 16 Dec, R002
+D59	medium	How something is done stands behind a small ?	can be inside a ? ... doesn't need to be that obvious	owner 12 Dec, R037
+D60	medium	Where the look is not settled, two or three versions stand side by side	let's make a few versions	owner 16 Dec, R010, R023
+D61	blocks work	The walk key goes on to the end and never comes back to a place it has been	So it should traverse in order. It shouldn't skip any pigs or pens.	owner, D01; fault R5-03
+D62	slows	The map does not move when a kind of work or a task is opened or closed	(the map does not move when something is chosen)	owner list part 11; fault R5-18
+D63	blocks work	While she picks pigs, a pen with numbered pigs opens. Only a pen without numbers is taken whole		fault R5-02, assumed
+D64	slows	A form never answers for her: a number she did not touch cannot be saved		fault R5-09, assumed
+D65	blocks work	A heat check that is over asks for nobody, in no view		fault R5-01, assumed
+D66	slows	Late means the same on the room card, behind the name of the room and in Finish, and stands first		faults R5-10 to R5-12
+D67	blocks work	The dose on the card is one she can take. A tube she holds in her hand always counts		fault R5-06, assumed
+D68	blocks work	A birth that is found late gets the day it was		fault R5-05
+D69	small	No word on a pen, in a list or on Home is cut		fault R5-34
+D70	blocks work	A tick on a pen never stands beside work that is still open		fault R5-07, D46
+D71	slows	Record covers half the screen at most. The pig in hand stays in sight, and the map comes back		fault R5-30, R035
+D72	slows	A pen does not move when something opens or closes on it		fault R5-18
+D73	slows	A pen that was just closed is in sight on the map, with a ring until the next tap		fault R5-19
+D74	slows	On the plan no key covers a sign without counting it, and no sign covers the name of a pen		second check of round 5
+D75	blocks work	What a form saves is what it shows		second check of round 5
+D76	blocks work	A look at a pen further on does not count the pens before it as walked		fault R5-09, assumed
+D77	slows	On the plan every pen with work carries a sign, or a line that leads to one		fault R5-20
+D78	blocks work	A pen with stalls counts as walked only after its last pig that is asked for, or when she went on		second check of the repairs of round 5
+D79	blocks work	Signs and the end of a check, in either order: she is looked at again when the card says so		second check of the repairs of round 5, assumed
+D80	blocks work	Piglets found late never move the day of the birth by themselves		fault R5-05
+D81	slows	A row of the room says why it is late, also after days that were worked		fault R5-10
+D82	slows	While she fills in a form she sees the pig it is about		fault R5-30
+D83	slows	A key on the plan moves no stall		fault R5-22
+D84	slows	A sow with signs who stays in the check is named on the card of the room		third check of the repairs of round 5
+D85	slows	A step back with the keys does not move the place where she goes on		fault R5-23
+D86	slows	The small card counts what its headline counts		third check of the repairs of round 5
+D87	blocks work	Each part (pen, drawer, sheet) is designed on its own, all cases first, then compared between the views	each component (meaning like the pen cards on the room map ext needs to be designed indepenatnly going through all the cases first	owner 23 Dec
+D88	blocks work	Every fact has a fixed area; an area takes one kind of fact	no designated areas or targeted designs of what should go where	owner 23 Dec
+D89	misleads	On the room map a pen shows the general status only, for every stage alike; no production overlay such as 2nd mating in 1h	for pigs that are weaned 5d we show the general status but we show 2nd mating in 1h a production overlay on the room map why is that	owner 23 Dec
+D90	slows	The drawer of a room or a task does not send her to pens; the map shows where the work is	why would we need routing drawer level when users should rely on the room map to see what there is to do	owner 23 Dec
+D91	misleads	Fix gets no special treatment, no highlight	fix does not get special treatment that is it highlighted	owner 23 Dec

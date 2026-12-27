@@ -1,0 +1,22 @@
+# Kept on the computer that made them: pictures of test runs, built pages, and one study that was refused.
+.DS_Store
+__pycache__/
+room-next/shots/
+room-next/sow-drawer/
+room-next/out/*
+!room-next/out/dev.html
+room-next/parts/captured.json
+room-next/parts/index.html
+room-next/parts/old/index.html
+room-next/rounds/src-5/
+room-next/rounds/tests-5/
+room-next/walk-drawer/*.png
+room-next/walk-drawer/explore/*.png
+room-next/walk-drawer/explore/snap.json
+room-next/walk-drawer/sunk/twelve-colors.jpg
+room-next/walk-drawer/top3/out/
+room-flow/compare/
+room-flow/out/*
+!room-flow/out/build/
+room-flow/out/build/*
+!room-flow/out/build/see.html

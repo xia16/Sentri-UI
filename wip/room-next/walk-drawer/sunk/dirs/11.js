@@ -1,0 +1,51 @@
+window.DIR = { name: 'Thumb column', idea: 'Everything she presses stands on one raised rail under the thumb, from the task of now down to the next pen; every line of words runs into its own key.' };
+window.DRAW = (X) => {
+  const B = SUNK(X), at = (n) => `calc(var(--ph) + var(--room) * ${n})`, mk = (n) => `rgb(0 0 0 / ${n}%)`, tint = (n) => `color-mix(in srgb, var(--m) ${n}%, transparent)`, ramp = `linear-gradient(90deg, var(--g) 5%, var(--rail) calc(100% - var(--rw)))`;
+  /* the map sinks at the left into the ground, at the right into the rail: so the rail has no upper end, it comes out of the map */
+  const fade = `linear-gradient(to top, #000 ${at(.1)}, ${mk(97)} ${at(.18)}, ${mk(87)} ${at(.29)}, ${mk(63)} ${at(.42)}, ${mk(36)} ${at(.57)}, ${mk(16)} ${at(.74)}, ${mk(5)} ${at(.89)}, transparent ${at(1)})`;
+  const mapCss = B.mapCss + `
+.phone { --rail: color-mix(in oklab, var(--p1), var(--p2) 16%); --k2: var(--p2); --cut: color-mix(in oklab, var(--g), var(--keyt) 55%); --rw: 158px; }
+@media (max-width: 379px) { .phone { --rw: 150px; } }
+.is-open::after { background: linear-gradient(to top, transparent ${at(.12)}, ${tint(35)} ${at(.42)}, ${tint(90)} ${at(.8)}), ${ramp}; -webkit-mask: ${fade}; mask: ${fade}; }`;
+  const css = `
+:host { color: var(--txt); --axis: 14px; --in: 16px; --ri: 10px; --kw: calc(var(--rw) - 18px); } b { font-weight: 600; } em { color: var(--late); font-weight: 600; } button { white-space: nowrap; }
+.n { position: relative; background: ${ramp}; overflow: hidden; }
+/* what has a key is a lane: it rises out of the ground and runs into the rail. Between two lanes a groove with a round end, its lower lip in the light */
+.ln { position: relative; display: flex; align-items: center; height: var(--row); }
+.cut { position: absolute; left: 0; right: var(--rw); top: -3px; height: 6px; background: var(--cut); border-radius: 0 3px 3px 0; box-shadow: 0 1px 0 #ffffff1c; -webkit-mask: linear-gradient(90deg, #0000 4%, #000 45%); mask: linear-gradient(90deg, #0000 4%, #000 45%); }
+.w { position: relative; display: block; flex: 1; min-width: 0; height: 100%; text-align: right; padding: 0 var(--axis) 0 var(--in); }
+.k { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: var(--kw); margin-right: var(--ri); margin-left: 8px; font-weight: 600; background: var(--k2); box-shadow: inset 0 1px 0 #ffffff24, 0 2px 5px #00000033; }
+.white { background: var(--key); color: var(--keyt); } .white.late { background: var(--late); color: var(--latet); }
+/* the task of production: title, and under it when and the key */
+.hd b { display: block; padding: 0 16px; font-size: 34px; line-height: 40px; height: 42px; letter-spacing: -.9px; white-space: nowrap; text-align: right; } .hd .ln { height: 80px; } .hd .w { font-size: 18px; line-height: 24px; color: var(--soft); } .hd .k { height: 62px; border-radius: 22px; font-size: 17.5px; box-shadow: 0 4px 12px #00000042; } .hd.wt b { color: var(--soft); font-weight: 500; }
+.hd .no { position: relative; flex: 1; padding-right: 16px; text-align: right; font-size: 18px; line-height: 24px; color: var(--soft); }
+.hd time { position: relative; flex: none; width: var(--rw); padding-right: 16px; text-align: right; font-size: 23px; line-height: 28px; letter-spacing: -.4px; font-weight: 600; }
+/* everything else */
+.ls { position: relative; margin-top: -3px; padding-top: 3px; max-height: var(--max); overflow: auto; overflow-x: hidden; scrollbar-width: none; --a: 0px; --z: 0px; -webkit-mask: linear-gradient(#0000, #000 var(--a), #000 calc(100% - var(--z)), #0000); mask: linear-gradient(#0000, #000 var(--a), #000 calc(100% - var(--z)), #0000); } .ls.cut-a { --a: 14px; } .ls.cut-z { --z: 24px; }
+.ls b, .ls .w > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ls b { font-size: 17px; line-height: 21px; } .ls .w > span { font-size: 15px; line-height: 20px; color: var(--soft); } .ls .k { height: 46px; border-radius: 16px; font-size: 16px; }
+/* only to know: here the ground stays down, a bay in the rail; on the rail stands the sign and no key */
+.bay { position: absolute; left: 0; right: var(--rw); top: -3px; bottom: -3px; background: var(--cut); border-radius: 0 17px 17px 0; box-shadow: 1px 1px 0 #ffffff24, inset 0 7px 7px -5px #00000066; } .low + .low .bay { border-top-right-radius: 0; box-shadow: 1px 1px 0 #ffffff24; } .low:has(+ .low) .bay { border-bottom-right-radius: 0; }
+.sg { position: relative; flex: none; width: var(--kw); margin: 0 var(--ri) 0 8px; display: grid; place-items: center; color: var(--soft); } .sg i { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; } .sg.warn i { background: var(--txt); color: var(--keyt); } .low.open b { color: var(--soft); font-weight: 500; }
+/* how many piglets: once, at the left of their jobs */
+.gr { position: relative; } .gn { position: absolute; z-index: 1; left: 18px; top: 0; bottom: 11px; width: 60px; overflow: clip; pointer-events: none; } .gn > span { position: sticky; top: 0; display: block; height: 47px; padding-top: 7px; box-sizing: border-box; font-size: 15px; line-height: 20px; color: var(--soft); } .gn strong { display: block; font-size: 19px; line-height: 22px; font-weight: 600; color: var(--txt); } .gn > span::after { content: ''; position: absolute; left: 0; top: 58px; width: 2px; height: 300px; background: var(--line); }
+em.tag { color: var(--latet); background: var(--late); border-radius: 7px; padding: 0 7px 1px; } em.gap { margin-left: 7px; }
+/* the way: the last key of the rail; what is pressed seldom lies on the ground */
+.ft { position: relative; margin-top: -3px; padding-top: 3px; } .ft::before { content: ''; position: absolute; left: 0; right: var(--rw); top: 0; bottom: 0; background: var(--cut); border-radius: 0 20px 0 0; box-shadow: 1px 0 0 #ffffff24, inset 0 8px 8px -5px #00000066; }
+.mr { position: relative; display: flex; align-items: center; justify-content: flex-end; gap: 6px; width: calc(100% - var(--rw)); height: 30px; margin-bottom: -6px; padding: 4px var(--axis) 0 0; text-align: right; font-size: 15px; line-height: 20px; color: var(--soft); }
+.mr.end { visibility: hidden; }
+.go { position: relative; display: flex; align-items: center; height: 84px; }
+.go > * { height: 56px; display: flex; align-items: center; } .go .a { flex: none; width: 90px; padding-left: 16px; gap: 6px; font-size: 18px; font-weight: 600; color: var(--soft); } .go .c { flex: 1; justify-content: flex-end; padding-right: var(--axis); gap: 5px; font-size: 17px; color: var(--soft); } .go .o { flex: none; justify-content: center; gap: 8px; width: var(--kw); height: 60px; margin: 0 var(--ri) 0 8px; border-radius: 21px; font-size: 20px; font-weight: 600; background: var(--k2); box-shadow: inset 0 1px 0 #ffffff24, 0 2px 5px #00000033; } .go .on { background: var(--key); color: var(--keyt); }
+@media (max-width: 379px) { :host { --axis: 12px; --in: 10px; } .hd b { font-size: 31px; } .hd .k { font-size: 17px; } .ls b { font-size: 16.5px; } }
+.x { position: absolute; top: 50%; margin-top: -22px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--x); } .left { left: calc(100% + 2px); } .right { right: calc(100% + 2px); }`;
+  const tag = (t) => t.replace(/^<em>/, '<em class="tag">').replace(/,?\s*<em>/, '<em class="tag gap">');
+  return { ...B, css, mapCss, draw(s, h) {
+    const p = h.plan(s), [m, ...pig] = p.prod, warn = p.rest.filter((l) => l.icon === 'warn'), rest = p.rest.filter((l) => l.icon !== 'warn'), first = m && m.btn ? null : rest.find((l) => l.btn);
+    const nums = [...new Set(pig.map((l) => (/^\d+ piglets/.exec(l.who) || [''])[0]))], n = nums.length === 1 ? nums[0] : '', less = (l) => n ? { ...l, who: l.who.replace(/^\d+ piglets(, )?/, '') } : l;
+    const order = [...warn, ...pig, ...rest], under = (l) => (order[order.indexOf(l) - 1] || l).btn || !order.indexOf(l), line = (l, o = l) => `<div class="ln ${l.btn ? '' : 'low'} ${l.icon === 'warn' ? '' : 'open'}" data-line="${p.at(l)}">${l.btn ? under(l) ? '<i class="cut"></i>' : '' : '<i class="bay"></i>'}<button class="w"><b>${l.title}</b><span>${tag(h.sub(o))}</span></button>${l.btn ? `<button class="k ${l.state} ${l === first ? 'white' : ''}" data-key="act"${l === first ? ' data-next' : ''}>${h.ic(l.icon, 20, 1.9)}${l.btn}</button>` : `<span class="sg ${l.icon}"><i>${h.ic(l.icon, 21, 1.9)}</i></span>`}</div>`;
+    const all = p.prod.length + p.rest.length - (m ? 1 : 0), fit = s.h < 800 ? 2 : 3, long = all > fit, row = 58;
+    const rows = warn.map((l) => line(l)).join('') + (pig.length ? `<div class="gr">${n ? `<span class="gn"><span><strong>${n.split(' ')[0]}</strong>${n.split(' ')[1]}</span></span>` : ''}${pig.map((l) => line(l, less(l))).join('')}</div>` : '') + rest.map((l) => line(l)).join('');
+    const head = `<b data-title>${m ? m.title : s.empty ? 'Empty pen' : s.map}</b><div class="ln">${m ? `<button class="w">${m.wait ? m.wait.verb + ' ' + m.wait.at : h.sub(m)}</button>${m.btn ? `<button class="k white ${m.state}" data-key="act" data-next>${m.btn}</button>` : `<time>${m.wait ? m.wait.long : ''}</time>`}` : `<span class="no">Nothing planned</span>`}</div>`;
+    return { room: 104, onmap: `<button class="x ${s.side}" data-key="close" aria-label="Close">${h.ic('close', 20, 2.1)}</button>`, top: `<div class="tl"><button data-key="find" aria-label="Search pig or pen">${h.ic('search', 21)}</button><button data-key="scan" aria-label="Scan">${h.ic('scan', 21)}</button><button data-key="add" aria-label="Record">${h.ic('plus', 23)}</button></div>`,
+      panel: `<div class="n" style="--row:${row}px"><div class="hd ${m && m.btn ? '' : 'wt'}"${m ? ` data-line="${p.at(m)}"` : ''}>${head}</div>${rows ? `<div class="ls" data-scroll="y" style="--max:${3 + row * fit - (long ? 18 : 0)}px">${rows}</div>` : ''}<div class="ft">${long ? `<button class="mr" data-key="more" data-small>${h.ic('down', 16, 2)}<span></span></button>` : ''}
+<div class="go">${h.way(s, -1, 'a', 16)}${s.empty ? `<span class="c">${s.pen}</span>` : `<button class="c" data-key="record">${h.who(s)}${h.ic('right', 15, 2.1)}</button>`}${h.way(s, 1, 'o' + (p.any ? '' : ' on'), 17).replace('<button', p.any ? '<button' : '<button data-next')}</div></div></div>` }; } };
+};

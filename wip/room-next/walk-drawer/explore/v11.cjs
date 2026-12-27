@@ -1,0 +1,21 @@
+/* Departures: a station board. Time first, all times in one column and one size, then what it is, then the key. Production on the blue board, everything else on the white board under it. */
+/* the settled description in two places: [time column, line under the title]; the words before the time stay with the title */
+const cut = (l) => { let t = l.when, u = ''; const m = /^(Expected|Starts|Due|Since|No piglet) ?(.*)$/.exec(t); if (l.date && l.state === 'wait') { t = l.when.replace(', ' + l.date, '').replace(/^\S+ /, ''); u = m[1] + ' ' + l.date; } else if (m) { t = m[1] === 'Since' ? 'since ' + m[2] : m[2]; u = m[1] === 'Due' || m[1] === 'Since' ? '' : m[1]; } else if (/, /.test(t)) [u, t] = t.split(', ');
+  return [t.replace(/^Day/, 'day'), [l.who, u].filter(Boolean).join(' · ')]; };
+const row = (l) => { const [t, u] = cut(l); return `<div class="row ${l.state}"><span class="c t"><b>${t}</b></span><span class="c tx"><b>${l.title}</b>${u ? `<small>${u}</small>` : ''}</span>${l.btn ? `<span class="c k"><button class="go" data-key="act">${l.btn}</button></span>` : ''}</div>`; };
+module.exports = { id: 'v11', name: 'Departures', idea: 'A station board: when, what, key.',
+  css: `:host { --navy: #1f4470; --night: #193a61; --sky: #c1ddfd; --wash: #eef3f8; --hot: #fede82; --grey: #466888; --ground: #e9eddf; }
+.all { position: relative; padding: 0 8px; color: var(--navy); background: var(--ground); } .all::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(#e9eddf00, var(--ground)); }
+.sc { max-height: 348px; overflow: auto; border-radius: 12px 12px 0 0; } .board { clip-path: inset(0 round 12px); display: grid; gap: 2px; } .board + .board { margin-top: 8px; }
+.row { display: grid; grid-template-columns: 124px 1fr auto; min-height: 58px; } .c { display: grid; align-content: center; } .c b { font-size: 18px; line-height: 22px; letter-spacing: -.2px; } .t { padding-left: 14px; white-space: nowrap; } .tx { padding: 5px 0 5px 10px; } .tx small { font-size: 15px; line-height: 20px; }
+.k { padding-right: 4px; } .go { width: 80px; height: 50px; border-radius: 9px; font-size: 16px; line-height: 19px; font-weight: 600; text-align: center; } .one .p .row { min-height: 72px; } .one .p .go { height: 64px; }
+.p { background: var(--night); color: #fff; } .p .tx, .p .k { background: var(--navy); } .p small { color: var(--sky); } .p .go { background: #fff; color: var(--navy); } .p .wait .t b { font-weight: 400; }
+.r { background: #d9e4ee; } .r .c { background: #fff; } .r .t { background: var(--wash); } .r small { color: var(--grey); } .r .go { background: var(--sky); } .r .open, .r .know { min-height: 48px; } .r .open .t b, .r .know .t b { font-weight: 400; }
+.row.late .t { background: var(--hot); color: var(--ink); }
+.rail { display: grid; grid-template-columns: 108px 1fr 108px; height: 56px; margin-top: 8px; } .rail button { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 20px; font-weight: 600; } .way { background: #fff; border-radius: 10px; }
+.tools { display: flex; justify-content: space-between; height: 52px; padding: 2px 0 6px; } .tools button { height: 44px; min-width: 48px; padding: 0 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; }`,
+  mapCss: `.stage .here { outline-color: #1f4470; }`,
+  draw(s, h) { const p = s.lines.filter((l) => l.part === 'prod'), r = s.lines.filter((l) => l.part === 'rest');
+    return { penY: 350, panel: `<div class="all ${p.length === 1 ? 'one' : ''}"><div class="sc" data-scroll><div class="board p">${p.map(row).join('')}</div>${r.length ? `<div class="board r">${r.map(row).join('')}</div>` : ''}</div>
+<div class="rail"><button class="way" data-key="back">${h.ic('down', 18, 2.2)}${h.prev(s)}</button><button data-key="record">${s.no || s.pen}${h.ic('right', 16, 2.2)}</button><button class="way" data-key="on">${h.next(s)}${h.ic('up', 18, 2.2)}</button></div>
+<div class="tools"><button data-key="find">${h.ic('search', 20)}Pig or pen</button><button data-key="scan" aria-label="Scan">${h.ic('scan', 20)}</button><button data-key="add">${h.ic('plus', 20)}Record</button><button data-key="close" aria-label="Close">${h.ic('close', 20)}</button></div></div>` }; } };

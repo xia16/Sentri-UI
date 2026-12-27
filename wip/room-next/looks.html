@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open looks, side by side</title><style>
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#d9ddd3;color:#20291f;padding:26px 30px 60px}h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:38px 0 2px}p{margin:0 0 14px;max-width:760px;color:#36412f}
+.r{display:flex;gap:26px;flex-wrap:wrap}figure{margin:0;width:290px}figcaption{padding:8px 4px 0;font-size:14px;color:#36412f}figcaption b{display:block;font-size:16px;color:#20291f}
+.f{width:290px;height:628px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 5px #20291f;background:#f6f7f1}iframe{border:0;width:390px;height:844px;transform:scale(.7436);transform-origin:0 0}
+.a figcaption b::after{content:' · our choice';font-weight:400;color:#1f5f3a}
+</style></head><body><h1>Open looks, side by side</h1><p>Each phone is the real prototype and can be used. Every look can also be switched on beside the phone in out/dev.html. Say one letter for each part.</p>
+<script>
+const P=[
+['1. The card of the room','What the worker sees when the door opens.',[
+ ['A','s1','Rows. Batch and day stand under each task. Two tasks, then "more tasks".',1],
+ ['B','s1 look2:cardb','Tiles. Larger to hit with a glove. A third task is only half in sight, the day is gone.'],
+ ['C','s1 look2:cardc','Large words, no headline. Reads from two metres. The daily work has no names, only signs.']]],
+['2. The same card on a bad day','200 stalls, five tasks, six kinds of daily work.',[
+ ['A','h1','',1],['B','h1 look2:cardb',''],['C','h1 look2:cardc','']]],
+['3. The pens','White is due, flat is nothing now.',[
+ ['A','s1 look2:line task:heat','Pens with a line.'],
+ ['B','s1 task:heat','Lifted, like your old unit map.',1],
+ ['C','s1 look2:lightflat task:heat','Lifted, and flat pens lighter than the floor.']]],
+['4. The signs of daily work','On the map and in the keys.',[
+ ['A','h1 at:0/13:30','Black for work, white for watching. Amber only means late.',1],
+ ['B','h1 look2:kindcol at:0/13:30','A colour for each kind, as on the old map. Easier to tell apart, but amber has more to compete with.']]]];
+document.write(P.map(([t,s,l])=>`<h2>${t}</h2><p>${s}</p><div class="r">${l.map(([n,r,w,a])=>`<figure class="${a?'a':''}"><div class="f"><iframe loading="lazy" src="out/dev.html#${encodeURIComponent(r)}"></iframe></div><figcaption><b>${n}</b>${w}</figcaption></figure>`).join('')}</div>`).join(''));
+</script></body></html>

@@ -1,0 +1,30 @@
+// Second sketch: the same four looks everywhere. Dark = act on it now. Outline = still to come. Pale = done. Amber = late.
+const W = require('../widget.cjs'), { C, el } = W;
+const D = '#26302C', PALE = '#DCE3DF', LINE = '#BAC6C0', MID = '#A9BBB2', INK = '#262A2B', Q = '#56595A', AMB = '#FEDE82', REST = '#EEF1EF';
+const abs = (x, y, w, h, o = {}, ...c) => el('div', { position: 'absolute', left: x, top: y, ...(w == null ? {} : { width: w }), ...(h == null ? {} : { height: h }), boxSizing: 'border-box', ...o }, ...c);
+const t = (x, y, s, txt, o = {}) => abs(x, y, null, null, { fontSize: s, lineHeight: Math.round(s * 1.2) + 'px', whiteSpace: 'nowrap', fontWeight: 600, letterSpacing: s > 22 ? -.8 : -.2, ...o }, txt);
+const frame = (h, rest, n, b, ...c) => el('section', { ...W.FONT, position: 'relative', width: 370, height: h, borderRadius: 28, overflow: 'hidden', background: rest ? REST : '#FFFFFF', color: INK, boxShadow: rest ? 'none' : '0 10px 16px -8px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.2)', fontVariantNumeric: 'tabular-nums' }, t(22, 15, 20, n, { fontWeight: 700, letterSpacing: -.4 }), b ? el('button', { ...W.B0, position: 'absolute', right: 8, top: 8, height: 42, padding: '0 16px 1px', borderRadius: 20, background: C.key, color: '#FFFFFF', fontSize: 17, fontWeight: 600, letterSpacing: -.2 }, b) : '', ...c);
+const look = { now: { background: D, color: '#FFFFFF' }, next: { border: `2px solid ${LINE}`, color: INK }, done: { background: PALE, color: INK }, late: { background: AMB, color: INK } };
+const tile = (x, y, w, h, k, big, small = '', o = {}) => abs(x, y, w, h, { borderRadius: 18, padding: k === 'next' ? '10px 14px' : '12px 16px', display: 'flex', flexDirection: 'column', justifyContent: 'center', whiteSpace: 'nowrap', ...look[k], ...o }, el('div', { fontSize: o.big || 24, lineHeight: (o.big || 24) * 1.2 + 'px', fontWeight: 700, letterSpacing: -.7 }, big), small ? el('div', { fontSize: 15, lineHeight: '19px', marginTop: 2, opacity: .88 }, small) : '');
+/* a track of days: her possible days are one thick band, today stands in it */
+const track = (x, y, w, n, from, to, today, words = {}) => { const d = w / n, h = 26; return [abs(x, y + 10, w, 6, { borderRadius: 3, background: PALE }), abs(x + from * d, y, (to - from + 1) * d, h, { borderRadius: 13, background: MID }), today > from ? abs(x + from * d, y, Math.max(0, (Math.min(today, to + 1) - from)) * d, h, { borderRadius: '13px 0 0 13px', background: PALE }) : '', ...Array.from({ length: to - from }, (_, i) => abs(x + (from + i + 1) * d - 1, y + 5, 2, 16, { background: 'rgba(255,255,255,.75)' })), abs(x + today * d + 1, y - 5, d - 2, h + 10, { borderRadius: 12, background: D }), ...Object.entries(words).map(([i, q]) => abs(x + (+i + .5) * d - 60, y + 36, 120, null, { textAlign: 'center', fontSize: 14, lineHeight: '18px', color: +i === today ? INK : Q, fontWeight: +i === today ? 700 : 500 }, q))].join(''); };
+const wait = (x, y, w, f) => [abs(x, y, w, 12, { borderRadius: 6, background: PALE }), abs(x, y, w * f, 12, { borderRadius: 6, background: D })].join('');
+const put = (v, n, m, h) => ({ v, n, w: 410, h: h + 40, m: el('div', { width: 410, height: h + 40, boxSizing: 'border-box', padding: 20, background: C.ground }, m) });
+const H = 166;
+module.exports = [
+  put('Heat', 'before', frame(H, 1, 'Heat', '', t(22, 52, 28, 'In 2 days'), track(18, 102, 334, 8, 3, 6, 1, { 1: 'Today', 3: 'Sunday' })), H),
+  put('Heat', 'usual', frame(H, 0, 'Heat', 'Check now', t(22, 52, 28, 'Expected today'), track(18, 102, 334, 8, 3, 6, 4, { 4: 'Today', 6: 'Sunday' })), H),
+  put('Heat', 'between checks', frame(H, 1, 'Heat', '', tile(14, 58, 166, 94, 'done', 'Morning', 'No signs'), tile(188, 58, 168, 94, 'next', '16:00', 'In 9 hours')), H),
+  put('Heat', 'signs', frame(H, 0, 'Heat', 'Check now', tile(14, 58, 166, 94, 'done', 'Signs', 'This morning'), tile(188, 58, 168, 94, 'now', '16:00', 'Due now')), H),
+  put('Pregnancy', 'usual', frame(H, 0, 'Pregnancy', 'Check now', tile(14, 58, 342, 94, 'now', 'By Sunday', 'Mated 28 days ago')), H),
+  put('Pregnancy', 'wait', frame(H, 1, 'Pregnancy', '', t(22, 52, 28, 'In 4 days'), wait(22, 98, 326, 24 / 28), t(22, 120, 15, 'Mated 1 Dec', { color: Q }), abs(null, 120, null, null, { right: 22, left: 'auto', fontSize: 15, lineHeight: '18px', color: INK, fontWeight: 600 }, 'Check 29 Dec')), H),
+  put('Pregnancy', 'unclear', frame(H, 1, 'Pregnancy', '', tile(14, 58, 166, 94, 'done', 'Unclear', 'Today'), tile(188, 58, 168, 94, 'next', 'Monday', 'Check again')), H),
+  put('Farrowing', 'weeks', frame(H, 1, 'Farrowing', '', t(22, 52, 28, 'In 52 days'), wait(22, 98, 326, 62 / 114), t(22, 120, 15, 'Pregnant 62 days', { color: Q }), abs(null, 120, null, null, { right: 22, left: 'auto', fontSize: 15, lineHeight: '18px', fontWeight: 600 }, '15 Feb')), H),
+  put('Farrowing', 'today', frame(H, 0, 'Farrowing', 'First piglet', tile(14, 58, 342, 94, 'now', 'Due today', '', { big: 34 })), H),
+  put('Farrowing', 'overdue', frame(H, 0, 'Farrowing', 'First piglet', tile(14, 58, 342, 94, 'late', '3 days overdue', 'Induced yesterday 14:00', { big: 28 })), H),
+  put('Sow check', 'usual', frame(H, 0, 'Sow check', 'Check now', tile(14, 58, 230, 94, 'now', 'By Sunday', 'Farrowed yesterday'), tile(252, 58, 104, 94, 'done', '12', 'nursing')), H),
+  put('Sow check', 'helped', frame(H, 0, 'Sow check', 'Check now', tile(14, 58, 230, 94, 'now', 'Helped at birth', 'Check by Sunday'), tile(252, 58, 104, 94, 'done', '12', 'nursing')), H),
+  put('Weaning', 'today', frame(H, 0, 'Weaning', 'Wean', tile(14, 58, 342, 94, 'now', '12 piglets', 'Due today', { big: 34 })), H),
+  put('Weaning', 'young', frame(H, 0, 'Weaning', 'Wean', tile(14, 58, 222, 94, 'now', '6 piglets', '22 days old', { big: 28 }), tile(244, 58, 112, 94, 'next', '3', '17 days old')), H),
+  put('Weaning', 'wait', frame(H, 1, 'Weaning', '', t(22, 52, 28, 'In 9 days'), wait(22, 98, 326, 12 / 21), t(22, 120, 15, '12 piglets', { color: Q }), abs(null, 120, null, null, { right: 22, left: 'auto', fontSize: 15, lineHeight: '18px', fontWeight: 600 }, 'Sunday 3 Jan')), H),
+];
