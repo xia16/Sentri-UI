@@ -1,0 +1,16 @@
+// x1: a path drawn by hand goes round the rooms, also from free ground to a door, and shows it before the click; with no way round it is red, the click is not taken and the line says why.
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('fx1', async (U) => {
+  const H = require('../rooms_hand.cjs')(U); await U.farm(); await U.edit(); const mine = async () => { const l = (await H.paths()).filter((p) => !p.auto); return l[l.length - 1]; }, W = 1.2;
+  const via = () => U.peek(() => { const f = window.__flow, h = f.pathHv, d = f.pathDraw; return h && d ? { no: h.no || '', pts: (d.pts.length ? [h.from || d.pts[d.pts.length - 1]] : []).concat(h.via || [], [h]).map((q) => [q.x, q.z]) } : null; }), n = async () => (await H.paths()).filter((p) => !p.auto).length;
+  const door = (nm) => U.peek((nm) => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === nm), d = f.pathDoorSpots().find((q) => q.rid === r.id); return { x: d.x, z: d.z, sx: d.sx, sz: d.sz }; }, nm);
+  const N1 = await H.box('Nursery 1'), N2 = await H.box('Nursery 2'), zm = (N1.z0 + N1.z1) / 2;
+  // from the gap left of the nurseries to the ground right of them
+  await U.press('Add path', 900); await H.click(await H.scr(N1.x0 - 1.6, zm), 500); await U.hover(await H.scr(N2.x1 + 2.5, zm), 600); let v = await via(); await U.shot('free_before'); U.ok(v && v.pts.length > 2 && !(await H.inside(v.pts, W)), 'the preview goes round both nurseries: ' + v.pts.length + ' points, inside a room: ' + (await H.inside(v.pts, W)));
+  await H.click(await H.scr(N2.x1 + 2.5, zm), 500); await U.key('Enter', 900); let p = await mine(); await U.shot('free'); U.ok(p && !(await H.inside(p.pts, p.w / 100)), 'the path goes round them too: ' + (await H.inside(p.pts, p.w / 100)) + ' ' + JSON.stringify(p.pts.map((q) => q.map((c) => Math.round(c * 10) / 10)))); await U.key('Escape', 400); await U.key('Meta+z', 900);
+  // from free ground behind Nursery 2 to its door at the front
+  const D = await door('Nursery 2'); await U.press('Add path', 900); await H.click(await H.scr((N2.x0 + N2.x1) / 2, N2.z0 - 3), 500); await U.hover(await H.scr(D.sx, D.sz), 600); v = await via(); await U.shot('door_before'); U.ok(v && !v.no && !(await H.inside(v.pts, W)), 'from free ground to a door on the far side of its room: round it, inside: ' + (await H.inside(v.pts, W)));
+  await H.click(await H.scr(D.sx, D.sz), 1000); p = await mine(); await U.shot('door'); const e = p && p.pts[p.pts.length - 1]; U.ok(p && !(await H.inside(p.pts, p.w / 100)) && Math.hypot(e[0] - D.x, e[1] - D.z) < 0.3, 'and so does the path, and it ends at the door: ' + (await H.inside(p.pts, p.w / 100))); await U.key('Escape', 400); await U.key('Meta+z', 900);
+  // three legs of free points: the ones that were drawn stay
+  await U.press('Add path', 900); await H.click(await H.scr(N1.x0 - 1.6, N1.z1 + 3), 500); await H.click(await H.scr(N1.x0 - 1.6, zm), 500); await H.click(await H.scr(N2.x1 + 2.5, zm), 500); await U.key('Enter', 900); p = await mine(); await U.shot('three'); U.ok(p && !(await H.inside(p.pts, p.w / 100)) && p.pts.length >= 4, 'three clicks: no leg in a room, ' + p.pts.length + ' points'); await U.key('Escape', 400); await U.key('Meta+z', 900);
+});

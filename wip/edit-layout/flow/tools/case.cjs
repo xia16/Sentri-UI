@@ -46,8 +46,8 @@ async function build(U, c) {
     }
     if (L.mirror) await U.press('Mirrored pairs', 450);
     if (L.walk && process.env.WALK === 'card') { for (const s of ['left', 'front', 'right', 'back', 'lanes']) if (L.walk[s] != null) await set('wk:' + s, L.walk[s]); }
-    if (L.turn) await U.press('Turn the lane around', 500);
-    if (L.face && process.env.WALK === 'card' && (await U.find('Turn the lane around')) && (await U.peek((i) => { const f = window.__flow, L = f.flGeom().lanes[i]; return L ? (L.face > 0 ? 'right' : 'left') : ''; }, j)) !== L.face) await U.press('Turn the lane around', 500);
+    if (L.turn) await U.press('Turn the pens around', 500);
+    if (L.face && process.env.WALK === 'card' && (await U.find('Turn the pens around')) && (await U.peek((i) => { const f = window.__flow, L = f.flGeom().lanes[i]; return L ? (L.face > 0 ? 'right' : 'left') : ''; }, j)) !== L.face) await U.press('Turn the pens around', 500);
   }
   // what stands inside a pen: stalls along a wall, areas of its floor (parts: { kind, at: [x, z] in m from the pen's middle, x along the lane, z toward its front, name, w, l in m, fence, n })
   for (let j = 0; j < c.lanes.length; j++) for (let k = 0; k < (c.lanes[j].runs || []).length; k++) {
@@ -98,7 +98,7 @@ async function build(U, c) {
       if (!done) { await pickLane(j); await set('wk:' + side, L.walk[side]); }
       if (process.env.TRACE) console.log('  lane', j + 1, side, want, 'was', now.cm, done ? 'floor' : 'card', '->', JSON.stringify(await U.peek(() => { const f = window.__flow, g = f.flGeom(), r = f.flRoom(); return [g.W, g.dW, (r.outline || [[], [], [0]])[2][0], r.aisle, f.flRows(g).map((l, i) => f.flWalks(g, i).filter((x) => x.side === 'left' || x.side === 'right').map((x) => x.cm).join('/')).join(' ')]; })));
     }
-    for (let j = 0; j < c.lanes.length; j++) { const L = c.lanes[j]; if (!L.face || ((await cur(j)).face > 0 ? 'right' : 'left') === L.face) continue; await up(); await pickLane(j); if (await U.find('Turn the lane around')) await U.press('Turn the lane around', 500); }
+    for (let j = 0; j < c.lanes.length; j++) { const L = c.lanes[j]; if (!L.face || ((await cur(j)).face > 0 ? 'right' : 'left') === L.face) continue; await up(); await pickLane(j); if (await U.find('Turn the pens around')) await U.press('Turn the pens around', 500); }
   }
   for (const d of (c.doors || [])) { await U.press('Add door', 700); const b = await U.peek((d) => { const f = window.__flow, g = f.flGeom(), s = f.flSize(), rm = f.flRm(), at = { left: [0, s.L / 2], right: [s.W, s.L / 2], back: [s.W / 2, s.L], front: [s.W / 2, 0] }[d], q = f.flScr(rm, at[0], at[1], 0), e = f.flEl.getBoundingClientRect(); return [q.x + e.left, q.y + e.top]; }, d); const p = await U.pt(0, 0); await U.at(b[0] + 0, b[1] + 0, 700); void p; }
 }

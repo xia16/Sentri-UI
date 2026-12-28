@@ -37,3 +37,7 @@ test('Weaner 3 and Wea 4 do not stand in one row', () => {
   const forms = () => ({ whole: [90, 22], tag: [60, 22], mini: [40, 22] }), w = [100, 50, 100, 50, 100, 100]; let x = 60; const R = w.map((v, i) => { const q = sq('w' + (i + 1), x, 200, v - 2, 120, { row: 'W', forms: forms() }); x += v; return q; }), n = nameLayout(R, O), f = R.slice(1).map((r) => n[r.id].f);
   assert.equal(new Set(f).size, 1, f.join());
 });
+test('the names of a row of rooms stand at one height where they fit, also when one room has its free floor elsewhere', () => {
+  const R = [1, 2, 3, 4].map((i) => sq('f' + i, 100 + i * 120, 100, 118, 120, { row: 'F' })); R[1].free = { x: R[1].x, y: R[1].y + 30 }; R[1].was = { f: 'whole', p: 'd' };
+  const n = nameLayout(R, { W: 1000, H: 600 }); assert.equal(new Set(R.map((r) => Math.round(n[r.id].y))).size, 1);
+});

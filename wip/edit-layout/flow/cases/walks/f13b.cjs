@@ -1,0 +1,13 @@
+// point 13, the other kinds: a crate, a stall, pens in pairs, a lane across the room, a turned room, the plan, a lane with two groups
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), K = require('../../tools/lanes_lib.cjs');
+walk('f13b', async (U) => { const has = (g, k) => g.find((q) => q.k === k), run = (s, l, k) => (l < s.lanes.length ? s.lanes[l] : s.rows[l - s.lanes.length]).runs[k || 0], three = async (what) => { const g = await K.grips(U); await U.shot(what.replace(/\W+/g, '_')); U.ok(['wide', 'deep', 'pens'].every((k) => has(g, k)) && K.apart(g) >= 44, what + ': three handles, ' + (g.length > 1 ? K.apart(g) : 0) + ' px apart (' + g.map((q) => q.k).join(' ') + ')'); };
+  await U.farm(); await U.edit();
+  // a lane across the room: one pen
+  await U.tag('Sick room', 'room', 1300); await U.tag('C', 'lane', 1000); await three('a pen across the room'); let a = await K.st(U), t = await K.pull(U, 'wide', 'along', 2, 1), s = await K.st(U); U.say(t, 'off', K.off, K.brief(s)); U.ok(run(s, 2)[1] > run(a, 2)[1] + 60 && (K.off || 0) < 30, 'the ring makes the pen across wider and stays under the hand (' + K.off + ' px)');
+  await U.key('Meta+z', 900); t = await K.pull(U, 'deep', 'across', 2, 1); s = await K.st(U); U.say(t, 'off', K.off, K.brief(s)); U.ok(run(s, 2)[2] !== run(a, 2)[2], 'the ring at its side makes it deeper or shallower'); await U.key('Meta+z', 900); t = await K.pull(U, 'pens', 'along', 2, 5); s = await K.st(U); U.say(t, 'off', K.off, K.brief(s)); U.ok(run(s, 2)[0] === 2, 'the + adds a pen beside it: ' + run(s, 2)[0]); await U.key('Meta+z', 900); s = await K.st(U); U.ok(JSON.stringify([s.lanes, s.rows]) === JSON.stringify([a.lanes, a.rows]), 'undone it is as it was');
+  // two groups in one lane: the handles are at the picked one, its number and size change, the other group keeps its own
+  await U.tag('A', 'lane', 900); await U.press('Add a walkway across', 900); await U.press('Add the walkway', 1300); s = await K.st(U); U.say(K.brief(s)); await U.peek(() => { window.__flow.flSelect({ lane: 0, run: 1 }); }); await U.wait(1100); await three('the second group of a lane'); a = await K.st(U); t = await K.pull(U, 'wide', 'along', 0, 1); s = await K.st(U); U.say(t, 'off', K.off, K.brief(s)); U.ok(run(s, 0, 0)[1] === run(a, 0, 0)[1] && run(s, 0, 1)[1] > run(a, 0, 1)[1] + 60, 'only the picked group gets the new width');
+  await U.key('Meta+z', 900); await U.peek(() => { window.__flow.flSelect({ lane: 0, run: 0 }); }); await U.wait(1100); await three('the first group of a lane');
+  // the plan
+  await U.press('Plan', 1500); await three('the same in Plan'); await U.press('3D', 1500);
+});

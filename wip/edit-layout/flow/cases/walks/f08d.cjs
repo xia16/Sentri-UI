@@ -1,0 +1,10 @@
+// a finger drags a lane by its letter, the door, the ring and the + as the mouse does: the room is drawn anew under the finger and the drag goes on
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), K = require('../../tools/lanes_lib.cjs');
+walk('f08d', async (U) => { const pg = U.page; await U.farm(); await U.edit(); const cdp = await pg.context().newCDPSession(pg), at = (x, y) => [{ x: x, y: y, id: 1, radiusX: 8, radiusY: 8, force: 1 }];
+  const touch = async (f, d) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(f.x, f.y) }); await pg.waitForTimeout(80); for (let i = 1; i <= 20; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(f.x + d.x * i / 20, f.y + d.y * i / 20) }); await pg.waitForTimeout(25); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await U.wait(900); return K.st(U); };
+  await U.tag('Sick room', 'room', 1500); const s0 = await K.st(U), a = await U.pt(100, 500), b = await U.pt(200, 500), m = (k) => ({ x: (b.x - a.x) * k, y: (b.y - a.y) * k });
+  let s = await touch((await U.tags('lane')).find((x) => x.text === 'B'), m(1)); U.ok(s.lanes[1].x0 >= s0.lanes[1].x0 + 70, 'lane B goes with the finger to its end: ' + s0.lanes[1].x0 + ' to ' + s.lanes[1].x0); await U.key('Meta+z', 900);
+  s = await touch((await U.tags('door'))[0], m(-1.5)); U.ok(s.door.u <= s0.door.u - 100, 'the door too: ' + s0.door.u + ' to ' + s.door.u); await U.key('Meta+z', 900);
+  const need = async (k) => { if (!(await K.grips(U)).some((q) => q.k === k)) await U.tag('B', 'lane', 1100); return (await K.grips(U)).find((q) => q.k === k); };
+  for (const [k, w, n] of [['deep', 'across', 0.6], ['pens', 'along', 3]]) { const g = await need(k), d = await K.dir(U, w, 1); s = await touch(g, { x: d.x * n, y: d.y * n }); const q = s.lanes[1].runs[0]; U.ok(k === 'pens' ? q[0] === 3 : q[2] >= 440, (k === 'pens' ? 'the + adds a pen: ' : 'the ring makes them deeper: ') + q.join('x')); await U.key('Meta+z', 900); }
+});

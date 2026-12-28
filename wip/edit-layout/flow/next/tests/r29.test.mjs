@@ -24,7 +24,7 @@ test('the direction line: always one short line that starts with Drag or Click',
   for (const pick of ['', 'part', 'add', 'carry', 'slats']) for (const dots of [false, true]) S.push({ at: 'pen', pick, dots, parts: 3 });
   S.push({ at: 'farm', rooms: 3, choose: true, name: 'Sow wing' });
   S.forEach((s) => { const t = guide(s); assert.ok(t && /^(Drag|Click) /.test(t[1]), JSON.stringify(s) + ' -> ' + t); assert.equal(t[0], t[1].split(' ')[0].toLowerCase()); assert.ok(t[1].length <= 72, t[1]); assert.ok(!/[.!]$/.test(t[1]), t[1]); });
-  assert.equal(guide({ at: 'room', lanes: 1, pick: 'lane', none: true })[1], 'Drag a pen type onto the lane', 'a new lane has no pens yet'); assert.equal(guide({ at: 'room', lanes: 2, pick: 'lane', none: true, over: 'lane' })[1], 'Drag the letter to move the lane');
+  assert.equal(guide({ at: 'room', lanes: 1, pick: 'lane', none: true })[1], 'Click a pen type, or drag it onto the lane', 'a new lane has no pens yet'); assert.equal(guide({ at: 'room', lanes: 2, pick: 'lane', none: true, over: 'lane' })[1], 'Drag the letter to move the lane');
   assert.equal(guide({ at: 'farm', rooms: 0 }), '', 'an empty farm has its own card'); assert.equal(guide({ at: 'pen', pick: 'none' }), '');
 });
 test('no card asks for a place with arrows, and exact sizes are one closed row everywhere', () => {
@@ -41,9 +41,9 @@ test('in the pen: a part can be pulled by dots, a slanted one and a drinker can 
   assert.equal(id(ed(0, [{ kind: 'wall', opt: { w: 5, l: 200 } }])), 'box:b box:f', 'a wall is pulled at its ends'); assert.equal(id(ed(null, [], { card: { floor: true }, floor: { kind: 'part', at: 'back', d: 120 } })), 'slat:b'); assert.equal(id(ed(null, [], { tray: true })), '');
 });
 test('every dot says what it does, in one line that starts with Drag', () => {
-  ['wall', 'walk', 'pens', 'deep', 'pen', 'slat', 'size', 'pathw', 'pathend', 'pathbend'].forEach((k) => ['farm', 'room', 'pen'].forEach((at) => { const t = guide({ at, dot: k, rooms: 2, lanes: 2, parts: 2, pick: 'lane' }); assert.ok(t && t[0] === 'drag' && /^Drag the (dot|wall) /.test(t[1]) && t[1].length <= 72, k + ' ' + t); }));
+  ['wall', 'walk', 'pens', 'deep', 'wide', 'pen', 'slat', 'size', 'pathw', 'pathend', 'pathbend'].forEach((k) => ['farm', 'room', 'pen'].forEach((at) => { const t = guide({ at, dot: k, rooms: 2, lanes: 2, parts: 2, pick: 'lane' }); assert.ok(t && t[0] === 'drag' && /^Drag the (dot|ring|\+|wall) /.test(t[1]) && t[1].length <= 72, k + ' ' + t); }));
   assert.deepEqual(guide({ at: 'farm', rooms: 2, pick: 'path' })[1], 'Drag a dot to another door', 'a short path has no dot to bend it');
-  assert.match(guide({ at: 'room', lanes: 2, pick: 'devpens' })[1], /another lane/); assert.equal(guide({ at: 'room', lanes: 1, pick: 'devpens' }), '');
+  assert.equal(guide({ at: 'room', lanes: 1, pick: 'devpens', ends: true, dev: 'camera' })[1], 'Drag the dots to the pens it watches'); assert.match(guide({ at: 'room', lanes: 2, pick: 'devpens' })[1], /to other pens/);
 });
 const farm = () => {
   const P = new Function('Component', src('flow.net.js') + '\n' + src('flow.paths.js') + '\nreturn Component;')(class {}), c = new P();

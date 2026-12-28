@@ -94,10 +94,14 @@ Object.assign(Component.prototype, {
   flEdRestore(ed, s) { const q = JSON.parse(s); ed.parts = q[0]; ed.w = q[1]; ed.l = q[2]; ed.uses = q[3]; ed.per = q[4]; ed.wallH = q[5]; ed.pair = !!q[6]; ed.floor = q[7]; ed.auto = q[8] || {}; ed.walls = q[9] || null; },
   flEdSnapshot(ed) { return this.flEdState(ed); },
   flEdTag(parts) { parts.forEach((p) => { if (!p.uid) { this.flEdUid = (this.flEdUid || 0) + 1; p.uid = this.flEdUid; } }); return parts; },
-  // open the editor. o: { mode: 'new', base } | { mode: 'edit', typeId, lane, run, jr, code } ; o.instant: no fade (a held state)
+  // open the editor. o: { mode: 'new', base, own: base is a pen type of the farm, start: only the list to start from } | { mode: 'edit', typeId, lane, run, jr, code } ; o.instant: no fade
   flEdOpen(o) {
     const F = this.FL, m = this.M(); let ed;
-    if (o.mode === 'new') {
+    const own = o.mode === 'new' && o.own && m.types.find((x) => x.id === o.base);
+    if (own) {
+      const sp = PEN_KIT.specForType(own);
+      ed = { mode: 'new', base: PEN_KIT.baseOf(own), typeId: null, name: '', nameTxt: '', w: own.w, l: own.l, wallH: own.wallH || sp.wallH || 100, floor: Object.assign({}, own.floor || PEN_KIT.floorOfSpec(sp)), walls: Object.assign({}, own.walls || PEN_KIT.wallsOfSpec(sp)), pair: !!own.pair, uses: own.uses.slice(), per: (own.perPen && own.perPen[own.uses[0]]) || 1, parts: JSON.parse(JSON.stringify(own.parts || PEN_KIT.partsOfSpec(sp))), from: own.name };
+    } else if (o.mode === 'new') {
       const pre = PEN_KIT.PRESETS.find((p) => p.id === o.base); if (!pre) return;
       const sp = PEN_KIT.mkSpec(pre.id, 1).spec;
       ed = { mode: 'new', base: pre.id, typeId: null, name: '', nameTxt: '', w: pre.w, l: pre.l, wallH: sp.wallH || 100, floor: PEN_KIT.floorOfSpec(sp), walls: PEN_KIT.wallsOfSpec(sp), pair: false, uses: pre.id === 'wtf' ? ['Nursery', 'Finishing'] : [this.flEdUseOf(pre)], per: pre.per || 1, parts: PEN_KIT.partsOfSpec(sp), from: pre.name };
@@ -121,7 +125,8 @@ Object.assign(Component.prototype, {
     // a pen is never smaller than its stalls (shown at once, kept on Save)
     { const nd = this.flEdNeed(ed.parts), fx = this.flEdFitAx(ed.parts), one = this.flEdKind(ed) === 'stall'; ed.w = (fx.w && one) || ed.w < nd.mw ? nd.w : ed.w; ed.l = (fx.l && one) || ed.l < nd.ml ? nd.l : ed.l; }
     F.np = null; F.count = null; F.choice = null; F.add = false; F.drag = null; F.newType = null;
-    const go = () => { F.ed = ed; this.flEdEnter(); this.flEdBump(); };
+    ed.start = !!o.start;
+    const go = () => { F.ed = ed; if (ed.start) { F.sel = null; F.zoom = false; } if (this.flE) this.flEdSwap(); else this.flEdEnter(); this.flEdBump(); };
     if (o.instant) go(); else this.flEdVeil(go);
   },
   flEdBump() { const F = this.FL; if (!F) return; F.rev++; this.flSig = ''; this.dirty = true; },
@@ -147,10 +152,12 @@ Object.assign(Component.prototype, {
     st.textContent = 'div:has(> span > [data-a="vw:toAngle"]) { display: none !important; }';
     this.renderer.setClearColor(0xECEEE5, 1);
     this.flEdContext(true);
-    this.flEdBuild();
+    this.flEdBuild(); grp.visible = !this.FL.ed.start;
     // it is first seen as it lay in the room, then turns with its front to the viewer
     const t = this.flEdCam(), y0 = this.FL.ed.yaw0; this.tw = null; this.cam = Object.assign({}, t, y0 != null ? { yaw: y0 } : {}); this.applyCam(); if (y0 != null) this.tweenTo(t, 600); this.dirty = true;
   },
+  // the pen to start from is chosen: it comes into the empty screen
+  flEdSwap() { const E = this.flE; E.key = ''; E.group.visible = true; this.flEdBuild(); this.tw = null; this.cam = Object.assign({}, this.flEdCam()); this.applyCam(); this.dirty = true; },
   flEdLeave() {
     const E = this.flE; if (!E) return;
     this.flEdContext(false);
@@ -316,6 +323,7 @@ Object.assign(Component.prototype, {
     return { x: (p.x - E.group.position.x) * 100, z: (p.z - E.group.position.z) * 100 };
   },
   flEdPick(cx, cy) {
+    if (this.FL.ed && this.FL.ed.start) return -1;
     const E = this.flE; if (!E || !E.pen) return -1;
     const T = this.T, c = this.renderer.domElement, r = c.getBoundingClientRect();
     const ndc = new T.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), rc = new T.Raycaster(); rc.setFromCamera(ndc, this.camera);
@@ -800,9 +808,10 @@ Object.assign(Component.prototype, {
     const top = idx, held = idx != null && idx >= 0 ? this.flEdHeld(e.clientX, e.clientY, idx) : -1; if (held >= 0) { idx = held; kind = ed.parts[held].kind; }
     const pr = idx != null && idx >= 0 ? ed.parts[idx] : null;
     ed.drag = { kind: kind, idx: pr ? idx : -1, top: top, from: pr ? 'move' : 'tray', x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, on: false, snap: null, key: '', parts: null, w: 0, l: 0 };
-    e.preventDefault();
-    const mv = (ev) => this.flEdDragMove(ev), up = (ev) => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); this.flEdDragEnd(ev); };
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true);
+    e.preventDefault(); this.flFinger(e);
+    // (the right button pressed while it is dragged puts it back, as Esc does)
+    const mv = (ev) => { if (!(ev.buttons & 2)) this.flEdDragMove(ev); else if (this.FL.ed && this.FL.ed.drag) this.flEdEsc(); }, off = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', gone, true); }, up = (ev) => { off(); this.flEdDragEnd(ev); }, gone = () => { off(); if (this.FL.ed && this.FL.ed.drag) this.flEdEsc(); };
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', gone, true);
   },
   flEdGhostEl() {
     let g = this.flGhost; if (g && g.isConnected) return g;
@@ -882,7 +891,8 @@ Object.assign(Component.prototype, {
     const live = () => this.FL && this.FL.ed && this.FL.ed.drag === d, off = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerdown', dn, true); };
     const mv = (ev) => { if (!live()) { off(); return; } this.flEdDragMove(ev); };
     const dn = (ev) => {
-      if (!live()) { off(); return; } off();
+      // (a right click does not place it, it puts it back: flLetGo)
+      if (!live()) { off(); return; } if (ev.button !== 0 || ev.ctrlKey) return; off();
       if (ev.target !== this.renderer.domElement) { // a click on a card, a bar or the tray lets go of it
         const t = ev.target.closest && ev.target.closest('[data-edpart]'); this.flEdSpotsClear(); if (this.flGhost) this.flGhost.style.display = 'none'; ed.drag = null; this.flE.key = ''; this.flEdBuild(); this.flEdBump();
         if (t && t.getAttribute('data-edpart') === d.kind) { ev.preventDefault(); ev.stopPropagation(); } return;
@@ -948,15 +958,17 @@ Object.assign(Component.prototype, {
     this.flEdBump();
   },
   flEdUndo(redo) {
-    const ed = this.FL && this.FL.ed; if (!ed) return;
+    const ed = this.FL && this.FL.ed; if (!ed || this.flPulling) return;
     const from = redo ? ed.fut : ed.hist, to = redo ? ed.hist : ed.fut; if (!from.length) return;
+    // (a part in the hand is let go first, as with a click on the arrow in the bar: the pen was drawn with it, and the step undone stayed in the picture)
+    if (ed.drag) { ed.drag = null; this.flEdSpotsClear(); if (this.flGhost) this.flGhost.style.display = 'none'; }
     to.push(this.flEdState(ed));
     this.flEdRestore(ed, from.pop()); ed.sel = null; ed.card = null;
     this.flEdAfter(true);
   },
   // a click beside the parts: it closes what is open; with nothing open it opens the floor or the walls, as a click on a part opens the part
   flEdBeside(cx, cy) {
-    const ed = this.FL.ed; if (ed.sel != null || ed.card || ed.tray) { this.flEdSelect(null); return; }
+    const ed = this.FL.ed; if (ed.start) return; if (ed.sel != null || ed.card || ed.tray) { this.flEdSelect(null); return; }
     const q = this.flEdPt(cx, cy), W = ed.w / 2, L = ed.l / 2, x1 = ed.pair ? W * 3 : W, stall = this.flEdKind(ed) === 'stall', E = this.flE; if (!q || !E) return;
     if (!stall && E.walls && E.walls.length) { const c = this.renderer.domElement.getBoundingClientRect(), rc = new this.T.Raycaster(); rc.setFromCamera(new this.T.Vector2(((cx - c.left) / c.width) * 2 - 1, -((cy - c.top) / c.height) * 2 + 1), this.camera); const at = new this.T.Vector3(), g = E.group.position, fl = rc.ray.origin.distanceTo(new this.T.Vector3(g.x + q.x / 100, 0, g.z + q.z / 100)); if (E.walls.some((w) => { const b = new this.T.Box3().setFromObject(w); return !b.isEmpty() && rc.ray.intersectBox(b, at) && at.distanceTo(rc.ray.origin) < fl + 0.05; })) { this.flEdAct('wallcard'); return; } }
     if (q.x > -W && q.x < x1 && q.z > -L && q.z < L) this.flEdAct('floorcard');
@@ -1221,6 +1233,8 @@ Object.assign(Component.prototype, {
   flEdSave() {
     const F = this.FL, ed = F.ed; if (!ed) return;
     if (ed.card) { this.flEdCardClose('save'); }
+    // (what it asks for stands in the pen's own card: the list of parts closes, and a part in the hand is put back)
+    if (ed.drag) this.flEdEsc(); ed.tray = false;
     if (ed.mode === 'new') {
       const nm = String(ed.nameTxt != null ? ed.nameTxt : ed.name).trim();
       if (!nm) { ed.nameErr = true; ed.err = ''; F.focusReq = 'edname'; this.flEdBump(); return; }
@@ -1258,9 +1272,9 @@ Object.assign(Component.prototype, {
       this.flBump(); const t = this.presetFor(this.ui()); if (t) { this.tw = null; this.cam = Object.assign({}, t); this.applyCam(); } this.dirty = true;
     });
   },
-  // Custom pen type: the picker of the presets, then the editor
-  flNpOpen() { const F = this.FL; F.npBack = F.sel ? { sel: F.sel, pick: F.pick } : null; F.np = { }; F.sel = null; F.zoom = false; F.count = null; F.choice = null; F.add = false; this.flBump(); this.reframe(300); },
-  flNpPick(id) { const F = this.FL; F.np = null; this.flEdOpen({ mode: 'new', base: id }); },
+  // Custom pen type: the editor's screen, first with the list to start from
+  flNpOpen() { const F = this.FL; F.npBack = F.sel ? { sel: F.sel, pick: F.pick } : null; this.flEdOpen({ mode: 'new', base: PEN_KIT.PRESETS[0].id, start: true }); },
+  flNpPick(id, own) { this.flEdOpen({ mode: 'new', base: id, own: own, instant: true }); },
   flEdEditPen(instant) {
     const F = this.FL, sel = F.sel; if (!sel || sel.run == null) return;
     const g = this.flGeom(), L = this.flLane(g, sel.lane), ru = L && L.runs[sel.run]; if (!ru) return;
@@ -1335,10 +1349,12 @@ Object.assign(Component.prototype, {
   flEdPull(ev, id) {
     const ed = this.FL.ed, q = this.flEdDots(ed).find((x) => x.id === id); if (!q) return; const s0 = this.flEdState(ed), sel = ed.sel, card = ed.card, n0 = ed.hist.length, f0 = ed.fut;
     const G = this.flE.group.position, g0 = G.clone(), w0 = ed.w, l0 = ed.l, back = () => { G.copy(g0); };
-    this.flEdgePull(ev, (x) => { const now = G.clone(); G.copy(g0); const p = this.flEdDotAt(q, x); G.copy(now); return p; }, (x) => { back(); this.flEdPulling = id; this.flEdRestore(ed, s0); ed.sel = sel; ed.card = card; this.flEdPullTo(id, x * 100); ed.hist.length = n0; ed.sel = sel; ed.card = card;
+    // Esc while the dot is held: the pen is as it was, and what the hand does until it lets go counts for nothing
+    let off = false; this.flEdPullOff = () => { off = true; this.flEdPullOff = null; back(); this.flEdRestore(ed, s0); ed.sel = sel; ed.card = card; ed.hist.length = n0; ed.fut = f0; this.flEdPulling = ''; this.flEdAfter(false); };
+    this.flEdgePull(ev, (x) => { const now = G.clone(); G.copy(g0); const p = this.flEdDotAt(q, x); G.copy(now); return p; }, (x) => { if (off) return; back(); this.flEdPulling = id; this.flEdRestore(ed, s0); ed.sel = sel; ed.card = card; this.flEdPullTo(id, x * 100); ed.hist.length = n0; ed.sel = sel; ed.card = card;
       if (id.slice(0, 4) === 'pen:') { const t = id.slice(4), dw = (ed.w - w0) / 200, dl = (ed.l - l0) / 200; if (t === 'r') G.x += dw; if (t === 'l') G.x -= dw * (ed.pair ? 3 : 1); if (t === 'f') G.z += dl; if (t === 'b') G.z -= dl; this.flE.group.updateMatrixWorld(true); this.dirty = true; }
       this.flEdHlUpdate(); this.flEdBump(); }, () => {
-      this.flEdPulling = ''; ed.fut = f0; if (this.flEdState(ed) !== s0) { ed.hist.push(s0); ed.fut = []; this.flEdAfter(true); } else this.flEdBump(); });
+      this.flEdPulling = ''; this.flEdPullOff = null; ed.fut = f0; if (this.flEdState(ed) !== s0) { ed.hist.push(s0); ed.fut = []; this.flEdAfter(true); } else this.flEdBump(); });
   },
   // the pen or the part with that edge d cm further out. What is pulled stays under the pointer; the other edge stays where it is
   flEdPullTo(id, d) {
@@ -1358,7 +1374,7 @@ Object.assign(Component.prototype, {
   // what the direction line says here
   gdPen(F) {
     const ed = F.ed; if (!ed || ed.msg || ed.ask || (ed.drag && ed.drag.on && !ed.drag.carry)) return null;
-    return { at: 'pen', pick: ed.drag && ed.drag.carry ? 'carry' : ed.tray ? 'add' : ed.card && ed.card.floor ? (ed.floor && ed.floor.kind === 'part' ? 'slats' : 'none') : ed.card && ed.card.walls ? 'none' : ed.sel != null ? 'part' : '', dots: this.flEdDots(ed).length > 0, parts: ed.parts.length };
+    return { at: 'pen', pick: ed.start ? 'start' : ed.drag && ed.drag.carry ? 'carry' : ed.tray ? 'add' : ed.card && ed.card.floor ? (ed.floor && ed.floor.kind === 'part' ? 'slats' : 'none') : ed.card && ed.card.walls ? 'none' : ed.sel != null ? 'part' : '', dots: this.flEdDots(ed).length > 0, parts: ed.parts.length };
   },
   // a size typed in metres, in cm; a number no pen can have in metres was meant in cm (240 is 2.4 m)
   flCm(v, most) { const m = parseFloat(String(v).replace(',', '.')); return m > 0 ? Math.round(m >= most && !(m < 60 && m % 1) ? m : m * 100) : 0; },
@@ -1380,7 +1396,7 @@ Object.assign(Component.prototype, {
   },
   // the creep box's size as the pen's model draws it (the farmer's own, held to what fits)
   flEdBoxDims(ed, p) { try { const sp = this.flEdSpec(ed, p ? ed.parts.filter((q) => q.at === p.at).concat(ed.parts.filter((q) => q.at !== p.at)) : null); /* (the first warm corner is the one the spec tells of) */ return sp.creep && sp.creep.kind === 'box' ? this.kit2.creepBoxDims(sp, this.kit2.creepAnchor(sp)) : null; } catch (e) { return null; } },
-  flEdEsc() { const ed = this.FL.ed; if (ed.ask) { ed.ask = null; this.flEdBump(); return; } if (ed.drag) { ed.drag = null; this.flEdSpotsClear(); const g = this.flGhost; if (g) g.style.display = 'none'; this.flE.key = ''; this.flEdBuild(); this.flEdBump(); return; } if (ed.tray) { ed.tray = false; this.flEdBump(); return; } if (ed.sel != null || ed.card) { this.flEdCardClose('back'); return; } if (ed.mode === 'new') { if (!this.flEdChanged(ed)) this.flEdCancel(); return; } this.flEdSave(); },
+  flEdEsc() { const ed = this.FL.ed; if (this.flEdPulling && this.flEdPullOff) { this.flEdPullOff(); return; } if (ed.ask) { ed.ask = null; this.flEdBump(); return; } if (ed.drag) { ed.drag = null; this.flEdSpotsClear(); const g = this.flGhost; if (g) g.style.display = 'none'; this.flE.key = ''; this.flEdBuild(); this.flEdBump(); return; } if (ed.tray) { ed.tray = false; this.flEdBump(); return; } if (ed.sel != null || ed.card) { this.flEdCardClose('back'); return; } if (ed.mode === 'new') { if (!this.flEdChanged(ed)) this.flEdCancel(); return; } this.flEdSave(); },
   // how the rear of a row's stalls is: shut, opened by the sow, or open (short stalls have none to start with)
   // how many eat side by side at a trough with dividers: as set, or as many as its length holds
   flEdPlaces(ed, p) { const o = p.opt || {}; if (o.type === 'dry') { if (o.n > 0) return o.n; const l = (this.flEdSizes0(ed, ed.parts.indexOf(p)).find((q) => q.k === 'l') || { v: 56 }).v, two = (p.at === 'middle' && !o.one) || (o.shared && p.at !== 'middle'); return two ? Math.max(3, Math.round(l / 32) - 1) + 1 : Math.max(1, Math.round(l / 25) - 1) + 1; } const len = p.at === 'left' || p.at === 'right' ? ed.l : p.at === 'middle' ? 5000 : ed.w; return o.n > 1 ? o.n : Math.max(1, Math.min(o.l > 0 ? 40 : 6, Math.floor((o.l > 0 ? o.l : Math.min(len - 10, 276)) / 46))); },
@@ -1478,7 +1494,7 @@ Object.assign(Component.prototype, {
   },
   flEdHtml() {
     const F = this.FL, ed = F.ed, H = this.flEdHelp(), esc = H.esc, ico = H.ico, btn = H.btn, card = H.card, IC = H.IC, ink = H.ink, mut = H.mut, line = H.line, tint = H.tint, green = H.green;
-    this.flEdBind();
+    this.flEdBind(); if (ed.start) return this.flNpHtml(H);
     const out = [], kind = this.flEdKind(ed), cm = (v) => Math.round(v);
     const hs = ed.hist.length, fu = ed.fut.length, name = ed.mode === 'new' ? 'Custom pen type' : (ed.span ? 'Pens ' + esc(ed.span) : 'Pen ' + esc(ed.code));
     const sub = ed.mode === 'new' ? 'from ' + esc(ed.from) : esc(ed.name);
@@ -1568,7 +1584,7 @@ Object.assign(Component.prototype, {
       // the parts in the pen: each opens its own card
       const line1 = (a, ic, t, sub) => '<button type="button" data-fl="' + a + '" style="pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:0 8px 0 12px; border:0; background:transparent; font:inherit; color:' + ink + '; cursor:pointer; text-align:left"><span style="width:32px; height:32px; border-radius:9px; background:#EEF0E6; color:' + green + '; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0">' + ico(ic, 18) + '</span><span style="flex:1; min-width:0; font-size:14px; font-weight:500">' + t + '</span><span style="font-size:13px; color:' + mut + '; white-space:nowrap">' + sub + '</span><span style="color:#9AA396; display:inline-flex">' + ico(IC.chev, 18) + '</span></button>';
       side += (kind === 'group' || ed.mode === 'new' ? lab('In the pen') : '<div style="height:8px"></div>') + box(line1('ed:floorcard', 'M3 17l9-11 9 11z M7.5 17l6.5-8.5 M12 17l4-5.5', 'Floor', (FL_FLOORS.find((q) => q[0] === ed.floor.kind) || FL_FLOORS[1])[1]) + (kind === 'stall' ? '' : sep + line1('ed:wallcard', 'M3 7h18v11H3z M3 12.5h18 M9 7v5.5 M15 12.5V18', 'Walls', this.flEdWallsWord(ed))) + ed.parts.map((p, i) => [p, i, FL_PARTS.findIndex((x) => x.k === p.kind)]).sort((a, b) => a[2] - b[2] || a[1] - b[1]).map(([p, i]) => { /* (always in the order of Add part, whatever was moved last) */ const f = FL_PARTS.find((x) => x.k === p.kind) || FL_PARTS[0], nS = p.kind === 'stalls' ? (p.n || 1) * this.flEdRowsOf(p) : 0, t = p.kind === 'stalls' ? (nS === 1 ? 'Stall' : nS + ' stalls') : p.kind === 'area' ? esc((p.opt && p.opt.name) || 'Area') : p.kind === 'drinker' && p.opt && p.opt.n > 1 ? p.opt.n + ' drinkers' : this.flEdCalled(p);
-        return sep + '<button type="button" data-fl="ed:part:' + i + '" style="pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:0 8px 0 12px; border:0; background:transparent; font:inherit; color:' + ink + '; cursor:pointer; text-align:left"><span style="width:32px; height:32px; border-radius:9px; background:#EEF0E6; color:' + green + '; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0">' + ico(f.ic, 18) + '</span><span style="flex:1; min-width:0; font-size:14px; font-weight:500">' + t + '</span><span style="font-size:13px; color:' + mut + '; white-space:nowrap">' + esc(this.flEdWhere(ed, p)) + '</span><span style="color:#9AA396; display:inline-flex">' + ico(IC.chev, 18) + '</span></button>'; }).join(''));
+        return sep + '<button type="button" data-fl="ed:part:' + i + '" style="pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:0 8px 0 12px; border:0; background:transparent; font:inherit; color:' + ink + '; cursor:pointer; text-align:left"><span style="width:32px; height:32px; border-radius:9px; background:#EEF0E6; color:' + green + '; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0">' + ico(f.ic, 18) + '</span><span style="flex:1; min-width:0; font-size:14px; font-weight:500">' + t + '</span><span style="font-size:13px; color:' + mut + '; white-space:nowrap">' + esc(this.flEdWhere(ed, p)) + '</span><span style="color:#9AA396; display:inline-flex">' + ico(IC.chev, 18) + '</span></button>'; }).join('') + sep + line1('ed:addpart', IC.plus, 'Add part', ''));
       side += exact(mt(ed.w) + ' × ' + mt(ed.l) + ' m', [fx.w ? fitR('w') : row('Width, m', fld('edw', ed.tedw != null ? ed.tedw : mt(ed.w), 'Width in metres')), fx.l ? fitR('l') : row('Depth, m', fld('edl', ed.tedl != null ? ed.tedl : mt(ed.l), 'Length in metres')), row(kind === 'stall' ? 'Stall height, m' : 'Wall height, m', fld('edwh', ed.tedwh != null ? ed.tedwh : mt(ed.wallH || 100), kind === 'stall' ? 'Stall height in metres' : 'Wall height in metres'))]);
       // (turning or mirroring the whole pen comes after its numbers and its parts)
       { const rn = ed.mode === 'edit' && ed.lane != null && ((this.flGeom() || { lanes: [] }).lanes[ed.lane] || {}), ru0 = rn && rn.runs && rn.runs[ed.run], inPairs = !!ru0 && ru0.n > 1 && /mirror/.test(ru0.pattern || rn.pattern || ''); const b = (k, ic, t, sub) => '<button type="button" data-fl="' + k + '" style="pointer-events:auto; display:flex; align-items:center; gap:10px; width:100%; min-height:52px; padding:0 14px; border:0; background:transparent; font:inherit; font-size:14px; font-weight:500; color:' + ink + '; cursor:pointer; text-align:left">' + ico(ic, 18) + (sub ? '<span>' + t + '<span style="display:block; font-size:12px; font-weight:400; color:' + mut + '">' + sub + '</span></span>' : t) + '</button>', two2 = [this.flEdTurnable(ed) ? b('ed:quarter', IC.turn, 'Turn the pen a quarter') : '', this.flEdLopsided(ed) ? b('ed:mirror', 'M12 4v16 M8.5 8L4 12l4.5 4z M15.5 8l4.5 4-4.5 4z', 'Swap left and right', inPairs ? 'Every second pen is mirrored' : '') : ''].filter(Boolean); if (two2.length) side += '<div style="margin-top:12px"></div>' + box(two2.join(sep)); }
@@ -1588,13 +1604,11 @@ Object.assign(Component.prototype, {
     }
     return '<svg width="' + this.W + '" height="' + this.H + '" style="position:absolute; left:0; top:0; pointer-events:none" aria-hidden="true"></svg>' + out.join('');
   },
-  // Custom pen type: the presets to start from (the same pictures as the tray)
+  // Custom pen type: the types to start from, the farm's own too, on the editor's own screen
   flNpHtml(H) {
-    const F = this.FL, esc = H.esc, ico = H.ico, btn = H.btn, IC = H.IC, ink = H.ink, mut = H.mut, line = H.line, tint = H.tint;
-    const gs = this.flGroups().filter((g) => g.name !== 'Your pen types');
-    const tile = (p) => { const tu = this.flThumbUrl(p); return '<div role="button" data-hov="' + p.id + '" data-fl="np:pick:' + p.id + '" style="pointer-events:auto; display:flex; align-items:center; gap:10px; padding:8px 10px; min-height:64px; box-sizing:border-box; cursor:pointer"><span style="width:56px; height:44px; border-radius:8px; background:#EEF0E6 center/cover no-repeat' + (tu ? ' url(' + tu + ')' : '') + '; flex-shrink:0"></span><span style="min-width:0"><span style="display:block; font-size:14px; font-weight:500; line-height:18px">' + esc(p.name) + '</span><span style="display:block; font-size:12px; color:' + mut + '; line-height:16px">' + (p.w / 100).toFixed(2).replace(/\.?0+$/, '') + ' × ' + (p.l / 100).toFixed(2).replace(/\.?0+$/, '') + ' m</span></span></div>'; };
-    const body = gs.map((g) => '<div style="margin:12px 0 6px 4px; font-size:13px; color:' + mut + '">' + esc(g.name) + '</div><div style="background:#fff; border-radius:14px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr">' + g.items.map(tile).join('') + '</div>').join('');
-    return '<div data-np="1" style="position:absolute; left:12px; top:84px; bottom:12px; width:560px; pointer-events:auto; box-sizing:border-box; background:' + tint + '; border-radius:18px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); display:flex; flex-direction:column; z-index:4"><div style="padding:14px 8px 4px 16px; display:flex; align-items:center; justify-content:space-between"><span style="font-size:17px; font-weight:600; letter-spacing:-.01em">Custom pen type</span>' + btn('np:close', ico(IC.close, 18), { aria: 'Close' }) + '</div><div style="padding:0 16px 4px; font-size:13px; color:' + mut + '">Start from the one that is closest</div><div data-scroll="2" style="flex:1; overflow:auto; padding:0 12px 12px">' + body + '</div></div>';
+    const tint = H.tint;
+    return H.card('left:12px; right:12px; top:12px; height:60px; display:flex; align-items:center; gap:2px; padding:0 8px 0 18px;', '<span style="font-size:17px; font-weight:600; letter-spacing:-.01em">Custom pen type</span><span style="flex:1"></span>' + H.btn('ed:cancel', 'Cancel', { bg: tint, pad: '0 16px' })) +
+      '<div data-edcard="start" style="position:absolute; right:12px; top:84px; max-height:calc(100% - 96px); width:352px; pointer-events:auto; box-sizing:border-box; background:' + tint + '; border-radius:18px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); display:flex; flex-direction:column">' + this.flPanel(this.flRoom(), this.flGeom(), [], H) + '</div>';
   },
   // hook for a list of pen types (Add pens, the type picker): the line a type shows under its name says a pair is a pair
   flTypeNote(typeId) { const t = (this.M().types || []).find((x) => x.id === typeId); return t && t.pair ? 'Pair: two pens built together' : ''; }

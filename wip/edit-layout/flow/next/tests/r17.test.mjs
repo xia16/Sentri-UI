@@ -120,6 +120,7 @@ test('Fit shows a road drawn past the last building, and the one being drawn; a 
   assert.equal(on([road]).box.max.z, 203); assert.equal(on([road]).box.max.x, 40); assert.equal(on([Object.assign({ auto: true }, road)]).box.max.z, 60); assert.equal(on([], { pts: [{ x: 0, z: -30 }] }).box.min.z, -30.6); assert.equal(on([]).pts.length, 1);
 });
 test('no two methods of the page have the same name: the later one would quietly take the place of the first', () => {
-  const src = fs.readFileSync(new URL('../ActLayout3JS.dc.html', import.meta.url), 'utf8'), a = src.indexOf('// FLOW-UI-BEGIN'), b = src.indexOf('// FLOW-UI-END'); assert.ok(a > 0 && b > a);
-  const seen = {}, twice = []; (src.slice(a, b).match(/^  (?:async )?[A-Za-z_]\w*\([^)]*\) \{/gm) || []).forEach((l) => { const n = l.trim().replace(/^async /, '').split('(')[0]; if (['if', 'for', 'while', 'switch', 'constructor'].includes(n)) return; if (seen[n]) twice.push(n); seen[n] = 1; }); assert.deepEqual(twice, []); assert.ok(Object.keys(seen).length > 100);
+  // (read from the files that are pasted in: the build drops their indentation)
+  const dir = new URL('..', import.meta.url), src = fs.readdirSync(dir).filter((f) => /^flow\..*\.js$/.test(f)).map((f) => fs.readFileSync(new URL(f, dir), 'utf8')).join('\n');
+  const seen = {}, twice = []; (src.match(/^  (?:async )?[A-Za-z_]\w*\([^)]*\) \{/gm) || []).forEach((l) => { const n = l.trim().replace(/^async /, '').split('(')[0]; if (['if', 'for', 'while', 'switch', 'constructor'].includes(n)) return; if (seen[n]) twice.push(n); seen[n] = 1; }); assert.deepEqual(twice, []); assert.ok(Object.keys(seen).length > 100);
 });

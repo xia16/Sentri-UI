@@ -338,6 +338,17 @@ const farmNet = (() => {
 })();
 // a point that lies on the straight line between its neighbours is no bend: it goes (within 8 cm)
 const farmPlain = (pts) => { const P = pts.slice(); for (let i = P.length - 2; i > 0; i--) { const a = P[i - 1], b = P[i], c = P[i + 1], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz), t = l ? ((b.x - a.x) * dx + (b.z - a.z) * dz) / l : -1; if (t > 0 && t < l && Math.abs((b.x - a.x) * dz - (b.z - a.z) * dx) / l < 0.08) P.splice(i, 1); } return P; };
+// a point where a way turns straight back on itself is a dead end: it goes, and the way takes its corner where it leaves that line (within 8 cm).
+// min: how long a dead end has to be to count, in metres
+const farmBack = (pts, min) => {
+  const P = pts.slice();
+  for (let i = 1; i < P.length - 1; i++) {
+    const a = P[i - 1], b = P[i], c = P[i + 1], ux = b.x - a.x, uz = b.z - a.z, vx = c.x - b.x, vz = c.z - b.z, lu = Math.hypot(ux, uz), lv = Math.hypot(vx, vz);
+    if (Math.min(lu, lv) < (min || 0.02) || ux * vx + uz * vz >= 0 || Math.abs(ux * vz - uz * vx) / Math.max(lu, lv) >= 0.08) continue;
+    P.splice(i, Math.hypot(a.x - c.x, a.z - c.z) < 0.02 && P.length > 3 ? 2 : 1); i = Math.max(0, i - 2);
+  }
+  return farmPlain(P);
+};
 // a way as it was drawn, put straight. pts: [{ x, z, hold }] in metres (hold: this end is on a door or on another way), w: its
 // width, rooms: rects. A leg that is all but straight (under 1 m off, and under one part in eight) is made straight; a step of less
 // than 0.6 m between two legs that run the same way goes; a leg along a wall that lies up to 1 m under the room moves off it.
@@ -438,6 +449,46 @@ const farmRound = (a, b, w, rooms) => {
   if (end < 0) return null; const P = []; for (let k = end; k >= 0; k = from[k]) { const n = k >> 1, i = n % nx; P.unshift({ x: X[i], z: Z[(n - i) / nx] }); }
   const T = [{ x: a.x, z: a.z }].concat(P, [{ x: b.x, z: b.z }]).filter((p, i, l) => !i || Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) > 0.02);
   return T.filter((p, i) => { if (!i || i === T.length - 1) return false; const m = T[i - 1], n = T[i + 1]; return Math.abs((p.x - m.x) * (n.z - p.z) - (p.z - m.z) * (n.x - p.x)) > 0.005; });
+};
+// a way straight out of its door before it turns: 0.85 m, or to the middle of the gap when the next wall is nearer than that. P: its points from the door on,
+// d: { nx, nz } out of the door. Gives the points, with that first one put in when the way does not go straight out as it is (up to 10 degrees aslant is straight)
+const farmStub = (P, d, rooms) => {
+  if (!d || P.length < 2) return P; const a = P[0], b = P[1], on = (b.x - a.x) * d.nx + (b.z - a.z) * d.nz, by = Math.abs((b.x - a.x) * d.nz - (b.z - a.z) * d.nx), k = d.nx ? 'x' : 'z', c = d.nx ? 'z' : 'x', s = d.nx + d.nz;
+  let m = 0.85; rooms.forEach((r) => { if (a[c] <= r[c + '0'] || a[c] >= r[c + '1']) return; const g = s > 0 ? r[k + '0'] - a[k] : a[k] - r[k + '1']; if (g > 0) m = Math.min(m, g / 2); });
+  if (on > 0 && by <= 0.05 + on * 0.18 && (on >= m - 0.06 || P.length === 2)) return P;
+  return [a, { x: a.x + d.nx * m, z: a.z + d.nz * m }].concat(P.slice(1));
+};
+// the first of these rooms the line from p to q runs through (g: that much further out than their walls), or -1
+const farmCut = (p, q, g, rooms) => rooms.findIndex((f) => { let t0 = 0, t1 = 1; ['x', 'z'].forEach((k) => { const lo = f[k + '0'] - g, hi = f[k + '1'] + g, D = q[k] - p[k]; if (Math.abs(D) < 1e-6) { if (p[k] <= lo || p[k] >= hi) t1 = -1; return; } const u = (lo - p[k]) / D, v = (hi - p[k]) / D; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }); return (t1 - t0) * Math.hypot(q.x - p.x, q.z - p.z) > 0.1; });
+// one leg of a way that is drawn. L: from its first point to its last, with the bends it has so far; da, db: { nx, nz } out of the door at either end, or null; w: how wide the way is.
+// It goes straight out of the doors, and round the rooms when it would run through one or lie on a wall by its door; a gap that is too narrow for a way of this width
+// is taken with less. Gives { pts: the points between the two } or { no: the number of the room it cannot get round }
+const farmLeg = (L, da, db, w, rooms) => {
+  const h = w / 2, n = L.length - 1, a = L[0], b = L[n], ends = (P) => farmStub(farmStub(P, da, rooms).slice().reverse(), db, rooms).slice().reverse();
+  const cut = (p, q, g) => farmCut(p, q, g, rooms);
+  const thru = (P) => { for (let i = 1; i < P.length; i++) { const r = cut(P[i - 1], P[i], -0.05); if (r >= 0) return r; } return -1; };
+  const wide = (P) => P.slice(1).every((q, i) => (da && !i) || (db && i === P.length - 2) || cut(P[i], q, h - 0.05) < 0);
+  const P = ends(L), no = thru(P); if (no < 0 && ((!da && !db) || wide(P))) return { pts: P.slice(1, -1) };
+  // (a point close to a wall comes off it first)
+  const site = (q, d, v) => {
+    if (d) return { x: q.x, z: q.z, nx: d.nx, nz: d.nz }; const g = v / 2 + 0.11, r = rooms.find((f) => q.x > f.x0 - g && q.x < f.x1 + g && q.z > f.z0 - g && q.z < f.z1 + g); if (!r) return { x: q.x, z: q.z, nx: 0, nz: 0 };
+    const o = [[r.x0 - q.x, -1, 0], [q.x - r.x1, 1, 0], [r.z0 - q.z, 0, -1], [q.z - r.z1, 0, 1]].sort((s, t) => t[0] - s[0])[0]; return { x: q.x, z: q.z, nx: o[1], nz: o[2] };
+  };
+  for (const v of [w, 0.9, 0.6]) { if (v > w) continue; const r = farmRound(site(a, da, v), site(b, db, v), v, rooms), Q = r && ends([a].concat(r, [b])); if (Q && thru(Q) < 0) return { pts: Q.slice(1, -1) }; }
+  return no < 0 ? { pts: P.slice(1, -1) } : { no: no };
+};
+// a way that is there already, and a room that now stands on it (the room grew or was moved, or the way was): its legs through a room go round the
+// rooms. Its ends stay where they are, only one that is under a room now comes out by the nearest wall. da, db: { nx, nz } out of the door at either end, or null;
+// on: the rooms to look at (all of them when left out). Gives the points, or null when none of its legs runs through one of those
+const farmOff = (pts, da, db, w, rooms, on) => {
+  const thru = (L, R) => L.slice(1).some((q, i) => farmCut(L[i], q, -0.05, R) >= 0), under = (p) => rooms.find((f) => p.x > f.x0 + 0.05 && p.x < f.x1 - 0.05 && p.z > f.z0 + 0.05 && p.z < f.z1 - 0.05); if (!thru(pts, on || rooms)) return null;
+  const n = pts.length - 1, P = pts.map((p) => ({ x: p.x, z: p.z })), g = w / 2 + 0.2;
+  [[0, da], [n, db]].forEach(([i, d]) => { const p = P[i], f = !d && under(p); if (!f) return; const o = [{ x: f.x0 - g, z: p.z }, { x: f.x1 + g, z: p.z }, { x: p.x, z: f.z0 - g }, { x: p.x, z: f.z1 + g }].filter((q) => !under(q)).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; if (o) P[i] = o; });
+  const L = P.filter((p, i) => !i || i === n || !under(p)), m = L.length - 1, out = [L[0]];
+  for (let i = 1; i <= m; i++) { const r = farmCut(L[i - 1], L[i], -0.05, rooms) < 0 ? null : farmLeg([L[i - 1], L[i]], i === 1 ? da : null, i === m ? db : null, w, rooms); out.push.apply(out, ((r && r.pts) || []).concat(L[i])); }
+  // (where it would go somewhere and straight back again it turns at once)
+  for (let i = 1; i < out.length - 1;) { const a = out[i - 1], b = out[i], c = out[i + 1], ux = b.x - a.x, uz = b.z - a.z, vx = c.x - b.x, vz = c.z - b.z, l = Math.hypot(ux, uz) * Math.hypot(vx, vz); if (l < 1e-6 || (ux * vx + uz * vz < 0 && Math.abs(ux * vz - uz * vx) < 0.02 * l)) { out.splice(i, 1); i = Math.max(1, i - 1); } else i++; }
+  return farmPlain(out);
 };
 // an end of a way that stops short of another way's edge, by a metre at most, runs on to it (not through a room). others: the other ways
 const farmReach = (pts, others, rooms) => {

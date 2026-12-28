@@ -14,6 +14,7 @@ exports.open = async (tag, o) => {
   page.on('console', (m) => { if (m.type() === 'error' && !/attribute d|GL Driver/.test(m.text())) { errs.push(m.text().slice(0, 240)); console.log('[console]', m.text().slice(0, 240)); } });
   page.on('pageerror', (e) => { errs.push(e.message); if (errs.length < 4) console.log('[pageerror]', String(e.stack || e.message).replace(/\n\s*/g, ' | ').slice(0, 900)); });
   if (process.env.DAY) await page.addInitScript(() => { window.__l3jsNight = false; });
+  if (process.env.DBG) await page.addInitScript(() => { window.__dbg = true; }); // (View can be looked into as well: window.__l3)
   await page.goto('http://localhost:' + srv.address().port + '/' + (o.page || 'index.html')); await page.waitForTimeout(o.wait || 3000);
   const shot = async (n) => { await page.waitForTimeout(500); const f = path.join(OUT, tag + '_' + n + '.png'); await page.screenshot({ path: f }); console.log('  shot', f); return f; };
   // the frame that holds the Farm view (window.__flow is set once its flow starts)

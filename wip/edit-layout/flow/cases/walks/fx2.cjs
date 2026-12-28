@@ -1,0 +1,17 @@
+// x2: a path goes straight out of a door for some 0.85 m before it turns, to free ground, to another path and back, and its edge is off the wall. In a narrow gap a click on a side door's green dot takes that door and ends the path.
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('fx2', async (U) => {
+  const H = require('../rooms_hand.cjs')(U); await U.farm(); await U.edit(); const mine = async () => { const l = (await H.paths()).filter((p) => !p.auto); return l[l.length - 1]; }, count = async () => (await H.paths()).filter((p) => !p.auto).length;
+  const door = (nm, side) => U.peek(([nm, side]) => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === nm), l = f.pathDoorSpots().filter((q) => q.rid === r.id), d = l.find((q) => !side || Math.abs(q.sx - q.x) > 0.3) || l[0]; return { x: d.x, z: d.z, sx: d.sx, sz: d.sz, nx: Math.sign(Math.round((d.sx - d.x) * 100)), nz: Math.sign(Math.round((d.sz - d.z) * 100)) }; }, [nm, side || '']);
+  // how far it goes straight out of the door at this end, and whether its edge touches a wall after that
+  const out = (p, d) => { const P = Math.hypot(p.pts[0][0] - d.x, p.pts[0][1] - d.z) < 0.5 ? p.pts : p.pts.slice().reverse(), a = P[0], b = P[1], on = (b[0] - a[0]) * d.nx + (b[1] - a[1]) * d.nz, by = Math.abs((b[0] - a[0]) * d.nz) + Math.abs((b[1] - a[1]) * d.nx); return { at: Math.hypot(a[0] - d.x, a[1] - d.z) < 0.7, on: Math.round(on * 100) / 100, by: Math.round(by * 100) / 100, rest: P.slice(1) }; };
+  const good = async (p, d, t) => { const o = p && out(p, d), i = p && (await H.inside(o.rest, p.w / 100)); U.ok(o && o.at && o.on > 0.5 && o.by < 0.12 && !i, t + ': ' + (o ? o.on + ' m straight out, ' + o.by + ' aside; in a wall: ' + (i || 'no') + ' ' + JSON.stringify(p.pts.map((q) => q.map((c) => Math.round(c * 10) / 10))) : 'no path')); }, gone = async () => { await U.key('Escape', 400); await U.key('Meta+z', 900); };
+  const N1 = await door('Nursery 1'), N2 = await door('Nursery 2'), B = await H.box('Nursery 1');
+  // from the door of Nursery 1 to free ground at the left, all but along the wall
+  await U.press('Add path', 900); await H.click(await H.scr(N1.sx, N1.sz), 500); await U.hover(await H.scr(B.x0 - 5, N1.z + 2.4), 600); await U.shot('free_before'); await H.click(await H.scr(B.x0 - 5, N1.z + 2.4), 600); await U.key('Enter', 900); await good(await mine(), N1, 'a door to free ground'); await U.shot('free'); await gone();
+  // a path in front of the nurseries, then from the door of Nursery 2 to a place on it further left
+  await U.press('Add path', 900); await H.click(await H.scr(B.x0 - 4, N1.z + 5), 500); await H.click(await H.scr(N2.x + 6, N1.z + 5), 500); await U.key('Enter', 900); await U.key('Escape', 400); const c0 = await count();
+  await U.press('Add path', 900); await H.click(await H.scr(N2.sx, N2.sz), 500); await U.hover(await H.scr(N1.x - 1, N1.z + 5), 600); await U.shot('path_before'); await H.click(await H.scr(N1.x - 1, N1.z + 5), 1000); U.ok((await count()) === c0 + 1, 'the click on the path ends it'); await good(await mine(), N2, 'a door to another path'); await U.shot('path'); await gone();
+  // the other way round: from that path to the door
+  await U.press('Add path', 900); await H.click(await H.scr(N1.x - 1, N1.z + 5), 500); await H.click(await H.scr(N2.sx, N2.sz), 1000); await good(await mine(), N2, 'from the path to the door'); await U.shot('back'); await gone();
+});

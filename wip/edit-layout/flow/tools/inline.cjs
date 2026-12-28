@@ -5,7 +5,10 @@ const dir = process.argv[2], check = process.argv.includes('--check');
 const eng = fs.readFileSync(path.join(dir, 'layout.engine.js'), 'utf8');
 const names = [];
 const body = eng.replace(/^export (const|function|let|class) ([A-Za-z_$][\w$]*)/gm, (m, k, n) => { names.push(n); return k + ' ' + n; });
-const block = 'const LAYOUT_ENGINE = (function () {\n' + body.replace(/\s*$/, '') + '\n\n\nreturn { ' + names.join(', ') + ' };\n})();\n';
+// (without its comment lines and indentation, as flowui.cjs does: the canvas shows no page over 2 MiB, and the source to read is layout.engine.js beside it)
+if (/\\\r?\n/.test(body) || body.split('\n').some((l) => !/^\s*\/\//.test(l) && l.split('`').length % 2 === 0)) { console.error('layout.engine.js has a string over two lines: its indentation would be lost'); process.exit(2); }
+const lean = body.replace(/^[ \t]*\/\/.*(\r?\n|$)/gm, '').replace(/ ?\/\* \([^*]*\) \*\/ ?/g, ' ').replace(/^[ \t]+/gm, '').replace(/\n{2,}/g, '\n').replace(/\s*$/, '');
+const block = 'const LAYOUT_ENGINE = (function () {\n// Pasted in by tools/inline.cjs from layout.engine.js: edit that file, a change in here is lost with the next build\n' + lean + '\n\n\nreturn { ' + names.join(', ') + ' };\n})();\n';
 const pf = path.join(dir, 'ActLayout3JS.dc.html');
 const page = fs.readFileSync(pf, 'utf8');
 const a = page.indexOf('const LAYOUT_ENGINE = (function () {'), b = page.indexOf('const PIGS_MODULE = (function () {');

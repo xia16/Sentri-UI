@@ -25,8 +25,8 @@ The page has to come from a server. Opened as a file, the browser refuses to loa
 Go to **Farm view**, then **Edit layout** in the top bar. The line at the bottom of the map always says what you can drag or click.
 
 1. **Farm.** Drag a room to move it. Click it to open it. *Add room* and *Add path* are in the top bar.
-2. **Room.** Drag a wall to change its size, or drag a door to another wall. Press *Add lane*, click a + on the floor, then drag a pen type from the card onto the new lane.
-3. **Lane.** Click a pen. Drag the dot at the end for more pens and the dot at the side for deeper pens.
+2. **Room.** Drag a wall to change its size, or drag a door to another wall. For a room that is no rectangle, click the pencil beside its name, then *Reshape walls*, and drag a corner. After a change in one farrowing room the farm asks whether the others should follow. Press *Add lane*, click a + on the floor, then drag a pen type from the card onto the new lane.
+3. **Lane.** Click a pen. Drag the ring at its side for deeper pens, the ring at the end of a pen for wider ones, and the + past the end for more pens (a click on it adds one).
 4. **Pen.** Press *Edit pen*, then drag a feeder, a drinker or a crate to another place. *Add part* has the rest.
 5. **Undo** takes back every step. Inside *Edit pen* it covers the changes to that pen; go back to the room for the earlier ones. **Exact sizes** in a card is for typing numbers, and nobody has to open it.
 
@@ -39,7 +39,7 @@ Click outside a room, or press Back, to go up one level: from a room to its sect
 | `one/` | The console, ready to open. The build writes `ActLayout3JS.dc.html`, `layout.engine.js` and `pigs.module.js` here. The pages around the editor (`Main.dc.html` and the other tabs) have no other source: edit those here |
 | `flow/next/layout.schema.md` | **Start here for the data.** The farm is one JSON document, changed by a list of operations |
 | `flow/next/layout.engine.js` | The rules: from that document to every rectangle, door, aisle and pen number. Pure functions with no screen and no dependencies, so it can be imported and tested on its own |
-| `flow/next/flow.*.js` | The editor's interface: cards, dragging, the pen editor, paths, room names, the direction line |
+| `flow/next/flow.*.js` | The editor's interface: cards, dragging, the pen editor, paths, room names, devices, rooms that are alike, the direction line |
 | `flow/next/ActLayout3JS.dc.html` | The page they are built into: the 3D farm itself (three.js), and pasted copies of the files above |
 | `flow/next/tests/` | Unit tests |
 | `flow/cases/` | Real rooms, pens and farms that the editor is tested against, each with its source, and a few made up as examples |
@@ -48,7 +48,7 @@ Click outside a room, or press Back, to go up one level: from a room to its sect
 
 ## Change something
 
-For the editor, edit `flow.*.js`, `layout.engine.js`, `pigs.module.js` or `view.r9.js` in `flow/next/`. The build pastes them into `ActLayout3JS.dc.html` and overwrites what was changed in those blocks by hand. Then, from the top folder of the repository, build and test:
+For the editor, edit `flow.*.js`, `layout.engine.js`, `pigs.module.js`, `view.r9.js`, `view.pens.js` or `view.devs.js` in `flow/next/`. The build pastes them into `ActLayout3JS.dc.html` and overwrites what was changed in those blocks by hand. The page in `one/` is the same one without comments and spare blanks: read the code in `flow/next/`. Then, from the top folder of the repository, build and test:
 
 ```bash
 sh wip/edit-layout/flow/tools/build.sh
@@ -62,4 +62,4 @@ The build must end with "in sync". Reload the page to see the change.
 
 ## Status
 
-Rounds 10 to 29, up to 25 December 2026. What was tested and what was not is in [notes/edit-layout-rounds19-29-2026-12-25.md](notes/edit-layout-rounds19-29-2026-12-25.md). The copy at <https://xia16.github.io/Sentri-UI/demos/console/> is built from `main` and still shows an older version of the editor.
+Rounds 10 to 34, up to 27 December 2026. Round 34 repairs what the developers reported on round 29: point by point in [notes/dev-feedback-2026-12-27.md](notes/dev-feedback-2026-12-27.md). What was tested and what was not is in [notes/edit-layout-round34-2026-12-27.md](notes/edit-layout-round34-2026-12-27.md) and the notes of the rounds before it. The copy at <https://xia16.github.io/Sentri-UI/demos/console/> is built from `main` and still shows an older version of the editor.

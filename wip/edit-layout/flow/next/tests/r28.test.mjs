@@ -39,5 +39,5 @@ test('one lane in a room with a set size: one walkway of 1.5 m, not two strips o
 });
 test('the cards: units are in the labels, and what is not picked has no controls', () => {
   const s = fs.readFileSync(new URL('../flow.ui.js', import.meta.url), 'utf8');
-  assert.ok(s.includes("'Walkway before, m'") && s.includes('width, m') && s.includes('Exact sizes')); assert.ok(/const l2 = !on(?: \|\| one != null)? \? ''/.test(s));
+  assert.ok(s.includes("'Walkway before, m'") && s.includes('Width, m') && s.includes('Exact sizes')); assert.ok(/const l2 = !on(?: \|\| one != null)? \? ''/.test(s));
 });

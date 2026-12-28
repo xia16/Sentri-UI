@@ -1,0 +1,15 @@
+// Farm view: a heat lamp that is off is drawn without its light, in the pens the card says, at once after Apply and also when one comes back to the room (29).
+process.env.DBG = '1'; // (what is read here is read from the page itself)
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('h_view4_lamps', async (U) => {
+  const V = require(process.env.FLOW + '/tools/viewhands.cjs')(U);
+  // the pens whose light lies on the floor, read from what is drawn
+  const lit = () => U.peek(() => { const f = window.__l3, d = f.vwK; if (!d || !d.group.visible) return null; const out = new Set(), m = new f.T.Matrix4(); d.group.children.forEach((im) => { if (im.material !== f.kit2.M.glow) return; const n = im.count; for (let i = 0; i < n; i++) { im.getMatrixAt(i, m); if (Math.abs(m.determinant()) < 1e-12) continue; const x = m.elements[12] * im.scale.x, z = m.elements[14]; const p = d.pens.find((q) => Math.abs(q.x - x) <= q.sx / 2 && Math.abs(q.z - z) <= q.sz / 2); if (p) out.add(p.code); } }); return [...out]; });
+  const near = async () => { for (let i = 0; i < 3; i++) await U.press('Zoom in', 700); await U.wait(700); }, on = async () => +(/(\d+)\s*of \d+ on/.exec(await V.txt()) || [])[1];
+  await U.farm(); await V.room('fr4'); await U.press('Devices', 900); await U.press('Heat lamps', 900); await near(); const a = await lit(); await U.shot('fr4'); U.ok(a && a.length === (await on()), 'Farrowing Room 4: lit ' + (a && a.length) + ', the card ' + (await on())); await V.back('fr4'); await V.up();
+  await V.room('fr2'); await U.press('Devices', 900); await U.press('Heat lamps', 900); await near(); const b = await lit(); await U.shot('fr2_before'); U.ok(b && b.length === (await on()), 'Farrowing Room 2: lit ' + (b && b.length) + ', the card ' + (await on()));
+  await U.press('Pick pens', 1500); await U.tag('A', 'lane', 900); await U.press('Off', 500); await U.press('Apply to 26 pens', 1500); await near(); const n = await on(), c = await lit(); await U.shot('fr2_applied'); U.ok(c && c.length === n && !c.some((x) => /^A/.test(x)), 'lane A off: lit ' + (c && c.length) + ', the card ' + n);
+  await V.back('fr2'); await V.pen('A9'); const d = await lit(); await U.shot('A9_off'); U.ok(d && d.length === n && d.indexOf('A9') < 0, 'at A9'); await V.back('fr2'); await V.up(); await V.room('fr2'); await V.pen('B9'); const e = await lit(); await U.shot('B9_on'); U.ok(e && e.length === n && e.indexOf('B9') >= 0, 'back in the room: ' + (e && e.length));
+  // on again
+  await V.back('fr2'); await U.press('Devices', 900); await U.press('Heat lamps', 900); await U.press('Pick pens', 1500); await V.pen('A9', 700); const lv = await U.peek(() => [...document.querySelectorAll('[data-a^="lvl:"],[data-a^="picklvl:"]')].map((q) => q.getAttribute('data-a') + '=' + q.innerText).join(';')); U.say(lv); await U.press('Apply to 1 pen', 1500); await U.press('Back', 600); await U.press('Devices', 600); await V.pen('A9'); const g = await lit(); await U.shot('A9_on'); U.ok(g && g.length === n + 1 && g.indexOf('A9') >= 0, 'A9 on again: ' + (g && g.length));
+});

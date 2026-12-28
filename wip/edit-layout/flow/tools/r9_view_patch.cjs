@@ -5,7 +5,8 @@
 //      view.r9.js: the same, for a dir with flow.ui.js (a "next" dir); other dirs get it pasted from flow/next's
 //   2. ActLayout3JS.dc.html: its PIGS_MODULE block is rewritten from that pigs.module.js; view.r9.js is pasted between
 //      "// VIEW-R9-BEGIN" and "// VIEW-R9-END" right after "// FLOW-UI-END" (flowui.cjs leaves it alone);
-//      and ten one-line hooks call it. Each hook is an exact text that must occur once (or is already there), else it stops.
+//      view.pens.js and view.devs.js follow it in the same block; all three, and the pigs, without comment lines and indentation (the canvas's size limit);
+//      and six one-line hooks call it. Each hook is an exact text that must occur once (or is already there), else it stops.
 // Run it after flowui.cjs / inline.cjs (they only rewrite their own blocks, so the order does not matter for them).
 const fs = require('fs'), path = require('path');
 const MINE = path.join(__dirname, '..', 'next'); // the working source; the r9/view/next scratch folder it came from is not in the repo
@@ -19,18 +20,6 @@ const HOOKS = [
   ['labels: pen code stride with a little give',
     "          s = [1, 2, 5, 10, 25, 50].find((k) => k * pitch >= need) || 100;",
     "          s = this.vwStrideOf ? this.vwStrideOf(rm.id + ':' + ln.i + ':' + ru.k, pitch, need) : ([1, 2, 5, 10, 25, 50].find((k) => k * pitch >= need) || 100);"],
-  ['pigs: View shows them at the models\' zoom',
-    "  pigsClose() { const k = this.ppm(); this.pcl = this.pcl ? k > 31 : k > 37; return this.pcl; }",
-    "  pigsClose() { if (this.vwOn && this.vwOn()) { this.pcl = this.vwNear(); return this.pcl; } const k = this.ppm(); this.pcl = this.pcl ? k > 31 : k > 37; return this.pcl; }"],
-  ['pigs: placed in the pen models in View (the earlier stalls and rails otherwise)',
-    "    gm.lanes.forEach((ln) => {\n      ln.runs.forEach((ru) => {\n        const ps = rm.pens.filter((p) => p.lane === ln.i && p.run === ru.k).sort((a, b) => a.j - b.j);",
-    "    const kitDone = !!(this.vwFill && this.vwFill(rm, { field: field, rng: rng, cell: cell, gm: gm, X0: X0, Z0: Z0, y0: y0, labLeft: labLeft, bucket: bucket, setCur: (c) => { cur = c; } }));\n    if (!kitDone) gm.lanes.forEach((ln) => {\n      ln.runs.forEach((ru) => {\n        const ps = rm.pens.filter((p) => p.lane === ln.i && p.run === ru.k).sort((a, b) => a.j - b.j);"],
-  ['pigs: end rows too',
-    "    gm.ends.forEach((e) => {\n      rm.pens.filter((p) => p.end === e.k).forEach((p) => {\n        const xa = p.x - p.sx / 2",
-    "    if (!kitDone) gm.ends.forEach((e) => {\n      rm.pens.filter((p) => p.end === e.k).forEach((p) => {\n        const xa = p.x - p.sx / 2"],
-  ['pigs: a lone pig stands on its flat tile while the models are down',
-    "    rec.adds.forEach((a) => f.add(a[0], a[1]));",
-    "    rec.adds.forEach((a) => f.add(a[0], rec.dy ? Object.assign({}, a[1], { y: a[1].y - rec.dy }) : a[1]));"],
   ['models: the floor tint follows the tiles',
     "    if (this.flowOn(u) && rm.id === u.roomId && this.flDecoPaint) this.flDecoPaint(rm);",
     "    if (this.flowOn(u) && rm.id === u.roomId && this.flDecoPaint) this.flDecoPaint(rm);\n    if (this.vwKitPaint) this.vwKitPaint(rm);"],
@@ -48,8 +37,11 @@ const HOOKS = [
 const count = (s, x) => { let n = 0, i = 0; for (;;) { i = s.indexOf(x, i); if (i < 0) return n; n++; i += x.length; } };
 const lf = (s) => s.replace(/\r\n/g, '\n');
 
+// comment lines and indentation stay in the source files
+const lean = (s) => { if (/`/.test(s)) throw new Error('a template literal: its lines cannot be trimmed'); return s.replace(/ ?\/\* \([^*]*\) \*\/ ?/g, ' ').split('\n').filter((l) => !/^\s*\/\//.test(l)).map((l) => l.replace(/^\s+/, '')).filter(Boolean).join('\n'); };
+
 function pigsBlock(src) {
-  const body = lf(src).replace(/^export (?=(function|const|let|class) )/gm, '');
+  const body = lean(lf(src).replace(/^export (?=(function|const|let|class) )/gm, ''));
   const names = []; lf(src).replace(/^export (?:function|const|let|class) ([A-Za-z_$][\w$]*)/gm, (m, n) => { names.push(n); return m; });
   if (names.indexOf('pigKit') < 0) throw new Error('pigs.module.js has no pigKit');
   return 'const PIGS_MODULE = (function () {\n' + body.replace(/\s+$/, '') + '\n\n\nreturn { ' + names.join(', ') + ' };\n})();';
@@ -66,7 +58,7 @@ function patchDir(dir) {
   if (path.resolve(pigT) !== path.resolve(pigM) && (!(fs.existsSync(pigT) && /export function penFill\(/.test(fs.readFileSync(pigT, 'utf8'))) || older(pigT, pigM))) { fs.copyFileSync(pigM, pigT); console.log('  copied pigs.module.js'); }
   const vwT = path.join(dir, 'view.r9.js'), vwM = path.join(MINE, 'view.r9.js');
   if (fs.existsSync(path.join(dir, 'flow.ui.js')) && path.resolve(vwT) !== path.resolve(vwM) && older(vwT, vwM)) { fs.copyFileSync(vwM, vwT); console.log('  copied view.r9.js'); }
-  const vwSrc = lf(fs.readFileSync(fs.existsSync(vwT) ? vwT : vwM, 'utf8')).replace(/\s+$/, '');
+  const vwSrc = lean(lf(fs.readFileSync(fs.existsSync(vwT) ? vwT : vwM, 'utf8')) + '\n' + ['view.pens.js', 'view.devs.js'].map((f) => lf(fs.readFileSync(path.join(MINE, f), 'utf8'))).join('\n'));
   let s = fs.readFileSync(page, 'utf8');
   const crlf = /\r\n/.test(s.slice(0, 4000));
   s = lf(s);

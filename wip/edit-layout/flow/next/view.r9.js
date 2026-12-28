@@ -3,12 +3,13 @@
 //  V1  labels that cannot be read or do not fit are not shown, in View and in Edit layout: one order (what you touch,
 //      names, lane letters and doors, devices, the rooms around, pen codes), a little give so nothing flickers
 //  V2  the room you are in shows the pen kit's own models at View's close zoom, the floor tinted by what the pen holds
-//  V3  the new pigs (pigs.module.js) stand in those models; pigs never show in Edit layout
+//  V3  the pigs (pigs.module.js) stand in those models: view.pens.js; pigs never show in Edit layout
 Object.assign(Component.prototype, {
   // ---------- when ----------
-  vwOn(u) { u = u || this.ui(); return !!this.FLOWMODE && u.vm === 'view'; },
-  // View's close look: the pen models and the pigs come in together, at the zoom Edit layout shows its models (27, back out at 23)
-  vwNear() { if (!this.cam || !this.ppm) return false; const k = this.ppm(); this.vwNr = this.vwNr ? k > 23 : k >= 27; return this.vwNr; },
+  vwOn(u) { return this.vOn(u); },
+  // View's close look: the pen models come in at the zoom Edit layout shows its models (27, back out at 23); in a room with a few large pens from
+  // further away, or the sows in their stalls would lie on a bare floor
+  vwNear() { if (!this.cam || !this.ppm) return false; if (this.gpS && this.gpS()) return (this.vwNr = true); const k = this.ppm(), rm = this.pkRoom && this.rooms ? this.rooms.find((r) => r.id === this.pkRoom) : null, f = rm && rm.pens.length <= 16 ? 0.42 : 1; this.vwNr = this.vwNr ? k > 23 * f : k >= 27 * f; return this.vwNr; },
 
   // ---------- V1: labels ----------
   // which labels to show: items [{ key, rank, r: {l,t,r,b}, pin, was, edge }] in any order; returns the keys to show.
@@ -26,8 +27,54 @@ Object.assign(Component.prototype, {
     });
     return out;
   },
+  // the lane letters of the room that is edited: a lane is moved by its letter, so letters that touch step apart (at most 'far' px from their own
+  // place) and, where that is not enough, some go: never the first of 'keep' (the lane in hand, picked or last moved). Pure.
+  // items [{ x, y, w, h, was, keep }]; returns for each its [dx, dy], or null when it does not show
+  vwApart(items, far) {
+    const n = items.length, gone = new Array(n).fill(false);
+    for (let round = 0; round < n; round++) {
+      const at = items.map((q) => [q.x, q.y]), need = (a, b) => (a.was && b.was ? 2 : 7), hit = (i, j) => { const a = items[i], b = items[j], m = need(a, b), ox = (a.w + b.w) / 2 + m - Math.abs(at[i][0] - at[j][0]), oy = (a.h + b.h) / 2 + m / 2 - Math.abs(at[i][1] - at[j][1]); return ox > 0.01 && oy > 0.01 ? [ox, oy] : null; };
+      for (let k = 0; k < 24; k++) {
+        let any = false;
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+          if (gone[i] || gone[j]) continue; const o = hit(i, j); if (!o) continue; any = true;
+          let dx = items[j].x - items[i].x, dy = items[j].y - items[i].y; const l = Math.hypot(dx, dy); if (l < 1) { dx = 1; dy = 0; } else { dx /= l; dy /= l; }
+          const t = Math.min(Math.abs(dx) > 0.05 ? o[0] / Math.abs(dx) : 1e9, Math.abs(dy) > 0.05 ? o[1] / Math.abs(dy) : 1e9), a = items[i].keep ? 0 : items[j].keep ? 1 : 0.5;
+          at[i][0] -= dx * t * a; at[i][1] -= dy * t * a; at[j][0] += dx * t * (1 - a); at[j][1] += dy * t * (1 - a);
+        }
+        if (!any) break;
+      }
+      const bad = items.map((q, i) => { if (gone[i]) return -1; let c = Math.hypot(at[i][0] - q.x, at[i][1] - q.y) > far ? 1 : 0; for (let j = 0; j < n; j++) if (j !== i && !gone[j] && hit(Math.min(i, j), Math.max(i, j))) c++; return c; });
+      if (!bad.some((c) => c > 0)) return items.map((q, i) => (gone[i] ? null : [at[i][0] - q.x, at[i][1] - q.y]));
+      // (the one that goes: not the kept one, rather one that did not show before, then the one in most trouble, then the later letter)
+      let out = -1; bad.forEach((c, i) => { if (c < 0 || items[i].keep || (c === 0 && !bad.every((x, k) => x <= 0 || items[k].keep))) return; if (out < 0) { out = i; return; } const a = items[i], b = items[out]; if ((a.was ? 1 : 0) !== (b.was ? 1 : 0) ? !a.was : bad[i] !== bad[out] ? bad[i] > bad[out] : true) out = i; });
+      if (out < 0) break; gone[out] = true;
+    }
+    return items.map((q, i) => (gone[i] ? null : [0, 0]));
+  },
+  // the lane whose letter is never in the way: the one in hand, else the picked one, else the one that was moved last
+  vwLaneKept(u) { const F = this.FL; if (!F || !this.flowOn || !this.flowOn(u)) return -1; return F.mv ? F.mv.lane : F.sel ? F.sel.lane : F.mvd && F.mvd.room === u.roomId ? F.mvd.lane : -1; },
+  vwLetters(cands, u, roomView) {
+    if (!this.FLOWMODE || !roomView || !this.flowOn || !this.flowOn(u)) return;
+    const ls = cands.filter((L) => L.vis && L.kind === 'lane' && L.roomId === u.roomId), kept = this.vwLaneKept(u); if (ls.length < 2) return;
+    const its = ls.map((L) => ({ x: L.sx, y: L.sy, w: L.w, h: L.h, was: !!L.vwWas, keep: L.lane === kept })), was = its.some((q) => q.was);
+    let show = ls.map(() => true);
+    // a hall with very many rows: every second, third ... letter, as many as have space
+    if (ls.length > 8) { const by = ls.map((L, i) => i).sort((a, b) => ls[a].lane - ls[b].lane), m = was ? 0 : 4, hits = (a, b) => Math.abs(its[a].x - its[b].x) < (its[a].w + its[b].w) / 2 + m && Math.abs(its[a].y - its[b].y) < (its[a].h + its[b].h) / 2 + m; const st = [1, 2, 3, 4, 6, 8, 12].find((q) => { const k = by.filter((x, i) => i % q === 0); return !k.some((x, i) => i && hits(x, k[i - 1])); }) || 12; by.forEach((x, i) => { show[x] = i % st === 0 || its[x].keep; }); }
+    const on = ls.map((L, i) => i).filter((i) => show[i]), to = this.vwApart(on.map((i) => its[i]), 26);
+    ls.forEach((L, i) => { const k = on.indexOf(i), d = k < 0 ? null : to[k]; if (!d) { L.vis = false; return; } L.sx += d[0]; L.sy += d[1]; });
+  },
+  // while a walkway across is being placed the two pens it goes between always show their numbers, one on either side of the line
+  vwXw(L) { const F = this.FL; if (!F || !F.xw || F.xw.lane !== L.pen.lane) return false; const n = F.xw.hv != null ? F.xw.hv : F.xw.n; return L.pen.j === n - 1 || L.pen.j === n; },
+  vwXwSides(cands, u, roomView) {
+    if (!roomView || !this.FL || !this.FL.xw) return; const q = cands.filter((L) => L.vis && L.kind === 'pen' && L.roomId === u.roomId && this.vwXw(L)); if (q.length !== 2) return;
+    const a = q[0], b = q[1], n = Math.hypot(b.sx - a.sx, b.sy - a.sy); if (n < 0.5) return; const dx = (b.sx - a.sx) / n, dy = (b.sy - a.sy) / n, mx = (a.sx + b.sx) / 2, my = (a.sy + b.sy) / 2;
+    [[a, -1], [b, 1]].forEach((x) => { const L = x[0], far = Math.min(L.w / 2 / Math.max(Math.abs(dx), 0.01), L.h / 2 / Math.max(Math.abs(dy), 0.01)) + 8; if (far > n / 2) { L.sx = mx + dx * far * x[1]; L.sy = my + dy * far * x[1]; } });
+  },
   vwRank(L, u, roomView) {
     const k = L.kind, own = roomView && L.roomId === u.roomId;
+    if (k === 'pen' && own && L.pen && this.vwXw(L)) return 0;
+    if (k === 'lane' && own && this.vwLaneKept(u) === L.lane) return 0;
     // (a pen code's "on" is only its larger look: it is pinned when it is hovered or picked)
     if ((L.on && k !== 'pen') || L.hot || k === 'ghost' || k === 'ground' || k === 'gm' || k === 'flag' || k === 'cam' || k === 'tick' || k === 'pend' || k === 'corner' || k === 'mid' || k === 'plus') return 0;
     if (k === 'zone' || k === 'sec') return 1;
@@ -37,6 +84,8 @@ Object.assign(Component.prototype, {
     if (k === 'device' || k === 'odev') return own ? 4 : 5;
     if (k === 'space') return own ? 4 : 6;
     if (k === 'nopens' || k === 'drop') return 6;
+    // (a pen with a warning always says which one it is)
+    if (k === 'pen' && L.pen && this.IP && ((this.IP.cell[L.roomId] || {})[L.pen.code] || {}).flag) return 2;
     if (k === 'pen') return L.pen && (L.pen.jr === 0 || L.vwEnd) ? 7 : 8;
     return 6;
   },
@@ -46,7 +95,9 @@ Object.assign(Component.prototype, {
     const W = this.W, H = this.H, items = [], byKey = new Map();
     // a room's lane letters are read as a set: when two of them touch, none of them shows
     const lanes = {};
-    cands.forEach((L) => { if (L.vis && L.kind === 'lane' && !L.on) (lanes[L.roomId] = lanes[L.roomId] || []).push(L); });
+    // (in the room that is edited they have stepped apart already: vwLetters)
+    const ed = roomView && this.flowOn && this.flowOn(u);
+    cands.forEach((L) => { if (L.vis && L.kind === 'lane' && !L.on && !(ed && L.roomId === u.roomId)) (lanes[L.roomId] = lanes[L.roomId] || []).push(L); });
     Object.keys(lanes).forEach((rid) => {
       const ls = lanes[rid], rs = ls.map(rectOf), m = ls.some((L) => L.vwWas) ? 0 : 4;
       const touch = rs.some((a, i) => rs.some((b, j) => j > i && a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m));
@@ -65,12 +116,12 @@ Object.assign(Component.prototype, {
       if (L.kind === 'door' && this.FL && this.FL.add === 'lane' && this.FL.dots) { const b = rectOf(L); if (this.FL.dots.some((d) => d.x > b.l - 34 && d.x < b.r + 34 && d.y > b.t - 24 && d.y < b.b + 24)) { L.vis = false; return; } }
       if (L.kind === 'lane' && this.FL && this.FL.add === 'lane' && this.FL.dots) { const b = rectOf(L); if (this.FL.dots.some((d) => d.x > b.l - 20 && d.x < b.r + 20 && d.y > b.t - 20 && d.y < b.b + 20)) { L.vis = false; return; } }
       if (L.kind === 'pen' && L.pen) { const n = this.vwRunN ? this.vwRunN(L) : 0; L.vwEnd = n > 0 && L.pen.jr === n - 1; }
-      const rank = L.kind === 'room' && L.nm ? 0 : this.vwRank(L, u, roomView), pin = rank === 0; // (the names on the farm have found their places already)
+      const rank = L.kind === 'room' && L.nm ? 0 : this.vwRank(L, u, roomView), pin = rank === 0 || !!L.dvPin || (L.kind === 'device' && !!this.ovDevWant && this.ovDevWant(L)); // (the names on the farm have found their places already)
       // pen codes of a run whose pens are only a few pixels apart say nothing: none of them shows (in the room that is edited only the first, the last and every fifth are there)
       if (!pin && L.kind === 'pen' && L.pen && this.vwStr && !(roomView && L.roomId === u.roomId && this.flowOn && this.flowOn(u))) { const px = this.vwStr[L.roomId + ':' + L.pen.lane + ':' + L.pen.run + '|p']; if (px != null && px < (L.vwWas ? 5.5 : 6.5)) { L.vis = false; return; } }
       // what you hover or picked, names (they slide in) and the ghost stay even at the edge; the rest show whole or not at all
       const edge = !(L.kind === 'zone' || L.kind === 'sec' || L.kind === 'ghost' || L.kind === 'ground' || L.kind === 'gm' || L.hot || (L.on && L.kind !== 'pen'));
-      let r0 = rectOf(L); if (L.kind === 'door' && this.FLOWMODE && this.flowOn && this.flowOn(u) && L.h >= 44) r0 = { l: r0.l + 9, r: r0.r - 9, t: r0.t + 9, b: r0.b - 9 }; // (its touch edge is not seen: the name makes way only where the name itself would lie on another)
+      let r0 = rectOf(L); if ((L.kind === 'door' || L.dvPin) && this.FLOWMODE && this.flowOn && this.flowOn(u) && L.h >= 44) r0 = { l: r0.l + 9, r: r0.r - 9, t: r0.t + 9, b: r0.b - 9 }; // (its touch edge is not seen: the name makes way only where the name itself would lie on another)
       items.push({ key: L.key, rank: rank, r: r0, pin: pin, was: !!L.vwWas, edge: edge, i: i });
       byKey.set(L.key, L);
     });
@@ -105,6 +156,18 @@ Object.assign(Component.prototype, {
   },
 
   // ---------- V2: the pen kit's models in View ----------
+  // a raised strip or platform given as a block: it is floor, a step high, not a wall
+  vwSlab(o) { return /strip|platform|step|floor/i.test(o.name || '') && o.w * o.l > 15000 && !/rail|rack|basket|round/.test(o.shape || ''); },
+  // a pen type at its size, as it is shown in View: a solid wall as high as a sow hides the one that lies behind it, so it stands to her knees (and lower for weaners),
+  // the walls inside the pen as well; lids, roofs, covers and platforms one can stand under are left out
+  vwSpec(t, w, l) {
+    const sp = PEN_KIT.specForType(t), W = PEN_KIT.wallsOfSpec(sp), SOLID = (t.uses || []).indexOf('Nursery') >= 0 ? 16 : 28; sp.w = w; sp.l = l; sp.areas = (sp.areas || []).filter((q) => !(q.up >= 60)); sp.areas.forEach((q) => { q.cover = false; if (!q.bars) q.fh = SOLID; }); sp.things = (sp.things || []).filter((q) => !(q.up >= 60) && !/\b(lid|roof|cover)\b/i.test(q.name || '')); sp.things.forEach((q) => { if (this.vwSlab(q)) q.h = 20; }); (sp.inner || []).forEach((q) => { if (!q.bars) q.h = Math.min(q.h > 0 ? q.h : 100, SOLID); });
+    // (a wall inside the pen stands on the ground: on a raised floor it is as much higher, or only a kerb is left of it)
+    (sp.inner || []).forEach((q) => { const a = sp.areas.concat(sp.things.filter((o) => this.vwSlab(o)).map((o) => ({ x: o.x, z: o.z, w: o.w, l: o.l, up: 20 }))).find((a) => a.up > 0 && Math.abs(q.x - a.x) < a.w / 2 + 5 && Math.abs(q.z - a.z) < a.l / 2 + 5); if (a && !q.up) q.on = a.up; });
+    // bars as well: at their real height they are drawn across the backs of the pigs behind them
+    const LOW = 62; sp.wallH = Math.min(sp.wallH || 100, sp.kind !== 'stall' && ['front', 'back', 'left', 'right'].some((k) => W[k] === 'solid') ? SOLID : LOW); (sp.banks || []).forEach((b) => { b.sh = Math.min(b.sh > 0 ? b.sh : 100, LOW); }); (sp.inner || []).forEach((q) => { if (q.bars) q.h = Math.min(q.h > 0 ? q.h : 100, LOW); if (q.on) q.h += q.on; });
+    (sp.gates || []).forEach((g) => { g.h = g.kind === 'pop' ? Math.min(g.h > 0 ? g.h : 60, 22) : Math.min(g.h > 0 ? g.h : 100, sp.wallH); }); return sp;
+  },
   // one pen type at one size, flattened to parts (geometry, material, the matrices of its copies) plus where its pigs go
   vwTpl(p) {
     const T = this.T, t = this.M().types.find((x) => x.id === p.t) || {}, fr = p.front || [0, 1];
@@ -114,43 +177,87 @@ Object.assign(Component.prototype, {
     let tp = null;
     try {
       if (!this.kit2) this.kit2 = PEN_KIT.PenKit(T);
-      const sp = PEN_KIT.specForType(t); sp.w = w; sp.l = l;
+      const sp = this.vwSpec(t, w, l);
       const b = this.kit2.buildPen(sp), by = new Map(), mt = new T.Matrix4(), KM = this.kit2.M || {};
       // seen from above in View, the faint ceiling line and the hanging rods only get in the way of the pigs
-      const skip = [KM.ceil, KM.rod, KM.ghost, KM.ghostLn].filter(Boolean);
+      const skip = [KM.ceil, KM.rod, KM.ghost, KM.ghostLn].filter(Boolean), hb = new T.Box3(), hangs = (o) => { hb.setFromObject(o); let g = o; while (g && !g.userData.fid) g = g.parent; return hb.min.y - ((g && g.userData.up) || 0) > (b.T0 || 0) + 62 && !(sp.creep && hb.max.x - hb.min.x < 60); };
       b.root.updateMatrixWorld(true);
       b.root.traverseVisible((o) => {
         if (!o.isMesh || Array.isArray(o.material) || skip.indexOf(o.material) >= 0) return;
+        // (nor what hangs over the pigs: pipes, drop feeders)
+        if (!o.isInstancedMesh && hangs(o)) return;
         const floor = o.parent === b.root, k = o.geometry.uuid + '|' + o.material.uuid + (floor ? '|f' : '');
         let q = by.get(k); if (!q) { q = { geo: o.geometry, mat: o.material, ms: [], floor: floor }; by.set(k, q); }
         if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, mt); q.ms.push(o.matrixWorld.clone().multiply(mt)); } } else q.ms.push(o.matrixWorld.clone());
       });
-      tp = { parts: Array.from(by.values()), geos: b.geos, lay: this.vwLay(b, sp), w: w, l: l };
+      tp = { parts: Array.from(by.values()), geos: b.geos, lay: this.vwLay(b, sp, t), w: w, l: l, floors: {} }; tp.map = this.vwBlocked(b, sp, tp.lay);
     } catch (e) { console.error(e); }
     if (C.size > 60) { C.forEach((v) => { if (v) (v.geos || []).forEach((g) => { try { g.dispose(); } catch (x) { /* ignore */ } }); }); C.clear(); }
     C.set(key, tp); return tp;
   },
-  // where the pigs go in one pen, in the kit's own frame (cm; the feed side is +z): a stall or crate each, the warm spot,
-  // the feed points, and what pigs keep out of
-  vwLay(b, sp) {
-    const T = this.T, bx = new T.Box3(), pv = new T.Vector3(), out = { T0: b.T0 || 0, top: (b.T0 || 0) + (sp.wallH || 100), slots: [], feeds: [], blocks: [], heat: null };
-    const F = b.fits || {}, LB = b.labels || {};
-    const slot = (m, back) => { pv.setFromMatrixPosition(m); const d = new T.Vector3(0, 0, 1).transformDirection(m); out.slots.push({ x: pv.x - d.x * back, z: pv.z - d.z * back, dx: d.x, dz: d.z }); };
+  // where the pigs go in one pen, in the kit's own frame (cm; the feed side is +z): a stall or crate each, the warm spot, the feed and the
+  // water, the floor made for lying, and what is shut to pigs
+  vwLay(b, sp, t) {
+    const T = this.T, bx = new T.Box3(), pv = new T.Vector3(), out = { T0: b.T0 || 0, top: (b.T0 || 0) + (sp.kind === 'stall' || ['front', 'back', 'left', 'right'].every((k) => PEN_KIT.wallsOfSpec(sp)[k] !== 'solid') ? 7 : sp.wallH || 34), slots: [], feeds: [], drinks: [], soft: [], shut: [], decks: [], tall: [], race: [], heat: null }, long = [];
+    b.root.updateMatrixWorld(true); const F = b.fits || {}, LB = b.labels || {}, box = (g) => { bx.setFromObject(g); return bx.isEmpty() ? null : { x0: bx.min.x, x1: bx.max.x, z0: bx.min.z, z1: bx.max.z }; };
+    const slot = (m, back, sl) => { pv.setFromMatrixPosition(m); const d = new T.Vector3(0, 0, 1).transformDirection(m); out.slots.push({ x: pv.x - d.x * back, z: pv.z - d.z * back, dx: d.x, dz: d.z, sl: sl || 0 }); };
     if (sp.kind === 'stall') out.slots.push({ x: 0, z: -6, dx: 0, dz: 1 });
     else if (sp.crate && sp.crate.twin) [-105, 105].forEach((x) => out.slots.push({ x: x, z: -6, dx: 0, dz: 1 }));
     else if (F.crate) slot(F.crate.matrixWorld, 6);
     Object.keys(F).forEach((id) => {
-      const g = F[id];
-      if (!g) return;
+      const g = F[id], n = LB[id]; if (!g) return;
       // a bank of stalls: each stall is one child group, its trough to its own +z
-      if (LB[id] === 'Stalls') g.children.forEach((s) => { if (s.type === 'Group') slot(s.matrixWorld, 6); });
-      if (id === 'crate' || LB[id] === 'Drinker') return;
-      bx.setFromObject(g); if (bx.isEmpty()) return;
-      out.blocks.push({ x0: bx.min.x, x1: bx.max.x, z0: bx.min.z, z1: bx.max.z });
-      if (id === 'creep') out.heat = { x: (bx.min.x + bx.max.x) / 2, z: (bx.min.z + bx.max.z) / 2 };
+      if (n === 'Stalls') { g.children.forEach((s) => { if (s.type !== 'Group') return; const r = box(s), e = s.matrixWorld.elements, sl = r ? Math.abs(e[8]) * (r.x1 - r.x0) + Math.abs(e[10]) * (r.z1 - r.z0) : 210; slot(s.matrixWorld, 0, sl); if (r) out.shut.push(r); }); return; }
+      const r = box(g); if (!r) return;
+      if (id === 'creep') out.heat = { x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 };
+      // (the piglets' nest is theirs; a heat lamp in a pen of weaners is where they lie)
+      if (id === 'crate' || (id === 'creep' && (sp.kind === 'farrow' || sp.crate)) || n === 'ESF' || n === 'Separation pen') out.shut.push(r); else if (id === 'creep') out.soft.push(r);
+      // what stands high enough to hide a pig that lies behind it
+      if (n !== 'Drinker' && n !== 'Area' && n !== 'Gate' && n !== 'Heat lamp' && n !== 'Heat mat' && n !== 'Creep' && !(sp.crate && id === 'crate')) { const h = Math.min(bx.max.y, 230) - out.T0 - (g.userData.up || 0); if (h > 26) out.tall.push(Object.assign({ h: h }, r)); }
+      // a long trough has a place every half metre on the sides its troughs are on (across the unit); in a feeding station one sow stands in the race, her head at the box
+      const un = g.children[0], ue = un && un.matrixWorld.elements; if (n === 'ESF' && ue) g.children.forEach((u) => { const e = u.matrixWorld.elements, f = (b.fpts || []).filter((q) => q.kind === 'esf').sort((a, c) => Math.hypot(a.x - e[12], a.z - e[14]) - Math.hypot(c.x - e[12], c.z - e[14]))[0]; if (f) { const m = Math.hypot(f.x - e[12], f.z - e[14]) || 1; if (m > 120) out.race.push({ x: f.x, z: f.z, dx: (f.x - e[12]) / m, dz: (f.z - e[14]) / m }); } });
+      if (n === 'Feeder' && Math.max(r.x1 - r.x0, r.z1 - r.z0) > 70) { long.push(r); const lx = ue ? Math.abs(ue[0]) > Math.abs(ue[2]) : r.x1 - r.x0 > r.z1 - r.z0, a = lx ? 'x' : 'z', L0 = r[a + '1'] - r[a + '0'], q = Math.max(1, Math.floor(L0 / 48)); for (let i = 0; i < q; i++) [0, 1].forEach((s) => { const t = r[a + '0'] + (i + 0.5) * L0 / q; out.feeds.push(lx ? { x: t, z: s ? r.z1 : r.z0, a: s ? 90 : -90 } : { x: s ? r.x1 : r.x0, z: t, a: s ? 0 : 180 }); }); }
+      // (a trough, a feeder, a rack or a basket on the floor is whole: nobody lies in it between its bars)
+      const pt = /^p\d+$/.test(id) && t && t.parts ? t.parts[+id.slice(1)] : null, po = (pt && pt.opt) || {}, step = pt && pt.kind === 'thing' && (po.h <= 26 || this.vwSlab(po)) && !po.up && po.w * po.l > 2400;
+      if ((n === 'Feeder' && bx.min.y - out.T0 - (g.userData.up || 0) < 60 && bx.max.y - bx.min.y < 200) || (pt && pt.kind === 'thing' && !step && !(po.up >= 60) && !/\b(lid|roof|cover)\b/i.test(po.name || '') && !/rail/.test(po.shape || '') && !/ring|rail|bar$/i.test(po.name || ''))) out.shut.push(r);
+      if (n === 'Gate' && po.kind === 'pop') out.tall.push(Object.assign({ h: 24 }, r));
+      // (nobody lies down in a doorway)
+      if (n === 'Gate' && Math.min(r.x1 - r.x0, r.z1 - r.z0) < 34) out.shut.push(r);
+      if (n === 'Drinker') { out.drinks.push({ x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 }); if (Math.min(r.x1 - r.x0, r.z1 - r.z0) > 45) out.shut.push(r); } // (nobody lies in a water tank)
+      if (n === 'Lying kennels' || n === 'Kennel' || n === 'Heat mat') out.soft.push(r);
     });
-    (b.fpts || []).forEach((f) => { if (!f.col) out.feeds.push({ x: f.x, z: f.z }); });
+    ((t && t.parts) || []).forEach((p, i, all) => { const o = p.opt || {}, step = p.kind === 'thing' && (o.h <= 26 || this.vwSlab(o)) && !o.up && o.w * o.l > 2400 && !/round|rail|rack|basket/.test(o.shape || ''); if (p.kind === 'thing' && /\b(lid|roof|cover)\b/i.test(o.name || '')) { out.soft.push({ x0: o.x - o.w / 2, x1: o.x + o.w / 2, z0: o.z - o.l / 2, z1: o.z + o.l / 2 }); return; } if ((p.kind !== 'area' && !step) || !o.w || (p.kind === 'area' && o.up >= 60)) return; const r = { x0: o.x - o.w / 2, x1: o.x + o.w / 2, z0: o.z - o.l / 2, z1: o.z + o.l / 2 }; if (p.kind === 'area' && o.floor && o.floor !== 'out') out.mats = true;
+      // (a step or a raised floor is floor, that much higher)
+      if (step) { out.decks.push(Object.assign({ up: this.vwSlab(o) ? 20 : o.shape === 'slope' ? o.h / 2 : o.h }, r)); return; } if (o.up > 0 && o.up < 60) out.decks.push(Object.assign({ up: o.up }, r)); else if (o.floor && all.slice(0, i).some((q) => q.kind === 'area' && q.opt && q.opt.floor && !(q.opt.up > 0) && Math.abs(q.opt.x - o.x) < q.opt.w / 2 && Math.abs(q.opt.z - o.z) < q.opt.l / 2)) out.decks.push(Object.assign({ up: 8 }, r)); /* (a floor drawn on another floor lies on it) */ if (o.floor === 'out' || /piglet|control walk|feed(ing)? (walk|passage|alley)/i.test(o.name || '')) out.shut.push(r); else if (o.cover || /^(bed|mat)$/.test(o.floor || '') || /lying|nest|bed|bay|box|sleep/i.test(o.name || '')) out.soft.push(r); });
+    // (the last stall of a bank shares its side with the fence: a hand's width off it)
+    out.slots.forEach((s) => { const a = Math.abs(s.dx) > Math.abs(s.dz) ? 'z' : 'x', e = (a === 'x' ? sp.w : sp.l) / 2 - Math.abs(s[a]); if (s.sl && e < 31) { s[a] -= Math.sign(s[a]) * (e < 26 ? 2 : 4); if (e < 26) s.slim = true; } }); // (a narrow one: she stands in it)
+    (b.fpts || []).forEach((f) => { if (!f.col && f.kind !== 'esf' && !long.some((r) => f.x > r.x0 - 5 && f.x < r.x1 + 5 && f.z > r.z0 - 5 && f.z < r.z1 + 5)) out.feeds.push({ x: f.x, z: f.z }); });
+    { const S = PEN_KIT.wallsOfSpec(sp), w2 = sp.w / 2, l2 = sp.l / 2; if (sp.kind !== 'stall') [['front', -w2, l2 - 5, w2, l2], ['back', -w2, -l2, w2, -l2 + 5], ['left', -w2, -l2, -w2 + 5, l2], ['right', w2 - 5, -l2, w2, l2]].forEach((q) => { if (S[q[0]] === 'solid') out.tall.push({ x0: q[1], z0: q[2], x1: q[3], z1: q[4], h: sp.wallH || 34 }); }); }
     return out;
+  },
+  // what pigs cannot stand on: everything of the pen's model from ankle to back height, sampled onto a grid; stalls, crates and stations whole.
+  // b: the built pen (cm), lay: its layout. Gives { w, l, st, nx, nz, blocked } in metres
+  vwBlocked(b, sp, lay) {
+    const T = this.T, w = sp.w / 100, l = sp.l / 100, st = Math.max(0.05, Math.min(0.1, Math.sqrt(w * l) / 180)), nx = Math.max(1, Math.round(w / st)), nz = Math.max(1, Math.round(l / st)), B = new Uint8Array(nx * nz), U = lay.decks.length ? new Uint8Array(nx * nz) : null, lo = lay.T0 + 13, hi = lay.T0 + 60, top = Math.max(0, ...lay.decks.map((q) => q.up)), KM = this.kit2.M || {}, skip = [KM.ceil, KM.rod, KM.ghost, KM.ghostLn, KM.tint].filter(Boolean);
+    const cell = (x, z) => { const i = Math.floor((x / 100 + w / 2) / st), j = Math.floor((z / 100 + l / 2) / st); return i >= 0 && j >= 0 && i < nx && j < nz ? i + nx * j : -1; }, mark = (x, z, y) => { const k = cell(x, z); if (k >= 0 && (y == null || (y >= lo + (U ? U[k] : 0) && y <= hi + (U ? U[k] : 0)))) B[k] = 1; };
+    lay.decks.forEach((r) => { for (let x = r.x0 + 1; x < r.x1; x += st * 50) for (let z = r.z0 + 1; z < r.z1; z += st * 50) { const k = cell(x, z); if (k >= 0) U[k] = Math.max(U[k], r.up); } });
+    const a = new T.Vector3(), c = new T.Vector3(), d = new T.Vector3(), m = new T.Matrix4(), step = st * 95, bb = new T.Box3();
+    b.root.updateMatrixWorld(true);
+    b.root.traverseVisible((o) => {
+      if (!o.isMesh || Array.isArray(o.material) || skip.indexOf(o.material) >= 0) return; const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      for (let q = 0; q < (o.isInstancedMesh ? o.count : 1); q++) {
+        if (o.isInstancedMesh) { o.getMatrixAt(q, m); m.premultiply(o.matrixWorld); } else m.copy(o.matrixWorld);
+        bb.copy(o.geometry.boundingBox).applyMatrix4(m); if (bb.max.y < lo || bb.min.y > hi + top) continue; if (bb.max.x - bb.min.x < st * 100 && bb.max.z - bb.min.z < st * 100) { mark((bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2); continue; }
+        for (let i = 0; i < n; i += 3) {
+          a.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(m); c.fromBufferAttribute(p, ix ? ix.getX(i + 1) : i + 1).applyMatrix4(m); d.fromBufferAttribute(p, ix ? ix.getX(i + 2) : i + 2).applyMatrix4(m);
+          const y0 = Math.min(a.y, c.y, d.y), y1 = Math.max(a.y, c.y, d.y); if (y1 < lo || y0 > hi + top) continue;
+          const na = Math.max(1, Math.ceil(a.distanceTo(c) / step)), nb = Math.max(1, Math.ceil(Math.max(a.distanceTo(d), c.distanceTo(d)) / step));
+          for (let j = 0; j <= nb; j++) for (let k = 0; k <= na; k++) { const v = j / nb, u = k / na * (1 - v), y = a.y + (c.y - a.y) * u + (d.y - a.y) * v; if (y >= lo) mark(a.x + (c.x - a.x) * u + (d.x - a.x) * v, a.z + (c.z - a.z) * u + (d.z - a.z) * v, y); }
+        }
+      }
+    });
+    (lay.shut || []).forEach((r) => { for (let x = r.x0; x <= r.x1; x += st * 50) for (let z = r.z0; z <= r.z1; z += st * 50) mark(x, z); });
+    return { w: w, l: l, st: st, nx: nx, nz: nz, blocked: B, up: U };
   },
   // the floor top of the models in View, metres above the room floor (they stand just on the flat tiles)
   vwBase() { return this.Y.YF + 0.05; },
@@ -172,13 +279,15 @@ Object.assign(Component.prototype, {
       pose.compose(pos, q, sc);
       (p.mirror ? s.m : s.n).push({ P: pose.clone(), pi: pi });
     });
-    const mx = new T.Matrix4().makeScale(-1, 1, 1), mt = new T.Matrix4(), floors = [], white = new T.Color('#FFFFFF');
+    const mx = new T.Matrix4().makeScale(-1, 1, 1), mt = new T.Matrix4(), floors = [], lamps = [], KM = (this.kit2 || {}).M || {}, white = new T.Color('#FFFFFF');
     sets.forEach((s) => [[s.n, false], [s.m, true]].forEach((pair) => {
       const poses = pair[0], mir = pair[1]; if (!poses.length) return;
       s.tp.parts.forEach((pt) => {
         const im = new T.InstancedMesh(pt.geo, pt.mat, poses.length * pt.ms.length), who = [];
         let i = 0; poses.forEach((o) => pt.ms.forEach((L) => { mt.multiplyMatrices(o.P, L); if (mir) mt.premultiply(mx); im.setMatrixAt(i, mt); who[i] = o.pi; i++; }));
         if (mir) im.scale.set(-1, 1, 1);
+        // (a lamp's bulb, its shade and its light on the floor: each pen's own, lit or not, see vwLamps)
+        if (pt.mat === KM.lamp || pt.mat === KM.shade || pt.mat === KM.glow) { const off = pt.mat === KM.glow ? null : new T.InstancedMesh(pt.geo, pt.mat === KM.lamp ? KM.lampOff : KM.shadeOff, i), ms = who.map((w, j) => { const m = new T.Matrix4(); im.getMatrixAt(j, m); return m; }); if (off) { off.scale.copy(im.scale); off.frustumCulled = false; off.receiveShadow = true; off.raycast = () => {}; dg.add(off); } lamps.push({ on: im, off: off, who: who, ms: ms }); }
         // the floor carries what the pen holds (the tile's colour); everything else keeps its own
         if (pt.floor) { for (let j = 0; j < i; j++) im.setColorAt(j, white); floors.push({ im: im, who: who }); }
         im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.raycast = () => {};
@@ -186,9 +295,15 @@ Object.assign(Component.prototype, {
       });
     }));
     dg.position.y = this.vwBase(); dg.scale.y = 0.001; dg.visible = false;
-    // the frame round a hovered or picked pen rests on its walls (on the floor the walls would hide it)
+    // the frame round a hovered or picked pen rests on its solid walls (on the floor they would hide it); round bars it lies on the floor
     let top = 0; sets.forEach((s) => { top = Math.max(top, s.tp.lay.top || 0); });
-    return { group: dg, floors: floors, top: top / 100 };
+    return { group: dg, floors: floors, lamps: lamps, top: top / 100 };
+  },
+  // a heat lamp that is off is drawn without its light. The card and the picture ask the same place (vdDark)
+  vwLamps() {
+    const d = this.vwK; if (!d || !d.lamps || !d.lamps.length) return; const dark = this.vdDark(d.rm.id), none = new this.T.Matrix4().makeScale(0, 0, 0);
+    d.lamps.forEach((l) => l.who.forEach((pi, j) => { const no = dark.has(d.pens[pi].code); l.on.setMatrixAt(j, no ? none : l.ms[j]); if (l.off) l.off.setMatrixAt(j, no ? l.ms[j] : none); }));
+    d.lamps.forEach((l) => { l.on.instanceMatrix.needsUpdate = true; if (l.off) l.off.instanceMatrix.needsUpdate = true; }); this.dirty = true;
   },
   // the floor tint follows the tiles (paintRoom calls this after it colours them)
   vwKitPaint(rm) {
@@ -211,14 +326,17 @@ Object.assign(Component.prototype, {
   },
   // every drawn frame (cheap: nothing is built unless the room or the zoom changes)
   vwTick(u, dt) {
+    // (the room was drawn anew while one looks at it: its pigs come back)
+    if (this.pkRoom && this.IP && !this.pkLeaving) { const r0 = this.rooms.find((x) => x.id === this.pkRoom); if (r0 && !r0.pg) { this.gpDrop(r0); this.pkRoom = ''; this.pigsEnter(r0.id, true); } }
+    if (!this.pkWarmOn && this.IP && this.vwOn(u)) this.pkWarm(); this.pkOne(u); if (this.gpMatS || this.gpMatH) this.gpWide();
     const rm = this.vwOn(u) && u.view === 'room' && this.IP && this.rooms ? this.rooms.find((x) => x.id === u.roomId) : null;
     const want = !!(rm && this.T && this.vwNear());
     let d = this.vwK;
     if (d && (d.rm !== rm || d.pens !== (rm && rm.pens) || d.rm.dead)) { this.vwKitClear(); d = null; }
     if (!d && want) {
       const b = this.vwKitBuild(rm);
-      d = this.vwK = { rm: rm, pens: rm.pens, group: b.group, floors: b.floors, top: b.top, k: 0, e: null };
-      rm.g.add(b.group); this.vwKitPaint(rm);
+      d = this.vwK = { rm: rm, pens: rm.pens, group: b.group, floors: b.floors, lamps: b.lamps, top: b.top, k: 0, e: null };
+      rm.g.add(b.group); this.vwKitPaint(rm); this.vwLamps();
     }
     if (!d) return;
     const k0 = d.k, k = want ? Math.min(1, k0 + (dt || 0.016) / 0.36) : Math.max(0, k0 - (dt || 0.016) / 0.28);
@@ -231,9 +349,7 @@ Object.assign(Component.prototype, {
     this.dirty = true;
   },
 
-  // ---------- V3: the pigs in the models ----------
-  // called by pigsBuild in View: places every pig of the room in its pen's model and sets where pen codes stand.
-  // Returns false (the earlier stalls and rails then draw) outside View's flow.
+  // (V3, the pigs in the models: view.pens.js)
   // spaces in a lane that are no pens (a store, a wash area): a plain floor with low walls round it, and its name
   vwSpaces(r, g, sps, X0, Z0, loc) {
     const T = this.T, Y = this.Y, K = 0.01, hw = 0.5, t = 0.07; this.vwSpM = this.vwSpM || { f: new T.MeshStandardMaterial({ color: '#DAD7CC', roughness: 1 }), w: new T.MeshStandardMaterial({ color: '#BDB9AC', roughness: 0.95 }) };
@@ -242,49 +358,12 @@ Object.assign(Component.prototype, {
       [[x, z, sx, 0.05, sz, 'f'], [x - sx / 2 + t / 2, z, t, hw, sz, 'w'], [x + sx / 2 - t / 2, z, t, hw, sz, 'w'], [x, z - sz / 2 + t / 2, sx, hw, t, 'w'], [x, z + sz / 2 - t / 2, sx, hw, t, 'w']].forEach((b) => {
         const m = new T.Mesh(this.unitBox, this.vwSpM[b[5]]); m.position.set(b[0], Y.YF, b[1]); m.scale.set(b[2], b[3], b[4]); m.receiveShadow = true; m.raycast = () => {}; g.add(m);
       });
-      this.label('space:' + r.id + ':' + k, 'space', s.name, x, Y.YF + 0.3, z, loc);
+      if (!(this.FLOWMODE && this.flOnlySpace && s.end == null && this.flOnlySpace(r.lanes[s.lane]))) this.label('space:' + r.id + ':' + k, 'space', s.name, x, Y.YF + 0.3, z, loc);
     });
   },
   // the space under a floor point (metres, in the room), as a pen a click can pick
   vwSpaceAt(rm, gx, gz) {
     const dv = this.Dv().room[rm.id], v = new this.T.Vector3(gx + this.off.x, 0, gz + this.off.z); if (!dv || !(dv.spaces || []).length) return null; rm.g.worldToLocal(v);
     const s = dv.spaces.find((q) => Math.abs(v.x - rm.X0 - q.u * 0.01) < q.su * 0.005 && Math.abs(v.z - rm.Z0 + q.v * 0.01) < q.sv * 0.005); return s ? { lane: s.lane, run: s.run, jr: 0, space: s } : null;
-  },
-  vwFill(rm, o) {
-    if (!this.vwOn() || !PIGS_MODULE.penFill) return false;
-    const P = PIGS_MODULE, gm = o.gm, X0 = o.X0, cell = o.cell, base = this.vwBase(), y0 = o.y0;
-    // pen codes: one column of codes in each aisle, as before
-    gm.lanes.forEach((ln) => {
-      const xA = X0 + ln.x0, xB = X0 + ln.x1;
-      rm.pens.forEach((p) => { if (p.lane === ln.i) p.lx = o.labLeft[ln.i] ? xA + 0.32 : xB - 0.32; });
-    });
-    rm.pens.forEach((p) => { if (p.end != null) p.lz = p.z + p.sz / 2 + 0.5; });
-    const rng = o.rng;
-    rm.pens.forEach((p) => {
-      const c = cell[p.code];
-      o.setCur(p.code);
-      if (!c || !c.kind || !p.t) return;
-      const tp = this.vwTpl(p); if (!tp) return;
-      const X = this.vwXf(p), lay = tp.lay, y = base + (lay.T0 || 0) / 100 + 0.004;
-      const L = {
-        y: y,
-        slots: lay.slots.map((s) => { const a = X.pt(s.x, s.z), d = X.dir(s.dx, s.dz); return { x: a.x, z: a.z, yaw: P.yawTo(d.x, d.z) }; }),
-        heat: lay.heat ? X.pt(lay.heat.x, lay.heat.z) : null,
-        feeds: lay.feeds.map((f) => X.pt(f.x, f.z)),
-        blocks: lay.blocks.map((b) => { const a = X.pt(b.x0, b.z0), b2 = X.pt(b.x1, b.z1); return { x0: Math.min(a.x, b2.x), x1: Math.max(a.x, b2.x), z0: Math.min(a.z, b2.z), z1: Math.max(a.z, b2.z) }; }),
-        area: { x0: p.x - p.sx / 2 + 0.1, x1: p.x + p.sx / 2 - 0.1, z0: p.z - p.sz / 2 + 0.1, z1: p.z + p.sz / 2 - 0.1 }
-      };
-      P.penFill(o.field, rng, L, c, {});
-      // while the models are down a lone pig shows on its flat tile: it stands that much lower
-      const bk = o.bucket(); bk.dy = y - y0;
-      // a group pen opens on its own (the pigs in rows, heads to the feed): it needs the pen's floor and feed side
-      if (c.kind === 'weaners' || c.kind === 'gilts') {
-        // heads to the feeder when it is at an end of the pen, else to the pen's front
-        const fr = p.front || [1, 0], f0 = L.feeds[0], fx = f0 ? f0.x - p.x : 0, fz = f0 ? f0.z - p.z : 0;
-        const head = f0 && Math.abs(fx) > Math.abs(fz) ? Math.sign(fx) : fr[0] ? Math.sign(fr[0]) : 1;
-        bk.pen = { x: p.x, z: p.z, y: y, sx: p.sx - 0.05, sz: p.sz - 0.05, head: head, len: c.kind === 'weaners' ? P.CLASSES.weaner : P.CLASSES.sow * 0.88, feeder: c.kind === 'weaners' };
-      }
-    });
-    return true;
   }
 });

@@ -395,3 +395,409 @@ First-time users on the same three jobs, before and after the second half of thi
 - A new lane says "Drag a pen type onto the lane" (it said "Drag the lane to move it"): found by an agent that followed the README on a fresh clone.
 - `layout.schema.md` says how to use the engine on its own and what `derive` returns.
 - `README.md`: how a developer runs this branch, what to try and where things are.
+## 26 Dec: whole jobs, from opening to leaving (rounds 30 to 32)
+
+Up to round 29 people who had never seen the editor were given one thing to build. Now each of them gets a whole job, from the first page to the last: a month of small changes, a summer's rebuilding, a hand-drawn plan, somebody else's half-finished farm, an electrician's note, a new wing. What broke was no longer a single button but the way from one to the next: the same change made four times over, nothing that says what else moved, a step back that lands somewhere else.
+
+### Round 30: one change, many rooms
+
+- **Rooms that are alike change together** (`flow.twins.js`, op `like_room`). After a room of a numbered row is changed ("Farrowing Room 2"), one line asks about the others, names them, and leaves one out when it is clicked. The room's card has the same thing the other way round. The devices of a kind the other room does not have stay where they hang.
+- **A room is dropped, not fitted.** Dropped on another room, the two change places; dropped between two, it goes into the row and faces the way they do (`seat_room`). On a free spot at a corridor it turns its door to it.
+- **"Turn only the rows"** (`turn_rows`): the pens run the other way, the walls stay.
+- A zone that is dragged takes its rooms along, and the ones on it are named. A zone has a size of its own (`size`, `set_zone_edge`) and its edges are dragged like walls.
+- Devices serve pens by the row: when the row gets longer, a camera that saw all of it still does (`keepServing`). A new device stands where nothing else hangs.
+- Deleting a lane leaves its floor free; it closed up and everything behind it moved.
+- Back returns to the card one came from (`F.viaRoom`).
+- The hover says what is in a room: "2 lanes of 26 pens, 2 cameras".
+
+### Round 31: what was asked, once
+
+- An offer that was answered with No is not made again for the same change (`twNo`).
+- What a change did elsewhere is said by name: "Farrowing 2 to 5 moved over to make room".
+- Done says what was done: "Layout saved · Farrowing Room 3 and 4 changed · Group has no pens yet".
+- A change in one room no longer grows a path to another room that had none (`pathLone`): it came out of nowhere, and could run a long way round.
+- One row of group pens so deep that no second row fits beside it: a button offers the depth at which two rows fit (`flLessDeep`).
+
+### Round 32: stores, other pens, a way back
+
+- **"Add store"** is a button of the room. A click on a pen puts the store in its place, a click on free floor fills the gap there (up to 6 m, else it is 2.4 m long). It was three levels down in the list of pens.
+- **"Change"** on a group of pens puts another kind on the same floor and counts anew: "21 free farrowing pens in the place of 26 farrowing crates". Before, one deleted the lane and began again.
+- **The other lane is offered too**: "Give lane B the same pens?" Both offers say what will happen; "Same in …?" was read as a question about what is there.
+- **"Put it back as it was"** in the room's card (op `room_back`), for the room that was changed by mistake three changes ago. It stands there only when that room is different from how it was when Edit layout was opened.
+- After pens got much more or less floor, the editor asks about the number of pigs: "More floor, still 10 pigs per pen", keep it or take as many more.
+- **"Turn the room" in a row of rooms turns it half round** when a quarter turn would push the neighbours away: one wants the door on the other side there.
+- A second row put behind a row across the room keeps 1 m to its gates; it stood tight behind it and nobody could get in. A row across the room can be duplicated as well.
+- The copy of a room follows the number while the distance is typed.
+- The letters of the lanes keep clear of the first pens, so that number 1 stands on pen 1. In rooms with narrow stalls that run across, the letters covered the first three.
+- The card of the farm and of a zone gives the places for each stage. "2,399 places" was sows, piglets and finishers in one.
+- What a device is, is said when the pointer moves over it, not when a room opens under a pointer at rest.
+- A renamed room keeps its sign on the everyday map, and one new name no longer makes the other signs go.
+- A map that is wider than the screen moves on by itself when something is dragged to its edge (`flow.edge.js`).
+- One Escape closes a card whose name was not touched.
+- **"Same as Weaner 5"**: a new room put at the end of a row stands there as large as the room beside it, but it was an empty "Room 1". One button under "Add the first lane of pens" gives it the pens of that room, the next name of the row and its section (`twBeside`, `twAsBeside`). One Undo takes all of it back. Every free end of a row works like this when the pointer comes to it (`flEnds`), also in rows that run down the farm; before, only the one place the editor proposed took the neighbour's size, and everywhere else the room came as 9 x 24 m.
+- The rooms of a row carry their names at one height where they fit. When a whole name pushes another one out of its room, the row uses the short form throughout ("Nur 1" to "Nur 6").
+- Duplicate room shows the rooms beside the copy and says how far the copy is from the one it really stands next to ("2.6 m from Nursery 2").
+- The hover names what is there and what is not: "26 pens · no devices", up to five kinds of device by name, and the stores of a room without pens ("Showers") in place of "No pens yet".
+- The tag of a new room says the name the room will get. It said "Room 5" over ground of the section Gestation, and the room was then called Gestation 3.
+- A corridor that comes to lie under a resting pointer when a zone opens is not picked out any more.
+- A name nobody typed in is not saved. When something else had renamed the room while its Name field was open, leaving the field wrote the old name back.
+- An empty room could stop the page: dropped on the farm with its back to a corridor, or pointed at in "Make this like another room". `flBare` counted the doors of the room that is open. Round 29 has the first of the two as well.
+- A new name is free for the rooms outside every section as well (`nextRoomNames`). Two rooms could be called Nursery 2.
+- `inline.cjs` leaves comment lines and indentation of the engine out of the built page, as `flowui.cjs` does for the editor. The page had reached the 2 MiB limit of the canvas; it has some 30 KB to spare again.
+- `cold.cjs` told the editor nothing about the farm it started from. Two testers read "10 rooms deleted" after Done; that was the test, not the editor.
+
+## 27 Dec: pigs in View (round 33)
+
+The owner asked for View (Farm view without Edit layout): there are real pigs in the pens, as many as really live there. In a group pen they lie about; on a click they should line up so that each can be seen and clicked, as the earlier version did for weaners and gilts.
+
+What was there: a line-up for two kinds (weaners, gilts) with up to ten pigs a pen, pigs only from close up, bodies that lay in each other and in feeders, and no pigs at all on a farm that is not the sample.
+
+### New files and what moved
+
+- **`view.pens.js`** (new): who lives in which pen, how the pigs are put there, and everything about an open pen (`gp…`, which was in the page). `tools/r9_view_patch.cjs` pastes it after `view.r9.js`. Comment lines and indentation stay in the sources, for the 2 MiB limit.
+- **`pigs.module.js`** is rewritten: the pig models and the placing. Pure functions, tested in Node.
+- Gone from the page: the old stalls and rails that the pigs were drawn with outside the flow boards (View now looks the same on every board), the copies of a hovered pen's pigs, and five methods that stood twice in the class, of which the first never ran. The page is 38 KB smaller before the new files.
+- `tools/penfloors.cjs` (new) reads the floors of the real pens from their 3D models into `cases/pens/floors.json`; `cases/pens/built.json` holds those pens as they were built in rounds 15 to 17, with the number of pigs each really holds.
+
+### The pig
+
+- A pig is a handful of simple shapes (rump, barrel, hams, shoulders, neck, jowl, legs with a hock) that melt into each other; the surface is read off a grid. Seven classes from piglet to boar; standing, walking, eating, looking aside, on the belly, on the side (and mirrored); a sow with a litter has an udder. Lying on her side her legs rest on the floor; they used to point into the air.
+- Sizes follow measurements: a sow of 240 kg is 1.71 m long, 0.40 wide and 0.88 high (McGlone 2004); piglets and weaners after the 2021 study in Frontiers in Animal Science; the classes between from their weight.
+- Detail follows the pixels a pig has on the screen, not the distance to the room. The shapes are made in idle moments after the farm has loaded, so a room opens in 10 to 30 ms.
+
+### In the pen
+
+- `penFloor`: the free floor of a pen, from its model: walls, troughs, feeders, bars. Steps and raised floors are floor, that much higher. A corner no pig can get to is none.
+- `scatter`: a few eat and drink, most lie, in small companies, with their backs to a wall or against another one, first on straw and in lying bays, away from the feed; some stand or walk. Shares per class from studies. A pig covers a good part of the one right behind it, seen from where the farm is looked at, so there they keep more room (`G.view`), and behind a trough or a wall nobody lies where she could not be seen (`G.hide`). As many pigs as live there, none on another. Full pens start from rows and are shaken loose. Up to 464 pigs in under 40 ms.
+- `lineAll`: in the stalls when the pen has one for each, else rows on the floor, bodies level on the screen where the pen allows it so that an ID fits on every back, one whole block rather than a roomy one in pieces. `hold`: who stands in a stall is an obstacle for the others.
+- Pigs show at every zoom in a room (from 27 px a metre before, so most rooms opened without a pig). In rooms with few, large pens the furniture shows from further away too.
+- In View (`vwSpec`) solid walls stand 28 cm high (16 where weaners live; 34 until the seventh panel), plastic curtains 22, bars, stalls and gates 62; roofs, lids, covers, platforms one can stand under and what hangs from the ceiling are left out. At their real height they were drawn across the backs of the pigs behind them. In Edit layout nothing changed.
+- At night the light is on in the room one is in.
+
+### A pen is opened
+
+- The pigs get up and walk to their places (0.56 s, no motion when the system asks for less). The camera shows the pen, or the line-up alone when the pigs would come out too small. Whoever was clicked in the crowd is marked on the way and in the line (dark outline, dark tag) until another one is picked. The pigs of the other pens step back in colour.
+- First the ones that need a look, then by ID, read like a page. An ID on every back: whole, or its last four digits when they stand close, staggered when closer still; the same for all, so that no tag moves when one is picked. When there is no room for all, the ones that need a look, the one pointed at and the one picked. Who needs a look has a coloured tag.
+- A click on a pig opens it; the arrows on its card go to the next, the arrow keys the way they point. The pig has a line round its body in place of an oval on the floor. The back arrow goes one step: pig, pen, room.
+- The warning signs stand over the pigs they are about. A click on a sign opens the pen with that pig picked, whatever pen lies behind the sign.
+- A click on a pig means her own pen (`vwPigAt`). The click box of a pen was a metre high and covered the pens behind it: at the zoom Gestation 2 opens with, 183 of 186 sows led to the pen of a neighbour.
+- In very large groups pigs stand nearer than 22 px to each other: there a click comes closer first. From 13 pigs with an ID there is a field for the last digits.
+- The card says what kind of pigs they are (`PIG_KINDS`); it called every group weaners or gilts.
+
+### Who lives where
+
+- `pkPlan`: pens the sample does not know (a new or a changed room, another farm) get the pigs they are made for, as an example. `doc.stock[room][pen] = { kind, n, flag }` puts the real ones in. A farm set up from nothing stays empty.
+- The sample farm has a third gestation room with sows in groups: a pen with free-access stalls, a T-pen and a floor-fed pen.
+- A sow's card says what was written down for her ("Lame"); it always said Fever or Thin. A boar has no gestation day any more. A group pen is as amber as the share of its pigs that need a look.
+
+### Found by a review, repaired
+
+Entering Edit layout with a pen open stopped the page. After Done the room had no pigs (also in round 29). Select left the pen open. A panel over an open pen closed the pen in its place. The colours of a task, a batch or a filter were painted over in group pens. Pigs stood outside a pen drawn by hand. The reason of a flag went into a card unescaped. Two sows could have one ID. The window kept a listener after the Farm view was closed. Walks `v1` and `v2` cover these.
+
+### Repairs after the fourth panel
+
+- **The circles that stand for a pig follow the drawn body** (`RND`, `TIPS`). A standing sow stood out of them by up to 12 cm and one on her side by up to 18 (ears counted), so a sow lying at a low wall showed on its other side and heads went into neighbours. Now it is at most 6 cm, between two circles. The body itself is slimmer (a sow of 240 kg is 40 to 45 cm wide). A unit test holds every point of the models against the circles: change a shape, and it says so.
+- **Nobody on her feet hides the one behind her** (`covers`, `hides`). Full pens did not use that check. She lies down, turns or moves; over 92 pens with 3,541 pigs the hidden pairs went from 195 to 55, most of the rest in the pen with 464.
+- **Pigs eat in full pens, too**, and at wide troughs: the heads did not reach the middle of the feeder box, so nobody ate in 38 pens; now in 8.
+- **A few pigs in a large pen line up with more room** between them, nearer to the middle.
+- A sign about several pigs opens the pen with all of them in colour; a sign about one opens her card. A flagged pig keeps the colour of its tag when it is open. Where most pigs have an ID, the others say "No ID". The hover box stays clear of the bar at the bottom. Nobody stands in a water tank, and the sow in the last stall keeps off the fence.
+
+### Repairs after the fifth panel
+
+- **The natural picture is kept when the last pigs find no place.** One pig without a spot used to throw it away, and everybody stood in rows that were shaken a little: it looked like a parquet floor, and the straw stayed empty. Now the last ones look for any free spot, on bedding first; if that fails, one new try. 11 of 92 pens still start from rows (35 before), most of them with hardly any floor left. A pen takes up to 25 ms, the one with 464 pigs 125 ms.
+- `covers` also counts a head that is out of sight behind somebody on her feet, and `apart` runs in every pen.
+- Lined up: two more spacings between roomy and tight, and rows further apart where the pen has parts (`parts`), so that all parts are used. Shoulder to shoulder went from six pens to two.
+- Four-digit tags in more pens: staggered in two or three heights. A single tag in a crowd stands on a pin over its pig, as the signs in the room do; beside the pig it was not clear whose it was.
+- Pens and curtains lower once more: weaners at the front wall were half hidden.
+
+### Repairs after the sixth panel
+
+- **The pig a sign is about is one that is seen well, and it does not eat** (`foremost`). "Off feed" stood over a pig with its head in the trough, and the marked sow was behind the feeder box. The marked ones are chosen after the pen is filled: not eating, not hidden, nobody in front.
+- **Heads keep off the others** wherever there is room (`freeOf`: 17 % more distance at noses and ears). A nose in the rump of the next read as one long pig.
+- `covers` follows the line of sight of the camera instead of a fixed share, for the body and for the head.
+- **Who finds no place to lie joins a group.** Such pigs were strewn over the floor one by one, on their feet.
+- **A lined-up row does not run on across a low wall** (`X` counts neighbours with a wall between them). In pens for more than 60 it counts less, since the row would break too often.
+- A pen with few animals comes closer, so that the full number fits.
+- Price: a room of 1,610 pigs opens in 0.45 s, 0.38 before. 13 of 92 pens start from rows, three line up shoulder to shoulder, 68 pairs where one hides much of another remain, most of them in the pen with 464.
+
+### Repairs after the seventh panel
+
+- **Whatever stood on a raised floor was lifted twice** (pen kit in `ActLayout3JS.dc.html`): once when it was built (`stepAt`) and again in the loop over the areas. Feeders, walls, gates and feeding stations hung above the floor, or were cut off by the check that leaves out what hangs in the air, so pigs lay around a feeder nobody could see. `userData.st` keeps the first lift and the loop only adds the difference. **This fault was in Edit layout too, and is in the version published on 25 December.**
+- A floor drawn on another floor lies on it (`vwLay`, `decks`). Half of a straw bed stayed empty because its surface counted as an obstacle.
+- **One sow stands in the race of a feeding station** (`lay.race`), instead of one pushing her head through the back of the box.
+- Feeding places know which side a trough is open to (`feeds[].a`, degrees), and long feeders get them on the sides that have troughs. Before, sows ate from the closed end.
+- **Straw first, really.** When a pen was filled up, new lying places were looked for on the whole floor instead of on the bedding, and surplus pigs were taken off the bedding first. Both were the wrong way round.
+- In stalls narrower than 52 cm a sow stands (`slim`); lying, she stuck through the divider.
+- **The line-up keeps off walls that stand in the pen** and spreads as loosely as the pen allows, up to 1.75 widths. Rows move apart at a wall that runs through.
+- Solid walls inside a pen and around it are 28 cm high in View instead of 34, and 16 cm where weaners live: a weaner lies 18 cm high and was gone behind the front wall.
+- Legs are thicker and hooves lighter in the models for far away. From a distance they were dark rings.
+- Remarks of the form `/* (...) */` are left out of the built page, as lines that start with `//` always were. The page was 295 bytes over the limit of the canvas.
+- Tried and taken out again: fours turned a quarter in pens that start from rows. Not one four fits where it is needed.
+- Price: a room of 1,610 pigs took 0.69 s to open (0.45 before). Repaired after the eighth panel.
+
+### Repairs after the eighth panel
+
+- **How much of a pig is seen is measured on the page itself** (`tools/pigvis.cjs`, new, with the 92 rooms in `cases/pens/rooms.json`): the places are read from the drawn room, drawn from back to front as discs at their height, and the share of each head that stays visible is counted. The check names the pens the judges named. In 91 rooms (without the pen of 464) 96 of 3,077 heads were covered by more than a seventh; now 49, most of them in stall rows and in pens that are full.
+- **Nobody on her feet stands in front of the head of one that lies** (`covers`, `under`; `G.view[2]` is 1 on the first two tries, so that the rule yields before the scattering gives up). The rule used to want both points of a head hidden.
+- **Full pens place who eats first** and leave her place out of the rows (`ate`). Somebody eats in 88 % of the pens with a feeder over eight throws, 82 % before. Pigs side by side at a trough keep their heads apart.
+- **Pens that start from rows shift and turn six times as long** (`its`). Pigs that lie parked between two parallel neighbours went from about a fifth to a tenth in pens for 25 to 40.
+- **A wall inside a pen that stands on a raised floor is as much higher** (`vwSpec`, `q.on`). It was drawn from the ground, so on a floor of 20 cm only a kerb of 8 cm was left, and pigs were placed across it.
+- In the line-up no head stands behind a box or a feeder where the pen has another place (40 to 25 pigs in all pens).
+- **Speed**: `hit` compares two bodies bit by bit only when they are near (same result to the last digit, 40 % less time). A hall with more than 900 pigs (`quick`) takes the short way through full pens. A room of 1,610 pigs opens in 0.15 s; it was 0.69 s after the seventh panel.
+
+### Repair after the ninth panel
+
+- **Number tags sit on the middle of the body** (`gpTags`, `on`). They were placed at the height of the back, and on a pig that stands aslant on the screen that point drifts up and to the side, off the pig. Of 1,582 tags in the 92 pens 60 reached onto a neighbour; now one does. A click on the middle of a tag always opened the pig it names, before and after (`tools/tagclick.cjs`, new).
+- Tried and left out: showing all numbers only when most of each tag lies on its own pig. It took the numbers away from a pen of 22 sows where they can be told apart.
+- Known limit: six pigs of 1.3 m on 4.2 m² (gap-4). Two on their feet hide one that lies; the step that makes the front one lie down finds no place for her.
+
+## 27 Dec: round 34, the map (what our developers found: 03, 04, 05, 21, and the blank map)
+- Wheel (`flow.wheel.js`, new; pure, `tests/r34_map.test.mjs`): mouse or trackpad is decided at the first event of a movement and kept until a pause of 250 ms. Before, any step under 30 px slid the map, and on a Mac one notch of a mouse is 4 px. A trackpad and a Magic Mouse send the same events: a Magic Mouse slides. `wheel` handlers pass the event itself on, never a copy: a copy loses `wheelDeltaY`, and Firefox gives lines only when `deltaMode` is read first.
+- Camera: Fit puts the point the camera looks at up to 14 m under the ground (room for the bars). `camGround()` brings it back onto the ground along the line of sight before every zoom and slide, so the picture does not change; without it a zoom drifts off the pointer and ends under the ground. Nearest: 7 m in a room, 34 m on the farm (half of Fit for a small place).
+- Clicks: `opens(patch)` in `bindPointer` is the one place that says which ground opens: it decides the light, the hand and the click. A press that did not move is a click, however long. A drag starts after 8 px, measured with `screenX/screenY` (the console is drawn scaled). `flyIn`: while the camera flies to what a click opened, a second click on the same spot, or one that would go up, does nothing.
+- Edit layout starts with nothing picked, and `edHtml` draws no card in a room of the editor.
+- Pencil and name say what is behind them. Delete or Backspace with the details card of a zone, section or room open does what its red row does; the name of an existing room no longer takes the cursor by itself.
+- Walks: f03, f04, f04b (small window, Plan, names, touch), f05, f21, fblank, with `tools/mapway.cjs`.
+## Round 34, View: the lane's card and the devices of the layout (`view.devs.js`)
+
+- **The Devices card and pages in Farm view read the layout** (`vdAll`, `vdTiles`, `vdPage`). They were one fixed text for every room. A device added or deleted in Edit layout is there or gone after Done, and lanes are named by the same functions as in Edit (`penRanges`, `rowNames`).
+- **The sample farm has its devices in the layout** (`sampleDevices`). Rooms and pens are what they were. Walks that count devices start from what the room has.
+- **Readings are sample numbers and come from one place, `vdRead`.** They follow from the device and the pigs it serves, so they are the same on every page. Real data replaces that one function. The two devices with something wrong are named in `VD_WRONG`.
+- **A click on a lane's letter opens the lane's card** (`vlCardHtml`). A line with one meter that serves other lanes too has no reading for one of them: the card says so and gives the total as the whole line's (`vdLane`).
+- **Select: `ovPicked` and `ovS` called each other** when a second pen was picked. `ovPicked` now only writes the list down.
+- **Esc takes one step.** It arrives at the overlay and at the map; with Select or the Devices card open the map also left the room (`vdEsc`).
+- The lights page is gone from Farm view: the layout has no such kind of device.
+- **A device page and the lane's card make room on the map** (`vlShow`) and give it back when the last card closes, unless someone moved the map by hand (`vdHome`).
+- **While a store is placed the marks let the click through**, as for a door (`fmplace`). A click on a pen under a device's mark opened the device.
+- Edit layout no longer opens with the old lane panel when a lane was open in Farm view (`vlDrop`).
+## 27 Dec: lanes (round 34, the developers' points 08, 09, 12, 13, 17)
+
+- **Nothing flashes while something is dragged in a room.** Each step builds the room anew, and the new room was drawn once without its 3D pens, which then grew from flat, while its names faded in. The rebuilt room now takes over the pens' height and the names' strength (`flowPre`, before the frame is drawn), and a drag that does not move anything builds nothing. Sick room, lane B: frames without 3D pens 33 to 0, frames with faint names 225 to 0. The lane still follows the hand.
+- **Lane letters that touch** step apart, and thin out only without room (`vwApart`). All of them used to go and stay away. The letter in hand, picked or last moved never goes.
+- **The main door nobody placed** is held where it stands before each change (`flDoorPin`) and steps aside only when a lane covers more than a quarter of its opening, to the nearest free place (`doorAside`); the line says so. A door that was dragged is never moved. The default farm's doors stand where they stood.
+- **Add lane in a room with a set size** offers a + beside the last lane and one at the far wall when both fit (`place_lane` with `wall`).
+- **Rings change a size, a + adds pens** (`flGrips`): one word for one thing on every group, also on a lane across the room. The ring for the width shows when the pen is 36 px or more on the screen, or when the group has so few pens that there is room; in a long lane near by it stands at the last pen that shows. The step is 1, 5 or 10 cm, by how much a pixel is worth.
+- **Placing a walkway across** names the two pens it goes between, and with All lanes each lane shows where it will really be cut (`splitCuts`, the same function the change uses).
+- **Remove them** takes a lane that has no pens left with it, in the same step, and picks nothing.
+- **Esc in a drag** puts back what is dragged. It used to close the card or leave the room in the middle of the drag, and with a door it threw an error.
+- **A finger can drag** a lane by its letter, the door and the grips to the end. The label under the finger is made anew at the first step, and the browser sent nothing more; the page now holds the finger (`flFinger`).
+- Walks f08 to f08d, f09, f12, f12b, f13 to f13c, f17 (each fails on the build before); `tests/r34_lanes.test.mjs`.
+### Round 34, cards (points 01, 02, 07, 10, 14, 18, 19)
+
+- **A text field that is not saved yet has a tick** (`textIn`, `txok`). The code of a device is kept with the id of that device (`F.dvIn`), so that a click on something else 0 to 5 ms after the last letter saves it to the right device. "Code saved" with Undo waits until the pointer is up and gives way to any other message. Names get the tick, not the message: the new name can be seen, and the message would cover the direction line.
+- **The lanes a device does not serve keep their + while its card is open** (`dvMore`, `dvlane`); a served lane has a tick there. A drag that crosses lanes takes them whole (`dvCross`, `dvPaint`); along one lane it still chooses pens.
+- **An empty lane starts with the pen types** (`usedMost`, `stageOf`): the four this farm has most of, those for this kind of room first, a name once. The kind comes from the room's own name before its section, so the Sick room is no gestation room.
+- **Pen width and depth are in the picked group** ("Pen size"); the lane's "Exact sizes" holds the distances only. "Turn all 50 pens around" is said when the lane has more than one group.
+- **A door catches on the middle of its wall and opposite a door** (`flDoorStops`, `doorsAcross`): in the wall across the room, or across a corridor of up to 6 m with no room between. The catch is 10 px on the screen, also at the middle of a walkway (that was 30 cm at any distance); closer in, any place beside it can be had. A thin line shows while the door is held (`flDoorLine`).
+- **Custom pen opens the pen editor's screen at once** (`ed.start`), with the list to start from; the farm's own types are in it (`own`). `F.np` is no longer set. Turning the pen in the editor no longer takes the room out of Plan.
+- **A right click puts back what is carried or being placed** (`flLetGo`), as Esc does; pressed and pulled it still turns the view. Before, it placed the part.
+## Round 34, rooms and paths on the farm (points 06, 11, 16, X1, X2, X3)
+
+- **A new section or zone takes in every free room it touches** (`groundAt`, `plcFree`, `plcHeld`), and the preview shows it before the click. Before, only the room exactly under the pointer counted, so the border ran through the next one. Rooms of another section or zone stay where they are; on top of one the preview is red and a click does nothing. Two sections whose rooms stand wall to wall may share their 2 m margin, never a room.
+- **The pull to a neighbour is short** (`snapGap`, `flPull`: 12 px, between 0.15 and 0.6 m, up to 1 m with the whole farm on the screen), and the label says the distance before the click. A room could not be put 2 m from another one.
+- **A room that grows moves its neighbours over** (`pushAside`, `holdWalls`, `wallClash`) in place of "The room next to it is in the way". The button compared with the box of pens and walkways, not with the walls. Only rooms count as being in the way.
+- **A path drawn by hand goes round rooms** (`farmLeg`, `pathLeg`); where there is no way the leg is red, says so, and the click is not taken. It leaves a door straight for 0.85 m (`farmStub`), or for half the gap where the gap is narrower.
+- **One thin line shows what a dragged room is held in line with** (`lineUps`, `seatTick`), towards rooms up to 15 m off.
+- Walks f06, f06t, f11, f16, f16b, fx1, fx1b, fx2, fx2b, fx2c, fx3; `tests/r34_ground`, `r34_snap`, `r34_rooms`.
+## Round 34, walls (point 23, `flow.shape.js`)
+
+- **Reshape walls** in the card behind the pencil: a ring on every corner, a + on every wall that moves a part of it (a notch, or a part that stands out). One corner dragged in makes an L. Corners catch on the lines of the others; one dragged onto its neighbour goes away. "Make it a rectangle" is the way back.
+- The engine keeps the shape through everything else: a wall moves alone (`moveWall`), a typed width keeps the L (`fitLine`), lanes and their first pens start behind a cut-off corner (`startInside`, `partsOf`), and `Duplicate room` and "Make this like another room" copy it.
+- Not for a room at a free angle: the row shows at 0, 90, 180 and 270 degrees.
+- Real rooms with five or more corners from `flow/cases` come out within 5 cm (f23): four of the five in two actions, china-27 in five.
+- Two older faults went with it: Add door chose the wall behind the one pointed at, and a finger lost a wall after 30 cm.
+## Round 34, put together
+
+- **While a lane, walkway, door or store is placed, or walls are reshaped, the marks of devices are away** (`dvAway`): the sample rooms have 3 to 14 devices since this round, and their marks covered the pen numbers one has to read.
+- **Two fingers zoom and slide the map** on a touch screen (`h.fdown`, `h.fmove`, `h.fup` in `bindPointer`). There was no way to zoom without the buttons.
+- **Esc during a drag puts back** a room, a section or a zone too.
+- **A lane that gets another letter keeps its pigs** in Farm view (`pensRenamed`). They were looked up by the old letter and the room was empty.
+- **A quarter turn is no change of size**: the line no longer says that the room went from 9 x 20 to 20 x 9 m (`sizeSay`).
+- **The built page is 300 KB smaller** (`tools/lean.cjs`): comments, indentation and blanks that JavaScript does not need stay out of it. The tool reads the text as a list of tokens, writes it again and compares the two lists; if they differ, or the result does not parse, it stops. A comparison of the parsed programs before and after found no difference.
+
+## Round 34, second pass: keys
+
+- **Cmd+Z in a field (1, 32).** The tick redraws a field with its typed text as its value, so the key handler took the field for untouched and undid the last step: the device just added went, or its saved code. What the field held when the cursor came in is now kept (`flInWas`, set in `focusin` and where a new field gets the cursor). With other text in it Cmd+Z puts that back, picks it and leaves the cursor there (`flUntype`); nothing else changes. With nothing typed the cursor leaves the field first and then the last step is undone, because a field that keeps the cursor would show, and on leaving save, the old text. It holds for every field of Edit layout: names, numbers, how many rooms, the pen's own fields, and the names of a zone and a section, whose keys did not reach the handler.
+- **The line at the bottom with Undo (6, 63)** goes with Cmd+Z and with redo, as with the arrows in the bar (`flAfterDoc`). It stayed, and its Undo took back one step more.
+- **Esc while a zone, a section or a room is being drawn (27)** lets go of the outline. Letting go of the button added a room, whatever was being drawn. Cmd+Z while drawing takes the outline away too, and nothing is added.
+- **Names while a path is drawn (28)**, and while the rooms of a zone are chosen, are there for the click only: dragged they slide the map. They moved the room, with no step to undo and a line that stayed.
+- **Pen editor, Esc while a dot is held (30)**: the size is what it was and the pen stays open (`flEdPullOff`). It saved the half-made size and closed. Cmd+Z while a dot is held does nothing.
+- **Pen editor, Cmd+D (31)** does nothing. It copied the room behind the pen.
+- **Pen editor, Save without a name (40)** closes the list of parts, and puts back a part in the hand, before it asks for the name: the field stood in a card that was not shown.
+- **A right click on a device mark or another label (3)** puts back what is carried, as on the rest of the map.
+- Walks g1_32, g1b, g3_27_28, g6_63, g30_31_40 (each fails on the build before).
+
+## Round 34, second pass: labels
+
+- 44: the shortest tag of a room left out the red mark of its urgent pigs. Every length of the tag has it now, and when even the shortest does not fit, the red mark stands alone.
+- 45: a room lost its tag when the two-line tags of its neighbours took the space. The shortest tag of every room is kept free first, rooms with urgent pigs come first, and a tag slides or steps aside a little before it is left out. The names of zones and sections come out from under an open card.
+- 10: the marks of the devices were placed anew at every redraw. Each mark keeps its place while that is free, and none moves while the pointer is down (`dvSettle`, `dvSeats` in `flow.devs.js`).
+- 62: a mark could stand 100 px from its device, or outside the room. The mark of a device on a wall goes along that wall or one step into the room (`dvWays`), a line stays along its own pens, and what finds no free place near by is left out.
+- 38: the direction line and the bars with Cancel or Undo stood at a fixed place, on the zoom buttons and under the card when the chat was open. They are measured now, and stand between the two, or above the zoom buttons when they are too long for that (`guideBox`, `gdSpot` in `flow.guide.js`).
+- 13: the dark note under a room's name moves over so that all of it is in the picture (`nmIn` in `flow.names.js`).
+- 55: the farm moves beside the Pigs card when that lies over a part of it, and back when it closes. A kind that is ticked while none of its pens is in sight shows the whole farm (`vkShow` in `view.devs.js`).
+ second pass: farm2
+
+- **5, a path ran through a room** that grew over it, was put down or dropped on it, or when the path itself was dragged onto one. Now it goes round (`farmOff` in `flow.net.js`, called from `pathsMoved` and the drag of a path); its ends stay where they are, an end that would lie under a room comes out at the nearest wall. Paths that cross nothing, and paths that ran through a room before, are left alone.
+- **4, a room put beside the last room of a zone** lay half on the ground of the zone and belonged to none. Now it joins the zone, and the section, whose ground it touches by more than 0.3 m2 (`plcEdge`, `plcInto`), and the ground grows round it; not when that ground would come over another zone. The shadow's label says the zone before the click, as it did in the middle of the ground.
+- **8, a zone that grew with its room slid over the zone beside it.** Now that zone moves over as a whole, with its rooms and sections, as far as the ground grew (`zonesAside` in the engine), and comes back when the room gets smaller. The message is the one for rooms: "Zone 3 moved over to make room", with Undo.
+- **35, "to stay clear of other rooms" with no room in the way.** Now what is in the way is named: "to stay clear of Isolation Zone". While a section or a zone is dragged to such a place its shadow is red and says "Isolation Zone is in the way", as for a new zone (`groupHit` in the engine, the same test as for the drop). Let go there, it still lands at the nearest clear place.
+- **7, the Path card covered the path** it belongs to. Now the view slides once, when a path is drawn or picked, until the path stands beside the card (`pathBeside`); it goes out a little when the path is wider than the room there is. A path that is not under the card moves nothing.
+- **9, a slanted path looked snapped in two** at the edge of a section. Each leg was cut square there, so a corner of it was missing. Now the piece on the higher ground runs on until its whole width is past the edge (`pathPieces`). The step of the ground itself, 30 cm, can still be seen near by.
+- Walks g4, g5 (PART a, b, c), g7, g8, g35, with `tools/farmat.cjs`; each fails on the build before. `tests/r34b_farm2.test.mjs`.
+
+## Round 34, second pass: rooms2
+
+- **36: a ring that changes the size of pens stays under the hand in a turned room.** The room holds on to a wall of a neighbour (`holdWalls`), and `flop` moved the view along with it at every step, while the pull starts from the first state each time (`put`): the shifts added up, 45 px gave pens 60 m deep. The view stays put while `F.pull` is `deep` or `wide`.
+- **61: the question about the pigs comes before "The door moved aside"** (`flPigsAsk`). Any message used to silence it.
+- **18: a rectangle with a set size is as large as its walls and the pens in it** (end of `roomGeom`: `W`, `L`, `fw`, `fl`; `dW`, `dL` are as before). Walkways that ask for more than the walls leave made its box larger, so rings and the ghost of a copy stood outside the walls. The rings of the walls read the walls (`wallBox`, `flWallBox`): pens that stick out no longer take a ring along.
+- **16: "Make this like another room" keeps the walls when the rows of the other room run the other way.** The room takes the way the other one lies (half round when its door is on the opposite side) if its own size on the farm is nearer to that; its doors and devices stay where they are on the farm. A room that lies the other way itself keeps doing so.
+- **12: the strip in front of a door somebody put there is offered last** and steps back, as the places outside do. A lane put there anyway (`place_lane`, `add_run`, `fill_lane`, so also Duplicate lane) makes that door step aside once, with the words that exist (`doorsShut`, `flDoorsClear`). A door that stood in front of a lane before stays, and so does every door put by hand while a lane or a wall is dragged; a doorway between two rooms never moves, and with no free floor behind its own wall a door stays too.
+- **21: "The door moved aside" is said only when the door moved in this change.** `flDoorWent` compares with where it stood just before (`flDoorAway`), not with the place it is held at: in a narrow walkway those two always differ.
+- **64: with no walkway of 80 cm left, a main door nobody touched stands between the two lanes with most room between them** (`doorAside`). It kept its distance to the corner and stood in front of a pen.
+- **41: in Plan the wall at the top has its dot, and its + in Reshape walls** (`flWallGrip`: from 84 px, as for the corners).
+- **42: "Add the first lane of pens" stands beside a small room when its door is at the top**, no longer on the door's name.
+- Walks g36, g61_64, g18, g16, g12_21, g41_42 (each fails on the build before); `tests/r34b_rooms2.test.mjs`. Walk f12b reads a message that lasts 2.6 s; with the computer very busy it missed it twice, later it passed on the same build.
+
+## Round 34, second pass: lanes2
+- **A lane put into free floor takes its depth from that floor (14)** (`holdRight`, `place_lane`). What was left of a wide walkway had to be 40 cm beside a usual walkway of 1.2 m, else the wide one stayed as it was and all the other walkways went to 0. Now the rest is shared: the usual walkway where it fits, else the same on both sides, else one that can be walked; the other lanes and their walkways stay. Between two lanes that stand close, the lanes next to it move over into a walkway that was made wide further on (`makeSpace`). Pens deeper than that floor: the lanes move over as before when the room has more floor elsewhere (`roomFits`). A lane left standing back to back turns its fronts away (`flShutBoth`).
+- **Duplicate lane goes where there is floor (14, 15)** (`flDupSpot`): after the last lane as before when it fits there and no lane loses its walkway, else beside the lane, in a wide walkway or on the other side of the room. It stood outside the wall.
+- **A second row in a small room (15)**: an empty lane that would leave no walkway stands as deep as the lane it is put beside, not 2.4 m (`kept`), and the left side of the first lane offers a + in a narrow place as the right side does. The left one is offered only when every lane keeps a walkway (`flWaysLeft`).
+- **Pens stay against their wall when their depth changes (20)** (`keepBeside`, rooms with a set size whose walkways are given): the walkway beside them takes the difference, and the other lanes stay. Deeper than that walkway has, or when pens stood past the wall before: the lanes move over, as before.
+- **A lane across beside a lane as long as the room (22)**: when there is no floor behind the longest lane of a room with a set size, an empty row goes beside that lane, where the floor is widest (`roomGeom`), and a + stands there. As many pens go in as fit beside the long lane (`ends[].wide`).
+- **A row across is deleted and the ones behind it stay (23)** (`remove_end_row`): its depth and its walkway go to the next row's walkway.
+- **Add pens of the same kind (24)**: the walkway before them is taken off first, then the pens are counted; it was one too many.
+- **The ring for the depth follows a typed size (17)**: its place was kept under a key without the pen's size.
+- **A ready-made pen stays in the list beside a pen of one's own made from it (2)**; only the same pen, by name, is not listed twice.
+- **The list says the pigs the farm's own type has (19)** (`flTypeLike`): 10 in a nursery pen, not the 14 of the ready-made one.
+- **Nurseries**, not nurserys (25), in the messages of the engine too.
+ second pass: viewer
+
+What Farm view says about pigs, batches and devices no longer denies itself. All of it is sample data, but every place now takes it from the same facts.
+
+- **47, an action for picked pigs did nothing one could see.** Move, Treatment and the others end Select and say "Move for 3 sows (preview: nothing is sent)" in the message at the bottom (`showToast`). `say` only names the next step for Undo.
+- **48, a sow became another animal with the room's name.** What she is comes from her own record (`cell.kind`), never from the name of the room: `ovPigData`, `ovPigTasks`. A sow is "non-productive" only when her record says so.
+- **49, Performance and Log told one sow's story for every animal, boars too.** Performance: this litter against her batch for a sow with piglets, the litters she had for any other sow, the heat checks for a boar. Log: her dates from her batch, her tasks, her sign and her note (`ovStory`). The tabs above the log did nothing and are gone.
+- **50, the fan's speed was one for the whole farm and its tile stayed at 60 %.** What is set by hand is kept with the device (`devSet`, `vdSet`), and tile and page read the same (`vdRead`). A speed that is not applied is forgotten when the page closes. Under 20 % the number stands above the bar, where it can be read.
+- **46, the search in a group pen opened 201430 for the last four digits 4308.** After three digits it now waits when they can still be the start of the last four of another pig (`gpFind`).
+- **51, the moving floor of C1 to C12 could be run in lane A.** Only the pens the device serves can be picked, by pen and by letter (`vlToggle`), and the bar names their lane. After a run the tile and the page say Running. The chart of the ammonia ends at 9.4, as the sensor does.
+- **52, lamps "0 of 4 on" after Apply.** On, off and strength are kept for each pen; the tile, the page and "in most pens" count them. A sick sow has her lamp on. The glow in the 3D picture belongs to the pen's model and does not follow yet.
+- **53, Batch 32 was farrowing with 50 litters on day 9.** Its farrowing is over and the check after it is on day 9 of 10. The page of the finished farrowing and Compare said Batch 31, which has left; they add up the litters of Batch 32 that are there (`ovHerd`).
+- **54, the same note and two counts of days.** "Two piglets slow to suckle" is said for the one sow whose sign says it. A reason that names its day ("treating, day 1") is the only count: Since and Treatment follow it, or are left out.
+- **56, a feed line for a lane that is deleted.** A device whose pens are all gone is not shown (`vdAll`). The layout keeps it, so it is back after Undo.
+- **57, Select counted empty pens as pens with boars, and offered actions for 0 pigs.** `ovPickCount` counts the pens that have pigs; for none the actions are grey. Walk f22c asked for the old count and now asks for this one.
+- **58, "7 d" beside "24 h" did nothing.** It is gone.
+- **59, pigs changed pens when pens went from the front or the middle of a lane.** Pen numbers are counted, and the pigs were found by number. A lane remembers where its pens stood (`pigsFrom`, `keepPigs`), and Farm view moves the pigs with their pens (`pensMoved`); her facts are made from her first pen (`was`), so she stays the same sow.
+- Walks vg47 (also 57), vg48, vg49 (also 54), vg50 (also 51, 52, 56, 58), vg53, vg59: each fails on the build before. `tools/viewhands.cjs` opens rooms and pens for them. `tests/r34b_viewer.test.mjs` holds 46 and the rules of 50, 52 and 59.
+
+## Round 34, second pass: hands
+
+Things held in the hand: drags, fingers, corners.
+
+- **11 and 60, Reshape walls and undo.** The picked corner kept its number when the walls came back with fewer corners; the card then asked for a corner that is not there and every redraw stopped. No corner is picked after an undo or redo (`restoreDoc`), and `stepCorner` and `innerCorner` say no for a corner that does not exist.
+- **26, the name of a door near a lane's letter.** The letter took every press within 24 px, also one on the name of a door or the mark of a device. A press on another name is now for that one (`flLaneDown`); the margin counts on the bare map only.
+- **29, Esc with a device in the hand.** `flDevDown` never said that something was pulled, so Esc closed the room and the device landed wherever it was let go. It goes back, and there is nothing to undo.
+- **33, a sensor dragged out of the room.** Past a wall it now hangs on that wall, as it does when it is let go at one (`deviceSpotAt`).
+- **34, Esc while something else is held.** The dot on a zone's edge (`yardEsc`), pens along their lane, the dot of a walkway, a group in the lane's card (`flGripStart`) and the rings of the pen editor (`flEdPullOff`) go back as well. The last three were not in the list; they failed the same way.
+- **37, drags with one finger.** An element that is drawn anew while it is dragged loses the finger. The page holds it (`flFinger`) for a device, the dot of a walkway, a group in the card, a pen type, the points of a path, a part in the pen editor, and pens painted for a device. The + of a lane and the + on a wall also let the browser take the drag for a scroll (`touch-action`). A pen type is held from the first move on, not from the press: a tap on it is a click of its own.
+- **39, a pen type let go on a device's icon.** What lies over the map, a name or an icon, counts as the map (`flOnMap`). While pens are held no device says its name.
+- **43, a corner's dot under the card "1 pen doesn't fit".** With that card open nothing may stand higher than the free part of the view (`flAllIn`), so the room moves down.
+- Walks g11_60, g26, g29_33, g34, g34e, g37, g37p, g39, g43 (each fails on the build before; what they share is in `cases/hold_hand.cjs`); `tests/r34b_hands.test.mjs`.
+
+## Round 34, second pass: put together, and what first-time users met
+
+The seven repairs were merged into one copy. Three first-time users had done a whole job each on the build before it (daily changes with a rebuild, a plan from nothing, a farm that grows), and what stopped them was repaired here.
+
+- **Rooms that were pushed over did not come back.** A room typed bigger moved its neighbours, and typed smaller again it left them where they were, so a wrong number changed the whole row for good. `set_room_size` now brings back what still stands aside because of it (`bringBack`, `stillAside`). The note after Done names only rooms that were changed by hand: one that was pushed is not a changed room (`savedSay`).
+- **The floor of a deleted lane.** It stays free, as before, but it is remembered (`gapOver` in `layout.schema.md`) and is the first to give way: to deeper pens beside it (`overGives`) and to a new lane (`fit_walkways`). Before, the pens beside it made the room wider although there was free floor next to them.
+- **Devices of a deleted lane** stood on in the free floor. One that served only pens of that lane goes with it. One that serves some of the pens of a lane goes on serving the same pens when pens are put in or taken away before them (`penPlace`, `penNs`); once all its pens are gone it stands at the end of the lane, as before.
+- **A row across lost its distance to the wall** when the room was given its own size: "Space at the door" was squeezed although nothing had been made smaller. The row keeps its 15 cm.
+- **A room drawn 1 m beside another was pulled up to it.** The magnet of the drawing hand reached as far as the distance the rooms of the section have. It is now 0.6 m at most.
+- **A copy of a room** keeps the distance the rooms of its row have, and the list of pens starts with the kind of the room.
+- **Delete with something in the hand** deleted the open thing while the other was held. Delete and Backspace wait until the hand is empty.
+- **The size of a zone in the bar** stood still while its edge was dragged.
+- **Farm view.** The dates of Batch 32 and 33 did not add up with each other (bred, checked, moved in, farrowed); "In since", age and weight of gilts and weaners now follow the arrival or the weaning of their batch. "Move into Farrowing Room 4" ran under its badge and four of the lines in All dates were cut off: they wrap. In Compare the sow's own card stood over the top bar: it stands under it, beside the other.
+- Walks g65, and g18, g12_21 and f11 brought up to the merged behaviour (f11 became f11 and f11b, it had grown longer than the time limit); `tests/r34b_back.test.mjs`.
+- Left as it is: a lane faces the wider walkway beside it, so the copy of a lane against a wall is not its mirror image. "Turn the pens around" is on its card.
+
+## Round 34, third pass: marks3
+- **1, the round marks of the devices went to other places with every click.** The dots, ticks and + of what is picked took part in the same sorting as the marks, so one dot moved eight of eleven marks, one of them 178 px. Now each mark has a home in a view of the room (camera, room, plan or not), worked out without the passing things (`dvAside`, `dvHomes`). A mark that a dot, a tick or a + covers steps to the free place nearest to its home, at most 70 px, and all others stay (`dvYield`); when the thing is gone it is at home again, also after a visit to another room. Without a free place near by it stays under the dot instead of being left out. Ticks and + keep clear of the homes. A device that gets other pens, or is let go somewhere, is the one that looks for a free place; deleting one moves nobody (`dvSeats` with `own`, `dvSettle` with `still`).
+- **2, two messages on top of each other at the bottom while something is dragged.** A message about what was done before goes when a drag begins (`gdPull`, read in `toastTick`); one that comes up during the drag stays. The question about the other rooms is hidden while a room is in the hand. Esc then puts the room back; before it only closed the question and the room stayed where it was held. In a room, the message with Undo goes when a device is dragged, as it did for lanes and doors.
+- **3, after a door was added the line talked about the mark under the resting pointer.** What a mark is, is said only once the pointer has moved over it (`gdTagM`). The name of a door whose own place is taken looks along its wall and further out before it comes in, and lies over the pens last (`nmDoor`).
+
+## Round 34, third pass: viewdev3
+
+Farm view, Devices.
+
+- **"Which rooms have a temperature sensor?" could only be answered by opening every room.** On the farm, a zone and a section there was no Devices button, and a list left open said "Open a room to see its equipment." Devices is in the bar at every level now. It shows the tiles of a room once for each kind, with how many there are and in how many rooms; one that has stopped or is high is said first (`vdKindsOf`, `vdKindSay`). A click on a kind lists its rooms as rows and marks them on the map as a picked room is marked (`vdKindRoom`: ring and name). A row opens the room with Devices open and its sensor marked, and one level up the list is there again. Nothing is kept about it: the kinds come from the layout, so what is added in Edit layout is there after Done.
+- **A click on a device in the list of a room did not always point to the map.** The mark gave way to a lane's letter, a door or a pen with a warning, so the stopped feed line of Gestation 2 (C1 to C12) and a sensor near the door had none. The mark of the device that was asked for goes first now (`pin` in `vwDeclutter`).
+- **The page of a device says the code on its label** after its place ("hangs near pen A1 · TH-204"), as Edit layout has it (`vdWhere`). The fan said "room level"; it says where it hangs.
+- The bar of Select ran under its own Cancel button when a card was open at the right: it counts the card's width.
+- Walks h_viewdev3_kinds and h_viewdev3_place (both fail on the build before), `tests/r34c_viewdev3.test.mjs`.
+
+## Round 34, third pass: farm4
+
+Rooms and zones on the farm.
+
+- **A room moved by a little.** A drag of a room began after 8 px, so a pull of 6 px opened the room. A room that was held for a quarter of a second (it is lifted: `flHoldStart`) now moves from 4 px on. A quick press keeps its 8 px, so a click that slips still opens the room (point 04), and so does a finger.
+- **Any width of a corridor.** Beside a room the gap was pulled to 1.5 m, to a corridor's width that is there or to a whole metre, from up to 50 cm off, so 2.4 m could not be left. A room that is dragged and seen from near (12 px to a metre and more) now goes to the next 10 cm only (`flAlign`, `fine`), and the line says that number. From further off, where the hand cannot do 10 cm, it is as before, and so is the outline of a new room. Walls that come into line and walls that touch pull as before.
+- **The first room of a zone** was put in its middle, and the copies beside it stuck out. It goes in the corner, 3 m from the edges, its door towards the middle of the zone (`yardCorner`, `yardIn` in `rmLay`). While it is the only room there, a size that is typed grows away from those edges (`heldSides`).
+- **A room that jumps back** because it is held over another one has the label "Boars is in the way", as a section and a zone have (`seatNo`).
+- Walks h_farm4_move, h_farm4_zone (both fail on the build before); `tests/r34c_farm4.test.mjs`.
+
+## Round 34, third pass: keys3
+
+Typed values, Undo and Esc in Edit layout.
+
+- **A typed value was lost, or went to the wrong lane, when something else was tapped with a finger.** The value was saved in a timer after its field was left. With a tap the press, the leaving and the click come in one go, so the click had already picked another lane or closed the room. What is typed is now put aside when its field is left (`flSaveSoon`) and saved before the click does anything (`flSaveNow`, a listener for clicks on the window, `flLeaveIn`, and `flClearAll`).
+- **After Undo another lane or door was picked, and Delete took that one.** What is picked is kept as its place in a list. The names of the lanes and the places of the doors are looked at before and after the step (`flPlaces`, `flNowAt`): the same lane or door stays picked, and when it is gone nothing is.
+- **+ and − threw a typed number away.** They now go on from the number that is typed, for pens and for pigs per pen. With pigs per pen the number in the field also was not the number that was saved, and came back later.
+- **"The room is now 36.3 m long, Undo" stayed while the walkway was dragged wider.** The line goes with the drag, as with a door or a wall (`flSetGap`).
+- **Esc in a lane's name** left the typed letter in the field. The lane's own letter is back and the cursor leaves the field.
+- **Cmd+Z in the pen editor with a part in the hand** undid the last step, but the pen was still drawn with it. The part in the hand is let go first, as with a click on the arrow in the bar.
+- Walks h_keys3_typed, h_keys3_plus, h_keys3_undo (all fail on the build before); `tests/r34d_keys3.test.mjs`.
+
+## Round 34, third pass: lanes3
+- **A lane that stands behind others could not be dragged** (a row across the room, such as lane C of the Sick room and its copy D). Its letter has the dots now and pulls it nearer to or further from what stands before it, and so do its pens once it is picked (`flBehindGo`, `flLaneDown`). It stops at the next row and at the wall, everything else stays where it is, sideways it does not go; one Undo, and Esc puts it back. In a room with a set size the walkways that do not change are held at every step, or the one at the door would share in what the wall behind loses. A lane in line after another (`inline`) goes along its line in the same way.
+- **Duplicate lane moved lane A to the other wall.** In a room of 12 m the copy did not fit at the usual walkway from the lane, so it took the lane's place at the left wall and pushed the lane to the right. The far wall is tried first now, with the walkway between (`flDupSpot`, `flDupWall`): the lane that was there keeps its place and its letter, and the copy mirrors it.
+- **"Gates to the wall" after a copy** was the same fault: lanes keep the side they look to when something moves them, so the lane that was pushed across the room looked at its new wall. It is not moved any more, and the copy looks into the walkway. No rule about facing was changed.
+
+## Round 34, third pass: farm5
+- **13, a drawn path did not go along with its zone.** Only a path with an end at a door of a moved room went along. Now a path that lies wholly on the ground of a zone or section goes along when that ground moves as a whole (`pathsCarried`), whatever moved it. Not one that ends at the door of a room that stayed, or on another path that stays: that one is led round the rooms as before.
+- **11, two zones lay over each other after a room was dragged or picked.** The rule "a room put on another zone belongs to it" left out every room that is in a section. Now it holds for all rooms (`plcSettle`): the room joins the zone it touches, or stays in its own, whichever moves it less, and steps aside until the two grounds are clear, as a dragged section does; the message says it, with Undo. A zone whose last room leaves stays where it was. A picked room that would leave rooms of one zone on the ground of the other brings its whole section, at most 10 m aside; when that does not work it stays, and the message says what is in the way.
+- **12, no zone could be put round rooms again after "Remove zone, keep the rooms".** A section that is in no zone was ground a new zone may not go over. Now the new zone takes it in as a whole, drawn round it or by a click on one of its rooms.
+- **16, "How many" of Duplicate room stayed at 1.** The field that has the cursor keeps its text at every redraw: + and - now let go of it first, as they do for pens.
+- **17, "Add or take out rooms" showed no room to add.** The whole farm is in view while rooms are picked, and Fit to the screen shows it too (`scopeFit`).
+- **15, a section dragged by its name moved the path under the name.** A press on a name is for the name; the path is asked only for a press on the map itself.
+- **18, a dead end of a few metres at a door that moved.** The old corner of the path lay past the new one. A point where the way turns straight back goes (`farmBack`), only when a room was moved and only when the path had no dead end of its own.
+- **14, a room held over another one said "Let go to put it here".** Now "Nursery 1 is in the way", and after the drop how far off it landed, in the words used for sections.
+
+## Round 34, third pass: view4
+
+Cards of Farm view. Walks `h_view4_a`, `h_view4_b`, `h_view4_lamps`, tests `r34d_view4.test.mjs`.
+
+- **21, the Select bar beside a card.** The room for the actions was counted from the full width, so Cancel lay over Sampling and Move and a click there threw the pick away. The width of an open card is taken off; what does not fit is behind the two arrows. There is always at least one action.
+- **24, a batch still moving in.** The ring and the task counted only the sows on the map: "26 of 26". A task with a total of its own is measured against that (`ovTotal`): 26 of 48. The task's name wraps instead of running under the X.
+- **25, fields that did nothing.** "All parities", "All rooms" and the arrow of "Last 5 batches" are gone from the task and from Compare.
+- **26, Esc on the pages of a batch.** Two handlers took one Esc. An open card takes it alone (`vdEsc` comes before `cancelTask` in `esc`). Back at the sow the batch is shut and she is picked again, so one more step closes her card.
+- **29, heat lamps that are off.** Every lamp was drawn lit. Bulb, shade and the light on the floor are now drawn for each pen (`vwLamps`), and the pens without light are the ones the card does not count (`vdDark`, `vdLamp`). A lamp that is on looks as before. A pen that no heat lamp of the room's list serves keeps its model as it was.
+- **22, a new letter for a lane.** Readings and lamp settings went by the pen's present code, so a rename switched lamps on and changed litres and kilos. They go by the code the pen had at first (`vdPenKey`).
+- **28, a renamed room.** The texts of a batch had fixed room names. They are made with the present name of the room's id (`bdRooms`, `bdName`); a room that is gone keeps the name it had.
+- **27, a batch after pens are deleted.** The line under its name counts the pigs on the map (`ovBatchSub`), as its tasks do.
+- **31, the fan's last change.** "You, just now" stays while the bar is moved again; the button still says that something is not applied.
+- **23, a scale.** It takes the weight of weaners from where the pen's card takes it (`gpAbout`), and shows one decimal below 100 kg.
+
+## Round 34, third pass: put together
+The seven above were merged into one copy, with these repairs made in it.
+- **"Put it back as it was" was gone after Done.** A person changed a room, pressed Done, and two days later had to put only that room back. The line in Room details compares with how the room was when Edit layout was opened, so after Done there was nothing to go back to. What a room was before its last change is kept (`roomsWere`, `flRoomsIn`, `flOther`), and the line says "Before it was last changed". Walk g66.
+- **A deleted lane kept the neighbours pushed over.** Deleting a lane, a group of pens or a row brings back the rooms that had moved over for it, as a smaller size does (`Q` in `flRaw`). `tests/r34c_lanes.test.mjs`, walk g67.
+- **A room made wider took a lane in the middle of the floor along to the far wall.** `aisle.right` of 0 was left from a lane that once stood there. When free floor lies beyond the last lane it is dropped before the room gets its size (`set_room_size`).
+- **The first lane of a narrow room** looked to the wall it was put against and not to the only walkway. It is turned to the walkway (`flDropOn`). Walk g67.
+- **A lane served in part** comes off a device with one click, and the only lane served in part is made whole with one (`flDevLane`). "Turn only the rows" says how many pens fit now, with Undo. "Fill the gap" says the pigs per pen when that number changes. No word about a door that went along with its walkway (`flDoorBeside`).
+- **The pens of the room's own kind** stand first on the screen too, not only in the data.
+- **The question about like rooms** names the room the pens come from ("Give Nursery 2 the pens of Nursery 1 too?"), says "devices" when only those were changed, and does not come back for a room after a No, also after Done. Walk g68.
+- **Add device** says how many of each kind the room has. Somebody opened the list to add a sensor that was there. Walk g68.
+- **Farm view:** names under All dates and Her tasks wrap in place of running under a badge or being cut off; in Compare the card of the sow stands under the bar.
+- **The bar with Cancel lay over the More view menu** when the chat was open. The bar knew the way round the menu, but was not drawn again when the menu opened (`ovSet`).
+- **A long name in a tile of Devices** ran to the edge of its tile. It wraps.
+- Walks g14_15_20 (after an Undo that takes the picked lane away nothing is picked, so Esc leaves the room) and e3, e4 brought up to that. The farm `two-wings.json` had two paths marked as made by the editor that lead nowhere; a new plan of the paths dropped them, which looked like a fault. They are marked as drawn by hand now.

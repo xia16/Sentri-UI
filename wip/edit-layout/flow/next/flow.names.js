@@ -73,8 +73,20 @@ const nameLayout = (rooms, o) => {
     const lead = row.find((q) => !isShort(put[q.i].f)), f = sh.some((q) => put[q.i].f === 'mini') ? 'mini' : 'tag'; row.forEach((q) => { const u = put[q.i]; if (q === lead || q.pin || u.f === f) return; put[q.i] = null; const w = best(q, [f]) || best(q, SH); put[q.i] = w && w.c < u.c + 3 ? Object.assign({ i: q.i }, w) : u; }); }); }
   // (short names need the whole one next to them: a row whose whole name found no place has none)
   R.forEach((r) => { const u = put[r.i]; if (u && isShort(u.f) && !R.some((q) => q.row === r.row && put[q.i] && !isShort(put[q.i].f))) put[r.i] = null; });
+  // (rooms of one row carry their names at one height: up and down, a row of equal rooms reads as rooms that differ)
+  { const seen = {}; R.forEach((r) => { if (!r.row || seen[r.row]) return; seen[r.row] = 1; const row = R.filter((q) => q.row === r.row && put[q.i]), n = row.length; if (n < 3) return;
+    const off = (l) => l.map((c, k) => [c.x - row[k].x, c.y - row[k].y]), even = (l) => { const o = off(l); return [0, 1].every((k) => Math.max(...o.map((q) => q[k])) - Math.min(...o.map((q) => q[k])) <= 5); }, now = row.map((q) => put[q.i]); if (even(now)) return;
+    const sum = (l) => l.reduce((a, c) => a + c.c, 0), was = sum(now); let win = null; row.forEach((q) => { put[q.i] = null; });
+    const line = (form, more) => ['c', 'u', 'd', 'f', 'b', 'a', 'w', 'e'].forEach((p) => { const l = row.map((q, k) => P(q, form || now[k].f).find((c) => c.p === p)); if (l.some((c) => !c || !free(c)) || !even(l) || l.some((c, i) => l.some((e, j) => j < i && hit(c.q, e.q, G)))) return; const s = sum(l); if (s <= was + n * more && (!win || s < win.s)) win = { s: s, l: l }; });
+    line('', 1.1); if (!win && now.some((c) => c.line)) SH.forEach((f) => { if (!win) line(f, 2); }); // (one of them was pushed out of its room, mostly by the whole name of the first: all of them short, then)
+    row.forEach((q, k) => { put[q.i] = win ? Object.assign({ i: q.i }, win.l[k]) : now[k]; }); }); }
   put.forEach((u) => { if (u) out[R[u.i].id] = { f: u.f, p: u.p, x: u.x, y: u.y, line: u.line, c: u.c }; });
   return out;
+};
+// the devices of a room in few words: what they are (Camera, 2 heat lamps), or how many when they are of many kinds
+const devBrief = (names) => {
+  const by = {}; names.forEach((n) => { by[n] = (by[n] || 0) + 1; }); const K = Object.keys(by); if (K.length > 5) return names.length + ' devices';
+  return K.map((n) => { const t = n.charAt(0).toLowerCase() + n.slice(1); return by[n] === 1 ? t : by[n] + ' ' + t + (/s$/.test(t) ? '' : 's'); }).join(', ');
 };
 // a name on two lines, as even as its words let it; '' when it is one word, or when all that would go below is a number
 const nameTwo = (t) => {
@@ -82,7 +94,21 @@ const nameTwo = (t) => {
   for (let i = 1; i < w.length; i++) { const p = w.slice(0, i).join(' '), q = w.slice(i).join(' '); if (/^\S*\d\S*$/.test(q) && w.length === 2) continue; const m = Math.max(p.length, q.length); if (!b || m < b.m) b = { m: m, t: [p, q] }; }
   return b ? b.t : '';
 };
+// what stands in a room, in a few words: '2 lanes of 26 pens', 'Lanes of 26 and 23 pens', '9 lanes, 180 pens', '4 pens'. Pure.
+function nameBrief(pens) {
+  const n = {}, k = []; (pens || []).forEach((p) => { const q = p.shape != null || p.lane == null ? 'x' : p.lane; if (n[q] == null) { n[q] = 0; k.push(q); } n[q]++; }); const v = k.map((q) => n[q]), all = v.reduce((a, b) => a + b, 0), P = (c) => c + (c === 1 ? ' pen' : ' pens');
+  return !all ? 'No pens yet' : v.length < 2 || n.x ? P(all) : v.every((q) => q === v[0]) ? v.length + ' lanes of ' + P(v[0]) : v.length < 5 ? 'Lanes of ' + v.slice(0, -1).join(', ') + ' and ' + P(v[v.length - 1]) : v.length + ' lanes, ' + P(all);
+}
+// what was done since Edit layout was opened, for the note after Done: 'Layout saved · Farrowing Room 3 and 4 changed', 'Layout saved · 7 rooms added · Group has no pens yet' (a room that waits for its first pens is counted among the new ones, and named once). A room that only moved over is not among the changed ones.
+// a, b: the rooms before and now; bare: the names of the rooms among them that wait for their first pens. Pure.
+function savedSay(a, b, bare) {
+  const was = {}, key = (r, at) => JSON.stringify(Object.keys(r).filter((k) => k !== 'num' && k !== 'aside' && (at ? k === 'at' : k !== 'at')).sort().map((k) => [k, r[k]])); a.forEach((r) => { was[r.id] = r; });
+  const did = b.filter((r) => !was[r.id] || key(was[r.id]) !== key(r)), moved = b.filter((r) => did.indexOf(r) < 0 && key(was[r.id], true) !== key(r, true)), now = {}; b.forEach((r) => { now[r.id] = 1; }); const gone = a.filter((r) => !now[r.id]);
+  const names = (l) => (l.length > 3 ? l.length + ' rooms' : twinNames(l.map((r) => r.name))), out = []; const full = did.filter((r) => bare.indexOf(r.name) < 0), adds = did.filter((r) => !was[r.id]), more = adds.length > 3 ? adds : full.filter((r) => !was[r.id]), less = full.filter((r) => was[r.id]); if (more.length) out.push(names(more) + ' added'); if (less.length) out.push(names(less) + ' changed'); if (gone.length) out.push(names(gone) + ' deleted'); if (!did.length && !gone.length && moved.length) out.push(names(moved) + ' moved');
+  if (bare.length) out.push((bare.length > 2 ? bare.length + ' rooms have' : bare.join(' and ') + (bare.length > 1 ? ' have' : ' has')) + ' no pens yet'); return ['Layout saved'].concat(out).join(' · ');
+}
 Object.assign(Component.prototype, {
+  savedNote() { const now = this.M().rooms, was = this.roomsIn || now, old = {}; was.forEach((r) => { old[r.id] = JSON.stringify(r); }); return savedSay(was, now, now.filter((r) => old[r.id] !== JSON.stringify(r) && !this.flNoPigs(r) && !(r.lanes || []).concat(r.ends || []).some((l) => (l.runs || []).length) && !(r.pens || []).length).map((r) => r.name)); },
   // only the plain names: View's names with the pigs under them are laid by placeLabels itself
   nmOn(u, roomView, roomL) { return !!this.FLOWMODE && !roomView && u.mode !== 'intro' && !roomL.some((L) => L.htmls); },
   nmText(L, f) { return f === 'tag' ? L.tagL || L.texts[2] : f === 'mini' ? L.texts[2] : L.texts[0]; },
@@ -95,13 +121,17 @@ Object.assign(Component.prototype, {
   nmCss(on, L) {
     const n = L.nm; return 'position:absolute; left:0; top:0; white-space:nowrap; will-change:transform; box-sizing:border-box; font-family: Geist, Inter, system-ui, sans-serif; pointer-events:auto; cursor:pointer; text-align:center; font-size:12px; font-weight:600; color:#121815; background:rgba(255,255,255,0.96); border:' + (on ? '1.5px solid #121815' : '1px solid #DCE0DA') + '; border-radius:' + (n.cmp ? 7 : 8) + 'px; box-shadow:0 1px 2px rgba(18,24,21,0.06); transition: border-color .15s, opacity .2s; ' + (n.f === 'two' ? 'height:34px; padding:3px 6px; line-height:13px;' : n.cmp ? 'height:22px; padding:0 6px; line-height:' + (on ? 19 : 20) + 'px;' : 'height:26px; padding:0 8px; line-height:' + (on ? 23 : 24) + 'px;') + (n.top ? ' z-index:3;' : '');
   },
+  // how far the note under a name moves over so that all of it is in the picture
+  nmIn(n) { const c = this.nmCx; if (!c) return 0; c.font = '500 12px Geist, Inter, system-ui, sans-serif'; const h = c.measureText(n.brief).width / 2 + 9 + 8; return Math.round(Math.max(h, Math.min(this.W - h, n.x)) - n.x); },
   nmDraw(L, n) {
-    const ex = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), key = [n.f, n.cmp ? 1 : 0, n.top ? 1 : 0, L.text, L.texts[2], L.tagL, n.line ? n.p + n.line.map(Math.round).map((v, i) => v - Math.round(i % 2 ? n.y : n.x)).join() : ''].join('|');
+    const ex = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'), key = [n.f, n.cmp ? 1 : 0, n.top ? 1 : 0, L.text, L.texts[2], L.tagL, n.brief || '', n.brief ? this.nmIn(n) : '', n.line ? n.p + n.line.map(Math.round).map((v, i) => v - Math.round(i % 2 ? n.y : n.x)).join() : ''].join('|');
     const z = this.nmSize(L, n.f, n.cmp), was = L.nm; L.nm = n; L.w = z[0]; L.h = z[1]; L.sx = n.x; L.sy = n.y; L.variant = -1;
     if (L.nmK === key && was) return; L.nmK = key;
     let h = n.cmp ? '' : this.tagSvg('room', 'margin-right: 5px; opacity: 0.65'); h += n.f === 'two' ? nameTwo(L.texts[0]).map((t) => '<span style="display:block">' + ex(t) + '</span>').join('') : '<span>' + ex(this.nmText(L, n.f)) + '</span>';
     // the line to a room its name stands beside, with a dot on the room
     if (n.line) { const l = n.x - z[0] / 2 + 1, t = n.y - z[1] / 2 + 1, [x0, y0, x1, y1] = n.line, v = Math.abs(x0 - x1) < 1; h += '<i style="position:absolute; pointer-events:none; background:#5B665F; left:' + (Math.min(x0, x1) - l - (v ? 0.5 : 0)) + 'px; top:' + (Math.min(y0, y1) - t - (v ? 0 : 0.5)) + 'px; width:' + (v ? 1 : Math.abs(x1 - x0)) + 'px; height:' + (v ? Math.abs(y1 - y0) : 1) + 'px"></i><i style="position:absolute; pointer-events:none; width:4px; height:4px; border-radius:2px; background:#5B665F; left:' + (x0 - l - 2) + 'px; top:' + (y0 - t - 2) + 'px"></i>'; }
+    // pointed at: what is in it, so that a farm can be checked without opening room after room
+    if (n.brief) h += '<i style="position:absolute; pointer-events:none; left:calc(50% + ' + this.nmIn(n) + 'px); ' + (n.y + z[1] / 2 + 34 > this.H ? 'bottom' : 'top') + ':calc(100% + 5px); transform:translateX(-50%); font-style:normal; font-weight:500; height:24px; line-height:24px; padding:0 9px; border-radius:7px; background:#121815; color:#fff; box-shadow:0 2px 8px rgba(18,24,21,.25)">' + ex(n.brief) + '</i>';
     const d = L.el.style.display, tr = L.el.style.transform, op = L.el.style.opacity; L.el.style.cssText = this.nmCss(!!L.on, L); L.el.style.display = d; L.el.style.transform = tr; L.el.style.opacity = op; L.el.innerHTML = h; L.el.setAttribute('aria-label', 'Select ' + (L.full || L.texts[0]));
   },
   // the names go out of this way of drawing (a room opens, View shows its own): the old pass draws them again
@@ -112,6 +142,16 @@ Object.assign(Component.prototype, {
     const W = rm.gm.W, L = rm.gm.L, gap = (x, z) => rm.pens.reduce((m, p) => Math.min(m, Math.hypot(Math.max(0, Math.abs(x - p.x) - p.sx / 2), Math.max(0, Math.abs(z - p.z) - p.sz / 2))), Math.min(W / 2 - Math.abs(x), L / 2 - Math.abs(z))), NEED = 0.55;
     const g0 = gap(0, 0); let b = g0 >= NEED ? { c: -1.3 * Math.min(g0, 3.5) - 0.5, p: null } : null; for (let x = -W / 2 + 0.6; x <= W / 2 - 0.6; x += 0.3) for (let z = -L / 2 + 0.6; z <= L / 2 - 0.6; z += 0.3) { const g = gap(x, z); if (g < NEED) continue; const c = Math.hypot(x, z) - 1.3 * Math.min(g, 3.5); if (!b || c < b.c - 0.01) b = { c: c, p: [x, z] }; }
     rm.nmF = b && b.p; return b && b.p && this.wpos(rm, b.p[0], 0, b.p[1]).clone();
+  },
+  // (with the devices in it: '2 lanes of 26 pens · 3 devices')
+  // (on a farm with zones: a room that is in none says so, it is pale in every one of them)
+  nmBrief(id) {
+    const u = this.ui(), d = u.vm === 'edit' && !u.tool && !this.twPick && !this.rmCopy ? this.Dv().room[id] : null; if (!d) return '';
+    const r = this.roomById(id), v = devBrief((r.devices || []).map((q) => this.flDevName(q.kind))), M = this.M();
+    // (an office never has pens: it does not say 'No pens yet')
+    // (nor does a room with nothing but stores: it names them)
+    const st = d.pens.length ? [] : (r.lanes || []).concat(r.ends || []).flatMap((l) => l.runs || []).filter((q) => this.flIsSpace(q.type)).map((q) => (M.types.find((t) => t.id === q.type) || {}).name).filter((n, i, a) => n && a.indexOf(n) === i);
+    return [st.length ? st.slice(0, 3).join(', ') : d.pens.length || !this.flNoPigs(r) ? nameBrief(d.pens) : '', v || (d.pens.length && M.rooms.some((q) => (q.devices || []).length) ? 'no devices' : ''), M.zones.length && !this.zoneOfRoom(r) ? 'in no zone' : ''].filter(Boolean).join(' · ');
   },
   nmRooms(roomL, placed, reserved, u) {
     const cb = this.renderer.domElement.getBoundingClientRect(), W = this.W, H = this.H, M = this.M(), S = this.nmS || (this.nmS = {}), sel = (id) => u.selKind === 'room' && u.selIds.indexOf(id) >= 0;
@@ -140,9 +180,17 @@ Object.assign(Component.prototype, {
     roomL.forEach((L) => {
       const r = by[L.roomId], n = r && res[L.roomId], hov = this.hoverRoom === L.roomId;
       if (!r || (!n && !hov && !sel(L.roomId))) { L.vis = false; return; }
-      if ((!n || n.f === 'tag' || n.f === 'mini') && (hov || sel(L.roomId))) { const z = this.nmSize(L, 'whole', cmp), x = Math.max(6 + z[0] / 2, Math.min(W - 6 - z[0] / 2, n ? n.x : r.x)); this.nmDraw(L, { f: 'whole', p: 'h', x: x, y: n ? n.y : r.y, line: null, cmp: cmp, top: true }); } else this.nmDraw(L, { f: n.f, p: n.p, x: n.x, y: n.y, line: n.line, cmp: cmp, top: hov });
+      if ((!n || n.f === 'tag' || n.f === 'mini') && (hov || sel(L.roomId))) { const z = this.nmSize(L, 'whole', cmp), x = Math.max(6 + z[0] / 2, Math.min(W - 6 - z[0] / 2, n ? n.x : r.x)); this.nmDraw(L, { f: 'whole', p: 'h', x: x, y: n ? n.y : r.y, line: null, cmp: cmp, top: true, brief: hov && !this.gdHeld && !this.pdrag ? this.nmBrief(L.roomId) : '' }); } else this.nmDraw(L, { f: n.f, p: n.p, x: n.x, y: n.y, line: n.line, cmp: cmp, top: hov, brief: hov && !this.gdHeld && !this.pdrag ? this.nmBrief(L.roomId) : '' });
       L.vis = true; placed.push({ l: L.sx - L.w / 2, r: L.sx + L.w / 2, t: L.sy - L.h / 2, b: L.sy + L.h / 2 });
     });
+  },
+  // where the name of a door may stand when its own place, outside the wall, is taken, as [px across, px down], the nearest first: along its wall and further out before it comes in, over the pens last
+  nmDoor(L) {
+    const rm = this.flRm && this.flRm(), p = L.local; if (!rm || rm.r.id !== L.roomId || !p) return []; const cps = this.cornersOf(rm.r), P = [p.x - rm.X0, rm.Z0 - p.z]; let b = null;
+    cps.forEach((a, i) => { const c = cps[(i + 1) % cps.length], n = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, t = [(c[0] - a[0]) / n, (c[1] - a[1]) / n], w = Math.max(0, Math.min(n, (P[0] - a[0]) * t[0] + (P[1] - a[1]) * t[1])), q = [P[0] - a[0] - t[0] * w, P[1] - a[1] - t[1] * w], d = Math.hypot(q[0], q[1]); if (!b || d < b.d) b = { d: d, t: t, n: d > 0.01 ? [q[0] / d, q[1] / d] : [0, 1] }; });
+    const S = (x, z) => this.flS(this.wpos(rm, x, p.y, z).clone()), o = S(p.x, p.z), px = (q) => { const e = S(p.x + q[0], p.z - q[1]); return [e.x - o.x, e.y - o.y]; }, a = px(b.t), n = px(b.n), la = Math.hypot(a[0], a[1]) || 1, ln = Math.hypot(n[0], n[1]) || 1, wall = b.d * ln - 14, out = [];
+    [0, 18, -18, 32, -32, 46, -46, 60, -60, 74, -74, 90, -90, 110, -110].forEach((s) => [0, 14, 26, 38, 52, -14, -26, -38, -52, -66].forEach((t) => { if (s || t) out.push([a[0] / la * s + n[0] / ln * t, a[1] / la * s + n[1] / ln * t, Math.abs(s) + Math.abs(t) + (-t > wall ? 150 : 0)]); }));
+    return out.sort((x, y) => x[2] - y[2]);
   },
   nmRev(rooms, taken, ways) { return rooms.map((r) => r.id + r.L.text + Math.round(r.x) + ',' + Math.round(r.y) + (r.pin ? '*' : '') + (r.low ? '-' : '')).join() + '|' + taken.map((t) => Math.round(t.l) + ',' + Math.round(t.t) + ',' + Math.round(t.r)).join() + '|' + ways.length; }
 });

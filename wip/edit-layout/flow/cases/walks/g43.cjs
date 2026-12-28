@@ -1,0 +1,8 @@
+// Reshape walls in the Sick room, turned three times: with a pen that does not fit, every corner's dot is clear of the card that says so
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('g43', async (U) => {
+  const K = require('../hold_hand.cjs')(U); await U.farm(); await U.edit(); await U.tag('Sick room', 'room', 1700); await U.tap('[data-fl="rsz:open"]', 900);
+  for (const turn of [0, 1, 2, 3]) { if (turn) { await U.tap('[data-fl^="rmturn:"]', 1300); } await U.press('Reshape walls', 1100); const [W, L] = await K.size();
+    for (const c of [0, 1, 2, 3]) { const a = (await K.dots()).find((d) => d.k === 'corner:' + c); if (!a) { U.ok(false, turn * 90 + ': no dot on corner ' + c); continue; } const co = [[0, 0], [W, 0], [W, L], [0, L]][c]; await K.hold(a, await K.wall(co[0] ? W * 0.7 : W * 0.3, co[1] ? L * 0.75 : L * 0.25), { ms: 1500 }); const q = await U.peek(() => { const f = window.__flow, b = f.flEl.querySelector('[data-fl="fitpens"]'), n = f.flRoom().outline.length, bad = []; let k = 0; f.flEl.querySelectorAll('[data-pull^="corner:"],[data-pull^="step:"]').forEach((e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); k++; if (!t || !e.contains(t)) bad.push(e.getAttribute('data-pull')); }); return { card: !!b, n: n, k: k, bad: bad }; }); if (q.card || q.bad.length) await U.shot('t' + turn + '_c' + c); U.ok(q.k === q.n && !q.bad.length, turn * 90 + ' degrees, corner ' + c + (q.card ? ', a pen does not fit' : '') + ': ' + q.k + ' of ' + q.n + ' dots, under something: ' + (q.bad.join() || 'none')); await U.key('Meta+z', 1000); }
+    await U.tap('[data-fl="shape:close"]', 700); }
+});

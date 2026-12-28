@@ -1,5 +1,54 @@
 // ---------- Edit layout, the joined flow: one room, one tray of pen types, drag onto a lane, say how many ----------
 // Everything here only runs when flowOn(u): Edit layout inside a room, started from a lay* start or from the Farm view of such a start.
+const ROWS_ICO = 'M4 5h10 M4 9h10 M4 13h6 M20 8v7a4 4 0 0 1-4 4h-3 M15.500 16.500L13 19l2.500 2.500';
+// the gaps in the row of a room that are wide enough for a copy of it, the nearest first: { back, gap: how far the copy stands from the room }. fs: the
+// rooms { id, x0, x1, z0, z1 }, dn: the row runs along z, g: the way kept to a neighbour. Pure.
+function dupHoles(fs, id, dn, g) {
+  const a = dn ? 'z' : 'x', c = dn ? 'x' : 'z', me = fs.find((f) => f.id === id), w = me[a + '1'] - me[a + '0'], row = fs.filter((f) => Math.min(f[c + '1'], me[c + '1']) - Math.max(f[c + '0'], me[c + '0']) > 0.5).sort((p, q) => p[a + '0'] - q[a + '0']), out = [];
+  for (let i = 1; i < row.length; i++) { const lo = row[i - 1][a + '1'], hi = row[i][a + '0']; if (hi - lo < w - 0.05) continue; const k = Math.min(g, (hi - lo - w) / 2 > 0 ? (hi - lo - w) / 2 : 0); if (lo >= me[a + '1'] - 0.05) out.push({ back: false, gap: Math.max(0, lo + k - me[a + '1']) }); else if (hi <= me[a + '0'] + 0.05) out.push({ back: true, gap: Math.max(0, me[a + '0'] - hi + k) }); }
+  // (and past its last room on either side, where rooms stand right beside it: the ground there is free)
+  const last = row[row.length - 1], one = row[0]; if (last !== me) out.push({ back: false, end: true, gap: last[a + '1'] + g - me[a + '1'] }); if (one !== me) out.push({ back: true, end: true, gap: me[a + '0'] - one[a + '0'] + g });
+  return out.sort((p, q) => p.gap - q.gap);
+}
+// the first pens of a room with a set size: one more than fits behind the usual walkway, when 1.2 m at the door is still left. Pure.
+// '12 nursery pens', '1 T-pen'. Pure.
+// a store behind the last pens takes the whole gap when that is no longer than 6 m, else 2.4 m. Pure.
+// the number of pigs that has as much floor each as before, when the pen got a quarter larger or smaller, or more; else 0. Pure.
+// what happened to a room's size, for the line beside it: '1.8 m longer', '0.6 m wider', '1.8 m longer, 0.6 m wider'. a, b: [across, along] in cm as it lies
+// on the farm, before and after. Pure.
+function penWord(name, n) { const s = String(name).replace(/ \(.*\)$/, ''), c = s.indexOf(','), a = c < 0 ? s : s.slice(0, c); const w = /^[A-Z]([A-Z]|-)/.test(a) ? a : a.charAt(0).toLowerCase() + a.slice(1); return n + ' ' + (n === 1 || /s$/.test(a) ? w : /[bcdfghj-np-tvwxz]y$/i.test(w) ? w.slice(0, -1) + 'ies' : w + 's') + (c < 0 ? '' : s.slice(c)); }
+function oneMore(n, len, w) { return n > 0 && len - (n + 1) * w >= 120 && len - (n + 1) * w < 240 ? n + 1 : n; }
+function storeLen(free) { return free >= 120 && free <= 600 ? free : 240; }
+// how many pens of another width stand where a group stood; free: the floor behind it, taken when it is less than one of the old pens. Pure.
+function swapN(len, free, w0, w, step) { const n = Math.floor((len + (free > 0 && free < w0 ? free : 0) + 1) / w); return Math.max(step, n - n % step); }
+// the stage a name speaks of ('Sick room' -> 'Sick pigs'), '' when it says nothing about it. Pure.
+function stageOf(nm) {
+  return /sick|hospital/i.test(nm) ? 'Sick pigs' : /farrow|lactat|litter/i.test(nm) ? 'Farrowing' : /gest|breed|mating|service|insemin|pregnan|dry sow|group|loose|sows?( \d+)?\s*$/i.test(nm) ? 'Breeding and gestation' : /nurs|wean/i.test(nm) ? 'Nursery' : /finish|grow|fatten/i.test(nm) ? 'Finishing' : /boar|gilt/i.test(nm) ? 'Boars and gilts' : /isolat/i.test(nm) ? 'Sick pigs' : '';
+}
+const USE_STAGE = { Gestation: 'Breeding and gestation', Farrowing: 'Farrowing', Nursery: 'Nursery', Finishing: 'Finishing', Boars: 'Boars and gilts', Gilts: 'Boars and gilts', Sick: 'Sick pigs' };
+// the doors that a door on a wall can stand opposite of. w: the wall (site cm): a point of it, the way along it and the way out. Out of the room only over a corridor: at most 6 m, with no other room between
+const doorsAcross = (sites, fps, w) => sites.filter((s) => !(s.room === w.room && s.k === w.k) && s.nx * w.nx + s.nz * w.nz < -0.98).map((s) => { const dx = s.x - w.x, dz = s.z - w.z; return { o: dx * w.tx + dz * w.tz, far: dx * w.nx + dz * w.nz, to: { x: s.x, z: s.z }, room: s.room }; }).filter((q) => {
+  if (q.room === w.room) return q.far < -100;
+  if (q.far < -40 || q.far > 600) return false;
+  const x = (q.to.x - w.nx * q.far / 2) / 100, z = (q.to.z - w.nz * q.far / 2) / 100, hx = Math.max(0, Math.abs(w.nx) * q.far / 200 - 0.2), hz = Math.max(0, Math.abs(w.nz) * q.far / 200 - 0.2);
+  return !fps.some((f) => f.id !== w.room && f.id !== q.room && f.x0 < x + hx && f.x1 > x - hx && f.z0 < z + hz && f.z1 > z - hz);
+});
+// the one of those places that holds a door that is pointed at that place: the nearest one within reach
+const doorCatch = (stops, at, reach) => stops.filter((q) => Math.abs(q.o - at) <= reach).sort((p, q) => Math.abs(p.o - at) - Math.abs(q.o - at))[0] || null;
+// from a point straight over the floor to the wall it meets first
+const acrossTo = (cps, u, v, du, dv) => { let far = 1e9; cps.forEach((p, i) => { const q = cps[(i + 1) % cps.length], eu = q[0] - p[0], ev = q[1] - p[1], den = du * ev - dv * eu; if (Math.abs(den) < 1e-6) return; const s = ((p[0] - u) * ev - (p[1] - v) * eu) / den, k = ((p[0] - u) * dv - (p[1] - v) * du) / den; if (s > 1 && k >= 0 && k <= 1) far = Math.min(far, s); }); return far > 1e8 ? [u, v] : [u + du * far, v + dv * far]; };
+// the pen types that stand most often on the farm, those for this stage first, a name only once (in the size there are most of). Pure.
+function usedMost(rooms, types, stage, max) {
+  const n = {}, by = {}; rooms.forEach((r) => (r.lanes || []).concat(r.ends || []).forEach((l) => (l.runs || []).forEach((u) => { n[u.type] = (n[u.type] || 0) + (u.n || 1); })));
+  types.forEach((t) => { if (!n[t.id] || t.space) return; const b = by[t.name] || (by[t.name] = { t: t, top: 0, all: 0 }); b.all += n[t.id]; if (n[t.id] > b.top) { b.top = n[t.id]; b.t = t; } });
+  const own = (b) => (stage && USE_STAGE[(b.t.uses || [])[0]] === stage ? 1 : 0); return Object.keys(by).map((k) => by[k]).sort((a, b) => own(b) - own(a) || b.all - a.all).slice(0, max).map((b) => b.t);
+}
+function pigsAsk(per, a0, a1) { const n = Math.round(per * a1 / a0); return a0 > 0 && Math.abs(a1 / a0 - 1) >= 0.25 && n > 0 && n !== per ? n : 0; }
+function sizeSay(a, b) {
+  // (turned by a quarter it has the same walls the other way round: no size changed)
+  if (Math.abs(a[0] - b[1]) < 5 && Math.abs(a[1] - b[0]) < 5 && Math.abs(a[0] - a[1]) >= 5) return '';
+  const say = (d, up, dn) => (Math.abs(d) < 5 ? '' : +(Math.abs(d) / 100).toFixed(1) + ' m ' + (d > 0 ? up : dn)); return [say(b[1] - a[1], 'longer', 'shorter'), say(b[0] - a[0], 'wider', 'narrower')].filter(Boolean).join(', ');
+}
 Object.assign(Component.prototype, {
   flEd() { const u = this.ui && this.ui(); return !!this.FLOWMODE && !!u && u.vm === 'edit'; },
   flowOn(u) { u = u || this.ui(); return !!this.FLOWMODE && u.vm === 'edit' && u.view === 'room' && !!u.ready; },
@@ -16,7 +65,9 @@ Object.assign(Component.prototype, {
   flRaw(ops) {
     // in the flow a room that grows moves the rooms in its way over, as far as it grew (the gaps between them stay)
     const P = { place_lane: 1, add_run: 1, set_run: 1, split_run: 1, split_lane: 1, fill_lane: 1, set_walkway: 1, set_pen_size: 1, set_lane: 1, set_cont: 1, move_lane: 1, move_run: 1, add_end_row: 1, set_end_row: 1, draw_pen: 1, add_pillar: 1, set_pillar: 1, set_room_size: 1 };
-    ops = [].concat(ops).map((o) => (o && P[o.op] && o.push == null ? Object.assign({ push: true }, o) : o));
+    // (what is taken away makes the room smaller: the rooms that had moved over for it come back)
+    const Q = { remove_lane: 1, remove_run: 1, remove_end_row: 1 };
+    ops = [].concat(ops).map((o) => (o && (P[o.op] || Q[o.op]) && o.push == null ? Object.assign({ push: true }, o) : o));
     // a room with a set size keeps it: its walkways give way to what is added
     const big = {}; ops.forEach((o) => { if (!o || !P[o.op] || o.op === 'move_lane' || o.op === 'set_walkway') return; const q = this.M().rooms.find((x) => x.id === o.room); if (q && (o.op === 'set_room_size' ? o.w != null : !this.E.roomOpen(q))) big[o.room] = big[o.room] || o.op === 'set_room_size' || o.op === 'place_lane'; });
     if (!ops.some((o) => o && o.op === 'fit_walkways')) ops = ops.concat(Object.keys(big).map((id) => ({ op: 'fit_walkways', room: id, out: !big[id], soft: !ops.some((o) => o && o.op === 'set_room_size' && o.room === id) })));
@@ -49,13 +100,48 @@ Object.assign(Component.prototype, {
   flEnsureBase(rid, mn) {
     const r = rid ? this.roomById(rid) : this.flRoom(); if (!r || !this.E.roomOpen(r)) return;
     const g = this.E.roomGeom(r, this.tmap()); if (!g) return; mn = mn || {};
-    const ops = [{ op: 'set_room', room: r.id, base: { w: Math.round(Math.max(g.W, mn.w || 0)), l: Math.round(Math.max(g.L, mn.l || 0)) } }];
+    const W = Math.round(Math.max(g.W, mn.w || 0)), L = Math.round(Math.max(g.L, mn.l || 0)), base0 = r.base, ops = [{ op: 'set_room', room: r.id, base: { w: W, l: L } }];
     // a door nobody moved opens on the aisle nearest the middle, so it would jump when a lane is added: it is pinned where it stands
     const md = g.doors && g.doors.find((x) => x.main);
     if (md && !(Array.isArray(r.doors) && r.doors.length) && !(r.door && r.door.offset != null)) ops.push({ op: 'move_door', room: r.id, door: 'main', offset: Math.round(md.offset), auto: true });
     this.E.applyOps(this.M(), ops, { mutate: true });
+    // (held at the size it shows, some rooms would come out bigger: a lane that fills the whole room gets a walkway. Such a room is left as it is)
+    const g2 = this.E.roomGeom(r, this.tmap()); if (g2.W > W + 1 || g2.L > L + 1) { if (base0) r.base = base0; else delete r.base; }
+  },
+  // the main door nobody moved is held where it stands now, so that what is done next moves it only when a lane comes to stand in front of it
+  // (one that stands in a narrow walkway, less wide than usual, keeps to the place it came from)
+  flDoorPin(r) {
+    if (!r) return; const g = this.E.roomGeom(r, this.tmap()), i = g.doors.findIndex((x) => x.main), d = g.doors[i], own = Array.isArray(r.doors) && r.doors.length; if (!d || d.side !== 'front' || d.lim != null || (own ? !d.auto : r.door && r.door.offset != null)) return;
+    if (!own || Math.abs(r.doors[i].offset - d.offset) >= 1) this.E.applyOps(this.M(), [{ op: 'move_door', room: r.id, door: 'main', offset: Math.round(d.offset), auto: true }], { mutate: true });
+  },
+  // how far the main door nobody moved stands from the place it is held at: 0, or more once a lane pushed it aside
+  flDoorAway(r) { const i = (r.doors || []).findIndex((x) => x.main), o = r.doors && r.doors[i], d = o && o.auto && this.E.roomGeom(r, this.tmap()).doors[i]; return d ? d.offset - o.offset : 0; },
+  // what a lane in front of the main door did to it: '' when it stands where it stood before (by0: flDoorAway then), else the words for it
+  // (nb0: flDoorBeside then. A door that went along with its walkway, between the same lanes and as far from one of them, did not move for who looks at it)
+  flDoorWent(r, by0, nb0) {
+    const i = (r.doors || []).findIndex((x) => x.main), o = r.doors && r.doors[i], g = o && o.auto && this.E.roomGeom(r, this.tmap()), d = g && g.doors[i], by = d ? d.offset - o.offset - (by0 || 0) : 0; if (Math.abs(by) < 15) return '';
+    const nb = nb0 && this.flDoorBeside(r); if (nb && nb.k === nb0.k && nb.k !== '-' && nb.a.some((x, j) => x != null && Math.abs(x - nb0.a[j]) < 15)) return '';
+    return this.flDoorSay(g, d.u - by * (d.tu || 1), d.u);
+  },
+  // the lanes on both sides of the main door, by name, and how far it is from each (cm)
+  flDoorBeside(r) {
+    const i = (r.doors || []).findIndex((x) => x.main), o = r.doors && r.doors[i], g = o && o.auto && this.E.roomGeom(r, this.tmap()), d = g && g.doors[i]; if (!d) return null;
+    const L = g.lanes.filter((l) => !l.inline), a = L.filter((l) => l.x1 <= d.u).sort((x, y) => y.x1 - x.x1)[0], b = L.filter((l) => l.x0 >= d.u).sort((x, y) => x.x0 - y.x0)[0]; return { k: (a ? a.name : '') + '-' + (b ? b.name : ''), a: [a ? d.u - a.x1 : null, b ? b.x0 - d.u : null] };
+  },
+  flDoorSay(g, u0, u) { return g.lanes.some((l) => { const m = (l.x0 + l.x1) / 2; return (m - u0) * (m - u) < 0; }) ? 'The door moved to the next walkway' : 'The door moved aside'; },
+  // a lane was put in front of a door somebody placed there: that door steps aside, once. One that stood in front of a lane before (shut0) stays, as it does while a lane or a wall is dragged
+  flDoorsClear(r, shut0) {
+    let t = '';
+    this.E.doorsShut(r, this.flGeom()).filter((x) => shut0.indexOf(x.i) < 0).forEach((y) => {
+      // (asked again for each: the one before it may have taken the place)
+      const g = this.flGeom(), x = this.E.doorsShut(r, g).find((z) => z.i === y.i); if (!x) return;
+      if (!this.E.applyOps(this.M(), [Object.assign({ op: 'move_door', room: r.id, door: x.i, offset: x.offset }, x.w < g.doors[x.i].w - 1 ? { w: x.w } : {})], { mutate: true }).problems.length) t = this.flDoorSay(g, x.u0, x.u);
+    });
+    return t;
   },
   // the room's walls in cm: across and along
+  // a room's size is said as it lies on the farm, the way it was drawn: a door in another wall does not turn 28 × 17 m into 17 × 28 m
+  flSw(r) { return Math.round((r.rot || 0) / 90) % 2 !== 0; },
   flSize(r, g) { r = r || this.flRoom(); g = g || this.flGeom(); let W = g.W; if (r && r.outline && r.outline.length) { const xs = r.outline.map((p) => p[0]); W = Math.max.apply(0, xs) - Math.min.apply(0, xs); } return { W: Math.round(W), L: Math.round(this.flWall(g)) }; },
   flRoomSize(axis, dm) {
     const r = this.flRoom(); if (!r) return;
@@ -69,24 +155,30 @@ Object.assign(Component.prototype, {
   flop(ops, label, key) {
     const r = this.flRoom();
     if (!r) return { problems: [], info: null };
+    // (a name or a device changes nothing about the size: the room is not held for it)
+    const still = [].concat(ops).every((o) => /^(rename|add_device|set_device|set_device_pens|move_device|remove_device)$/.test(o.op)); if (this.ui().toast) this.put({ toast: null });
     const based0 = this.FL.based, was = based0 !== r.id ? JSON.stringify({ base: r.base, doors: r.doors, door: r.door }) : '';
-    if (this.FL.based !== r.id) { this.FL.based = r.id; this.flEnsureBase(); }
+    if (this.FL.based !== r.id && !still) { this.FL.based = r.id; this.flEnsureBase(); }
+    const door0 = still || [].concat(ops).some((o) => /door|face_room|turn_rows|like_room/.test(o.op)) ? null : JSON.stringify([r.doors, r.door]); if (door0) this.flDoorPin(r); const off0 = door0 ? this.flDoorAway(r) : 0, nb0 = door0 && this.flDoorBeside(r), shut0 = [].concat(ops).some((o) => /^(place_lane|add_run|fill_lane)$/.test(o.op)) ? this.E.doorsShut(r, this.flGeom()).map((x) => x.i) : null;
     if (this.FL.msgUndo) { this.FL.msg = ''; this.FL.msgUndo = false; }
     if (label) this.say(label, key);
-    const fp = () => { const g = this.E.roomGeom(r, this.tmap()); return r.at ? [r.at.x, r.at.z, g.W, g.L].join(',') + JSON.stringify((r.doors || []).filter((x) => !x.auto).map((x) => [x.wall, x.offset, x.to && !x.to.auto ? x.to.kind : ''])) : ''; }, fp0 = fp(), past = () => ((this.Dv().room[r.id] || {}).pens || []).filter((p) => p.outside).length, past0 = past(), doors0 = !this.flPulling && this.flDrawn() ? this.E.doorSites(this.M()) : null, in0 = this.flFitT || this.flAllIn();
-    const res = this.flRaw(ops);
-    // (the room was moved on the farm to hold on to a wall there: in here nothing jumps, the view goes along)
-    if (res.slid && !res.problems.length) [this.cam, this.tw && this.tw.to, this.tw && this.tw.from].forEach((c) => { if (c) { c.tx += res.slid.x / 100; c.tz += res.slid.z / 100; } });
-    this.sync([r.id]); { const n = past(); if (n !== past0 && this.FL.pull !== 'pens' && this.FL.pull !== 'deep') this.reframe(450, n ? '' : 'fit'); } // (pens past a wall: they and the room are in view)
+    const fp = () => { const g = this.E.roomGeom(r, this.tmap()); return r.at ? [r.at.x, r.at.z, g.W, g.L].join(',') + JSON.stringify((r.doors || []).filter((x) => !x.auto).map((x) => [x.wall, x.offset, x.to && !x.to.auto ? x.to.kind : ''])) + this.E.doorSites(this.M(), [r.id]).filter((s) => s.room === r.id).map((s) => Math.round(s.x) + ',' + Math.round(s.z)).join(';') /* (the main door goes along with the walkway by itself) */ : ''; }, fp0 = fp(), past = () => ((this.Dv().room[r.id] || {}).pens || []).filter((p) => p.outside).length, past0 = past(), doors0 = !this.flPulling && this.flDrawn() ? this.pathOld() : null, in0 = this.flFitT || this.flAllIn();
+    const res = this.flRaw(ops), stepped = shut0 && !res.problems.length ? this.flDoorsClear(r, shut0) : '';
+    // (the room was moved on the farm to hold on to a wall there: in here nothing jumps, the view goes along.
+    // Not while a ring changes the size of the pens: that starts from the first state at every step, so the shifts would add up and the ring would run away from the hand)
+    if (res.slid && !res.problems.length && !/^(deep|wide)$/.test(this.FL.pull)) [this.cam, this.tw && this.tw.to, this.tw && this.tw.from].forEach((c) => { if (c) { c.tx += res.slid.x / 100; c.tz += res.slid.z / 100; } });
+    this.FL.szW = ''; // (what is said about the size is about this step: a step that changes none says nothing)
+    this.sync([r.id]); { const n = past(); if (n !== past0 && !/^(pens|deep|wide)$/.test(this.FL.pull)) this.reframe(450, n ? '' : 'fit'); } // (pens past a wall: they and the room are in view)
     // the whole room was in view and it grew: the view follows a moment after the last press, and only when the room no longer fits in it
-    if (in0 && fp() !== fp0 && this.FL.pull !== 'pens' && this.FL.pull !== 'deep') { clearTimeout(this.flFitT); this.flFitT = setTimeout(() => { this.flFitT = 0; if (this.FL && !this.FL.ed && this.flRoom() === r) this.reframe(450, 'fit'); }, 350); }
+    if (in0 && fp() !== fp0 && !/^(pens|deep|wide)$/.test(this.FL.pull)) { clearTimeout(this.flFitT); this.flFitT = setTimeout(() => { this.flFitT = 0; if (this.FL && !this.FL.ed && this.flRoom() === r) this.reframe(450, 'fit'); }, 350); }
     // a room that grew, or a door added, moved or taken out: the walkways Sentri suggested follow, and the drawn ones with the end at a door that moved
     if (doors0 && !res.problems.length && fp() !== fp0) this.pathsMoved(doors0);
     if (fp() !== fp0 && this.pathDoc && this.pathDoc().some((p) => p.auto)) this.pathSuggest(true);
     this.FL.noteLane = null;
     this.flBump();
+    if (res.problems.length && door0 && !was) { const w = JSON.parse(door0); ['doors', 'door'].forEach((k, i) => { if (w[i] == null) delete r[k]; else r[k] = w[i]; }); }
     if (res.problems.length) { if (was) { const w = JSON.parse(was); ['base', 'doors', 'door'].forEach((k) => { if (w[k] === undefined) delete r[k]; else r[k] = w[k]; }); this.FL.based = based0; } this.hlbl = ''; this.flMsg(res.problems[0]); }
-    else { const mv = res.changes.find((c) => / moved over to make room$/.test(c)); if (mv) this.flMsg(mv, true); }
+    else { const mv = res.changes.find((c) => / moved over to make room$/.test(c)); if (mv) this.flMsg(mv, true); else { const t = stepped || (door0 && this.flDoorWent(r, off0, nb0)); if (t) this.flMsg(t); } }
     return res;
   },
   flDrawn() { return !!(this.pathsMoved && this.pathDoc && this.pathDoc().some((p) => !p.auto)); },
@@ -127,6 +219,11 @@ Object.assign(Component.prototype, {
     if (!(Math.hypot(dx, dy) > 24)) return null;
     [0.3, 0.45, 0.6, 0.75, 0.9].forEach((k) => [0, 0.35, -0.35].forEach((s) => [k, -k].forEach((t) => out.push([dx * t + sx * s, dy * t + sy * s])))); return out;
   },
+  // would a pen's number that steps aside to this point of the screen lie nearer to a pen of another lane? (A1 on lane B reads as the wrong pen)
+  flPenLost(L, x, y) {
+    const rm = this.flRm(), p = L && L.pen; if (!rm || !p || p.shape != null || rm.id !== L.roomId || !this.camera) return false;
+    const at = (q) => { const s = this.flS(this.wpos(rm, q.x, this.Y.YF + 0.3, q.z).clone()); return Math.hypot(s.x - x, s.y - y); }, own = Math.min(...rm.pens.filter((q) => q.lane === p.lane && q.shape == null).map(at)); return rm.pens.some((q) => q.lane !== p.lane && q.shape == null && at(q) < own);
+  },
   // centimetres per screen pixel along v (a) and u (b) near a point
   flScale(rm, u, v) { const a = this.flScr(rm, u, v), b = this.flScr(rm, u, v + 100), c = this.flScr(rm, u + 100, v); return { v: 100 / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)), u: 100 / Math.max(1, Math.hypot(c.x - a.x, c.y - a.y)), vx: (b.x - a.x), vy: (b.y - a.y), ux: (c.x - a.x), uy: (c.y - a.y) }; },
   // a room whose name says that no pigs stand in it (an office, a feed room, a loading ramp) and that has no pens: nobody asks for its pens
@@ -141,7 +238,8 @@ Object.assign(Component.prototype, {
     // (from where the view is going, when it is on its way)
     const c0 = this.cam; if (this.tw) { this.cam = this.tw.to; this.applyCam(); this.camera.updateMatrixWorld(); this.camera.matrixWorldInverse.copy(this.camera.matrixWorld).invert(); }
     const m = rm.gm, ps = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((k) => this.flS(this.wpos(rm, k[0] * m.W / 2, this.Y.YF, k[1] * m.L / 2).clone())); /* (from wall to wall, not only where the pens stand) */ if (this.tw) { this.cam = c0; this.applyCam(); this.camera.updateMatrixWorld(); this.camera.matrixWorldInverse.copy(this.camera.matrixWorld).invert(); }
-    return ps.every((p) => p.x > q.l - 30 && p.x < this.W - q.r + 30 && p.y > q.t - 30 && p.y < this.H - q.b + 30);
+    // (under the card that says pens don't fit there is nothing to spare: a corner's dot would lie beneath it)
+    const up = q.t > 96 ? 4 : 30; return ps.every((p) => p.x > q.l - 30 && p.x < this.W - q.r + 30 && p.y > q.t - up && p.y < this.H - q.b + 30);
   },
   // the wall at the far end: for a room sized by hand it is the outline, not the length the pens need
   flWall(g) { const r = this.flRoom(); if (r && r.outline && r.outline.length) { const zs = r.outline.map((p) => p[1]); return Math.max.apply(0, zs) - Math.min.apply(0, zs); } return g.L; },
@@ -168,22 +266,24 @@ Object.assign(Component.prototype, {
   // a stretch of it on the screen, from a0 to a1, p cm wider all round
   // (d: only as deep as these pens are; shallower pens keep to one side of their lane, see ln.hold in the engine)
   flFacing(r) { const dv = this.Dv().room[r.id], e = dv && dv.entry, q = (((Math.round((r.rot || 0) / 90)) % 4) + 4) % 4; return (q + (e === 'right' ? 1 : e === 'back' ? 2 : e === 'left' ? 3 : 0)) % 4; },
+  // a quarter turn that would push the rooms beside it away: half round instead when that moves nobody (in a row of rooms one wants the door on the other side)
+  flTurnBy(r, by) { const moves = (b) => { const a = this.E.applyOps(this.M(), [{ op: 'turn_room', room: r.id, by: b }]); return a.problems.length > 0 || a.changes.some((c) => / moved over to make room$/.test(c)); }; return by === 90 && moves(90) && !moves(180) ? 180 : by; },
   // nothing stands in it yet: its main door goes to any side and the walls stay
-  flBare(r) { return !(r.lanes || []).length && !(r.ends || []).length && !(r.pens || []).length && !(r.pillars || []).length && !(r.outline && r.outline.length && r.outline.length !== 4) && !((this.Dv().room[r.id] || {}).devices || []).length && this.flGeom().doors.length < 2; },
+  flBare(r) { return !(r.lanes || []).length && !(r.ends || []).length && !(r.pens || []).length && !(r.pillars || []).length && !(r.outline && r.outline.length && r.outline.length !== 4) && !((this.Dv().room[r.id] || {}).devices || []).length && this.E.roomGeom(r, this.tmap()).doors.length < 2; }, // (its own doors: those of the room that is open were counted, and on the farm none is)
   flBand(rm, g, L, a0, a1, p, d) {
     p = p || 0; let c0 = L.u0, c1 = L.u1;
     if (d > 0 && d < c1 - c0 - 1 ) { const f = L.ln.hold || 1; if (f > 0) c0 = c1 - d; else c1 = c0 + d; }
     const x = [[c0 - p, a0 - p], [c1 + p, a0 - p], [c1 + p, a1 + p], [c0 - p, a1 + p]]; return x.map((q) => this.flSpot(rm, g, L, q[0], q[1])); },
   flFit(g, lane, at) { // how many cm are left from a point of the lane up to the wall (a row: what is left of the room's width)
     const L = this.flLane(g, lane); if (!L) return 0;
-    if (L.row) return Math.max(0, this.flSize(null, g).W - 2 * Math.min(g.aisle.wall, 40) - (L.end - L.s));
+    if (L.row) return Math.max(0, (L.ln.wide || this.flSize(null, g).W) - 2 * Math.min(g.aisle.wall, 40) - (L.end - L.s));
     // (a room that grows: the walkway behind the pens has its place too, or the room would be longer for the last one)
-    return Math.max(0, this.flWall(g) - (at == null ? L.end : at) - (this.E.roomOpen(this.flRoom()) && g.BACK > 0 ? g.BACK : 0));
+    return Math.max(0, this.flFar(g, L.u0, L.u1, L.s) - (at == null ? L.end : at) - (this.E.roomOpen(this.flRoom()) && g.BACK > 0 ? g.BACK : 0));
   },
   // where lane i may stretch to: the wall, or the start of a lane that stands in line behind it
   flLimit(g, i) {
     const L = this.flLane(g, i); if (L.row) return L.s + L.ln.len;
-    const root = g.lanes[i].root; let lim = this.flWall(g);
+    const root = g.lanes[i].root; let lim = this.flFar(g, L.u0, L.u1, L.s);
     g.lanes.forEach((o, j) => { if (j !== i && o.root === root) { const Q = this.flLane(g, j); if (Q.s > L.s && Q.s < lim + 1) lim = Math.min(lim, Q.s - 40); } });
     return lim;
   },
@@ -230,21 +330,24 @@ Object.assign(Component.prototype, {
     const mine = this.M().types.filter((t) => !t.hidden && !known[t.id] && !known[t.preset] && !P.some((p) => p.name === t.name) && (t.id !== 'group' || this.M().rooms.some((q) => (q.lanes || []).concat(q.ends || []).some((l) => (l.runs || []).some((u) => u.type === t.id))))).map((t) => ({ id: t.id, name: t.name, w: t.w, l: t.l, own: true, per: 1, uses: t.uses, preset: t.preset }));
     const gr = [], here = [], rm0 = this.flRoom();
     (rm0 ? this.flRows(this.flGeom()) : []).forEach((ln) => (ln.runs || []).forEach((u) => { const t = this.M().types.find((x) => x.id === u.type); if (t && !t.space && !here.some((h) => h.id === t.id)) here.push({ id: t.id, name: t.name, w: t.w, l: t.l, own: true, per: 1, uses: t.uses, preset: t.preset || (known[t.id] ? t.id : t.base) }); }));
+    // the room's own stage: what its name says, else its section, else the pens in it
+    const rr = this.flRoom(), sec = rr && rr.section ? (this.M().sections || []).find((s) => s.id === rr.section) : null, stage = stageOf((rr && rr.name) || '') || stageOf((sec && sec.name) || '') || (here.length ? USE_STAGE[(here[0].uses || [])[0]] || '' : '');
     if (here.length) gr.push({ name: 'In this room', items: here });
+    // (a room without pens starts with what the farm has most of)
+    else { here.push.apply(here, usedMost(this.M().rooms, this.M().types, stage, 4).map((t) => ({ id: t.id, name: t.name, w: t.w, l: t.l, own: true, per: 1, uses: t.uses, preset: t.preset || (known[t.id] ? t.id : t.base) }))); if (here.length) gr.push({ name: 'Most used on this farm', items: here }); }
     // a size given to pens elsewhere on the farm is offered again, once
     this.M().types.filter((t) => t.hidden && !t.space && !here.some((h) => h.id === t.id)).forEach((t) => { if (mine.concat(here).some((m) => m.name === t.name && m.w === t.w && m.l === t.l)) return; if (this.M().rooms.some((q) => (q.lanes || []).concat(q.ends || []).some((l) => (l.runs || []).some((u) => u.type === t.id)))) mine.push({ id: t.id, name: t.name, w: t.w, l: t.l, own: true, per: 1, uses: t.uses, preset: t.base }); });
     for (let k = mine.length - 1; k >= 0; k--) if (here.some((h) => h.id === mine[k].id)) mine.splice(k, 1);
     if (mine.length) gr.push({ name: 'Your pen types', items: mine });
     const rest = [{ name: 'Breeding and gestation', items: by(['gest', 'free', 'floorfed', 'esf', 'straw', 'gstalls', 'fpen', 'tpen', 'lpen', 'short']) }, { name: 'Farrowing', items: by(['crate', 'diag', 'swing', 'twin', 'ffarrow']) }, { name: 'Nursery', items: by(['nursery', 'lid', 'flatdeck']) }, { name: 'Finishing', items: by(['grow', 'ltrough', 'ends', 'wtf']) }, { name: 'Boars and gilts', items: by(['gilt', 'boar']) }, { name: 'Sick pigs', items: by(['sick']) }];
-    // the room's own stage comes first (named by its section or the pens in it)
-    const rr = this.flRoom(), sec = rr && rr.section ? (this.M().sections || []).find((s) => s.id === rr.section) : null, nm = ((sec && sec.name) || '') + ' ' + ((rr && rr.name) || '');
-    const byUse = { Gestation: 'Breeding and gestation', Farrowing: 'Farrowing', Nursery: 'Nursery', Finishing: 'Finishing', Boars: 'Boars and gilts', Gilts: 'Boars and gilts', Sick: 'Sick pigs' };
-    const stage = /farrow|lactat|litter/i.test(nm) ? 'Farrowing' : /gest|breed|mating|service|insemin|pregnan|dry sow|sows?( \d+)?\s*$/i.test(nm) ? 'Breeding and gestation' : /nurs|wean/i.test(nm) ? 'Nursery' : /finish|grow|fatten/i.test(nm) ? 'Finishing' : /boar|gilt/i.test(nm) ? 'Boars and gilts' : /sick|hospital|isolat/i.test(nm) ? 'Sick pigs' : here.length ? byUse[(here[0].uses || [])[0]] || '' : '';
+    // the room's own stage comes first
     rest.forEach((q) => { q.fold = true; q.open = q.name === stage; });
     rest.sort((a, b) => (b.name === stage) - (a.name === stage));
-    // (a stock pen already listed under this room is not listed twice)
-    rest.forEach((q) => { q.items = q.items.filter((p) => !here.some((h) => h.preset === p.id && h.w === p.w && h.l === p.l)); });
-    return gr.concat(rest.filter((q) => q.items.length));
+    // (a stock pen already listed at the top is not listed twice)
+    rest.forEach((q) => { q.items = q.items.filter((p) => !here.some((h) => h.preset === p.id && (h.name === p.name || h.id === p.id) && h.w === p.w && h.l === p.l)); });
+    // (a room of a kind this farm has no pens for yet: the pens of that kind stand before the ones the farm has most of)
+    const top = gr[0] && gr[0].name === 'Most used on this farm' && stage && rest[0].open && rest[0].items.length && !here.some((h) => USE_STAGE[(h.uses || [])[0]] === stage) ? [Object.assign(rest.shift(), { fold: false })] : [];
+    return top.concat(gr, rest.filter((q) => q.items.length));
   },
   // one little picture of a pen model, drawn with the board's own renderer (never a second WebGL context)
   flThumbOne(id, sp) {
@@ -368,7 +471,7 @@ Object.assign(Component.prototype, {
     const rm = this.flRm(), on = !!(this.flowOn() && rm && this.T && this.kit2 && this.cam && !this.flE);
     const want = on && this.flDtWant();
     let d = this.flDt;
-    if (d && (d.rm !== rm || d.pens !== (rm && rm.pens) || d.rev !== (this.flDtRev || 0))) { const k = this.flDtK; this.flDetailClear(); this.flDtK = d.rm === rm ? k : 0; d = null; }
+    if (d && (d.rm !== rm || d.pens !== (rm && rm.pens) || d.rev !== (this.flDtRev || 0))) { const k = this.flDtK; this.flDetailClear(); this.flDtK = rm && d.rm.id === rm.id ? k : 0; /* (the same room, built again: its pens stand as high as they did) */ d = null; }
     if (!d && want) { d = this.flDt = { rm: rm, pens: rm.pens, rev: this.flDtRev || 0, group: this.flDtBuild(rm), hid: null }; rm.g.add(d.group); }
     const now = performance.now(), dt = Math.min(0.06, (now - (this.flDtT || now)) / 1000); this.flDtT = now;
     const k0 = this.flDtK || 0, k = want ? Math.min(1, k0 + dt / 0.36) : Math.max(0, k0 - dt / 0.28);
@@ -408,16 +511,18 @@ Object.assign(Component.prototype, {
     if (d.group) { if (d.group.parent) d.group.parent.remove(d.group); d.group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); }
     this.flDt = null; this.dirty = true; if (d.hid && (this.rooms || []).indexOf(d.rm) >= 0) this.paintRoom(d.rm);
   },
+  // the farm's own type that is put in for a ready-made pen of the list, once it has one
+  flTypeLike(pre) { return this.M().types.find((x) => !x.hidden && !x.parts && (x.id === pre.id || x.preset === pre.id || x.name === pre.name)); },
   // the pen type of the document a tray item stands for; made when it is first used
   flType(pre) {
     const m = this.M();
     if (pre.own && m.types.some((x) => x.id === pre.id)) return pre.id;
-    let t = m.types.find((x) => !x.hidden && !x.parts && (x.id === pre.id || x.preset === pre.id || x.name === pre.name));
-    if (t) return t.id;
+    const t = this.flTypeLike(pre); if (t) return t.id;
     const use = { Stalls: 'Gestation', 'Group gestation': 'Gestation', Farrowing: 'Farrowing', 'Growing pigs': pre.id === 'nursery' || pre.id === 'lid' || pre.id === 'flatdeck' ? 'Nursery' : 'Finishing', 'Gilts, boars and sick pigs': pre.id === 'boar' ? 'Boars' : pre.id === 'sick' ? 'Sick' : 'Gilts' }[pre.group] || 'Gestation';
     const res = this.flRaw({ op: 'add_pen_type', id: pre.id, name: pre.name, uses: pre.id === 'wtf' ? ['Nursery', 'Finishing'] : [use], per: pre.per || 1, perPen: pre.id === 'wtf' ? { Nursery: pre.per || 1, Finishing: pre.per || 1 } : undefined, w: pre.w, l: pre.l, preset: pre.id });
     return res.problems.length ? null : pre.id;
   },
+  flOnlySpace(ln) { return !!(ln && ln.runs && ln.runs.length === 1 && this.flIsSpace(ln.runs[0].type)); },
   flIsSpace(id) { const t = this.M().types.find((x) => x.id === id); return !!(t && t.space); },
   flTypeName(id) { const t = this.M().types.find((x) => x.id === id); return t ? t.name : id; },
   // ----- the two things the tray does -----
@@ -433,19 +538,21 @@ Object.assign(Component.prototype, {
     // (the first lane of such a room was shown on the right: that is where its pens go, and the door stays)
     const onR = !this.E.roomOpen(r) && g.lanes.length === 1 && !(r.ends || []).length && g.lanes[0].empty && g.lanes[0].x0 > this.flSize(r, g).W - g.lanes[0].x1 + 20;
     let wo = this.flWallOps(r, g, tg.lane, tid); // (a wall that can not move, because another room stands there, does not stop the pens)
-    if (wo.length) { this.say(label, key); this.flRaw(wo); g = this.flGeom(); wo = []; }
+    if (wo.length) { this.say(label, key); this.flDoorPin(r); this.flRaw(wo); g = this.flGeom(); wo = []; }
     const L = this.flLane(g, tg.lane), pw = this.tmap()[tid].w || pre.w;
     const joinAt = tg.at != null && tg.at < L.runs.length;
     const at0 = tg.at == null ? L.end + (L.cont ? L.cont.gap : 0) : (L.runs[tg.at] ? L.runs[tg.at].v0 : L.end);
-    const open = this.E.roomOpen(r), raw = Math.floor(this.flFit(g, tg.lane, joinAt ? L.end : at0) / pw), fit = Math.max(1, raw);
     const lastT = L.runs.length ? L.runs[L.runs.length - 1].type : null, grows = !joinAt && !L.cont && lastT === tid, step = this.flStep(tid);
-    const gap = grows && !L.runs[L.runs.length - 1].pattern ? this.flCrossGap(g, tg.lane) : 0, n0 = this.flRoundN(joinAt || (grows && !gap) ? 1 : this.flStartN(g, tg.lane, L, at0 + gap, pw, fit), step);
+    // (the walkway that comes before them takes its floor first)
+    const gap = grows && !L.runs[L.runs.length - 1].pattern ? this.flCrossGap(g, tg.lane) : 0;
+    const odd = this.flOddFit(r, tg.lane, L, tid), open = this.E.roomOpen(r), raw0 = Math.max(0, Math.floor((odd != null ? odd : this.flFit(g, tg.lane, joinAt ? L.end : at0 + gap)) / pw)), raw = odd == null && !open && !L.row && !L.runs.length && g.lanes.length === 1 && !(r.ends || []).length ? oneMore(raw0, this.flWall(g), pw) : raw0, fit = Math.max(1, raw);
+    const n0 = this.flRoundN(joinAt || (grows && !gap) ? 1 : this.flStartN(g, tg.lane, L, at0 + gap, pw, fit), step);
     const o = { op: 'add_run', room: r.id, lane: tg.lane, type: tid, n: n0 };
     if (joinAt) o.at = tg.at; else if (gap) o.gap = gap;
-    const res = this.flop(wo.concat([o]), label, key);
+    const held = typeof (r.lanes[tg.lane] || {}).hold === 'number', res = this.flop(wo.concat([o]), label, key);
     if (res.problems.length) return;
-    const info = res.info || {};
-    if (onR) { const g1 = this.flGeom(), by = Math.round(this.flSize(r, g1).W - g1.lanes[0].x1); if (by > 20) this.flop({ op: 'move_lane', room: r.id, lane: 0, by: by }, label, key); }
+    const info = res.info || {}; if (held) this.flShutBoth(g.lanes[tg.lane].name, label, key);
+    if (onR) { const g1 = this.flGeom(), by = Math.round(this.flSize(r, g1).W - g1.lanes[0].x1); if (by > 20) this.flop({ op: 'move_lane', room: r.id, lane: 0, by: by }, label, key); /* (they look to the walkway that is left, not to the wall they stand at) */ if ((this.flRoom().lanes[0] || {}).flip) this.flop({ op: 'set_lane', room: r.id, lane: 0, flip: false }, label, key); }
     const F = this.FL, same = !!(F.sel && F.sel.lane === info.lane); this.flAddEnd(); F.pk = null; F.pick = null; F.count = null; F.xw = null;
     // the pens appear in place: a lane already in view keeps the camera where it is (no zoom to fit the new length)
     F.sel = { lane: info.lane, run: info.run }; if (!same) F.zoom = true; F.selN++; F.stay = same;
@@ -468,8 +575,8 @@ Object.assign(Component.prototype, {
   flAddSpace() {
     const F = this.FL, pk = this.flPickAt(), r = this.flRoom(), g = this.flGeom(), L = pk && this.flLane(g, pk.lane); if (!L) return;
     const ru = L.runs[(pk.at != null && pk.at < L.runs.length ? pk.at : L.runs.length) - 1] || L.runs[0], near = ru || (g.lanes.find((x) => x.runs && x.runs.length) || { runs: [] }).runs[0], t = near && this.M().types.find((x) => x.id === near.type), use = t ? t.uses[0] : 'Gestation';
-    const at = pk.at != null && pk.at < L.runs.length ? pk.at : null, id = 'space-' + (this.M().types.filter((x) => x.space).length + 1) + '-' + (F.selN + 1), sp = this.M().types.find((x) => x.space && x.id === id);
-    const res = this.flop([{ op: 'add_pen_type', id: sp ? undefined : id, name: 'Store', uses: [use], perPen: { [use]: 1 }, w: 240, l: near ? near.d : 300, space: true }, Object.assign({ op: 'add_run', room: r.id, lane: pk.lane, type: id, n: 1 }, at != null ? { at: at } : {})], 'Add a store to lane ' + L.ln.name);
+    const at = pk.at != null && pk.at < L.runs.length ? pk.at : null, wd = at == null && L.runs.length ? storeLen(this.flFillLen(g, pk.lane, L) - L.end) : 240, id = 'space-' + (this.M().types.filter((x) => x.space).length + 1) + '-' + (F.selN + 1), sp = this.M().types.find((x) => x.space && x.id === id);
+    const res = this.flop([{ op: 'add_pen_type', id: sp ? undefined : id, name: 'Store', uses: [use], perPen: { [use]: 1 }, w: wd, l: near ? near.d : 300, space: true }, Object.assign({ op: 'add_run', room: r.id, lane: pk.lane, type: id, n: 1 }, at != null ? { at: at } : {})], 'Add a store to lane ' + L.ln.name);
     if (res.problems.length) return; const same = !!(F.sel && F.sel.lane === pk.lane), run = at != null ? at : L.runs.length;
     this.flAddEnd(); F.pk = null; F.pick = null; F.count = null; F.xw = null; F.fresh = null; F.sel = { lane: pk.lane, run: run }; F.selN++; F.stay = same; if (!same) F.zoom = true; F.focusReq = 'sp:' + run; this.flBump();
   },
@@ -498,7 +605,7 @@ Object.assign(Component.prototype, {
   },
   // how many pens a new group starts with: as far as the longest lane beside it goes, else what fits in the room
   flStartN(g, lane, L, at, pw, fit) {
-    if (!L.row) { let far = 0; g.lanes.forEach((o, i) => { if (i === lane || o.empty) return; const Q = this.flLane(g, i); if (!(Q.end <= L.s + 1)) far = Math.max(far, Q.end); }); if (far > at + pw * 0.6) return Math.max(1, Math.min(300, this.E.roomOpen(this.flRoom()) ? 300 : fit, Math.round((far - at) / pw))); }
+    if (!L.row) { let far = 0; g.lanes.forEach((o, i) => { if (i === lane || o.empty) return; const Q = this.flLane(g, i); if (!(Q.end <= L.s + 1)) far = Math.max(far, Q.end); }); if (far > at + pw * 0.6) return Math.max(1, Math.min(300, fit, Math.round((far - at) / pw))); /* (as long as the lane beside it, but the room never grows for the last pen) */ }
     return Math.max(1, Math.min(300, fit));
   },
   // the size of the pens of one group, typed in the lane's card: the pens of that group only (their type is copied, kept out of the list)
@@ -512,7 +619,7 @@ Object.assign(Component.prototype, {
   flPenSize(run, ax, cm, key) {
     const F = this.FL, r = this.flRoom(), g = this.flGeom(), i = F.sel && F.sel.lane, L = i != null && this.flLane(g, i), ru = L && L.runs[run]; if (!ru) return;
     const t = this.M().types.find((x) => x.id === ru.type); if (!t) return;
-    let v = Math.max(40, Math.min(FL_PENMAX, Math.round(cm)));
+    const a00 = t.w * t.l, per00 = (t.perPen || {})[(t.uses || [])[0]]; let v = Math.max(40, Math.min(FL_PENMAX, Math.round(cm)));
     // a pen with stalls in it gets as many stalls as its new length holds; nothing in a pen ever refuses a size
     const parts = JSON.parse(JSON.stringify(t.parts || PEN_KIT.partsOfSpec(PEN_KIT.specForType(t)))), fx = this.flEdFitAx(parts), single = PEN_KIT.baseOf(t) === 'gest' || PEN_KIT.baseOf(t) === 'free', extra = {};
     if (!single && fx[ax]) {
@@ -529,7 +636,13 @@ Object.assign(Component.prototype, {
     F.sel = { lane: i, run: run };
     const len0 = this.flFillLen(g, i, L) - ru.v0;
     const res = this.flop({ op: 'set_pen_size', room: r.id, lane: i, run: run, w: ax === 'w' ? v : t.w, l: ax === 'l' ? v : t.l, parts: extra.parts, per: extra.per }, 'Pen size in lane ' + L.ln.name, key || 'fl:pz:' + Date.now());
-    if (!res.problems.length && res.info) { F.sel = { lane: i, run: res.info.run }; if (ax === 'w') this.flRefill(i, res.info.run, len0); this.flBump(); }
+    if (!res.problems.length && res.info) { F.sel = { lane: i, run: res.info.run }; if (ax === 'w' && F.pull !== 'wide') this.flRefill(i, res.info.run, len0); this.flBump(); if (extra.per == null && F.pull !== 'deep' && F.pull !== 'wide') this.flPigsAsk(i, res.info.run, a00, per00); }
+    return res;
+  },
+  // the number of pigs was given by hand and stays; on a floor much larger or smaller than before one is asked whether it still holds
+  flPigsAsk(i, run, a0, per) {
+    const F = this.FL, L = this.flLane(this.flGeom(), i), ru = L && L.runs[run], t = ru && this.M().types.find((x) => x.id === ru.type); if (!t || !(per > 1) || (F.msg && !/^The door moved /.test(F.msg))) return; const n = pigsAsk(per, a0, t.w * t.l); if (!n || PEN_KIT.specForType(t).kind !== 'group') return;
+    this.flMsg((n > per ? 'More' : 'Less') + ' floor, still ' + per + ' pigs per pen', true); F.msgAct = { far: true, no: 'Keep ' + per, tx: 'Make it ' + n, go: () => { F.sel = { lane: i, run: run }; this.flPenPigs(run, n); this.flBump(); } };
   },
   // the number of pigs for a group pen of this size, or 0 where the number was typed or goes by its stalls or its feeding station
   flPigsFor(t, w, l) {
@@ -538,7 +651,7 @@ Object.assign(Component.prototype, {
     const at = (a, b) => Math.max(1, Math.round(pre.per * a * b / (pre.w * pre.l))); return per === at(t.w, t.l) ? at(w, l) : 0;
   },
   // how far a lane's pens reach when it is full
-  flFillLen(g, i, L) { return L.row ? this.flSize(null, g).W - 2 * Math.min(g.aisle.wall, 40) - L.s : this.flLimit(g, i) - (this.E.roomOpen(this.flRoom()) && g.BACK > 0 ? g.BACK : 0); },
+  flFillLen(g, i, L) { return L.row ? (L.ln.wide || this.flSize(null, g).W) - 2 * Math.min(g.aisle.wall, 40) - L.s : this.flLimit(g, i) - (this.E.roomOpen(this.flRoom()) && g.BACK > 0 ? g.BACK : 0); },
   // the lane was filled when its pens were put in and nobody has typed a number since: with pens of another width it is full again
   flRefill(i, run, len0) {
     const F = this.FL, r = this.flRoom(), fr = F.fresh; if (!fr || !fr.auto || fr.lane !== i || fr.run !== run) return;
@@ -548,15 +661,39 @@ Object.assign(Component.prototype, {
     this.flRaw({ op: 'set_run', room: r.id, lane: i, run: run, n: n }); this.sync([r.id]);
   },
   // the pens that stand outside the walls go; the ones that fit stay
+  // the pens of a row along the back wall that stand out of the room, while the floor behind that row is free: the same pens as a row of their own there (null: that does not fit either)
+  flFitBehind() {
+    const r = this.flRoom(), dv = this.Dv().room[r.id], g = this.flGeom(), L0 = g.lanes.length, out = dv ? dv.pens.filter((p) => p.outside || p.out) : [], q = out[0]; if (!q || q.end == null || q.run == null || out.some((p) => p.end !== q.end || p.run !== q.run)) return null;
+    const e = (r.ends || [])[q.end], ru = e && e.runs[q.run]; if (!ru || e.at === 'door' || q.end !== r.ends.length - 1 || !(ru.n > out.length)) return null;
+    // (with a way to its gates; against the row before it only where there is no floor for that)
+    const opsOf = (gap) => [{ op: 'set_run', room: r.id, lane: L0 + q.end, run: q.run, n: ru.n - out.length }, Object.assign({ op: 'add_end_row', room: r.id, at: 'far', type: ru.type, n: out.length }, gap ? { gap: gap } : {})], key = this.dv + JSON.stringify(opsOf(100)), F = this.FL;
+    if (!F.behind || F.behind.key !== key) F.behind = { key: key, ops: [100, 0].map(opsOf).find((ops) => { const a = this.E.applyOps(this.M(), ops), n = a.problems.length ? null : (this.E.derive(a.doc).room[r.id] || {}).pens; return !!n && !n.some((p) => p.outside || p.out || p.overlap || p.bad); }) || null };
+    return F.behind.ops ? { ops: F.behind.ops, lane: L0 + r.ends.length } : null;
+  },
+  // this room as it stood when Edit layout was opened, when its pens, size, doors, devices or name are different now; else as it stood before it was last
+  // changed and saved (something that is tried for a week is put back on another day); else null
+  flWas(r) { const w = (this.roomsIn || []).find((q) => q.id === r.id), b = (this.roomsWere || {})[r.id]; return this.flOther(w, r) ? w : this.flOther(b, r) ? b : null; },
+  flOther(w, r) { const E = this.E; return !!w && w !== r && (w.name !== r.name || E.insideOf(w) !== E.insideOf(r) || E.doorsOf(w) !== E.doorsOf(r)); },
+  // Edit layout is opened: the rooms as they are now, and of those that were changed the time before, how they were
+  flRoomsIn() {
+    const now = JSON.parse(JSON.stringify(this.M().rooms)), old = this.roomsWere || {}; this.roomsWere = {};
+    now.forEach((r) => { const w = (this.roomsIn || []).find((q) => q.id === r.id), b = this.flOther(w, r) ? w : old[r.id]; if (b) this.roomsWere[r.id] = b; }); this.roomsIn = now;
+  },
+  // (a row along the back wall counts too: the button did nothing for it)
   flKeepFit() {
-    const r = this.flRoom(), by = {}; ((this.Dv().room[r.id] || {}).pens || []).forEach((p) => { if (!p.outside || p.lane == null || p.end != null || p.run == null) return; const k = p.lane + ':' + p.run; by[k] = (by[k] || 0) + 1; });
+    const r = this.flRoom(), by = {}; ((this.Dv().room[r.id] || {}).pens || []).forEach((p) => { if (!(p.outside || p.out) || p.lane == null || p.run == null) return; const k = p.lane + ':' + p.run; by[k] = (by[k] || 0) + 1; });
     const g = this.flGeom(), ops = Object.keys(by).map((k) => { const q = k.split(':').map(Number), ru = this.flLane(g, q[0]).runs[q[1]], st = this.flStep(ru.type), n = Math.floor((ru.n - by[k]) / st) * st; return { op: n > 0 ? 'set_run' : 'remove_run', room: r.id, lane: q[0], run: q[1], n: n > 0 ? n : undefined, by: q[1] }; }).sort((a, b) => b.by - a.by).map((o) => { delete o.by; return o; });
-    if (ops.length) { this.flop(ops, 'Keep the pens that fit', 'fl:keep:' + Date.now()); this.flBump(); }
+    if (this.flOdd(r)) ops.splice(0, ops.length, ...this.flOddKeep());
+    // a lane none of whose pens fit goes with them, the last lane first (an empty strip beside the room was left of it, and its letter on the farm)
+    const none = [...new Set(ops.map((o) => o.lane))].filter((i) => this.flLane(g, i).runs.every((ru, k) => ops.some((o) => o.lane === i && o.run === k && o.op === 'remove_run'))).sort((a, b) => b - a), L0 = g.lanes.length;
+    const all = ops.filter((o) => none.indexOf(o.lane) < 0).concat(none.map((i) => (i >= L0 ? { op: 'remove_end_row', room: r.id, end: i - L0 } : { op: 'remove_lane', room: r.id, lane: i })));
+    if (none.length) { const F = this.FL; F.sel = null; F.pick = null; F.zoom = false; }
+    if (all.length) { this.flop(all, 'Keep the pens that fit', 'fl:keep:' + Date.now()); this.flBump(); }
   },
   // pens that stand out of a room with a set size: how wide the pens of that group would be so that all of them stand in it (null: that is no pen any more, or not a question of width)
   // the pens are as long as the room, only the walkway before the first one is in the way: the lanes that could start at the wall instead
   flFitFront() {
-    const r = this.flRoom(), g = this.flGeom(), dv = this.Dv().room[r.id]; if (!dv || r.outline.length !== 4) return null; const L = this.flWall(g), out = [], bad = new Set(dv.pens.filter((p) => p.outside || p.out).map((p) => p.lane));
+    const r = this.flRoom(), g = this.flGeom(), dv = this.Dv().room[r.id]; if (dv && this.flOdd(r)) return this.flOddFront(); if (!dv || r.outline.length !== 4) return null; const L = this.flWall(g), out = [], bad = new Set(dv.pens.filter((p) => p.outside || p.out).map((p) => p.lane));
     for (const i of bad) { const ln = g.lanes[i]; if (!ln || ln.inline) return null; const Q = this.flLane(g, i), w = this.flWalks(g, i).find((x) => x.side === 'front'), over = Q.end - this.flLimit(g, i); if (!w || g.ends.length || over <= 0 || w.cm < over - 0.5) return null; out.push({ lane: i, to: 0 }); }
     return out.length && L > 0 ? out : null;
   },
@@ -564,10 +701,10 @@ Object.assign(Component.prototype, {
   // the numbers are there for whoever wants them. The size it has now stands in grey, so nobody opens it to read it; opened once it stays open
   // (opened on one kind of card it stays open there, and closed on the others)
   exKey() { const F = this.FL, ed = F && F.ed; if (this.ui().view !== 'room') return 'path'; return ed ? 'ed:' + (ed.sel != null && ed.parts[ed.sel] ? ed.parts[ed.sel].kind : ed.card && ed.card.floor ? 'floor' : ed.card && ed.card.walls ? 'walls' : 'pen') : !F ? '' : F.xw ? 'xw' : F.sel ? 'lane' : F.pk ? F.pk.k : ''; },
-  exFlip() { const k = this.exKey(); this.exOn = this.exOn === k ? '' : k; return !!this.exOn; },
-  flExact(attr, sum, rows) {
-    const on = this.exOn === this.exKey(), line = '#E3E6DD', mut = '#6B7566', sep = '<div style="border-top:1px solid ' + line + '; margin-left:14px"></div>'; rows = rows.filter(Boolean); if (!rows.length) return '';
-    return '<div data-exact="' + (on ? 1 : 0) + '" style="background:#fff; border-radius:14px; overflow:hidden"><button type="button" ' + attr + ' aria-expanded="' + on + '" style="pointer-events:auto; display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:0 14px; border:0; background:transparent; font:inherit; font-size:14px; font-weight:500; color:#20291F; cursor:pointer; text-align:left"><span style="flex:1">Exact sizes</span>' + (on || !sum ? '' : '<span style="font-size:13px; font-weight:400; color:' + mut + '; white-space:nowrap">' + sum + '</span>') + '<span style="display:flex; color:' + mut + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (on ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span></button>' + (on ? rows.map((x) => sep + x).join('') : '') + '</div>';
+  exFlip(own) { const k = own || this.exKey(); this.exOn = this.exOn === k ? '' : k; return !!this.exOn; },
+  flExact(attr, sum, rows, key, name) {
+    const on = this.exOn === (key || this.exKey()), line = '#E3E6DD', mut = '#6B7566', sep = '<div style="border-top:1px solid ' + line + '; margin-left:14px"></div>'; rows = rows.filter(Boolean); if (!rows.length) return '';
+    return '<div data-exact="' + (on ? 1 : 0) + '" style="background:#fff; border-radius:14px; overflow:hidden"><button type="button" ' + attr + ' aria-expanded="' + on + '" style="pointer-events:auto; display:flex; align-items:center; gap:8px; width:100%; min-height:52px; padding:0 14px; border:0; background:transparent; font:inherit; font-size:14px; font-weight:500; color:#20291F; cursor:pointer; text-align:left"><span style="flex:1">' + (name || 'Exact sizes') + '</span>' + (on || !sum ? '' : '<span style="font-size:13px; font-weight:400; color:' + mut + '; white-space:nowrap">' + sum + '</span>') + '<span style="display:flex; color:' + mut + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (on ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6') + '"/></svg></span></button>' + (on ? rows.map((x) => sep + x).join('') : '') + '</div>';
   },
   // how many pigs these pens hold together: only where a pen holds more than one (else it is the number of pens again)
   flPlacesTx(pens) {
@@ -580,11 +717,11 @@ Object.assign(Component.prototype, {
   // the size the room gets when it is made to hold every pen: said on the button, so nobody has to add it up
   flFitRoomTx(r, g) {
     const sp = (k) => Math.max(...r.outline.map((p) => p[k])) - Math.min(...r.outline.map((p) => p[k])), W0 = sp(0), L0 = sp(1), W = Math.max(W0, Math.round(g.dW)), L = Math.max(L0, Math.round(g.dL)), m = (v) => String(+(v / 100).toFixed(1)), w = W > W0 + 0.5, l = L > L0 + 0.5;
-    return r.outline.length !== 4 || (!w && !l) ? 'Make the room bigger' : 'Make the room ' + (w && l ? m(W) + ' × ' + m(L) + ' m' : w ? m(W) + ' m wide' : m(L) + ' m long');
+    return r.outline.length !== 4 || (!w && !l) ? 'Make the room bigger' : 'Make the room ' + (w && l ? (this.flSw(r) ? m(L) + ' × ' + m(W) : m(W) + ' × ' + m(L)) + ' m' : w ? m(W) + (this.flSw(r) ? ' m long' : ' m wide') : m(L) + (this.flSw(r) ? ' m wide' : ' m long'));
   },
   flFitWide() {
     const F = this.FL, r = this.flRoom(), out = ((this.Dv().room[r.id] || {}).pens || []).filter((p) => p.outside && p.lane != null); if (!out.length || out.some((p) => p.end != null || p.lane !== out[0].lane)) return null;
-    const i = out[0].lane, g = this.flGeom(), L = this.flLane(g, i); if (!L || L.row) return null; const k = F.sel && F.sel.lane === i && F.sel.run != null && L.runs[F.sel.run] ? F.sel.run : L.runs.length - 1, ru = L.runs[k], t = ru && !ru.space && this.M().types.find((x) => x.id === ru.type); if (!t || PEN_KIT.specForType(t).kind !== 'group') return null;
+    const i = out[0].lane, g = this.flGeom(), L = this.flLane(g, i); if (!L || L.row || (this.flOdd(r) && out.some((p) => p.lane === i && p.j === 0))) return null; const k = F.sel && F.sel.lane === i && F.sel.run != null && L.runs[F.sel.run] ? F.sel.run : L.runs.length - 1, ru = L.runs[k], t = ru && !ru.space && this.M().types.find((x) => x.id === ru.type); if (!t || PEN_KIT.specForType(t).kind !== 'group') return null;
     const after = L.runs.slice(k + 1).reduce((a, q) => a + (q.w || 0) * (q.n || 1), 0), w = Math.floor((this.flFillLen(g, i, L) - ru.v0 - after + 0.5) / ru.n / 5) * 5; return w >= 100 && w >= ru.w * 0.5 && w < ru.w ? { lane: i, run: k, w: w } : null;
   },
   // the farmer knows how many pens stand on a wall, not how wide each one is: the width that makes this group reach the end of the lane (null = it does, or nearly)
@@ -608,7 +745,7 @@ Object.assign(Component.prototype, {
   // the walkways round a lane: what is on each side of it, how far away (cm), and that strip of floor
   flWalks(g, i) {
     const L = this.flLane(g, i), r = this.flRoom(), open = this.E.roomOpen(r), W = this.flSize(r, g).W, out = []; if (!L) return out;
-    const wall = g.doors.some((x) => x.main && x.side === (g.vflip ? 'back' : 'front')) ? 'Door wall' : 'Front wall', len = Math.max(L.end, L.s + 300), nl = g.lanes.length;
+    const wall = g.doors.some((x) => x.main && x.side === (g.vflip ? 'back' : 'front')) ? 'Door wall' : 'Front wall', len = Math.max(L.end, L.s + 300), nl = g.lanes.length, wr = this.flOdd(r) && !L.row ? this.E.wallsRound(r, g, L.u0, L.u1, L.s, len) : { left: 0, right: W, front: 0 };
     if (L.row) {
       const e = L.ln, door = e.at === 'door', far = Math.max.apply(0, g.lanes.filter((l) => e.empty || (l.x0 < e.u0 + e.len - 5 && l.x1 > e.u0 + 5)).map((l) => this.flLane(g, l.i).end).concat([g.v0])), a = Math.min(L.s, L.end), b = Math.max(len, L.end);
       // a second row across the back stands behind the first
@@ -619,9 +756,9 @@ Object.assign(Component.prototype, {
       return out;
     }
     const ln = g.lanes[i], cols = g.lanes.filter((x) => !x.inline).sort((a, b) => a.x0 - b.x0), p = cols.indexOf(ln.inline ? g.lanes[ln.root] : ln), A = cols[p - 1], B = cols[p + 1];
-    out.push({ side: 'left', name: A ? 'Lane ' + A.name : 'Left wall', cm: L.u0 - (A ? A.x1 : 0), q: [A ? A.x1 : 0, L.u0, L.s, len] });
-    out.push({ side: 'right', name: B ? 'Lane ' + B.name : 'Right wall', cm: (B ? B.x0 : W) - L.u1, q: [L.u1, B ? B.x0 : W, L.s, len] });
-    const dr = g.ends.filter((e) => e.at === 'door').pop(), h = ln.inline ? g.lanes.find((x) => x.name === ln.inline.of) : null, f0 = h ? this.flLane(g, g.lanes.indexOf(h)).end : dr ? dr.v0 + dr.depth : 0;
+    out.push({ side: 'left', name: A ? 'Lane ' + A.name : 'Left wall', cm: L.u0 - (A ? A.x1 : wr.left), q: [A ? A.x1 : wr.left, L.u0, L.s, len] });
+    out.push({ side: 'right', name: B ? 'Lane ' + B.name : 'Right wall', cm: (B ? B.x0 : wr.right) - L.u1, q: [L.u1, B ? B.x0 : wr.right, L.s, len] });
+    const dr = g.ends.filter((e) => e.at === 'door').pop(), h = ln.inline ? g.lanes.find((x) => x.name === ln.inline.of) : null, f0 = h ? this.flLane(g, g.lanes.indexOf(h)).end : dr ? dr.v0 + dr.depth : wr.front;
     out.push({ side: 'front', name: h ? 'Lane ' + h.name : dr ? 'Lane ' + dr.name : wall, cm: L.s - f0, q: [L.u0, L.u1, f0, L.s] });
     const last = Math.max.apply(0, g.lanes.map((l, k) => this.flLane(g, k).end));
     const wl = open ? g.L : this.flWall(g); if (!ln.empty && !g.ends.some((e) => e.at === 'far') && L.end >= last - 1 && (open || (!h && r.outline.length === 4))) out.push({ side: 'back', name: 'Back wall', cm: wl - L.end, q: [L.u0, L.u1, L.end, wl] });
@@ -635,7 +772,7 @@ Object.assign(Component.prototype, {
     this.flRows(g).forEach((ln) => {
       const i = ln.i, L = this.flLane(g, i); if (!L || ln.empty) return;
       L.runs.forEach((u, k) => { if (k && u.gap >= 40) { const a = this.flUV(g, L, L.u0, L.runs[k - 1].v1), b = this.flUV(g, L, L.u1, u.v0); out.push({ pk: { k: 'walk', lane: i, run: k }, cm: u.gap, name: 'Through lane ' + ln.name, q: [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])] }); } });
-      this.flWalks(g, i).forEach((x) => { if (x.cm > 0 || zero) { if (!L.row && !ln.inline && all[x.side]) { if (ls[0] === ln) out.push({ pk: { k: 'walk', lane: i, side: x.side, all: 1 }, cm: x.cm, name: 'Between the lanes and ' + (/wall$/.test(x.name) ? 'the ' + x.name.toLowerCase() : x.name.replace(/^Lane/, 'lane')), q: [0, W, x.q[2], x.q[3]] }); return; } const wall = /wall$/.test(x.name) ? 'the ' + x.name.toLowerCase() : x.name.replace(/^Lane/, 'lane').replace(/^The/, 'the'); out.push({ pk: { k: 'walk', lane: i, side: x.side }, cm: x.cm, name: 'Between lane ' + ln.name + ' and ' + wall, q: x.q }); } });
+      this.flWalks(g, i).forEach((x) => { if (x.cm > 0 || zero) { if (!L.row && !ln.inline && all[x.side]) { if (ls[0] === ln) out.push({ pk: { k: 'walk', lane: i, side: x.side, all: 1 }, cm: x.cm, name: 'Between the lanes and ' + (/wall$/.test(x.name) ? 'the ' + x.name.toLowerCase() : x.name.replace(/^Lane/, 'lane')), q: ((w) => [w.left, w.right, x.q[2], x.q[3]])(this.flOdd(this.flRoom()) && x.q[3] - x.q[2] > 10 ? this.E.wallsRound(this.flRoom(), g, Math.min(...ls.map((l) => l.x0)), Math.max(...ls.map((l) => l.x1)), x.q[2], x.q[3]) : { left: 0, right: W }) }); return; } const wall = /wall$/.test(x.name) ? 'the ' + x.name.toLowerCase() : x.name.replace(/^Lane/, 'lane').replace(/^The/, 'the'); out.push({ pk: { k: 'walk', lane: i, side: x.side }, cm: x.cm, name: 'Between lane ' + ln.name + ' and ' + wall, q: x.q }); } });
     });
     return out;
   },
@@ -643,6 +780,10 @@ Object.assign(Component.prototype, {
   flUVAt(rm, x, z) {
     const v = new this.T.Vector3(x + this.off.x, 0, z + this.off.z); rm.g.worldToLocal(v); const gm = rm.gm, w0 = (gm.L / 2 - gm.ov - v.z) * 100;
     return [(v.x + gm.W / 2 - gm.ou) * 100, gm.vflip ? gm.dL * 100 - w0 : w0];
+  },
+  // the lane this point of the floor lies behind, when a metre and a half or more is free there
+  flFreeEnd(rm, x, z) {
+    const g = this.flGeom(), q = this.flUVAt(rm, x, z); for (let i = 0; i < g.lanes.length; i++) { const L = this.flLane(g, i); if (L && L.runs.length && q[0] > L.u0 - 30 && q[0] < L.u1 + 30 && q[1] > L.end && this.flFit(g, i) >= 150 && !g.lanes.some((o, k) => { const B = k !== i && this.flLane(g, k); return B && B.runs.length && B.s >= L.end && B.u0 < L.u1 && B.u1 > L.u0; })) return i; } return null;
   },
   flWalkAt(rm, x, z) {
     const g = this.flGeom(), [u, w] = this.flUVAt(rm, x, z);
@@ -704,6 +845,8 @@ Object.assign(Component.prototype, {
     const ops = [[A, 1], [B, -1]].filter((x) => face[x[0].name] * rev === x[1] && wide(x[0], -x[1]) >= 40).map((x) => ({ op: 'set_lane', room: r.id, lane: x[0].i, flip: !(r.lanes[x[0].i] || {}).flip }));
     if (ops.length) this.flop(ops, t, key);
   },
+  // a lane put into free floor that leaves a walkway on one side of it only: the lane it stands against does not open into it
+  flShutBoth(name, t, key) { ['left', 'right'].forEach((s) => { const i = this.flGeom().lanes.findIndex((l) => l.name === name); if (i >= 0) this.flShutTurn(i, s, t, key); }); },
   // an empty lane can take the pens of the lane it stands beside, else the nearest one that has pens
   // the lanes that are not like the nearest one either
   flLikeAlt(g, i, o) {
@@ -717,21 +860,37 @@ Object.assign(Component.prototype, {
   },
   flLike(k) {
     const F = this.FL, r = this.flRoom(), g = this.flGeom(), i = F.sel && F.sel.lane, o = i == null ? null : k != null && k !== '' ? g.lanes[+k] : this.flLikeOf(g, i); if (!o) return;
-    const res = this.flop(this.flWallOps(r, g, i, o.runs[0].type).concat([{ op: 'fill_lane', room: r.id, lane: i, like: o.name }]), 'Lane ' + g.lanes[i].name + ' like lane ' + o.name);
+    const held = typeof (r.lanes[i] || {}).hold === 'number', t = 'Lane ' + g.lanes[i].name + ' like lane ' + o.name, key = 'fl:like:' + Date.now(), res = this.flop(this.flWallOps(r, g, i, o.runs[0].type).concat([{ op: 'fill_lane', room: r.id, lane: i, like: o.name }]), t, key); if (held && !res.problems.length) this.flShutBoth(g.lanes[i].name, t, key);
     if (!res.problems.length) { F.ren = false; F.pick = null; F.fresh = null; F.stay = false; this.flBump(); this.reframe(500); }
   },
+  // does every lane of the room still have a walkway beside it, the new one too? One that had none before does not count
+  flWaysLeft(g, g1, W) { const way = (x) => { const c = x.lanes.filter((l) => !l.inline).sort((a, b) => a.x0 - b.x0), o = {}; c.forEach((l, k) => { o[l.name] = Math.max(l.x0 - (k ? c[k - 1].x1 : 0), (k < c.length - 1 ? c[k + 1].x0 : W) - l.x1) >= 40; }); return o; }, was = way(g), now = way(g1); return Object.keys(now).every((n) => now[n] || was[n] === false); },
+  // where a copy of lane o goes: after the last lane, when that is where it fits and nobody loses a walkway. Else, in a room with a set size, where there is floor
+  // for it: against the far wall with the walkway between (nobody moves, the letters stay in order), beside this lane, in a wide walkway, or on the other side of the room
+  flDupSpot(r, g, o, cols, last) {
+    if (this.E.roomOpen(r)) return last; const W = this.flSize(r, g).W;
+    const fits = (to) => { const q = this.E.applyOps(this.M(), [Object.assign({ op: 'place_lane', room: r.id }, to), { op: 'fill_lane', room: r.id, lane: this.flNextName(r), like: o.name }].concat(this.flDupWall(r, o, cols, to, this.flNextName(r)), { op: 'fit_walkways', room: r.id, soft: true })), x = q.doc && !q.problems.length && q.doc.rooms.find((y) => y.id === r.id), g1 = x && this.E.roomGeom(x, this.E.typesMap(q.doc)); if (!g1 || g1.dW > W + 1) return 0;
+      const ways = this.flWaysLeft(g, g1, W); if (to.wall && !ways) return 0; return cols.every((l) => Math.abs(g1.lanes.find((x) => x.name === l.name).x0 - l.x0) < 2) ? 3 : ways ? 2 : 1; };
+    const one = fits(last); if (one >= 2) return last; const far = { beside: o.name, side: last.side === 'left' ? 'right' : 'left' }, near = [Object.assign({ wall: true }, last), { beside: o.name, side: last.side }].concat(cols.length < 2 ? [Object.assign({ wall: true }, far)] : [], far).concat(...cols.map((l) => [{ beside: l.name, side: 'right' }, { beside: l.name, side: 'left' }])), got = near.map(fits);
+    for (const v of [3, 2]) { const k = got.indexOf(v); if (k >= 0) return near[k]; } return one ? last : near[got.indexOf(1)] || last;
+  },
+  // against the wall on the left: the new lane stands at 0 there and the first lane keeps its place (on the right the engine does this itself: place_lane with wall)
+  flDupWall(r, o, cols, to, nm) { return !to.wall || to.side !== 'left' ? [] : [{ op: 'set_walkway', room: r.id, lane: nm, side: 'left', to: 0 }, { op: 'set_walkway', room: r.id, lane: nm, side: 'right', to: Math.min(...cols.map((l) => l.x0)) - o.x1 + o.x0 }]; },
   // the same lane again, after the last lane, so the letters stay in order: one step to undo, and the new lane is picked, so the next one is one press more
   flDupLane() {
+    // (a row across the back: the same behind it, with a walkway between)
+    { const F = this.FL, r = this.flRoom(), i = F.sel ? F.sel.lane : -1, k = i - (r.lanes || []).length, e = k >= 0 && (r.ends || [])[k]; if (e) { const nm = this.flNextName(r), ln = this.flRows(this.flGeom())[i], n = i - k + r.ends.length; if (this.flop([{ op: 'place_lane', room: r.id, end: 'far', name: nm }, { op: 'fill_lane', room: r.id, lane: n, like: ln.name }].concat(e.flip ? [{ op: 'set_lane', room: r.id, lane: n, flip: true }] : []), 'Duplicate lane ' + ln.name).problems.length) return; F.sel = { lane: n, run: 0 }; F.selN++; F.zoom = false; F.pick = null; F.fresh = null; F.stay = false; this.flBump(); this.reframe(500); return; } }
     const F = this.FL, r = this.flRoom(), g = this.flGeom(), o = F.sel && g.lanes[F.sel.lane]; if (!o || o.empty) return;
     // rows often go in pairs (a wide walkway, then a narrow one; facing in, then out): the lane before the last says how the next one stands
     const back = r.aLeft === false, cols = g.lanes.filter((l) => !l.inline).sort((a, b) => (back ? b.x0 - a.x0 : a.x0 - b.x0)), n = cols.length, Z = cols[n - 1], A = cols[n - 2], AA = cols[n - 3], sig = (l) => JSON.stringify(l.runs.map((u) => [u.type, u.n]));
     const pair = A && !A.empty && sig(A) === sig(o) && sig(Z) === sig(o), gk = pair && AA ? r.lanes[Math.max(A.i, AA.i)] : null, gap = gk && gk.gap != null && gk.gapAuto !== gk.gap ? Math.round(back ? AA.x0 - A.x1 : A.x0 - AA.x1) : null, face = pair ? this.E.facings(r, this.tmap())[A.name] : r.lanes[o.i].flip ? -this.E.facings(r, this.tmap())[o.name] : 0 /* (a lane turned by hand: its copy mirrors it, as rows go in pairs) */, side = back ? 'left' : 'right';
-    const nm = this.flNextName(r), t = 'Duplicate lane ' + o.name, key = 'dup' + nm + (this.flDupN = (this.flDupN || 0) + 1);
-    if (this.flop({ op: 'place_lane', room: r.id, beside: Z.name, side: side }, t, key).problems.length) return;
+    const nm = this.flNextName(r), t = 'Duplicate lane ' + o.name, key = 'dup' + nm + (this.flDupN = (this.flDupN || 0) + 1), to = this.flDupSpot(r, g, o, cols, { beside: Z.name, side: side }), last = to.beside === Z.name && to.side === side;
+    if (this.flop(Object.assign({ op: 'place_lane', room: r.id }, to), t, key).problems.length) return; const told = / moved over to make room$/.test(F.msg) ? F.msg : '';
     const g1 = this.flGeom(), j = g1.lanes.findIndex((l) => l.name === nm); if (j < 0) return;
-    this.flop(this.flWallOps(r, g1, j, o.runs[0].type).concat([{ op: 'fill_lane', room: r.id, lane: j, like: o.name }], gap != null && gap >= 0 ? [{ op: 'set_walkway', room: r.id, lane: nm, side: back ? 'right' : 'left', to: gap }] : []), t, key);
-    if (face && this.E.facings(r, this.tmap())[nm] === -face) this.flop({ op: 'set_lane', room: r.id, lane: j, flip: !r.lanes[j].flip }, t, key);
-    F.sel = { lane: j, run: F.sel && F.sel.run != null ? F.sel.run : null }; F.selN++; F.zoom = false; F.ren = false; F.pick = null; F.fresh = null; F.stay = false; this.flBump(); this.reframe(500);
+    this.flop(this.flWallOps(r, g1, j, o.runs[0].type).concat([{ op: 'fill_lane', room: r.id, lane: j, like: o.name }], this.flDupWall(r, o, cols, to, nm), last && !to.wall && gap != null && gap >= 0 ? [{ op: 'set_walkway', room: r.id, lane: nm, side: back ? 'right' : 'left', to: gap }] : []), t, key);
+    if (!last || to.wall) this.flShutBoth(nm, t, key);
+    if (last && face && !(to.wall && pair) && this.E.facings(r, this.tmap())[nm] === -face) this.flop({ op: 'set_lane', room: r.id, lane: j, flip: !r.lanes[j].flip }, t, key);
+    F.sel = { lane: j, run: F.sel && F.sel.run != null ? F.sel.run : null }; F.selN++; F.zoom = false; F.ren = false; F.pick = null; F.fresh = null; F.stay = false; if (told && !F.msg) this.flMsg(told, true); /* (what the first of these steps moved is still said) */ this.flBump(); this.reframe(500);
   },
   flSetN(n, live) {
     const c = this.FL.count, r = this.flRoom(); if (!c || !r) return;
@@ -752,15 +911,17 @@ Object.assign(Component.prototype, {
   },
   flPlace(o, label) {
     const r = this.flRoom(), g = this.flGeom();
-    const res = this.flop(Object.assign({ op: 'place_lane', room: r.id }, o), label || 'Add a lane');
+    // (the first lane of a wide room with its door in the long wall runs along that wall: the rows of a big room run its long way)
+    const md = g.doors.find((x) => x.main), wide = this.flBare(r) && !this.E.roomOpen(r) && r.outline && g.W >= 1.4 * g.L && md && (md.side === 'front' || md.side === 'back');
+    const res = this.flop([Object.assign({ op: 'place_lane', room: r.id }, o)].concat(wide ? [{ op: 'turn_rows', room: r.id }] : []), label || 'Add a lane');
     if (res.problems.length) return null;
     this.flAddEnd(); this.FL.choice = null;
     const nl = res.info && res.info.lane;
     this.FL.noteLane = nl;
-    // a new lane is named first; a lane carried on keeps its name, so its pens come next
+    // the card of a new lane starts with the pen types. Its name can wait: the lane has a letter
     // (the whole room stays in view: a short lane across a big room is not zoomed in on)
     if (nl != null && o.continue) { this.FL.sel = { lane: nl, run: null }; this.FL.zoom = false; this.FL.pick = { lane: nl, at: null }; }
-    else if (nl != null) { this.FL.sel = { lane: nl, run: null }; this.FL.zoom = false; this.FL.pick = null; this.FL.ren = true; this.FL.nameV = null; this.FL.focusReq = 'name'; } else { this.FL.sel = null; this.FL.zoom = false; }
+    else if (nl != null) { this.FL.sel = { lane: nl, run: null }; this.FL.zoom = false; this.FL.pick = null; this.FL.ren = false; this.FL.nameV = null; } else { this.FL.sel = null; this.FL.zoom = false; }
     this.flBump(); this.reframe(500);
     return res;
   },
@@ -773,11 +934,22 @@ Object.assign(Component.prototype, {
   flOneDel() {
     const F = this.FL, r = this.flRoom(), s = F.sel, j = this.flOne(), L = this.flLane(this.flGeom(), s.lane), ru = L.runs[s.run], code = this.flCodeAt(r, L.ln, s.lane, s.run, j);
     F.sel = { lane: s.lane, run: s.run }; F.fresh = null;
-    if (!this.flop({ op: 'set_run', room: r.id, lane: s.lane, run: s.run, n: ru.n - 1 }, 'Delete pen ' + code).problems.length) this.flMsg('Pen ' + code + ' removed, the others moved up', true);
+    if (!this.flop({ op: 'set_run', room: r.id, lane: s.lane, run: s.run, n: ru.n - 1, at: j }, 'Delete pen ' + code).problems.length) this.flMsg('Pen ' + code + ' removed, the others moved up', true);
+  },
+  // Add store: the lanes with free floor behind their last pens, and how long the store is there
+  flStoreEnds(g) { return this.flRows(g).map((ln, i) => { const L = this.flLane(g, i); return !L || L.row || !L.runs.length || L.cont ? null : { i: i, free: this.flFillLen(g, i, L) - L.end }; }).filter((q) => q && q.free >= 120).map((q) => ({ i: q.i, w: Math.min(q.free, storeLen(q.free)) })); },
+  // a store in the place of a pen that is clicked (of pens in pairs: beside that group)
+  flStoreAt(p) { const F = this.FL, L = this.flLane(this.flGeom(), p.lane), ru = L && L.runs[p.run], j = this.flOneAt(p); F.spH = null; if (!ru || ru.space) return; if (j == null && ru.n > 1) { F.pick = { lane: p.lane, at: p.run + 1 < L.runs.length ? p.run + 1 : null }; this.flAddSpace(); return; } this.flAddEnd(); F.zoom = false; this.flOneStore({ lane: p.lane, run: p.run }, j || 0); },
+  // another kind of pen in the place of a group: as many as stand on the same floor
+  flSwap(lane, k, pre) {
+    const F = this.FL, r = this.flRoom(), g = this.flGeom(), L = this.flLane(g, lane), ru = L && L.runs[k], tid = ru && this.flType(pre); if (!tid) return; if (tid === ru.type) { F.pick = null; this.flBump(); return; }
+    const pw = this.tmap()[tid].w || pre.w, step = this.flStep(tid), was = penWord(this.flTypeName(ru.type), ru.n), free = k === L.runs.length - 1 ? this.flFillLen(g, lane, L) - L.end : 0, n = swapN(ru.v1 - ru.v0, free, ru.w, pw, step);
+    const res = this.flop([{ op: 'set_run', room: r.id, lane: lane, run: k, pattern: 'same', n: n }, { op: 'set_run', room: r.id, lane: lane, run: k, type: tid }], 'Change the pens of lane ' + L.ln.name); if (res.problems.length) return;
+    F.pick = null; F.count = null; F.xw = null; F.sel = { lane: lane, run: res.info && res.info.run != null ? res.info.run : k }; F.selN++; F.stay = true; F.fresh = { lane: lane, run: F.sel.run, w: pw, max: null, auto: n }; this.flBump(); this.flMsg(res.changes.find((c) => / moved over to make room$/.test(c)) /* (what happened elsewhere is said first: the pens can be seen) */ || penWord(this.flTypeName(tid), n) + ' in the place of ' + was, true);
   },
   // a store in the place of one pen: as wide and as deep as the pen was, so the others stay where they are
-  flOneStore() {
-    const F = this.FL, r = this.flRoom(), s = F.sel, j = this.flOne(), L = this.flLane(this.flGeom(), s.lane), ru = L.runs[s.run], t = this.M().types.find((x) => x.id === ru.type), use = t ? t.uses[0] : 'Gestation', id = 'space-' + (this.M().types.filter((x) => x.space).length + 1) + '-' + (F.selN + 1);
+  flOneStore(s0, j0) {
+    const F = this.FL, r = this.flRoom(), s = s0 || F.sel, j = s0 ? j0 : this.flOne(), L = this.flLane(this.flGeom(), s.lane), ru = L.runs[s.run], t = this.M().types.find((x) => x.id === ru.type), use = t ? t.uses[0] : 'Gestation', id = 'space-' + (this.M().types.filter((x) => x.space).length + 1) + '-' + (F.selN + 1);
     const res = this.flop([{ op: 'add_pen_type', id: id, name: 'Store', uses: [use], perPen: { [use]: 1 }, w: ru.ws ? ru.ws[j] : ru.w, l: ru.d, space: true }, { op: 'split_run', room: r.id, lane: s.lane, run: s.run, at: j, type: id }], 'A store in the place of pen ' + this.flCodeAt(r, L.ln, s.lane, s.run, j));
     if (res.problems.length) return; const run = res.info && res.info.run != null ? res.info.run : s.run + (j ? 1 : 0); F.sel = { lane: s.lane, run: run }; F.selN++; F.stay = true; F.focusReq = 'sp:' + run; this.flBump();
   },
@@ -809,24 +981,39 @@ Object.assign(Component.prototype, {
     return why === 'sel' && Math.min(r, R.r) - Math.max(l, R.l) > 220 && Math.min(b, R.b) - Math.max(t, R.t) > 120;
   },
   // ----- selection and the camera -----
+  // a mark that is pressed takes no cursor away: what is being typed is left here, before another card takes the place of its field
+  flLeaveIn() { this.flSaveNow(); const a = document.activeElement; if (a && a.tagName === 'INPUT' && this.flEl && this.flEl.contains(a)) { this.flLeaving = true; a.blur(); this.flLeaving = false; } },
+  // what was typed is saved a moment after its field is left, and in any case before the click that left it does something: with a finger the press, the leaving
+  // and the click come in one go, and the number was lost or went to the lane picked next
+  flSaveSoon(fn) { (this.flSaves || (this.flSaves = [])).push(fn); if (this.flLeaving) this.flSaveNow(); else setTimeout(() => this.flSaveNow(), 0); },
+  flSaveNow() { const q = this.flSaves; this.flSaves = null; if (q) q.forEach((fn) => fn()); },
   flSelect(sel) {
-    const F = this.FL;
+    this.flLeaveIn(); const F = this.FL;
     if (F.msgUndo) { F.msg = ''; F.msgUndo = false; }
     if (!sel || !F.sel || sel.lane !== F.sel.lane) F.wkOn = null; F.xw = null;
     // the same lane picked again (another of its groups): the camera stays; a lane picked from the room zooms to it
     const same = !!(sel && F.sel && sel.lane === F.sel.lane);
+    const same2 = this.lnLeave(sel);
+    if (F.pk && F.pk.k === 'room' && !F.pk.dup) F.viaRoom = !!sel; else if (!F.sel && !(F.pk && F.viaRoom)) F.viaRoom = false;
     F.sel = sel; F.selN++; F.count = null; F.choice = null; this.flAddEnd(); F.pk = null; F.ren = false; F.gapEdit = null; F.rnTxt = null; F.noteLane = null; F.pick = null; F.fresh = null; F.stay = false;
     F.zoom = !!sel;
+    this.lnEnter(sel); if (same2) this.lnAsk(same2);
     this.flBump(); if (!same) this.reframe(650, 'sel');
   },
   // the one card for something that is not a lane (a door, a device, the room's details): it takes the panel's place
   flPick(pk) {
-    const F = this.FL; if (!F) return;
+    const F = this.FL; if (!F) return; this.flLeaveIn();
     if (F.msgUndo) { F.msg = ''; F.msgUndo = false; }
+    F.viaRoom = !!(pk && pk.k !== 'room' && (F.viaRoom || (F.pk && F.pk.k === 'room' && !F.pk.dup)));
+    const same2 = this.lnLeave(null); if (same2) setTimeout(() => { if (this.FL === F) this.lnAsk(same2); }, 0);
     F.pk = pk; F.sel = null; F.pick = null; F.choice = null; this.flAddEnd(); F.count = null; F.ren = false; F.xw = null; F.noteLane = null; F.fresh = null; F.gapEdit = null;
     F.zoom = false; F.selN++;
     this.flBump();
   },
+  // a lane and a door are picked by their place in a list, and an undo can put another one there: the names of the lanes and the places of the doors, before and after it.
+  // nowAt: where the one that was at i is now (as many as before: the same one with another name, or moved), or -1
+  flPlaces() { const g = this.flGeom(); return { lanes: g ? g.lanes.concat(g.ends || []).map((l) => l.name) : [], doors: g ? g.doors.map((d) => d.side + ' ' + Math.round(d.offset)) : [] }; },
+  flNowAt(a, b, i) { return a[i] === b[i] ? i : b.indexOf(a[i]) >= 0 ? b.indexOf(a[i]) : a.length === b.length ? i : -1; },
   // is the picked thing still there (after an undo)?
   flPkLive(pk) {
     const r = this.flRoom(); if (!pk || !r) return false;
@@ -840,17 +1027,39 @@ Object.assign(Component.prototype, {
   // out of Add with nothing added: Add lane had made space in the view for its spots, so the room is framed as before
   flAddOff() { const F = this.FL, was = F.add === 'lane'; F.choice = null; this.flAddEnd(); this.flBump(); if (was) this.reframe(400); },
   // leave Add (its spots, its ghost)
-  flAddEnd() { const F = this.FL; if (!F) return; F.add = false; F.addDev = null; F.addQ = null; F.addKey = ''; if (this.dgh && this.dgh.visible) { this.dgh.visible = false; this.dirty = true; } const gh = this.flEl && this.flEl.querySelector('[data-devgh]'); if (gh) gh.style.display = 'none'; },
-  flClearAll() { const F = this.FL; F.sel = null; F.pk = null; F.pick = null; F.choice = null; this.flAddEnd(); F.count = null; F.ren = false; F.xw = null; F.zoom = false; F.fresh = null; F.gapEdit = null; F.selN++; },
+  flAddEnd() { const F = this.FL; if (!F) return; F.add = false; this.flDoorLine(null); F.addDev = null; F.addQ = null; F.addKey = ''; if (this.dgh && this.dgh.visible) { this.dgh.visible = false; this.dirty = true; } const gh = this.flEl && this.flEl.querySelector('[data-devgh]'); if (gh) gh.style.display = 'none'; },
+  flClearAll() { this.flLeaveIn(); const F = this.FL; F.sel = null; F.pk = null; F.pick = null; F.choice = null; this.flAddEnd(); F.count = null; F.ren = false; F.xw = null; F.zoom = false; F.fresh = null; F.gapEdit = null; F.selN++; },
+  // from this far away the pens of the picked lane are large enough to be told apart and pulled: the view stays on the whole room
+  flWideEnough(dist) {
+    const g = this.flGeom(), L = g && this.FL.sel && this.flLane(g, this.FL.sel.lane), w = L && L.runs.length ? Math.min(...L.runs.filter((q) => q.n && !q.space).map((q) => q.w)) : 0; if (!(w > 0) || w === Infinity) return true;
+    return w / 100 * (this.H || 800) / (2 * Math.tan((this.camera.fov || 40) * Math.PI / 360) * dist) >= 24;
+  },
   flFrame(u) {
     const sel = this.FL.sel, rm = this.flRm(), g = this.flGeom(); if (!sel || !rm || !g) return null;
     const L = this.flLane(g, sel.lane); if (!L || !L.ln) return null;
-    let v0 = L.s, v1 = Math.max(L.end, L.s + 300); if (L.cont) v1 = Math.max(v1, L.cont.v0 + 300); if (L.ln.empty) v1 = Math.max(v1, this.flLimit(g, sel.lane));
+    let v0 = L.s, v1 = Math.max(L.end, L.s + 300); if (L.cont) v1 = Math.max(v1, L.cont.v0 + 300); v1 = Math.max(v1, Math.min(L.row ? v1 : this.flLimit(g, sel.lane), 1e5)); /* (up to the wall: the pens that are added next stay in view) */
     const vm = (v0 + v1) / 2, hv = Math.max((v1 - v0) / 2 + 160, 450), hu = Math.max((L.u1 - L.u0) / 2 + 220, 350);
     const T = this.T, box = new T.Box3(), pts = [];
     [[L.um - hu, vm - hv], [L.um + hu, vm - hv], [L.um - hu, vm + hv], [L.um + hu, vm + hv]].map((q) => this.flUV(g, L, q[0], q[1])).forEach((q) => { const p = this.flPt(rm, q[0], q[1], 0); pts.push(p); box.expandByPoint(p); const t = p.clone(); t.y += 1.2; pts.push(t); box.expandByPoint(t); });
     const th = (rm.r.rot || 0) * Math.PI / 180, TOP = 1.5702;
     return this.fitCam(box, this.rmYaw(rm, u), u.plan ? TOP : 0.9, { l: 28, t: 96, b: 96, r: 384 }, pts);
+  },
+  // a right click puts back what is carried or being placed, as Esc does (pressed and pulled it still turns the view)
+  flLetGo() {
+    const u = this.ui(), F = this.FL; if (u.vm !== 'edit') return false;
+    if (this.pathOn && this.pathOn(u)) { this.pathAct('cancel'); return true; }
+    if (u.view === 'room' ? !F || !(F.ed ? F.ed.drag : F.add === 'dev' ? F.addDev : F.add) : ['room', 'zone', 'sec'].indexOf(u.tool) < 0) return false;
+    this.esc(); return true;
+  },
+  // Cmd+Z with the cursor in a field: what is typed and not saved gives way to the text as it was when the field was entered, and the cursor stays. False: nothing was typed;
+  // the cursor leaves the field, which would show and save the old text once the step is undone
+  flUntype(t, redo) {
+    const F = this.FL || {}, k = t.getAttribute('data-fl-in'), w = k && this.flInWas && this.flInWas.k === k ? this.flInWas.v : t.defaultValue;
+    if (k !== 'n' && t.value !== w) {
+      if (redo) return true;
+      t.value = w; if (k) { t.dispatchEvent(new Event('input', { bubbles: true })); F.rmIn = F.dvIn = F.rnTxt = F.dupTxt = F.dupcTxt = F.dupgTxt = null; this.flBump(); } t.select(); return true;
+    }
+    F.rmIn = F.dvIn = null; F.ren = false; t._done = true; t.blur(); t._done = false; return false;
   },
   flUp() { // Back: one level up
     const F = this.FL; if (!F) return false;
@@ -862,9 +1071,11 @@ Object.assign(Component.prototype, {
     if (F.gapEdit) { this.flGapCommit(); return true; }
     if (F.add === 'dev' && F.addDev) { F.addDev = null; this.flAddEnd(); F.add = 'dev'; this.flBump(); return true; }
     if (F.choice || F.add) { this.flAddOff(); return true; }
-    if (F.pk && F.pk.dup) { F.pk = { k: 'room' }; this.flBump(); return true; }
-    if (F.pk) { F.pk = null; this.flBump(); return true; }
-    if (F.sel) { this.flSelect(null); return true; }
+    if (F.pk && (F.pk.dup || F.pk.shape)) { F.pk = { k: 'room' }; this.flBump(); return true; }
+    // (a lane, a door or a device picked while the room's card was open: back to that card)
+    const via = !!F.viaRoom; F.viaRoom = false;
+    if (F.pk) { F.pk = via && F.pk.k !== 'room' ? { k: 'room' } : null; this.flBump(); return true; }
+    if (F.sel) { this.flSelect(null); if (via) { F.pk = { k: 'room' }; this.flBump(); } return true; }
     return false;
   },
   flEsc() {
@@ -884,11 +1095,14 @@ Object.assign(Component.prototype, {
     if (now - (this.flLaneT || 0) < 300) return true;
     if (F.gapEdit) { this.flGapCommit(); return true; }
     const rm = this.flRm();
-    const inside = !!(rm && g && this.inside(this.fp(rm.r), g.x, g.z)), outside = !!(hit && hit.roomId) || !inside;
+    const inside = !!(rm && g && this.flParts(rm.r).some((f) => this.inside(f, g.x, g.z))), outside = !!(hit && hit.roomId) || !inside;
+    // (Reshape walls: a click beside the room ends it, one in the room lets go of the corner)
+    if (F.pk && F.pk.shape) { F.pk = outside ? { k: 'room' } : { k: 'room', shape: true, c: null }; this.flBump(); return true; }
     // placing: a door on the wall near the click, a device where it is clicked
     // (the outer half of a wall that stands against another room's shows the door too, so a click there puts it)
     if (F.add === 'door') { const sp = this.flDoorSpot(e, rm, -1, null, 160); if (sp) { this.flAddDoor(sp); return true; } if (outside) { this.flAddEnd(); this.flBump(); } return true; }
     if (F.add === 'dev' && F.addDev && this.devServes(F.addDev) !== 'pens' && ((inside && !(hit && hit.roomId)) || (this.devServes(F.addDev) === 'room' && this.flDoorSpot(e, rm, -1, null, 160)))) { this.flAddDevAt(e); return true; }
+    if (F.add === 'space' && inside && !(hit && hit.roomId)) { const p = this.flPenHit(e), fe = p ? null : this.flFreeEnd(rm, g.x, g.z); if (p) this.flStoreAt(p); else if (fe != null) this.flAct('stat:' + fe); else this.flAddOff(); return true; }
     if (outside) {
       if (F.sel || F.pk || F.add || F.choice || F.pick) { const z = F.zoom; this.flClearAll(); this.flBump(); if (z) this.reframe(650); return true; }
       this.goUp(true); return true;
@@ -905,12 +1119,15 @@ Object.assign(Component.prototype, {
       const u = this.flUVAt(rm, g.x, g.z), far = (q) => Math.hypot(Math.max(q[0] - u[0], 0, u[0] - q[1]), Math.max(q[2] - u[1], 0, u[1] - q[3])), s = F.spots.slice().sort((a, b) => far(a.q) - far(b.q))[0];
       this.flAct(s.fl); return true;
     }
+    if (this.dvClick(e)) return true;
     if (F.choice || F.add) { this.flAddOff(); return true; }
     // the floor between things is a walkway: with nothing else picked, a click on it picks it, and its card has its width
     const wk = inside && g && !F.pick && !(F.pk && F.pk.dup) ? this.flWalkAt(rm, g.x, g.z) : null;
     if (wk && !(F.pk && JSON.stringify(F.pk) === JSON.stringify(wk))) { F.rmIn = null; F.focusReq = 'ww'; this.flPick(wk); return true; }
     if (F.pk) { F.pk = null; this.flBump(); return true; }
     if (F.sel) { this.flSelect(null); return true; }
+    // the free floor behind the last pens of a lane: what can stand there
+    const fe = inside && g && !F.pick ? this.flFreeEnd(rm, g.x, g.z) : null; if (fe != null) { F.sel = { lane: fe, run: null }; F.pick = { lane: fe, at: null }; F.selN++; F.stay = true; this.flBump(); }
     return true;
   },
   // ----- the overlay -----
@@ -924,11 +1141,12 @@ Object.assign(Component.prototype, {
     el.setAttribute('data-flow', '1');
     el.style.cssText = 'position:absolute; inset:0; pointer-events:none; z-index:31; font-family:\'Geist\', system-ui, sans-serif; color:#20291F; font-variant-numeric:tabular-nums';
     this.ovEl.appendChild(el); this.flEl = el; this.flSig = '';
+    el.addEventListener('contextmenu', (e) => { if (e.target.tagName !== 'INPUT' && this.flLetGo()) e.preventDefault(); });
     el.addEventListener('click', (e) => { const t = e.target.closest('[data-fl]'); if (!t) return; e.stopPropagation(); this.flAct(t.getAttribute('data-fl'), t); });
     // a button that is being pressed stays where it is until the press is over: a redraw in between would lose the click
     el.addEventListener('pointerdown', (e) => { if (e.button === 0 && e.target.closest('[data-fl]') && !e.target.closest('[data-pre],[data-gap],[data-grip],input')) this.flHeld = performance.now(); }, true);
-    if (!this.flHeldBound) { this.flHeldBound = true; ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, () => { if (this.flHeld) setTimeout(() => { this.flHeld = 0; this.dirty = true; }, 0); }, true)); }
-    el.addEventListener('pointerdown', (e) => { const t = e.target.closest('[data-pre]'); if (t) this.flDragStart(e, t.getAttribute('data-pre')); const gp = e.target.closest('[data-gap]'); if (gp) this.flGapStart(e, gp); const gw = e.target.closest('[data-pull]'); if (gw && e.button === 0) { const q = gw.getAttribute('data-pull'); if (q === 'walk') this.flWalkStart(e); else if (q === 'pens') this.flPensStart(e); else if (q === 'deep') this.flDeepStart(e); else if (q.indexOf('wall:') === 0) this.flWallStart(e, q.slice(5)); } const gr = e.target.closest('[data-grip]'); if (gr) this.flGripStart(e, gr); });
+    if (!this.flHeldBound) { this.flHeldBound = true; window.addEventListener('pointerdown', () => { this.flDown = true; }, true); ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, () => { this.flDown = false; if (this.flAfterUp) { const f = this.flAfterUp; this.flAfterUp = null; setTimeout(f, 0); } if (this.flHeld) setTimeout(() => { this.flHeld = 0; this.dirty = true; }, 0); }, true)); }
+    el.addEventListener('pointerdown', (e) => { const t = e.target.closest('[data-pre]'); if (t) this.flDragStart(e, t.getAttribute('data-pre')); const gp = e.target.closest('[data-gap]'); if (gp) this.flGapStart(e, gp); const gw = e.target.closest('[data-pull]'); if (gw && e.button === 0) { const q = gw.getAttribute('data-pull'); if (q === 'walk') this.flWalkStart(e); else if (q === 'pens') this.flPensStart(e); else if (q === 'deep') this.flSizeStart(e, 'l'); else if (q === 'wide') this.flSizeStart(e, 'w'); else if (q.indexOf('dev:') === 0) this.dvStart(e, q); else if (q.indexOf('wall:') === 0) this.flWallStart(e, q.slice(5)); else if (/^(corner|step):/.test(q)) this.flCornerStart(e, +q.split(':')[1]); else if (q.indexOf('mid:') === 0) this.flMidStart(e, +q.split(':')[1], +q.split(':')[2]); } const gr = e.target.closest('[data-grip]'); if (gr) this.flGripStart(e, gr); });
     const ROOM_IN = { rmname: 1, rmw: 1, rml: 1, dw: 1, drw: 1, dof: 1, dvcode: 1, ww: 1 }, RI = (k) => ROOM_IN[k] || /^(wk|pz|sp|gw|pp):/.test(k || '');
     el.addEventListener('input', (e) => {
       const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-fl-in'), F = this.FL;
@@ -940,11 +1158,16 @@ Object.assign(Component.prototype, {
       if (k && k.indexOf('rn:') === 0) { F.rnTxt = String(t.value).slice(0, 6); F.rnRun = +k.slice(3); }
       if (k === 'dupn') { F.dupTxt = String(t.value).replace(/\D/g, '').slice(0, 2); if (F.dupTxt !== t.value) t.value = F.dupTxt; const c = parseInt(F.dupTxt, 10); if (c >= 1 && F.pk) { F.pk.dup = Math.min(40, c); this.flBump(); } }
       if (k === 'dupc') F.dupcTxt = String(t.value).slice(0, 5); if (k === 'dupg') F.dupgTxt = String(t.value).slice(0, 5);
+      // (the green copy follows the number while it is typed)
+      if (k === 'dupc' && F.pk && F.pk.across) { const c = this.flCm(F.dupcTxt, 20); if (c >= 60) { F.pk.across = Math.min(2000, Math.round(c)); this.flBump(); } }
+      if (k === 'dupg' && F.pk) { const c = parseFloat(F.dupgTxt.replace(',', '.')); if (c >= 0) { F.pk.gap = Math.min(10000, Math.round(c * 100)); this.flBump(); } }
       if ((k === 'xwn' || k === 'xww') && F.xw) { F.xw[k === 'xwn' ? 'nt' : 'wt'] = String(t.value).slice(0, 6); if (k === 'xwn') { const n = parseInt(t.value, 10), L = this.flLane(this.flGeom(), F.xw.lane), tot = L ? L.runs.reduce((a, u) => a + (u.space ? 0 : u.n), 0) : 2; if (n >= 1 && n < tot) F.xw.n = n; this.dirty = true; this.flBump(); } }
       if (k === 'gapcm' && F.gapEdit) F.gapEdit.txt = String(t.value).replace(/\D/g, '').slice(0, 4);
-      if (RI(k)) this.flRoomIn(k, t.value, false);
+      // (not in the middle of a character that takes several keys: a redraw would break it off)
+      if (RI(k)) { this.flRoomIn(k, t.value, false); if (/^(rmname|dvcode|sp:.*)$/.test(k) && !e.isComposing) this.flBump(); }
       if (k === 'name') { const v = String(t.value).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); t.value = v; F.nameV = v; F.ren = true; const ex = el.querySelector('[data-nameex]'); if (ex) ex.textContent = v ? 'Its pens: ' + v + '1, ' + v + '2, ' + v + '3…' : 'Type a letter'; }
     });
+    el.addEventListener('compositionend', () => this.flBump());
     el.addEventListener('keydown', (e) => {
       const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-fl-in'), F = this.FL;
       if (k === 'n') { if (e.key === 'Enter') { e.preventDefault(); this.flCountClose(false); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.flCountClose(true); } else if (e.key === 'ArrowUp') { e.preventDefault(); this.flStepCount(1); } else if (e.key === 'ArrowDown') { e.preventDefault(); this.flStepCount(-1); } }
@@ -952,29 +1175,37 @@ Object.assign(Component.prototype, {
       if (k === 'dupn') { if (e.key === 'Enter') { e.preventDefault(); this.flRoomAct('dup', 'set'); t.blur();  setTimeout(() => { const b = this.flEl && this.flEl.querySelector('[data-fl="dup:go"]'); if (b) b.focus({ preventScroll: true }); }, 60); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); F.dupTxt = null; this.flRoomAct('dup', 'close'); } }
       if (k === 'dupc') { if (e.key === 'Enter') { e.preventDefault(); this.flRoomAct('dup', 'set'); t.blur(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); F.dupcTxt = null; t.blur(); this.flBump(); } }
       if (k === 'dupg') { if (e.key === 'Enter') { e.preventDefault(); this.flRoomAct('dup', 'set'); t.blur(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); F.dupgTxt = null; t.blur(); this.flBump(); } }
-      if (RI(k)) { if (e.key === 'Enter') { e.preventDefault(); t._done = true; this.flRoomIn(k, t.value, true); t.blur(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); t._done = true; F.rmIn = null; F.dvIn = null; t.blur(); this.flBump(); } }
+      if (RI(k)) { if (e.key === 'Enter') { e.preventDefault(); t._done = true; this.flRoomIn(k, t.value, true); t.blur(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); t._done = true; const same = k === 'rmname' && t.value === ((this.flRoom() || {}).name || ''); F.rmIn = null; F.dvIn = null; t.blur(); if (same) this.flAct('selback'); else this.flBump(); } }
       if (k === 'xwn' || k === 'xww') { if (e.key === 'Enter') { e.preventDefault(); this.flAct('xw:go'); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); t.blur(); this.flAct('xw:close'); } }
       if (k === 'gapcm') { if (e.key === 'Enter') { e.preventDefault(); this.flGapCommit(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); F.gapEdit = null; this.flBump(); } }
-      if (k === 'name') { if (e.key === 'Enter') { e.preventDefault(); this.flRename(t.value); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); F.ren = false; this.flBump(); } }
+      if (k === 'name') { if (e.key === 'Enter') { e.preventDefault(); this.flRename(t.value); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const l = F.sel && this.flLn(this.flGeom(), F.sel.lane); F.ren = false; if (l) t.value = l.name; t.blur(); this.flBump(); } }
     });
-    el.addEventListener('focusin', (e) => { const t = e.target; if (this.flRestoring || !t || !t.getAttribute || !t.getAttribute('data-fl-in')) return; t._fresh = true; if (performance.now() - (this.flMdAt || 0) > 60) t._auto = true; try { t.select(); } catch (x) { /* ignore */ } const wk = /^wk:(.*)$/.exec(t.getAttribute('data-fl-in')); if (wk && this.FL.wkOn !== wk[1]) { this.FL.wkOn = wk[1]; this.flBump(); } });
+    el.addEventListener('focusin', (e) => { const t = e.target, k = t && t.getAttribute && t.getAttribute('data-fl-in'); if (k && !(this.flRestoring && this.flInWas && this.flInWas.k === k)) this.flInWas = { k: k, v: t.value }; if (this.flRestoring || !t || !t.getAttribute || !t.getAttribute('data-fl-in')) return; t._fresh = true; if (performance.now() - (this.flMdAt || 0) > 60) t._auto = true; try { t.select(); } catch (x) { /* ignore */ } const wk = /^wk:(.*)$/.exec(t.getAttribute('data-fl-in')); if (wk && this.FL.wkOn !== wk[1]) { this.FL.wkOn = wk[1]; this.flBump(); } });
     // a field that opened with its number picked keeps it picked at the first click on it, so what is typed takes its place
     el.addEventListener('mousedown', (e) => { const t = e.target; this.flMdAt = performance.now(); if (t && (t._auto || /^(decimal|numeric)$/.test(t.inputMode || ''))) { t._auto = false; t._again = document.activeElement === t && t.selectionStart === 0 && t.selectionEnd === t.value.length; } }, true);
     el.addEventListener('mouseup', (e) => { const t = e.target; if (t && t._again) { t._again = false; const all = t.selectionStart === 0 && t.selectionEnd === t.value.length; if (all || t.selectionStart === t.selectionEnd) { e.preventDefault(); t.select(); } } if (t && t._fresh) { t._fresh = false; e.preventDefault(); } });
     el.addEventListener('focusout', (e) => {
-      if (this.flRebuilding) return; const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-fl-in'), F = this.FL;
+      if (this.flRebuilding) return; this.flInWas = null; const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-fl-in'), F = this.FL;
       const keep = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-keep]');
-      if (k === 'n' && F.count && !keep) setTimeout(() => { if (F.count && !(el.contains(document.activeElement) && document.activeElement.getAttribute('data-fl-in') === 'n')) this.flCountClose(false); }, 0);
-      if (k && k.indexOf('rn:') === 0 && !keep) setTimeout(() => { if (F.rnTxt != null) this.flRunN(); }, 0);
-      if (k === 'gapcm' && !keep) setTimeout(() => { if (F.gapEdit) this.flGapCommit(); }, 0);
-      if (RI(k) && !t._done && !keep) { const val = t.value; setTimeout(() => this.flRoomIn(k, val, true), 0); }
+      if (k === 'n' && F.count && !keep) this.flSaveSoon(() => { if (F.count && !(el.contains(document.activeElement) && document.activeElement.getAttribute('data-fl-in') === 'n')) this.flCountClose(false); });
+      if (k && k.indexOf('rn:') === 0 && !keep) this.flSaveSoon(() => { if (F.rnTxt != null) this.flRunN(); });
+      if (k === 'gapcm' && !keep) this.flSaveSoon(() => { if (F.gapEdit) this.flGapCommit(); });
+      // (a name nobody typed in is not saved: when something else had renamed the room meanwhile, leaving the field wrote the old name back)
+      if (RI(k) && !t._done && !keep) { const val = t.value, own = k === 'rmname' || k === 'ww' || k.indexOf('sp:') === 0, typed = !own || !!(this.FL.rmIn && this.FL.rmIn.k === k); const go = () => (typed ? this.flRoomIn(k, val, true) : this.flBump()); if (k === 'dvcode') go(); else this.flSaveSoon(go); }
       if (k === 'xwn' || k === 'xww') { this.flXwRead(); if (F.xw) this.flBump(); }
-      if (k === 'dupn' && !keep) setTimeout(() => { if (F.dupTxt != null && F.pk && F.pk.dup) this.flRoomAct('dup', 'set'); }, 0);
-      if (k === 'dupc' || k === 'dupg') setTimeout(() => { if ((F.dupcTxt != null || F.dupgTxt != null) && F.pk && F.pk.dup) this.flRoomAct('dup', 'set'); }, 0);
+      if (k === 'dupn' && !keep) this.flSaveSoon(() => { if (F.dupTxt != null && F.pk && F.pk.dup) this.flRoomAct('dup', 'set'); });
+      if (k === 'dupc' || k === 'dupg') this.flSaveSoon(() => { if ((F.dupcTxt != null || F.dupgTxt != null) && F.pk && F.pk.dup) this.flRoomAct('dup', 'set'); });
       if (RI(k)) t._done = false;
-      if (k === 'name' && !keep) setTimeout(() => { if (F.ren) this.flRename(t.value); }, 0);
+      if (k === 'name' && !keep) this.flSaveSoon(() => { if (F.ren) this.flRename(t.value); });
     });
-    if (!this.flKeyBound) { this.flKeyBound = true;
+    if (!this.flKeyBound) { this.flKeyBound = true; window.addEventListener('click', () => this.flSaveNow(), true);
+      // Esc while something is dragged in the room: it is let go and stands where it stood
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !this.flPulls() || !this.hist) return; e.preventDefault(); e.stopImmediatePropagation(); const n = this.flPast0, gd = this.FL.gd;
+        // (pens held along their lane go to another place only when they are let go: with Esc to the one they came from)
+        if (gd) gd.to = gd.run;
+        document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 })); this.checkpoint(); for (let i = 0; i < 3 && this.hist.past.length > n; i++) this.undoStep(); this.flAfterDoc();
+      }, true);
       // a new room or lane gets the cursor in its name a moment after the click: what is typed in between is kept for it
       window.addEventListener('keydown', (e) => {
         const F = this.FL; if (e.metaKey || e.ctrlKey || e.altKey || !(this.flTa || (F && F.focusReq))) return; const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; if (this.flTa && performance.now() > this.flTa.until) { this.flTa = null; if (!F || !F.focusReq) return; }
@@ -985,7 +1216,7 @@ Object.assign(Component.prototype, {
       document.addEventListener('focusin', (e) => { if (e.target && e.target.tagName === 'INPUT') e.target._at = performance.now(); }, true);
       document.addEventListener('mouseup', (e) => { const t = e.target; if (num(t) && performance.now() - (t._at || 0) < 900) { e.preventDefault(); t.select(); } });
       document.addEventListener('dblclick', (e) => { if (num(e.target)) { e.preventDefault(); e.target.select(); } });
-      document.addEventListener('pointerdown', (e) => { const u = this.ui(), c = this.renderer && this.renderer.domElement; if (this.flowOn() && u.view === 'room' && e.button === 0 && e.target === c && this.FL) { if (this.FL.xw) { this.flXwDown(e); return; } if (this.FL.pk && this.FL.pk.dup && this.flDupDown(e)) return; const w = this.flWallAt(e); if (w) { this.flWallStart(e, w.s); return; } } this.flLaneDown(e); }, true); window.addEventListener('pointermove', (e) => this.flPtrMove(e)); }
+      document.addEventListener('pointerdown', (e) => { const u = this.ui(), c = this.renderer && this.renderer.domElement; if (this.flowOn() && u.view === 'room' && e.button === 0 && this.FL && this.FL.add === 'dev' && this.FL.addDev) { const b = e.target.closest && e.target.closest('[data-fl^="devlane:"]'); if ((b || e.target === c || (this.labelsEl && this.labelsEl.contains(e.target))) && this.dvPaint(e, b ? +b.getAttribute('data-fl').split(':')[1] : null)) return; } { const b = this.flowOn() && u.view === 'room' && e.button === 0 && e.target.closest && e.target.closest('[data-lanemark]'); if (b && this.dvPaint(e, +b.getAttribute('data-lanemark'))) return; } if (this.flowOn() && u.view === 'room' && e.button === 0 && e.target === c && this.FL) { if (this.FL.xw) { this.flXwDown(e); return; } if (this.FL.pk && this.FL.pk.dup && this.flDupDown(e)) return; const w = this.flWallAt(e); if (w) { this.flWallStart(e, w.s); return; } } this.flLaneDown(e); }, true); window.addEventListener('pointermove', (e) => this.flPtrMove(e)); }
     return true;
   },
   flRename(v) {
@@ -1020,6 +1251,7 @@ Object.assign(Component.prototype, {
   // set a gap by number: under a walkway it joins the runs (and a lane that carries on cannot join: 40 at least)
   flSetGap(ge, cm, final) {
     const r = this.flRoom(), key = 'fl:gap:' + ge.lane + ':' + (ge.cont ? 'c' : ge.run) + ':' + (this.FL.selN) + ':' + (ge.stamp || (ge.stamp = Date.now()));
+    if (this.FL.msgUndo) { this.FL.msg = ''; this.FL.msgUndo = false; } // (what a line says with its Undo is about the step before this one)
     cm = Math.round(cm / 10) * 10;
     if (ge.cont) { this.say('Move the walkway', key); this.flRaw({ op: 'set_cont', room: r.id, lane: ge.lane, gap: Math.max(40, cm) }); this.sync([r.id]); ge.cm = Math.max(40, cm); this.flSig = ''; this.dirty = true; return; }
     this.say('Move the gap', key);
@@ -1034,29 +1266,30 @@ Object.assign(Component.prototype, {
     // (the offer to change the same pens elsewhere waits until these pens fit, and is there again after that)
     if (/^fit(pens|wide|front|room)$/.test(k) && F.msgAct && F.msgAct.no && !this.flFitQ) { const q = [F.msg, F.msgUndo, F.msgAct]; this.flFitQ = true; try { this.flAct(a, el); } finally { this.flFitQ = false; } F.msg = q[0]; F.msgUndo = q[1]; F.msgAct = q[2]; clearTimeout(this.flMsgT); this.flBump(); return; }
     if (k === 'samego') { this.flSameGo(); return; }
-    if (k === 'sameno') { F.msg = ''; F.msgUndo = false; F.msgAct = null; this.flBump(); return; }
+    if (k === 'sameno') { if (F.msgAct && F.msgAct.left) F.msgAct.left(); F.msg = ''; F.msgUndo = false; F.msgAct = null; this.flBump(); return; }
     if (F.msgUndo && k !== 'undo') { F.msg = ''; F.msgUndo = false; }
-    if (k === 'exact') { this.exFlip(); this.flBump(); return; }
+    if (k === 'exact') { this.exFlip(v); this.flBump(); return; }
     if (k === 'rsz') {
       // the name and size in the top bar open the room's details; the details set its size or let it grow
-      if (v === 'open') { if (F.pk && F.pk.k === 'room') { F.pk = null; this.flBump(); } else { F.rmIn = null; this.flPick({ k: 'room' }); } }
+      if (v === 'open') { if (F.pk && F.pk.k === 'room') { F.pk = null; this.flBump(); } else { F.rmIn = null; this.flPick({ k: 'room' }); /* (the cursor is not put into the name: the Delete key means the room then, and what is typed by chance does not rename it. A new room does get it) */ } }
       // (the walls close round the pens and follow them from now on; the pens and the door wall stay where they are)
       else if (v === 'grow') { if (this.flop(this.flFitOps(r), 'Fit the room to its pens').problems.length) return; F.based = r.id; this.flBump(); if (!this.flAllIn()) this.reframe(450, 'fit'); }
       else if (v === 'fix') { if (!this.E.roomOpen(r)) return; const s = this.flSize(); this.flEnsureBase(); this.flop({ op: 'set_room_size', room: r.id, w: s.W, l: s.L, clear: true }, 'Give the room its own size'); this.flBump(); }
       else this.flRoomSize(v, +w);
       return;
     }
+    if (k === 'lessdeep') { const g = this.flGeom(), l = this.flLessDeep(r, g), add = F.add; if (l) { F.sel = { lane: 0, run: 0 }; this.flPenSize(0, 'l', l); F.sel = null; F.add = add; this.flBump(); } return; }
     if (k === 'wider') { const s = this.flSize(); this.flEnsureBase(); this.flop({ op: 'set_room_size', room: r.id, w: s.W + 400, l: s.L, clear: true }, 'Make the room wider'); this.flBump(); return; }
     if (k === 'back') { this.flBack(); return; }
     if (k === 'pgrp') { const gs = this.flGroups().filter((q) => q.fold), was = F.pgo, op = (q) => (was && was[q.name] != null ? was[q.name] : q.open), me = gs.find((q) => q.name === v), to = me && !op(me); F.pgo = {}; gs.forEach((q) => { F.pgo[q.name] = q === me ? to : to ? false : op(q); }); this.flBump(); return; }
     if (k === 'selback') { if (!this.flUp()) this.flSelect(null); return; }
     if (k === 'home') { if (F.count) this.flCountClose(false); this.goScope('', '', { ms: 560 }); return; }
     if (this.flRoomAct && this.flRoomAct(k, v, w, el)) return;
-    if (k === 'undo') { this.undoStep(); this.flAfterDoc(); return; }
-    if (k === 'redo') { this.redoStep(); this.flAfterDoc(); return; }
+    if (k === 'undo' || k === 'redo') { const was = this.flPlaces(); if (k === 'redo') this.redoStep(); else this.undoStep(); this.flAfterDoc(was); return; }
     if (k === 'done') { this.flClearAll(); F.hov = null; if (this.labelsEl) this.labelsEl.classList.remove('fmplace'); this.dirty = true; this.setVm('view'); return; }
-    if (k === 'addlane' || k === 'adddoor' || k === 'adddev') {
-      const want = { addlane: 'lane', adddoor: 'door', adddev: 'dev' }[k], was = F.add, zoomed = F.zoom;
+    if (k === 'twbeside') { this.twAsBeside(); return; }
+    if (k === 'addlane' || k === 'adddoor' || k === 'adddev' || k === 'addspace') {
+      const want = { addlane: 'lane', adddoor: 'door', adddev: 'dev', addspace: 'space' }[k], was = F.add, zoomed = F.zoom;
       F.mv = null; this.flClearAll(); F.noteLane = null;
       if (want === 'lane' && !this.flRows(g).length) { this.flPlace({}, 'Add a lane'); return; }
       if (was !== want) F.add = want;
@@ -1066,7 +1299,7 @@ Object.assign(Component.prototype, {
       return;
     }
     if (k === 'spot' && v === 'first') { this.flPlace({}, 'Add a lane'); return; }
-    if (k === 'spot') { const lane = +v; if (w === 'in') { F.choice = { lane: lane, name: g.lanes[lane].name }; this.flAddEnd(); this.flBump(); } else this.flPlace({ beside: g.lanes[lane].name, side: w }, 'Add a lane beside lane ' + g.lanes[lane].name); return; }
+    if (k === 'spot') { const lane = +v; if (w === 'in') { F.choice = { lane: lane, name: g.lanes[lane].name }; this.flAddEnd(); this.flBump(); } else this.flPlace(Object.assign({ beside: g.lanes[lane].name, side: w === 'left' ? w : 'right' }, w === 'near' ? { gap: g.aisle.between } : w === 'wall' ? { wall: true } : {}), 'Add a lane beside lane ' + g.lanes[lane].name); return; }
     if (k === 'cont') { this.flPlace({ inline: F.choice.name, continue: true }, 'Carry on lane ' + F.choice.name); return; }
     if (k === 'newin') { this.flPlace({ inline: F.choice.name }, 'Add a lane in line after lane ' + F.choice.name); return; }
     if (k === 'endrow') { this.flPlace({ end: v === 'door' ? 'door' : 'far' }, v === 'door' ? 'Add a lane across, by the door' : 'Add a lane across the back'); return; }
@@ -1075,14 +1308,17 @@ Object.assign(Component.prototype, {
     if (k === 'cminus') { this.flStepCount(-1); return; }
     if (k === 'cplus') { this.flStepCount(1); return; }
     if (k === 'cdone') { this.flCountClose(false); return; }
-    if (k === 'nminus' || k === 'nplus') { const ae = document.activeElement; if (ae && ae.getAttribute && /^rn:/.test(ae.getAttribute('data-fl-in') || '')) { F.rnTxt = null; ae.blur(); } const sel = F.sel, run = v != null && v !== '' ? +v : sel.run, L = this.flLane(g, sel.lane), ru = L.runs[run]; if (!ru) return; const st = this.flStep(ru.type), nn = Math.max(st, Math.min(300, ru.n + (k === 'nplus' ? st : -st))); F.rnTxt = null; if (nn === ru.n) return; F.sel = { lane: sel.lane, run: run }; this.flop({ op: 'set_run', room: r.id, lane: sel.lane, run: run, n: nn }, 'Change how many pens', 'fl:n:' + sel.lane + ':' + run + ':' + F.selN); return; }
+    if (k === 'nminus' || k === 'nplus') { const tx = /^\s*\d+\s*$/.test(F.rnTxt || '') ? parseInt(F.rnTxt, 10) : 0, tr = F.rnRun, ae = document.activeElement; if (ae && ae.getAttribute && /^rn:/.test(ae.getAttribute('data-fl-in') || '')) { F.rnTxt = null; ae.blur(); } const sel = F.sel, run = v != null && v !== '' ? +v : sel.run, L = this.flLane(g, sel.lane), ru = L.runs[run]; if (!ru) return; const st = this.flStep(ru.type), own = tx >= 1 && tr === run ? this.flRoundN(tx, st) : 0, nn = Math.max(st, Math.min(300, (own || ru.n) + (k === 'nplus' ? st : -st))); F.rnTxt = null; /* (a number that is typed and not saved yet is what is counted on from) */ if (own) { F.sel = { lane: sel.lane, run: run }; F.rnTxt = String(nn); F.rnRun = run; this.flRunN(); return; } if (nn === ru.n) return; F.sel = { lane: sel.lane, run: run }; this.flop({ op: 'set_run', room: r.id, lane: sel.lane, run: run, n: nn }, 'Change how many pens', 'fl:n:' + sel.lane + ':' + run + ':' + F.selN); return; }
     if (k === 'pat') { const sel = F.sel, run = w != null && w !== '' ? +w : sel.run; this.flop({ op: 'set_run', room: r.id, lane: sel.lane, run: run, pattern: v }, v === 'mirror-pairs' ? 'Mirror the pairs' : 'Same each time'); return; }
     if (k === 'delrun') { this.flDelRun(F.sel.lane, v != null && v !== '' ? +v : F.sel.run); return; }
     if (k === 'lane') { this.flSelect({ lane: +v, run: null }); return; }
     if (k === 'grp') { const run = +v; F.sel = { lane: F.sel.lane, run: run }; F.fresh = null; F.pick = null; this.flBump(); return; }
     if (k === 'pick') { if (v === 'close') F.pick = null; else { F.pick = { lane: F.sel.lane, at: w != null && w !== '' ? +w : null }; F.xw = null; } this.flBump(); return; }
-    if (k === 'pickt') { const pk = this.flPickAt(); if (!pk) return; const pre = this.flPreFor(v); this.flDropOn({ lane: pk.lane, at: pk.at }, pre); return; }
+    if (k === 'pickt') { const pk = this.flPickAt(); if (!pk) return; const pre = this.flPreFor(v); if (pk.swap != null) this.flSwap(pk.lane, pk.swap, pre); else this.flDropOn({ lane: pk.lane, at: pk.at }, pre); return; }
     if (k === 'space') { this.flAddSpace(); return; }
+    if (k === 'stat') { F.pick = { lane: +v, at: null }; this.flAddSpace(); return; }
+    if (k === 'towalk') { if (F.sel) this.flPick({ k: 'walk', lane: F.sel.lane, run: +v }); return; }
+    if (k === 'swap') { F.pick = { lane: F.sel.lane, at: null, swap: +v }; F.xw = null; this.flBump(); return; }
     if (k === 'onedel') { if (this.flOne() != null) this.flOneDel(); return; }
     if (k === 'onestore') { if (this.flOne() != null) this.flOneStore(); return; }
     if (k === 'xw') {
@@ -1094,18 +1330,19 @@ Object.assign(Component.prototype, {
       else if (v === 'go' && F.xw) { const x = F.xw, L0 = g.L; F.xw = null; F.selN++; if (this.flop({ op: 'split_lane', room: r.id, lane: x.lane, after: x.n, gap: x.w, all: x.all }, 'Add a walkway across').problems.length) F.xw = x; else if (!F.msg && this.flGeom().L > L0 + 1) this.flMsg('The room is now ' + (Math.round(this.flGeom().L / 10) / 10) + ' m long', true); F.sel = { lane: x.lane, run: null }; }
       this.flBump(); return;
     }
-    if (k === 'ppn') { const L = this.flLane(g, F.sel.lane), ru = L && L.runs[+v], t = ru && this.M().types.find((x) => x.id === ru.type), cur = t ? (t.perPen || {})[t.uses[0]] || 1 : 1; F.rmIn = null; if (t) this.flPenPigs(+v, Math.max(1, Math.min(999, cur + (w === '+' ? 1 : -1)))); return; }
+    if (k === 'ppn') { const L = this.flLane(g, F.sel.lane), ru = L && L.runs[+v], t = ru && this.M().types.find((x) => x.id === ru.type), tx = F.rmIn && F.rmIn.k === 'pp:' + v ? parseInt(F.rmIn.v, 10) : 0, cur = tx >= 1 ? tx : t ? (t.perPen || {})[t.uses[0]] || 1 : 1, n = Math.max(1, Math.min(999, cur + (w === '+' ? 1 : -1))), ae = document.activeElement; F.rmIn = null; /* (from the number that is typed, as with the pens) */ if (ae && ae.getAttribute && ae.getAttribute('data-fl-in') === 'pp:' + v) { ae._done = true; ae.value = n; ae.blur(); } if (t) this.flPenPigs(+v, n); return; }
     if (k === 'ww') { const x = this.flWalkOf(g, F.pk); F.rmIn = null; if (x) this.flWalkSet(v === '+' ? (Math.floor(x.cm / 10) + 1) * 10 : (Math.ceil(x.cm / 10) - 1) * 10); return; }
     if (k === 'wk') { const x = this.flWalks(g, F.sel.lane).find((q) => q.side === v); F.rmIn = null; if (x) this.flWalk(v, w === '+' ? (Math.floor(x.cm / 10) + 1) * 10 : (Math.ceil(x.cm / 10) - 1) * 10); return; }
     if (k === 'dellane') { this.flDelLane(F.sel.lane); return; }
     if (k === 'rename') { F.ren = true; F.focusReq = 'name'; this.flBump(); return; }
-    if (k === 'rmturn') { const by = (((+v - this.flFacing(r)) % 4) + 4) % 4 * 90; if (!by) return; if (this.flBare(r)) { this.flop({ op: 'face_room', room: r.id, to: +v }, 'Move the main door of ' + r.name); this.flBump(); return; } this.flop({ op: 'turn_room', room: r.id, by: by }, 'Turn ' + r.name); this.reframe && this.reframe(500); this.flBump(); return; }
-    if (k === 'turn') { const sel = F.sel, ln = (r.lanes || []).concat(r.ends || [])[sel.lane]; this.flop({ op: 'set_lane', room: r.id, lane: sel.lane, flip: !(ln && ln.flip) }, 'Turn the lane around'); return; }
+    if (k === 'rmturn') { const by = (((+v - this.flFacing(r)) % 4) + 4) % 4 * 90; if (!by) return; if (this.flBare(r)) { this.flop({ op: 'face_room', room: r.id, to: +v }, 'Move the main door of ' + r.name); this.flBump(); return; } const go = this.flTurnBy(r, by), done = this.flop({ op: 'turn_room', room: r.id, by: go }, 'Turn ' + r.name); if (go !== by && !done.problems.length) this.flMsg('Turned half round, to stay between its neighbours', true); this.reframe && this.reframe(500); this.flBump(); return; }
+    if (k === 'turn') { const sel = F.sel, ln = (r.lanes || []).concat(r.ends || [])[sel.lane]; this.flop({ op: 'set_lane', room: r.id, lane: sel.lane, flip: !(ln && ln.flip) }, 'Turn the pens around'); return; }
     if (k === 'ed') { if (v === 'edit') { if (w != null && w !== '' && F.sel.run !== +w) F.sel = { lane: F.sel.lane, run: +w }; this.flEdEditPen(); } else this.flEdAct(v, w); return; }
-    if (k === 'np') { if (v === 'open') this.flNpOpen(); else if (v === 'close') { F.np = null; this.flNpBack(); this.flBump(); } else if (v === 'pick') this.flNpPick(w); return; }
+    if (k === 'np') { if (v === 'open') this.flNpOpen(); else if (v === 'pick') this.flNpPick(w, !!el && el.hasAttribute('data-own')); return; }
     if (k === 'soon') { this.flMsg('Coming next'); return; }
     if (k === 'fitpens') { this.flKeepFit(); return; }
     if (k === 'fillwide') { const g = this.flGeom(), i = F.sel && F.sel.lane, L = i != null && this.flLane(g, i), w = L && this.flFillWide(g, i, L, +v); if (w) { F.sel = { lane: i, run: +v }; this.flPenSize(+v, 'w', w); } return; }
+    if (k === 'fitbehind') { const q = this.flFitBehind(); if (q && !this.flop(q.ops, 'Put the pens in a row behind').problems.length) { F.sel = { lane: q.lane, run: 0 }; this.flBump(); } return; }
     if (k === 'fitfront') { const q = this.flFitFront(); if (q) this.flop(q.map((x) => ({ op: 'set_walkway', room: r.id, lane: x.lane, side: 'front', to: x.to })), 'Start at the wall'); return; }
     if (k === 'fitwide') { const q = this.flFitWide(); if (q) { F.sel = { lane: q.lane, run: q.run }; this.flPenSize(q.run, 'w', q.w); } return; }
     if (k === 'fitroom') { const res = this.flop({ op: 'fit_room', room: r.id, push: true }, 'Make the room bigger'); if (!res.problems.length) { /* (what was picked stays picked: its card is where one goes on) */ F.zoom = false; this.flBump(); this.reframe(500); } return; }
@@ -1145,8 +1382,13 @@ Object.assign(Component.prototype, {
   // back from New pen type: to where it was opened (the lane and its Add pens)
   flNpBack() { const F = this.FL, b = F.npBack; F.npBack = null; if (b) { F.sel = b.sel; F.pick = b.pick; F.zoom = !!b.sel; this.reframe(300); } },
   flPreFor(id) { return PEN_KIT.PRESETS.find((p) => p.id === id) || { id: id, name: this.flTypeName(id), w: (this.M().types.find((t) => t.id === id) || {}).w || 100, l: (this.M().types.find((t) => t.id === id) || {}).l || 200, per: 1, own: true }; },
-  flAfterDoc() {
+  flAfterDoc(was) {
     const F = this.FL, g = this.flGeom(); F.count = null; F.choice = null; F.gap = null; F.gapEdit = null; F.rnTxt = null; F.msg = ''; let gone = false;
+    if (was) {
+      const now = this.flPlaces(), of = F.sel || (F.pk && F.pk.lane != null ? F.pk : null), i = of ? this.flNowAt(was.lanes, now.lanes, of.lane) : -1;
+      if (of && i !== of.lane) { this.lnIn = null; const q = i < 0 ? null : Object.assign({}, of, { lane: i }); if (!F.sel) F.pk = q; else { F.sel = q; F.fresh = null; if (!q) { gone = F.zoom; F.zoom = false; } } }
+      if (F.pk && F.pk.k === 'door') { const j = this.flNowAt(was.doors, now.doors, F.pk.i); if (j !== F.pk.i) F.pk = j < 0 ? null : { k: 'door', i: j }; }
+    }
     // (the pens that were picked are gone: their lane stays picked; the lane is gone: the room, and it comes into view when only the lane was)
     if (F.sel) { const L = g && this.flLane(g, F.sel.lane); if (!L) { gone = F.zoom; F.sel = null; F.zoom = false; } else if (F.sel.run != null && !L.runs[F.sel.run]) F.sel = { lane: F.sel.lane, run: null }; }
     if (F.pk && !this.flPkLive(F.pk)) F.pk = null;
@@ -1181,11 +1423,12 @@ Object.assign(Component.prototype, {
     F.hold = null;
     F.drag = { pre: pre, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, on: false, over: null };
     e.preventDefault();
-    const off = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('keydown', esc, true); };
-    const mv = (ev) => this.flDragMove(ev), up = (ev) => { off(); this.flDragEnd(ev); };
-    // Esc puts the held pen back: nothing is added
-    const esc = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); off(); const was = F.drag && F.drag.on; F.drag = null; this.dirty = true; if (was) this.flBump(); };
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('keydown', esc, true);
+    const off = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', back, true); window.removeEventListener('keydown', esc, true); };
+    // Esc puts the held pen back, and so does the right button, or a finger that is taken away by the system: nothing is added
+    const back = () => { off(); const was = F.drag && F.drag.on; F.drag = null; this.dirty = true; if (was) this.flBump(); };
+    const mv = (ev) => { if (ev.buttons & 2) back(); else this.flDragMove(ev); }, up = (ev) => { off(); this.flDragEnd(ev); };
+    const esc = (ev) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); back(); };
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', back, true); window.addEventListener('keydown', esc, true);
   },
   flBox() { const b = this.flEl.getBoundingClientRect(); return b; },
   // rings (the end of a lane, a join) win over the stretches they sit on
@@ -1196,15 +1439,17 @@ Object.assign(Component.prototype, {
     (this.FL.tg || []).forEach((t) => { if (t.poly && this.flInPoly(x, y, t.poly)) best = best || t; });
     return best;
   },
+  // is this point on the map? What lies over the map there, a name or the icon of a device, is part of it
+  flOnMap(x, y) { const e = document.elementFromPoint(x, y); return !!e && (e.tagName === 'CANVAS' || !!(this.labelsEl && this.labelsEl.contains(e))); },
   flDragMove(ev) {
     const F = this.FL, d = F.drag; if (!d) return;
     d.x = ev.clientX; d.y = ev.clientY;
     // the view and the panel stay as they are: the drop spots show on every lane in sight
-    if (!d.on && Math.hypot(d.x - d.x0, d.y - d.y0) > 5) { d.on = true; F.count = null; this.flBump(); }
+    if (!d.on && Math.hypot(d.x - d.x0, d.y - d.y0) > 5) { d.on = true; F.count = null; this.flFinger(ev); this.flBump(); }
     if (!d.on) return;
     const b = this.flBox(), gh = this.flEl.querySelector('[data-ghost]');
     // over the panel: the icon; over the room: the pen itself. Only the room counts: a spot behind the panel or the top bar is not one
-    const under = document.elementFromPoint(d.x, d.y), sc = !!(under && under.tagName === 'CANVAS');
+    const sc = this.flOnMap(d.x, d.y);
     const t = sc ? this.flTargetAt(d.x - b.left, d.y - b.top) : null;
     const key = t ? t.key : '';
     if (sc && !d.scene) d.enter = true;
@@ -1220,7 +1465,7 @@ Object.assign(Component.prototype, {
   flDragEnd(ev) {
     const F = this.FL, d = F.drag; F.drag = null;
     if (!d || !d.on) { this.flBump(); return; }
-    const b = this.flBox(), under = document.elementFromPoint(ev.clientX, ev.clientY), sc = !!(under && under.tagName === 'CANVAS'), t = sc ? this.flTargetAt(ev.clientX - b.left, ev.clientY - b.top) : null;
+    const b = this.flBox(), sc = this.flOnMap(ev.clientX, ev.clientY), t = sc ? this.flTargetAt(ev.clientX - b.left, ev.clientY - b.top) : null;
     this.flBump();
     // let go over the panel: put back, nothing said; over the room but off a spot: say where it goes
     if (!t) { if (sc) this.flMsg('Drop it on a lane'); return; }
@@ -1237,6 +1482,11 @@ Object.assign(Component.prototype, {
     return rs >= ls ? ln.x1 + Math.max(40, Math.min(right, 200)) / 2 : ln.x0 - Math.max(40, Math.min(left, 200)) / 2;
   },
   // can the room be made 4 m wider without touching the room beside it? (tried on a copy of the document)
+  // one row of group pens so deep that no second row fits beside it: the depth both would have, with a walkway of 0.9 m between them (0: not that case)
+  flLessDeep(r, g) {
+    const ln = g.lanes.length === 1 && !g.ends.length && !(r.pillars || []).length && g.lanes[0], ru = ln && ln.runs.length === 1 && !ln.runs[0].space && ln.runs[0], t = ru && this.M().types.find((x) => x.id === ru.type); if (!t || !r.outline || !r.outline.length) return 0;
+    let sp; try { sp = PEN_KIT.specForType(t); } catch (e) { return 0; } if (sp.kind !== 'group') return 0; const l = Math.floor((this.flSize(r, g).W - 90) / 2 / 10) * 10; return l < ru.d && l >= Math.max(200, ru.d * 0.6) ? l : 0;
+  },
   flCanWider(r) { const s = this.flSize(r), ops = [{ op: 'set_room_size', room: r.id, w: s.W, l: s.L }, { op: 'set_room_size', room: r.id, w: s.W + 400, l: s.L, clear: true, push: true }]; return !this.E.applyOps(this.M(), ops).problems.length; },
   flPillV(edge, gap) { return edge - Math.min(gap / 2, 60); },
   flGapStart(ev, el) {
@@ -1250,7 +1500,7 @@ Object.assign(Component.prototype, {
     // a walkway that goes across more lanes is one walkway: it gets wider in all of them
     const also = cont ? [] : g.lanes.map((q, k) => { const o = k !== lane && !q.inline ? this.flLane(g, k) : null; if (!o) return null; const j = o.runs.findIndex((u) => u.gap > 0 && Math.abs(u.gap - gap0) < 1 && Math.abs(u.v0 - ru.v0) < 5); return j > 0 ? { lane: k, run: j } : null; }).filter(Boolean);
     const ge = { lane: lane, run: run, cont: cont, cm: gap0, txt: null, stamp: Date.now(), also: also };
-    ev.preventDefault();
+    ev.preventDefault(); this.flFinger(ev);
     let moved = false, last = gap0;
     this.FL.gapEdit = null;
     const mv = (e) => {
@@ -1262,104 +1512,149 @@ Object.assign(Component.prototype, {
       this.flSetGap(ge, cm, false);
     };
     const up = () => {
-      window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true);
+      window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true);
       const F = this.FL;
       if (!moved) { F.gap = null; this.flBump(); return; }
       F.gap = null;
       if (!cont && last < 40) { this.flSetGap(ge, last, true); this.flMsg('Joined: no walkway'); }
       this.flBump();
     };
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   },
   // ----- one white dot changes a size, whatever it belongs to: a wall of the room, a walkway, a pen, a path. It is the dot a path has on its points -----
   // it lies on the edge that moves; over it the pointer is an arrow the way it goes (d: a metre along that way, on the screen)
   flGripCur(d) { const a = ((Math.atan2(d.y, d.x) * 180 / Math.PI) % 180 + 180) % 180; return a < 22.5 || a >= 157.5 ? 'ew-resize' : a < 67.5 ? 'nwse-resize' : a < 112.5 ? 'ns-resize' : 'nesw-resize'; },
-  flGripH(attr, p, d, live, aria) {
-    return '<div ' + attr + ' data-rsv="1" role="button" aria-label="' + aria + '" style="position:absolute; left:' + Math.round(p.x - 22) + 'px; top:' + Math.round(p.y - 22) + 'px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; cursor:' + this.flGripCur(d) + '; pointer-events:auto; touch-action:none"><span style="width:' + (live ? 22 : 18) + 'px; height:' + (live ? 22 : 18) + 'px; box-sizing:border-box; border-radius:11px; background:#fff; border:' + (live ? 5 : 4) + 'px solid #1F5D3E; box-shadow:0 0 0 1.5px #fff, 0 2px 8px rgba(17,21,17,.35)"></span></div>';
+  flGripH(attr, p, d, live, aria, sign) {
+    return '<div ' + attr + ' data-rsv="1" role="button" aria-label="' + aria + '" style="position:absolute; left:' + Math.round(p.x - 22) + 'px; top:' + Math.round(p.y - 22) + 'px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; cursor:' + this.flGripCur(d) + '; pointer-events:auto; touch-action:none">' + (sign ? '<span style="width:' + (live ? 32 : 28) + 'px; height:' + (live ? 32 : 28) + 'px; box-sizing:border-box; border-radius:16px; background:#fff; border:2px solid #1F5D3E; color:#1F5D3E; box-shadow:0 0 0 1.5px #fff, 0 2px 8px rgba(17,21,17,.35); display:flex; align-items:center; justify-content:center">' + sign + '</span></div>' : '<span style="width:' + (live ? 22 : 18) + 'px; height:' + (live ? 22 : 18) + 'px; box-sizing:border-box; border-radius:11px; background:#fff; border:' + (live ? 5 : 4) + 'px solid #1F5D3E; box-shadow:0 0 0 1.5px #fff, 0 2px 8px rgba(17,21,17,.35)"></span></div>');
   },
   // pulls a grip: at(x) is where the edge lies on the page when it has moved x metres; set(x) is told how far it is
-  flEdgePull(ev, at, set, done) {
-    ev.preventDefault(); ev.stopPropagation(); if (this.stopOrbit) this.stopOrbit(); this.tw = null; { const f = document.activeElement; if (f && f.tagName === 'INPUT') f.blur(); } // (a field that is being typed in would keep its old number while the dot is pulled)
-    const x0 = ev.clientX, y0 = ev.clientY, p0 = at(0), off = { x: x0 - p0.x, y: y0 - p0.y }, q1 = at(1), cur = this.flGripCur({ x: q1.x - p0.x, y: q1.y - p0.y }), doors0 = this.flDrawn() ? this.E.doorSites(this.M()) : null; let moved = false, v = 0; this.flPulling = true;
+  // (over: a dot that goes over the ground both ways; it says where on the farm a point of the screen is)
+  flEdgePull(ev, at, set, done, over) {
+    ev.preventDefault(); ev.stopPropagation(); this.flFinger(ev); if (this.stopOrbit) this.stopOrbit(); this.tw = null; { const f = document.activeElement; if (f && f.tagName === 'INPUT') f.blur(); } // (a field that is being typed in would keep its old number while the dot is pulled)
+    const x0 = ev.clientX, y0 = ev.clientY, p0 = at(0), off = { x: x0 - p0.x, y: y0 - p0.y }, q1 = at(1), cur = this.flGripCur({ x: q1.x - p0.x, y: q1.y - p0.y }), doors0 = this.flDrawn() ? this.pathOld() : null; let moved = false, v = 0; this.flPulling = true;
     const mv = (e) => {
       if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 5) return; if (!moved) { moved = true; this.shield(cur); }
+      if (over) { set(over(e.clientX - off.x, e.clientY - off.y)); return; }
       let w = v; for (let k = 0; k < 6; k++) { const p = at(w), q = at(w + 1), dx = q.x - p.x, dy = q.y - p.y; w += Math.max(-20, Math.min(20, ((e.clientX - off.x - p.x) * dx + (e.clientY - off.y - p.y) * dy) / (dx * dx + dy * dy || 1))); }
       v = w; set(w);
     };
     const up = () => { document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); this.unshield(); this.flNoPick = performance.now(); this.flLaneT = performance.now(); this.flPulling = false;
       // (what follows from the pull, such as a path that goes along, is part of the same step back)
       const top = this.hist && this.hist.past[this.hist.past.length - 1]; if (moved && top && String(top.key).indexOf('fl:') === 0 && this.pathDoc && this.pathDoc().length) this.say(top.label, top.key); const own = done(moved); if (moved && doors0 && own !== true) this.pathsMoved(doors0); };
+    // (a finger stays with the dot it touched, and that dot is drawn anew while it moves: the page itself holds the finger)
+    if (ev.pointerType !== 'mouse') try { document.documentElement.setPointerCapture(ev.pointerId); } catch (e) { void e; }
     document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   },
   // the end of the picked row of pens: pulled out it has more pens, pushed in fewer
-  flPensK() { const F = this.FL, s = F.sel, L = s && this.flLane(this.flGeom(), s.lane), k = !L || L.row ? null : s.run != null ? s.run : L.runs.length === 1 ? 0 : null, ru = k != null && L.runs[k]; return ru && !ru.space && !ru.like && ru.n > 0 ? { i: s.lane, k: k, L: L, ru: ru } : null; },
+  flPensK() { const F = this.FL, s = F.sel, L = s && this.flLane(this.flGeom(), s.lane), k = !L ? null : s.run != null ? s.run : L.runs.length === 1 ? 0 : null, ru = k != null && L.runs[k]; return ru && !ru.space && !ru.like && ru.n > 0 ? { i: s.lane, k: k, L: L, ru: ru } : null; },
   flPensY(ru) { let hh = 90; try { const ty = this.M().types.find((x) => x.id === ru.type); hh = (ty && PEN_KIT.specForType(ty).wallH) || 90; } catch (e) { /* the usual height */ } return (0.1 + hh / 100) * Math.min(1, this.flDtK || 0); },
-  flPensU(q, t) { const c = q.L.um, h = (q.L.u1 - q.L.u0) / 2; return c + h * (2 * t - 1); },
+  // the grips of the picked group: a ring at its side (how deep the pens are), a ring at the end of its last pen, or of the last that shows (how wide they are) and a + just past that
+  // end (how many). They keep off each other and off the walkways' own; the width asks for pens that are large enough to see, a pen alone has all three.
+  // While one of them is pulled each stays at its place on the pens
+  flGrips(rm, g, q, inView, busy) {
+    const F = this.FL, L = q.L, ru = q.ru, y = this.flPensY(ru), at = (c, a) => this.flSpot(rm, g, L, c, a, y), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), fr = L.ln.hold || 1, thin = ru.d < L.u1 - L.u0 - 1, c0 = thin && fr > 0 ? L.u1 - ru.d : L.u0, c1 = thin && fr < 0 ? L.u0 + ru.d : L.u1, E = ru.v1, one = (ru.v1 - ru.v0) / ru.n, um = (c0 + c1) / 2;
+    const u1 = (p, z) => { const n = far(p, z) || 1; return { x: (z.x - p.x) / n, y: (z.y - p.y) / n }; }, e0 = at(um, E), da = u1(e0, at(um, E + 100)), out = {}, all = [], was = F.pull && this.flGrW && this.flGrW.i === q.i ? this.flGrW : null, now = was || { i: q.i }, e = this.flDeepEdge(q), dc = e ? u1(at(e.u, E), at(e.u + e.sg * 100, E)) : null;
+    const spot = { wide: (k) => at(c0 + (c1 - c0) * k[0], ru.v0 + (k[1] == null ? ru.n : k[1]) * one), pens: (k) => { const p = at(c0 + (c1 - c0) * k[0], E); return { x: p.x + da.x * k[1], y: p.y + da.y * k[1] }; }, deep: (k) => { const p = at(e.u, ru.v0 + Math.min(k[2] == null ? 1e9 : k[2], (ru.v1 - ru.v0) * (k[2] == null ? k[0] : 0.9))); return { x: p.x + dc.x * k[1], y: p.y + dc.y * k[1] }; } };
+    const free = (p, by) => inView(p.x, p.y, 44, 44) && !busy.some((o) => far(o, p) < 44) && !all.some((o) => far(o, p) < by), put = (n, k) => { now[n] = k; out[n] = spot[n](k); all.push(out[n]); };
+    if (was) { ['wide', 'pens', 'deep'].forEach((n) => { if (was[n] && (n !== 'deep' || e)) put(n, was[n]); }); return out; }
+    // the width ring: at the end of the last pen, or of the last one that shows when the end of a long lane is out of sight; beside the name of the pen where the pens are small
+    let nw = ru.n; if (!L.row) { while (nw > 0 && !free(spot.wide([0.5, nw]), 0)) nw--; if (!nw) nw = ru.n; }
+    const px = far(at(um, ru.v0 + nw * one), at(um, ru.v0 + (nw - 1) * one));
+    const T = px < 80 ? [0.84, 0.16, 0.5] : [0.5, 0.3, 0.7, 0.12, 0.88], wide = ru.n <= this.flStep(ru.type) || px >= 36, near = wide ? 48 : 30;
+    if (wide) { const t = T.find((t) => free(spot.wide([t]), 0) && free(spot.pens([t, near]), 0)) || T.find((t) => free(spot.wide([t]), 0)); if (t != null) put('wide', [t]); else if (nw < ru.n) put('wide', [0.5, nw]); }
+    { let k = null; const t0 = now.wide && now.wide.length < 2 ? now.wide[0] : null, ts = t0 == null ? T : [t0].concat(T.filter((t) => t !== t0)); [near, 60, 76, 0, -30, -60].some((d) => ts.some((t) => (free(spot.pens([t, d]), 46) ? (k = [t, d], true) : false))); if (k) put('pens', k); }
+    if (e) { let k = null; const ts = ru.n % 2 ? [0.5, 0.3, 0.7, 0.12] : [(Math.floor(ru.n / 2) + 0.5) / ru.n, 0.25, 0.75, 0.5, 0.12]; [[70, 0], [54, 0], [46, 0], [46, 16], [46, 32], [46, 48], [46, 64]].some((o) => ts.some((t) => (free(spot.deep([t, o[1]]), o[0]) ? (k = [t, o[1], (ru.v1 - ru.v0) * t], true) : false))); if (k) put('deep', k); /* (it stays there while pens are added: it would go over the names one by one) */ }
+    out.da = da; out.dc = dc; this.flGrW = now; return out;
+  },
+  // how far the end of the row moves when it gets longer by cm (a lane across the room stands in the middle of it: half of that at each end)
+  flEndGain(q, op, cm) {
+    if (!q.L.row) return 1;
+    try {
+      const M = this.M(), r = this.flRoom(), g = this.flGeom(), d = JSON.parse(JSON.stringify(M)); if (this.E.applyOps(d, [Object.assign({ room: r.id, lane: q.i, run: q.k, push: true }, op)], { mutate: true }).problems.length) return 1;
+      const r2 = d.rooms.find((x) => x.id === r.id), g2 = this.E.roomGeom(r2, this.E.typesMap(d)), L2 = this.flRow(g2, q.i - g2.lanes.length), w = (rr, gg, L, a) => { const u = this.flUV(gg, L, L.um, a); return this.E.worldAt(rr, gg, u[0], u[1]); };
+      const p0 = w(r, g, q.L, q.ru.v1), p1 = w(r, g, q.L, q.ru.v1 + 100), p2 = w(r2, g2, L2, L2.runs[q.k].v1), dx = p1.x - p0.x, dz = p1.z - p0.z, k = ((p2.x - p0.x) * dx + (p2.z - p0.z) * dz) / (dx * dx + dz * dz) * 100 / cm;
+      return Math.max(0.25, Math.min(1, k));
+    } catch (e) { console.error(e); return 1; }
+  },
   flPensStart(ev) {
-    const F = this.FL, r = this.flRoom(), rm = this.flRm(), q = this.flPensK(); if (!r || !rm || !q) return; const T = this.T, st = this.flStep(q.ru.type), y = this.flPensY(q.ru), len = q.ru.v1 - q.ru.v0, one = len / q.ru.n, a = this.flPt(rm, q.L.um, q.ru.v1, y).clone(), b = this.flPt(rm, q.L.um, q.ru.v1 + 100, y).clone(), key = 'fl:n:' + q.i + ':' + q.k + ':pull' + Date.now(), bb = this.flEl.getBoundingClientRect(), past = () => ((this.Dv().room[r.id] || {}).pens || []).filter((p) => p.outside).length, past0 = past();
+    const F = this.FL, r = this.flRoom(), rm = this.flRm(), q = this.flPensK(); if (!r || !rm || !q) return; const T = this.T, st = this.flStep(q.ru.type), y = this.flPensY(q.ru), len = q.ru.v1 - q.ru.v0, one = len / q.ru.n, g0 = this.flGeom(), W = (x) => { const u = this.flUV(g0, q.L, q.L.um, q.ru.v1 + x); return this.flPt(rm, u[0], u[1], y).clone(); }, a = W(0), b = W(100), gain = this.flEndGain(q, { op: 'set_run', n: q.ru.n + st }, one * st), key = 'fl:n:' + q.i + ':' + q.k + ':pull' + Date.now(), bb = this.flEl.getBoundingClientRect(), past = () => ((this.Dv().room[r.id] || {}).pens || []).filter((p) => p.outside).length, past0 = past();
     let n = q.ru.n, top = 300, any = false; const set = (v) => { const res = this.flop({ op: 'set_run', room: r.id, lane: q.i, run: q.k, n: v }, 'Change how many pens', key); if (res.slid) [a, b].forEach((p) => { p.x += res.slid.x / 100; p.z += res.slid.z / 100; }); return !res.problems.length; };
     this.flEdgePull(ev, (x) => { const p = this.flS(new T.Vector3(a.x + (b.x - a.x) * x, a.y, a.z + (b.z - a.z) * x)); return { x: p.x + bb.left, y: p.y + bb.top }; }, (x) => {
-      let v = Math.min(top, Math.max(st, Math.round((len + x * 100) / one / st) * st)); if (v === n) return; if (!any) { any = true; if (F.sel.run !== q.k) F.sel = { lane: q.i, run: q.k }; } F.pull = 'pens'; F.rnTxt = null;
+      let v = Math.min(top, Math.max(st, Math.round((len + x * 100 / gain) / one / st) * st)); if (v === n) return; if (!any) { any = true; if (F.sel.run !== q.k) F.sel = { lane: q.i, run: q.k }; } F.pull = 'pens'; F.rnTxt = null;
       // (a room with a size of its own: the row ends at its wall)
       const was = n; if (!set(v)) { set(was); return; } while (v > was && past() > past0 && v - st >= st) { v -= st; top = v; set(v); } n = v; this.flBump();
-    }, () => { F.pull = ''; this.flBump(); if (any) this.reframe(450, 'fit'); });
+    }, (moved) => { F.pull = ''; if (!moved) { if (F.sel.run !== q.k) F.sel = { lane: q.i, run: q.k }; this.flAct('nplus:' + q.k); } this.flBump(); if (any) this.reframe(450, 'fit'); });
   },
   // the front of the picked pens (or their back, when that is what gives way): pulled out they get deeper. Found by trying it on a copy
   flDeepEdge(q) {
-    const r = this.flRoom(), g = this.flGeom(), ru = q.ru; if (!r || !g || q.L.row || this.flStep(ru.type) === 2) return null;
-    if (this.FL.pull === 'deep' && this.flDpV) { const o = this.flDpV, p = this.Dv().room[r.id].pens.find((x) => x.lane === q.i && x.run === q.k); return p ? { u: p.u + o.sg * ru.d / 2, sg: o.sg, d: ru.d, front: o.front } : o; } const key = JSON.stringify(r) + q.i + ':' + q.k; if (this.flDpK === key) return this.flDpV; this.flDpK = key; let e = null;
+    const r = this.flRoom(), g = this.flGeom(), ru = q.ru; if (!r || !g) return null; const ac = q.L.row ? 1 : 0, cu = (p) => (ac ? p.v : p.u);
+    if (this.FL.pull && this.flDpV) { const o = this.flDpV, p = this.Dv().room[r.id].pens.find((x) => x.lane === q.i && x.run === q.k); return p ? { u: cu(p) + o.sg * ru.d / 2, sg: o.sg, d: ru.d, front: o.front } : o; } const key = JSON.stringify(r) + q.i + ':' + q.k + ':' + ru.w + 'x' + ru.d; /* (a size can change in the pen type alone) */ if (this.flDpK === key) return this.flDpV; this.flDpK = key; let e = null;
     try {
-      const M = this.M(), t = M.types.find((x) => x.id === ru.type), base = PEN_KIT.baseOf(t), D = this.Dv().room[r.id], ps = D.pens.filter((p) => p.lane === q.i && p.run === q.k), f = ps[0] && ps[0].front[0], fx = this.flEdFitAx(JSON.parse(JSON.stringify(t.parts || PEN_KIT.partsOfSpec(PEN_KIT.specForType(t)))));
-      if (f && ps.every((p) => p.front[0] === f) && !(fx.l && base !== 'gest' && base !== 'free')) {
+      const M = this.M(), t = M.types.find((x) => x.id === ru.type), D = this.Dv().room[r.id], ps = D.pens.filter((p) => p.lane === q.i && p.run === q.k), f = ps[0] && ps[0].front[ac];
+      if (f && ps.every((p) => p.front[ac] === f)) {
         const d = JSON.parse(JSON.stringify(M)), res = this.E.applyOps(d, [{ op: 'set_pen_size', room: r.id, lane: q.i, run: q.k, w: t.w, l: t.l + 50, push: true }].concat(this.E.roomOpen(r) ? [] : [{ op: 'fit_walkways', room: r.id, out: true, soft: true }]), { mutate: true });
         if (!res.problems.length) {
-          const D2 = this.E.derive(d).room[r.id], p2 = D2 && D2.pens.find((p) => p.code === ps[0].code), at = (D0, p, dp, s) => p.u + s * f * dp / 2;
-          if (p2) { const r2 = d.rooms.find((x) => x.id === r.id), g2 = this.E.roomGeom(r2, this.E.typesMap(d)), w = (rr, gg, u, v) => this.E.worldAt(rr, gg, u, v), move = (s) => { const a = w(r, g, at(D, ps[0], ru.d, s), ps[0].v), b = w(r2, g2, at(D2, p2, ru.d + 50, s), p2.v); return Math.hypot(b.x - a.x, b.z - a.z); }, s = move(1) >= move(-1) ? 1 : -1; e = { u: ps[0].u + s * f * ru.d / 2, sg: s * f, d: ru.d, front: s > 0 }; }
+          const D2 = this.E.derive(d).room[r.id], p2 = D2 && D2.pens.find((p) => p.code === ps[0].code), at = (D0, p, dp, s) => { const c = cu(p) + s * f * dp / 2; return ac ? [p.u, c] : [c, p.v]; };
+          if (p2) { const r2 = d.rooms.find((x) => x.id === r.id), g2 = this.E.roomGeom(r2, this.E.typesMap(d)), w = (rr, gg, uv) => this.E.worldAt(rr, gg, uv[0], uv[1]), move = (s) => { const a = w(r, g, at(D, ps[0], ru.d, s)), b = w(r2, g2, at(D2, p2, ru.d + 50, s)); return Math.hypot(b.x - a.x, b.z - a.z); }, s = move(1) >= move(-1) ? 1 : -1; e = { u: cu(ps[0]) + s * f * ru.d / 2, sg: s * f, d: ru.d, front: s > 0 }; }
         }
       }
     } catch (x) { console.error(x); }
     this.flDpV = e; return e;
   },
-  flDeepStart(ev) {
-    const F = this.FL, r = this.flRoom(), rm = this.flRm(), q = this.flPensK(), e = q && this.flDeepEdge(q); if (!r || !rm || !e) return; const letGo = this.flHoldBase(r);
-    const T = this.T, y = this.flPensY(q.ru), v = (q.ru.v0 + q.ru.v1) / 2, a = this.flPt(rm, e.u, v, y).clone(), b = this.flPt(rm, e.u + e.sg * 100, v, y).clone(), bb = this.flEl.getBoundingClientRect(), M = this.M(), R0 = M.rooms.map((x) => JSON.stringify(x)), T0 = JSON.stringify(M.types), key = 'fl:deep:' + Date.now(); let last = q.ru.d, any = false;
+  // a ring of the picked group is pulled: ax 'l' its side, the pens get deeper; ax 'w' the end of its last pen, every pen of the group gets that width
+  flSizeStart(ev, ax) {
+    const F = this.FL, r = this.flRoom(), rm = this.flRm(), q = this.flPensK(), w = ax === 'w', e = q && !w ? this.flDeepEdge(q) : null; if (!r || !rm || !q || (!w && !e)) return; const letGo = this.flHoldBase(r);
+    const at0 = (w && this.flGrW && this.flGrW.i === q.i && this.flGrW.wide) || [], nth = at0.length > 1 ? at0[1] : q.ru.n; // (the ring stands at the end of this pen, counted from the first)
+    const T = this.T, g = this.flGeom(), y = this.flPensY(q.ru), W = (x) => { const u = w ? this.flUV(g, q.L, q.L.um, q.ru.v0 + (q.ru.v1 - q.ru.v0) * nth / q.ru.n + x * 100) : this.flUV(g, q.L, e.u + e.sg * x * 100, (q.ru.v0 + q.ru.v1) / 2); return this.flPt(rm, u[0], u[1], y).clone(); }, a = W(0), b = W(1), bb = this.flEl.getBoundingClientRect(), M = this.M(), R0 = M.rooms.map((x) => JSON.stringify(x)), T0 = JSON.stringify(M.types), ty = M.types.find((x) => x.id === q.ru.type), key = 'fl:' + (w ? 'wide' : 'deep') + ':' + Date.now(), d0 = w ? q.ru.w : e.d; let last = d0, any = false, top = null;
+    const per = w ? nth * this.flEndGain(q, { op: 'set_pen_size', w: ty.w + 20, l: ty.l }, 20 * q.ru.n) : 1, at = (x) => { const p = this.flS(new T.Vector3(a.x + (b.x - a.x) * x, a.y, a.z + (b.z - a.z) * x)); return { x: p.x + bb.left, y: p.y + bb.top }; };
+    // (tidy steps of 10 or 5 cm, as long as the end of the row stays under the pointer with them)
+    const p0 = at(0), p1 = at(1), px = Math.hypot(p1.x - p0.x, p1.y - p0.y), step = w ? [10, 5].find((s) => s / 100 * per * px <= 14) || 1 : 10;
     const put = () => { const ids = []; M.rooms.forEach((x, i) => { if (JSON.stringify(x) === R0[i]) return; ids.push(x.id); Object.keys(x).forEach((k) => delete x[k]); Object.assign(x, JSON.parse(R0[i])); }); M.types.splice(0, M.types.length, ...JSON.parse(T0)); return ids; };
-    this.flEdgePull(ev, (x) => { const p = this.flS(new T.Vector3(a.x + (b.x - a.x) * x, a.y, a.z + (b.z - a.z) * x)); return { x: p.x + bb.left, y: p.y + bb.top }; }, (x) => {
-      const cm = Math.max(120, Math.round((e.d + x * 100) / 10) * 10); if (cm === last) return; last = cm; any = true; F.pull = 'deep'; const ids = put(); F.sel = { lane: q.i, run: q.k };
-      this.flPenSize(q.k, 'l', cm, key); this.sync([...new Set(ids.concat(M.rooms.filter((z, i) => JSON.stringify(z) !== R0[i]).map((z) => z.id), [r.id]))]); this.dirty = true; this.flBump();
-    }, () => { F.pull = ''; if (!any) letGo(); this.flBump(); if (any) this.reframe(450, 'fit'); });
+    // (a room with a size of its own: the row ends at its wall)
+    const room = () => {
+      if (!w || this.E.roomOpen(r)) return 1e9; const out = (cm) => { const d = JSON.parse(JSON.stringify(M)), res = this.E.applyOps(d, [{ op: 'set_pen_size', room: r.id, lane: q.i, run: q.k, w: cm, l: ty.l, push: true }, { op: 'fit_walkways', room: r.id, out: true, soft: true }], { mutate: true }); return res.problems.length ? 1e9 : ((this.E.derive(d).room[r.id] || {}).pens || []).filter((p) => p.outside).length; }, n0 = out(d0); let lo = Math.round(d0), hi = lo + Math.ceil(3000 / q.ru.n); if (out(hi) <= n0) return 1e9;
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (out(m) <= n0) lo = m; else hi = m; } return Math.max(Math.round(d0), Math.floor(lo / 5) * 5);
+    };
+    this.flEdgePull(ev, at, (x) => {
+      if (top == null) top = room(); const cm = Math.min(top, Math.max(w ? 40 : 120, Math.round((d0 + x * 100 / per) / step) * step)); if (cm === last) return; last = cm; any = true; F.pull = w ? 'wide' : 'deep'; const ids = put(); F.sel = { lane: q.i, run: q.k };
+      const did = this.flPenSize(q.k, ax, cm, key), more = [...new Set(ids.concat(M.rooms.filter((z, i) => JSON.stringify(z) !== R0[i]).map((z) => z.id)))].filter((id) => id !== r.id); if (!did) more.push(r.id); if (more.length) this.sync(more); this.dirty = true; this.flBump();
+    }, () => { F.pull = ''; if (!any) letGo(); this.flBump(); if (any) { this.reframe(450, 'fit'); const t0 = JSON.parse(T0).find((x) => x.id === q.ru.type), L1 = F.sel && this.flLane(this.flGeom(), F.sel.lane), r1 = L1 && L1.runs[F.sel.run], t1 = r1 && this.M().types.find((x) => x.id === r1.type), p0 = t0 && (t0.perPen || {})[(t0.uses || [])[0]], p1 = t1 && (t1.perPen || {})[(t1.uses || [])[0]]; if (t0 && p0 === p1) this.flPigsAsk(F.sel.lane, F.sel.run, t0.w * t0.l, p0); } });
   },
   // the walls of the room as they lie on the farm: the two ends of each, and the way it goes when it is pulled out
-  flWallEnds(s) { const f = this.fp(this.flRoom()), x = s[0] === 'x', c = f[s]; return { a: x ? [c, f.z0] : [f.x0, c], b: x ? [c, f.z1] : [f.x1, c], out: x ? [s === 'x0' ? -1 : 1, 0] : [0, s === 'z0' ? -1 : 1] }; },
+  // (the walls themselves: pens that stand out past one do not take its ring along)
+  flWallBox(r) { const b = this.E.wallBox(r, this.E.roomGeom(r, this.tmap())); return { x0: b.x0 / 100, x1: b.x1 / 100, z0: b.z0 / 100, z1: b.z1 / 100 }; },
+  flWallEnds(s) { if (s[0] === 'e') return this.flEdgeEnds(+s.slice(1)); const f = this.flWallBox(this.flRoom()), x = s[0] === 'x', c = f[s]; return { a: x ? [c, f.z0] : [f.x0, c], b: x ? [c, f.z1] : [f.x1, c], out: x ? [s === 'x0' ? -1 : 1, 0] : [0, s === 'z0' ? -1 : 1] }; },
   // a point of the open room on the screen, on top of its walls (y: metres under that)
   flWallScr(x, z, y) { const c = this.renderer.domElement, b = c.getBoundingClientRect(), v = this.wallV || (this.wallV = new this.T.Vector3()), Y = this.Y; v.set(x + this.off.x, Y.YF + Y.WC - (y || 0), z + this.off.z).project(this.camera); return { x: (v.x * 0.5 + 0.5) * b.width + b.left, y: (-v.y * 0.5 + 0.5) * b.height + b.top }; },
   // where along a wall its grip lies: near the middle, in the free part of the screen, never on a door
   flWallGrip(s) {
-    const w = this.flWallEnds(s), len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), bb = this.flEl.getBoundingClientRect(), r0 = this.flRoom(), rm0 = this.flRm(), ds = [].concat(...this.flGeom().doors.map((x, i) => { const p = this.flDoorXZ(rm0, i); if (!p) return []; const a = this.flWallScr(p.x / 100, p.z / 100), f = this.fp(r0), out = [['x0', p.x / 100 - f.x0, -1, 0], ['x1', f.x1 - p.x / 100, 1, 0], ['z0', p.z / 100 - f.z0, 0, -1], ['z1', f.z1 - p.z / 100, 0, 1]].sort((m, n) => m[1] - n[1])[0], b = this.flWallScr(p.x / 100 + out[2] * 3, p.z / 100 + out[3] * 3); return [[a.x - bb.left, a.y - bb.top, 40, 30], [b.x - bb.left, b.y - bb.top, 76, 36]]; })); let best = null;
-    for (const t of [0.5, 0.36, 0.64, 0.22, 0.78, 0.1, 0.9]) { const p = this.flWallScr(w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t), q = this.flWallScr(w.a[0] + (w.b[0] - w.a[0]) * t + w.out[0], w.a[1] + (w.b[1] - w.a[1]) * t + w.out[1]), x = p.x - bb.left, y = p.y - bb.top, o = { x: x, y: y, d: { x: q.x - p.x, y: q.y - p.y }, t: t, len: len }; if (x < 30 || y < 100 || x > bb.width - (this.FL.pk || this.FL.sel ? 384 : 30) || y > bb.height - 30) continue; if (ds.some((e) => Math.abs(e[0] - x) < e[2] && Math.abs(e[1] - y) < e[3])) { best = best || o; continue; } return o; }
+    const w = this.flWallEnds(s), len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), bb = this.flEl.getBoundingClientRect(), r0 = this.flRoom(), rm0 = this.flRm(), ds = [].concat(...this.flGeom().doors.map((x, i) => { const p = this.flDoorXZ(rm0, i); if (!p) return []; const a = this.flWallScr(p.x / 100, p.z / 100), f = this.flWallBox(r0), n0 = x.nu != null && this.flOdd(r0) ? [this.flFarm(x.u, x.v), this.flFarm(x.u + x.nu * 100, x.v + x.nv * 100)] : null, out = n0 ? ['', 0, n0[1][0] - n0[0][0], n0[1][1] - n0[0][1]] : [['x0', p.x / 100 - f.x0, -1, 0], ['x1', f.x1 - p.x / 100, 1, 0], ['z0', p.z / 100 - f.z0, 0, -1], ['z1', f.z1 - p.z / 100, 0, 1]].sort((m, n) => m[1] - n[1])[0], b = this.flWallScr(p.x / 100 + out[2] * 3, p.z / 100 + out[3] * 3); return [[a.x - bb.left, a.y - bb.top, 40, 30], [b.x - bb.left, b.y - bb.top, 76, 36]]; })); let best = null;
+    for (const t of [0.5, 0.36, 0.64, 0.22, 0.78, 0.1, 0.9]) { const p = this.flWallScr(w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t), q = this.flWallScr(w.a[0] + (w.b[0] - w.a[0]) * t + w.out[0], w.a[1] + (w.b[1] - w.a[1]) * t + w.out[1]), x = p.x - bb.left, y = p.y - bb.top, o = { x: x, y: y, d: { x: q.x - p.x, y: q.y - p.y }, t: t, len: len }; if (x < 30 || y < 84 || x > bb.width - (this.FL.pk || this.FL.sel ? 384 : 30) || y > bb.height - 30) continue; if (ds.some((e) => Math.abs(e[0] - x) < e[2] && Math.abs(e[1] - y) < e[3])) { best = best || o; continue; } return o; }
     return best;
   },
   // the wall under the pointer (not where a door is in it)
   flWallAt(e) {
-    const F = this.FL, r = this.flRoom(), rm = this.flRm(); if (!r || !r.at || !rm || (r.rot || 0) % 90 || (r.outline && r.outline.length && r.outline.length !== 4)) return null;
+    const F = this.FL, r = this.flRoom(), rm = this.flRm(); if (!r || !r.at || !rm || (r.rot || 0) % 90) return null;
     if ((F.sel && (F.pick || F.xw)) || F.add || F.ed || F.np || F.drag || F.gd || F.choice || F.count || (F.pk && (F.pk.dup || !/^(room|walk|door)$/.test(F.pk.k)))) return null;
-    let best = null; ['x0', 'x1', 'z0', 'z1'].forEach((s) => { const w = this.flWallEnds(s), a = this.flWallScr(w.a[0], w.a[1]), b = this.flWallScr(w.b[0], w.b[1]), dx = b.x - a.x, dy = b.y - a.y, n2 = dx * dx + dy * dy || 1, t = ((e.clientX - a.x) * dx + (e.clientY - a.y) * dy) / n2; if (t < 0.02 || t > 0.98) return; let d = Math.hypot(e.clientX - a.x - dx * t, e.clientY - a.y - dy * t); const f = this.flWallScr(w.a[0], w.a[1], this.Y.WC), h = Math.hypot(f.x - a.x, f.y - a.y); /* (its face counts too, down to the floor) */ if (h > 1) { const k = ((e.clientX - a.x) * dy - (e.clientY - a.y) * dx) / ((f.x - a.x) * dy - (f.y - a.y) * dx || 1); if (k > 0 && k < 1) d = 0; } if (d < (F.sel ? 6 : 9) && (!best || d < best.d)) best = { s: s, d: d }; });
+    let best = null; this.flSides(r).forEach((s) => { const w = this.flWallEnds(s), a = this.flWallScr(w.a[0], w.a[1]), b = this.flWallScr(w.b[0], w.b[1]), dx = b.x - a.x, dy = b.y - a.y, n2 = dx * dx + dy * dy || 1, t = ((e.clientX - a.x) * dx + (e.clientY - a.y) * dy) / n2; if (t < 0.02 || t > 0.98) return; let d = Math.hypot(e.clientX - a.x - dx * t, e.clientY - a.y - dy * t); const f = this.flWallScr(w.a[0], w.a[1], this.Y.WC), h = Math.hypot(f.x - a.x, f.y - a.y); /* (its face counts too, down to the floor) */ if (h > 1) { const k = ((e.clientX - a.x) * dy - (e.clientY - a.y) * dx) / ((f.x - a.x) * dy - (f.y - a.y) * dx || 1); if (k > 0 && k < 1) d = 0; } if (d < (F.sel ? 6 : 9) && (!best || d < best.d)) best = { s: s, d: d }; });
     if (!best) return null; const sp = this.flDoorSpot(e, rm, 0, null); if (sp && (rm.gm.doors || []).some((x) => x.wall === sp.wall && Math.abs(x.offset * 100 - sp.offset) < (x.w || 1.6) * 50 + 40)) return null;
     const w = this.flWallEnds(best.s), a = this.flWallScr(w.a[0], w.a[1]), q = this.flWallScr(w.a[0] + w.out[0], w.a[1] + w.out[1]); return { s: best.s, cur: this.flGripCur({ x: q.x - a.x, y: q.y - a.y }) };
   },
   // a dot that is only clicked, not pulled, changes nothing: what was fixed for the pull (the size of the room, the place of its door) is let go again
-  flHoldBase(r) { const F = this.FL, was = JSON.stringify(r), b0 = F.based; if (F.based !== r.id) { F.based = r.id; this.flEnsureBase(); } return () => { if (JSON.stringify(r) === was) return; Object.keys(r).forEach((k) => delete r[k]); Object.assign(r, JSON.parse(was)); F.based = b0; this.sync([r.id]); this.dirty = true; }; },
+  flHoldBase(r) { const F = this.FL, was = JSON.stringify(r), b0 = F.based; if (F.based !== r.id) { F.based = r.id; this.flEnsureBase(); } this.flDoorPin(r); return () => { if (JSON.stringify(r) === was) return; Object.keys(r).forEach((k) => delete r[k]); Object.assign(r, JSON.parse(was)); F.based = b0; this.sync([r.id]); this.dirty = true; }; },
   // a wall is pulled: only that wall moves. It stops where the pens would no longer fit, and a room in its way makes way
   flWallStart(ev, s) {
     const F = this.FL, r = this.flRoom(), g0 = this.flGeom(); if (!r || !g0) return; const letGo = this.flHoldBase(r); let did = false;
-    const w = this.flWallEnds(s), a = w.a, o = w.out, m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], sz = this.flSize(r), ax = (s[0] === 'x') !== (Math.round((r.rot || 0) / 90) % 2 !== 0) ? 'w' : 'l', M = this.M(), snap = M.rooms.map((q) => JSON.stringify(q)), key = 'fl:wall:' + r.id + ':' + Date.now(); let last = 0; void a;
-    const put = () => { const ch = []; M.rooms.forEach((q, i) => { if (JSON.stringify(q) === snap[i]) return; ch.push(q.id); Object.keys(q).forEach((k) => delete q[k]); Object.assign(q, JSON.parse(snap[i])); }); return ch; };
+    const w = this.flWallEnds(s), a = w.a, o = w.out, m = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], sz = this.flSize(r), ax = (s[0] === 'x') !== (Math.round((r.rot || 0) / 90) % 2 !== 0) ? 'w' : 'l', M = this.M(), all = M.rooms.concat(M.zones, M.sections), snap = all.map((q) => JSON.stringify(q)), key = 'fl:wall:' + r.id + ':' + Date.now(); let last = 0; void a;
+    // (one wall of a room that is no rectangle: it catches on the line of the others)
+    const odd = s[0] === 'e', wi = +s.slice(1), o0 = odd ? r.outline.map((p) => p.slice()) : null, lines = odd ? this.flEdgeLines(o0, wi).concat(0) : [];
+    const put = () => { const ch = []; all.forEach((q, i) => { if (JSON.stringify(q) === snap[i]) return; ch.push(q.id); Object.keys(q).forEach((k) => delete q[k]); Object.assign(q, JSON.parse(snap[i])); }); return ch; };
     const past = () => ((this.Dv().room[r.id] || {}).pens || []).filter((p) => p.outside).length, past0 = past();
-    const go = (cm) => { const ch = put(); if (!cm) { this.bump(); return ch; } const res = this.flRaw({ op: 'set_room_size', room: r.id, w: sz.W + (ax === 'w' ? cm : 0), l: sz.L + (ax === 'l' ? cm : 0), side: s, clear: true, push: true }); return res.problems.length || past() > past0 ? null : ch; };
+    const go = (cm) => { const ch = put(); if (!cm) { this.bump(); return ch; } const t = odd ? this.E.moveWall(o0, wi, cm) : null; if (odd && !t) return null; const res = this.flRaw(odd ? { op: 'set_outline', room: r.id, outline: t, clear: true, push: true } : { op: 'set_room_size', room: r.id, w: sz.W + (ax === 'w' ? cm : 0), l: sz.L + (ax === 'l' ? cm : 0), side: s, clear: true, push: true }); return res.problems.length || past() > past0 ? null : ch; };
     this.flEdgePull(ev, (x) => this.flWallScr(m[0] + o[0] * x, m[1] + o[1] * x), (x) => {
-      let cm = Math.round(x * 10) * 10; cm = Math.max(cm, 60 - (ax === 'w' ? sz.W : sz.L)); if (cm === last) return; did = true;
+      let cm = odd ? this.E.catchOn(x * 100, lines, 15) : Math.max(Math.round(x * 10) * 10, 60 - (ax === 'w' ? sz.W : sz.L)); if (cm === last) return; did = true;
       this.say('Change the room size', key); let ok = go(cm), lo = last, hi = cm; if (!ok) { while (Math.abs(hi - lo) > 10) { const c = Math.round((lo + hi) / 20) * 10; if (c === lo || c === hi) break; if (go(c)) lo = c; else hi = c; } cm = lo; ok = go(cm) || []; }
-      last = cm; F.pull = 'wall:' + s; const ids = new Set(ok); M.rooms.forEach((q, i) => { if (JSON.stringify(q) !== snap[i]) ids.add(q.id); }); ids.add(r.id); this.sync([...ids]); this.dirty = true; this.flBump();
+      last = cm; F.pull = 'wall:' + (odd ? this.flEdgeAt(m[0] + o[0] * cm / 100, m[1] + o[1] * cm / 100, o) : s); const ids = new Set(ok); M.rooms.forEach((q, i) => { if (JSON.stringify(q) !== snap[i]) ids.add(q.id); }); ids.add(r.id); this.sync([...ids]); this.dirty = true; this.flBump();
     }, (moved) => { F.pull = ''; if (!did) letGo(); if (moved && this.pathDoc && this.pathDoc().some((p) => p.auto)) this.pathSuggest(true); if (!moved && !(F.pk && F.pk.k === 'room')) { F.rmIn = null; this.flPick({ k: 'room' }); } this.flBump(); /* (a wall that went under the bar or off the screen comes back into sight) */ if (moved && !this.flAllIn()) this.reframe(450, 'fit'); });
   },
   // the edge of a walkway that moves when its width changes: found by trying it on a copy (a lane, the lane beside it, or the wall)
@@ -1384,17 +1679,36 @@ Object.assign(Component.prototype, {
     const r = this.flRoom(); if (pk.run != null || this.E.roomOpen(r) || !(r.outline && r.outline.length === 4)) return 1e9; const ok = (c) => { try { return this.flWalkTry(pk, c) >= c - 5; } catch (x) { return false; } };
     let lo = cm, hi = cm + 1600; if (ok(hi)) return hi; while (hi - lo > 10) { const c = Math.round((lo + hi) / 20) * 10; if (c === lo || c === hi) break; if (ok(c)) lo = c; else hi = c; } return lo;
   },
+  // a lane that stands behind others (a row across the room, a lane in line after another), dragged: how far it can go to what stands before it (lo) and to
+  // what stands behind it (hi), the changes that put it 'by' cm further, and whether it is there now with everything else where it was
+  flBehindGo(g, i) {
+    const r = this.flRoom(), n = g.lanes.length, open = this.E.roomOpen(r), rows = g.ends, walk = (lane, side, to) => ({ op: 'set_walkway', room: r.id, lane: lane, side: side, to: Math.max(0, Math.round(to)) });
+    const wall = (u0, u1, v) => (open ? g.L : this.flFar(g, u0, u1, v)), at = (q) => q.lanes.map((l) => q.v0 + (l.voff || 0)).concat(q.ends.map((e) => e.v0)), at0 = at(g), a = r.aisle && r.aisle.back, back = !open && typeof a === 'number' && (r.aisle.auto || {}).back !== a ? a : null;
+    const gap = (e) => { const v = r.ends[e.k].gap; return typeof v === 'number' ? v : 15; }; // (15: what a row has that nobody gave a walkway, END_GAP in the engine)
+    // (what gets narrower is said first: in a room with a set size the other walkways give way at every step)
+    // (and the walkways that do not change are held as wide as they are, or they would share in what the wall behind loses)
+    const top = g.lanes.filter((l) => !l.inline).sort((x, y) => (x.voff || 0) - (y.voff || 0))[0], dr = rows.find((e) => e.at === 'door'), hold = open || r.outline.length !== 4 ? [] : (dr ? [walk(dr.i, 'front', g.FRONT)] : top ? [walk(top.i, 'front', g.FRONT)] : []).concat(rows.filter((e) => e.i !== i).map((e) => walk(e.i, 'lanes', gap(e))));
+    const both = (more, less) => (t) => { const q = [more(t)].concat(less ? less(t) : []); return hold.concat(t > 0 ? q.reverse() : q); }, ok = (t) => at(this.flGeom()).every((v, k) => Math.abs(v - at0[k] - (k === i ? t : 0)) < 3);
+    if (i < n) { const me = g.lanes[i], nm = me.name, L = this.flLane(g, i), k = r.lanes.findIndex((l) => l.inline && l.inline.of === nm), next = g.lanes[k], lo = r.lanes[i].inline.gap, end = Math.min(wall(me.x0, me.x1, L.s), ...rows.map((e) => e.v0)); return { lo: typeof lo === 'number' ? lo : 120, hi: Math.max(0, (next ? g.v0 + next.voff : end) - L.end), ok: ok, ops: both((t) => walk(i, 'front', (typeof lo === 'number' ? lo : 120) + t), next ? (t) => walk(k, 'front', g.v0 + next.voff - L.end - t) : null) }; }
+    const me = rows[i - n], line = rows.filter((e) => e.at === me.at).sort((x, y) => x.v0 - y.v0), p = line.indexOf(me), A = line[p - 1], B = line[p + 1], end = me.v0 + me.depth, u = [g.rev ? g.dW - me.u0 - me.len : me.u0, g.rev ? g.dW - me.u0 : me.u0 + me.len];
+    if (me.at === 'door') { const lo = A ? me.v0 - A.v0 - A.depth : g.FRONT, hi = B ? B.v0 - end : n ? g.v0 - end : 0; return { lo: n ? lo : 0, hi: hi, ok: (t) => ok(t), ops: both((t) => (A ? walk(A.i, 'lanes', lo + t) : walk(i, 'front', lo + t)), (t) => walk(i, 'lanes', hi - t)) }; }
+    if (!n && !A) return { lo: 0, hi: 0, ok: ok, ops: () => [] };
+    const lo = gap(me), hi = Math.max(0, (B ? B.v0 : wall(u[0], u[1], me.v0)) - end);
+    return { lo: lo, hi: hi, ok: ok, ops: both((t) => walk(i, 'lanes', lo + t), B ? (t) => walk(B.i, 'lanes', hi - t) : back != null ? (t) => ({ op: 'set_walkway', room: r.id, lane: i, side: 'back', to: Math.max(0, Math.round(hi - t)) }) : null) };
+  },
   // a lane's letter (and, once it is picked, its pens, when they are all of one group: a group of many goes along its lane): pressed and dragged it moves the lane, sideways or along the room; just clicked it picks the lane (the hit area is wider than the circle)
   flLaneDown(e) {
     if (!this.flowOn() || e.button !== 0 || (this.FL && (this.FL.ed || this.FL.add === 'door' || this.FL.add === 'dev'))) return; // (in the pen editor the room's letters are out of sight: they take no press)
     if (this.flEl && this.flEl.contains(e.target)) return;
     // (only a press on the map or on a name on it: the zoom buttons may lie over a letter)
     if (e.target !== (this.renderer && this.renderer.domElement) && !(this.labelsEl && this.labelsEl.contains(e.target))) return;
+    // (a press on another name, such as a door's or a device's, is for that one, however near the letter is)
+    if ([...this.labels.values()].some((x) => x.kind !== 'lane' && x.el && x.el.contains(e.target))) return;
     const u = this.ui(), px = e.clientX, py = e.clientY; let L = null, bd = 1e9;
-    this.labels.forEach((x) => { if (x.kind !== 'lane' || !x.el || x.roomId !== u.roomId || x.isEnd || x.el.style.display === 'none') return; const b = x.el.getBoundingClientRect(); if (!b.width) return; if (px >= b.left - 24 && px <= b.right + 24 && py >= b.top - 24 && py <= b.bottom + 24) { const d = Math.hypot(px - (b.left + b.right) / 2, py - (b.top + b.bottom) / 2); if (d < bd) { bd = d; L = x; } } });
+    this.labels.forEach((x) => { if (x.kind !== 'lane' || !x.el || x.roomId !== u.roomId || x.el.style.display === 'none') return; const b = x.el.getBoundingClientRect(); if (!b.width) return; if (px >= b.left - 24 && px <= b.right + 24 && py >= b.top - 24 && py <= b.bottom + 24) { const d = Math.hypot(px - (b.left + b.right) / 2, py - (b.top + b.bottom) / 2); if (d < bd) { bd = d; L = x; } } });
     if (!L && this.FL && this.FL.sel && !this.FL.pick && !this.FL.add && e.target === (this.renderer && this.renderer.domElement)) {
       const g1 = this.flGeom(), r1 = this.flRm(), L1 = g1 && r1 && this.flLane(g1, this.FL.sel.lane), b1 = this.flEl && this.flEl.getBoundingClientRect();
-      if (L1 && !L1.row && L1.runs.length < 2 && b1) { const P = this.flBand(r1, g1, L1, L1.s, Math.max(L1.end, L1.s + 300), 18); let inn = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const A = P[a], B = P[b], x = px - b1.left, y = py - b1.top; if ((A.y > y) !== (B.y > y) && x < (B.x - A.x) * (y - A.y) / (B.y - A.y) + A.x) inn = !inn; } if (inn) { L = { lane: this.FL.sel.lane }; bd = 0; } }
+      if (L1 && L1.runs.length < 2 && b1) { const P = this.flBand(r1, g1, L1, L1.s, Math.max(L1.end, L1.s + 300), 18); let inn = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) { const A = P[a], B = P[b], x = px - b1.left, y = py - b1.top; if ((A.y > y) !== (B.y > y) && x < (B.x - A.x) * (y - A.y) / (B.y - A.y) + A.x) inn = !inn; } if (inn) { L = { lane: this.FL.sel.lane }; bd = 0; } }
     }
     let pen0 = null;
     if (!L && this.FL && !this.FL.pick && !this.FL.add && !this.FL.np && !this.FL.count && !e.altKey && e.target === (this.renderer && this.renderer.domElement)) {
@@ -1405,14 +1719,14 @@ Object.assign(Component.prototype, {
     if (bd > 20) { const rm0 = this.flRm(), r0 = this.flRoom(), dv0 = r0 && this.Dv().room[r0.id], bb = this.flEl.getBoundingClientRect(); if (rm0 && dv0 && (dv0.pens || []).some((p) => { if (p.lane == null || p.shape != null) return false; const q = this.flScr(rm0, p.u, p.v, 0.4); return Math.hypot(q.x + bb.left - px, q.y + bb.top - py) < 17; })) return; }
     e.stopPropagation();
     const F = this.FL, g = this.flGeom(), rm = this.flRm(); if (!g || !rm) return;
-    const Ln = this.flLane(g, L.lane); if (!Ln) return;
+    const Ln = this.flLane(g, L.lane); if (!Ln) return; this.flFinger(e);
     const sc = this.flScale(rm, Ln.um, Ln.s), ax = { x: sc.ux / 100, y: sc.uy / 100 }, n2 = ax.x * ax.x + ax.y * ax.y;
     const at0 = this.uvAt({ clientX: e.clientX, clientY: e.clientY }, rm);
     // along the room: as far as there is ground before and behind it
-    const w0 = this.flWalks(g, L.lane), f0 = w0.find((x) => x.side === 'front'), b0 = w0.find((x) => x.side === 'back'), det = sc.ux * sc.vy - sc.uy * sc.vx, can = !g.lanes[L.lane].inline && f0 && b0 && Math.abs(det) > 1; let along = 0, lock = '';
-    const x0 = e.clientX, y0 = e.clientY; let moved = false, fresh = false, applied = 0, key = 'fl:mv:' + L.lane + ':' + Date.now();
+    const w0 = this.flWalks(g, L.lane), go = Ln.row || Ln.ln.inline ? this.flBehindGo(g, L.lane) : null, f0 = go ? { cm: go.lo } : w0.find((x) => x.side === 'front'), b0 = go ? { cm: go.hi } : w0.find((x) => x.side === 'back'), det = sc.ux * sc.vy - sc.uy * sc.vx, can = f0 && b0 && Math.abs(det) > 1; let along = 0, lock = '';
+    const x0 = e.clientX, y0 = e.clientY; let held = false, went0 = '', off0 = 0, moved = false, fresh = false, applied = 0, key = 'fl:mv:' + L.lane + ':' + Date.now();
     const r = this.flRoom(), laneI = L.lane;
-    const near = () => { const g2 = this.flGeom(), me = g2.lanes[laneI], col = me.inline ? g2.lanes[me.root] : me, cs = g2.lanes.filter((x) => !x.inline).sort((a, b) => a.x0 - b.x0), p = cs.indexOf(col); const l = cs[p - 1], rr = cs[p + 1]; return { left: l ? Math.round(col.x0 - l.x1) : null, leftName: l ? l.name : '', right: rr ? Math.round(rr.x0 - col.x1) : null, rightName: rr ? rr.name : '' }; };
+    const near = () => { const g2 = this.flGeom(), me = g2.lanes[laneI]; if (!me) return {}; const col = me.inline ? g2.lanes[me.root] : me, cs = g2.lanes.filter((x) => !x.inline).sort((a, b) => a.x0 - b.x0), p = cs.indexOf(col); const l = cs[p - 1], rr = cs[p + 1]; return { left: l ? Math.round(col.x0 - l.x1) : null, leftName: l ? l.name : '', right: rr ? Math.round(rr.x0 - col.x1) : null, rightName: rr ? rr.name : '' }; };
     const mv = (ev) => {
       if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
       if (!moved) { moved = true; this.shield('grabbing'); if (!(F.sel && F.sel.lane === laneI)) { fresh = true; this.flPickQuiet({ lane: laneI, run: pen0 ? pen0.run : null }); } }
@@ -1422,25 +1736,27 @@ Object.assign(Component.prototype, {
         const at1 = this.uvAt(ev, rm); let du = 100 * (px * sc.vy - py * sc.vx) / det, dv = 100 * (py * sc.ux - px * sc.uy) / det;
         // (measured on the floor itself: a metre at the far end is fewer pixels than one near by)
         if (at0 && at1) { du = 100 * (at1[0] - at0[0]); dv = (rm.gm.vflip ? -100 : 100) * (at1[1] - at0[1]); }
-        if (!lock) lock = Math.abs(du) >= Math.abs(dv) ? 'u' : 'v'; if (Math.abs(lock === 'u' ? dv : du) > 100) lock = 'uv';
+        if (!lock) lock = Math.abs(du) >= Math.abs(dv) ? 'u' : 'v'; if (Math.abs(lock === 'u' ? dv : du) > 100) lock = 'uv'; if (Ln.row) lock = 'v'; // (a row across the room goes nearer or further only)
         by = lock === 'v' ? 0 : Math.round(du / 10) * 10; al = lock === 'u' ? 0 : Math.max(-f0.cm, Math.min(b0.cm, Math.round(dv / 10) * 10));
       }
-      const d = by - applied;
+      if (Ln.row) by = 0; const d = by - applied;
       if (!d && al === along) return;
-      if (!this.FL.based) { this.FL.based = r.id; this.flEnsureBase(); }
-      this.say('Move lane ' + g.lanes[laneI].name, key);
-      if (d) { const res = this.flRaw({ op: 'move_lane', room: r.id, lane: laneI, by: d }); if (!res.problems.length && res.info) applied += res.info.by; /* (else it is against a wall: it stays where it is) */ }
-      if (al !== along && !this.flRaw({ op: 'set_walkway', room: r.id, lane: laneI, side: 'front', to: f0.cm + al }).problems.length) along = al;
+      if (!this.FL.based) { this.FL.based = r.id; this.flEnsureBase(); } if (!held) { held = true; this.flDoorPin(r); off0 = this.flDoorAway(r); }
+      this.say('Move lane ' + Ln.ln.name, key);
+      let went = false; if (d) { const res = this.flRaw({ op: 'move_lane', room: r.id, lane: laneI, by: d }); if (!res.problems.length && res.info) { applied += res.info.by; went = true; } /* (else it is against a wall: it stays where it is) */ }
+      if (go) { const was = along; for (let t = al, k = 0; k < 7 && Math.abs(t - along) >= 10; k++, t = along + Math.round((t - along) / 20) * 10) if (!this.flRaw(go.ops(t)).problems.length && go.ok(t)) { along = t; break; } if (along !== was) went = true; else if (al !== along) this.flRaw(go.ops(along)); }
+      else if (al !== along && !this.flRaw({ op: 'set_walkway', room: r.id, lane: laneI, side: 'front', to: f0.cm + al }).problems.length) { along = al; went = true; }
+      if (!went) return;
       this.sync([r.id]);
-      F.mv = Object.assign({ lane: laneI }, near()); this.flSig = ''; this.dirty = true; this.flBump();
+      F.mv = Object.assign({ lane: laneI }, near()); this.flSig = ''; this.dirty = true; this.flBump(); const t = this.flDoorWent(r, off0); if (t !== went0) { went0 = t; if (t) this.flMsg(t); else { F.msg = ''; this.flBump(); } }
     };
     const up = () => {
-      document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true);
+      document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true);
       this.flNoPick = performance.now(); this.flLaneT = performance.now();
-      F.mv = null; if (moved) this.unshield();
-      if (!moved) { if (!(F.sel && F.sel.lane === laneI)) this.flSelect({ lane: laneI, run: pen0 ? pen0.run : null }); else { const p = bd ? null : this.flPenHit(e); if (p && p.lane === laneI) this.flPenClick(p); } } else { this.flBump(); if (fresh) this.reframe(650, 'sel'); }
+      F.mv = null; if (moved) { this.unshield(); F.mvd = { room: r.id, lane: laneI }; }
+      if (!moved) { if (!(F.sel && F.sel.lane === laneI)) this.flSelect({ lane: laneI, run: pen0 ? pen0.run : null }); else { const p = bd ? null : this.flPenHit(e); if (p && p.lane === laneI) this.flPenClick(p); } } else { if (went0) this.flMsg(went0); this.flBump(); if (fresh) this.reframe(650, 'sel'); }
     };
-    document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   },
   // ----- paint the overlay -----
   // the parts of the overlay that did not change stay as they are: while the view moves only its labels are drawn again, not the bar and the card
@@ -1452,9 +1768,15 @@ Object.assign(Component.prototype, {
     old.forEach((o) => { if (o.used && o.n.querySelectorAll) o.n.querySelectorAll('input').forEach((i) => { const v = i.getAttribute('value') || ''; if (i.value !== v) i.value = v; delete i._done; delete i._auto; delete i._again; }); });
     let at = el.firstChild; nu.forEach((n) => { if (n === at) at = at.nextSibling; else el.insertBefore(n, at); });
   },
+  // before the picture is drawn: a room that was just built again has its models back, and the rooms around it stay faint
+  // a finger stays with what it touched: the room that is dragged is drawn anew, its letter with it, so the page holds the finger instead
+  flFinger(ev) { if (ev.pointerType && ev.pointerType !== 'mouse') try { document.body.setPointerCapture(ev.pointerId); } catch (e) { /* the finger is up already */ } },
+  flPulls() { const F = this.FL; return !!F && (!!F.pull || !!(F.mv && !F.mv.held) || !!(F.gd && F.gd.on) || !!F.gap); },
+  flowPre() { if (!this.FL || !this.kit2 || this.flE) return; const d = this.flDt, rm = this.flRm(); if (d && rm && d.rm !== rm && d.rm.id === rm.id) this.flDetail(); if (this.flFd) this.flFade(true); },
   flowTick() {
     if (!this.flEnsure()) return;
     if (!this.FL) this.FL = this.flNew();
+    if (this.hist && !this.flPulls()) this.flPast0 = this.hist.past.length;
     if (this.flGhTick) this.flGhTick();
     if (this.flHovBind) this.flHovBind();
     if (this.flEdGhTick) this.flEdGhTick();
@@ -1481,7 +1803,7 @@ Object.assign(Component.prototype, {
     if (F.hold && F.hold.kind === 'drag' && F.tg.length) { const t = F.tg[0], c = t.poly ? this.flBBox(t.poly) : null, cx = c ? (c.x0 + c.x1) / 2 : t.x, cy = c ? (c.y0 + c.y1) / 2 : t.y, b0 = el.getBoundingClientRect(); F.drag.x = cx + b0.left; F.drag.y = cy + b0.top; el.querySelectorAll('[data-tgt]').forEach((n) => this.flHot(n, n.getAttribute('data-tgt') === t.key)); }
     if (F.focusReq) {
       const ta = this.flTa;       const i = el.querySelector('[data-fl-in="' + F.focusReq + '"]');
-      if (i) { this.flRestoring = true; i.focus(); i.select(); i._auto = true; this.flRestoring = false; const q = F.focusReq, v0 = i.value; setTimeout(() => { const j = el.querySelector('[data-fl-in="' + q + '"]'); if (j && document.activeElement === j && j.value === v0) { j.select(); } }, 30); /* (someone who types at once keeps the first letters) */ F.focusReq = '';
+      if (i) { this.flRestoring = true; this.flInWas = null; i.focus(); i.select(); i._auto = true; this.flRestoring = false; const q = F.focusReq, v0 = i.value; setTimeout(() => { const j = el.querySelector('[data-fl-in="' + q + '"]'); if (j && document.activeElement === j && j.value === v0) { j.select(); } }, 30); /* (someone who types at once keeps the first letters) */ F.focusReq = '';
         if (ta && ta.s && performance.now() < ta.until) { i._auto = false; i.value = ta.s; i.dispatchEvent(new Event('input', { bubbles: true })); try { i.setSelectionRange(ta.s.length, ta.s.length); } catch (x) { /* a number field has none */ } } this.flTa = null; }
     } else if (keep) {
       const i = el.querySelector('[data-fl-in="' + keep.k + '"]');
@@ -1503,15 +1825,15 @@ Object.assign(Component.prototype, {
     const g = this.flGeom(), dv = this.Dv().room[r.id], K = OVH.K, WB = this.W - 376;
     const ink = '#20291F', mut = '#6B7566', line = '#E3E6DD', tint = '#F3F4EF', hl = '#6F8F78';
     const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-    const btn = (a, inner, o) => '<button type="button" data-fl="' + a + '"' + (o && o.aria ? ' aria-label="' + o.aria + '"' : '') + (o && o.keep ? ' data-keep="1" tabindex="-1" onmousedown="event.preventDefault()"' : '') + ' style="pointer-events:auto; display:inline-flex; align-items:center; justify-content:' + ((o && o.just) || 'center') + '; gap:7px; height:' + ((o && o.h) || 44) + 'px; min-width:' + ((o && o.w) || 44) + 'px; padding:' + ((o && o.pad) || '0 12px') + '; border:0; border-radius:12px; background:' + ((o && o.bg) || 'transparent') + '; color:' + ((o && o.color) || ink) + '; font:inherit; font-size:14px; font-weight:' + ((o && o.fw) || 500) + '; cursor:pointer; white-space:nowrap">' + inner + '</button>';
+    const btn = (a, inner, o) => '<button type="button" data-fl="' + a + '"' + (o && o.aria ? ' aria-label="' + o.aria + '"' : '') + (o && o.tip ? ' title="' + o.tip + '"' : '') + (o && o.keep ? ' data-keep="1" tabindex="-1" onmousedown="event.preventDefault()"' : '') + ' style="pointer-events:auto; display:inline-flex; align-items:center; justify-content:' + ((o && o.just) || 'center') + '; gap:7px; height:' + ((o && o.h) || 44) + 'px; min-width:' + ((o && o.w) || 44) + 'px; padding:' + ((o && o.pad) || '0 12px') + '; border:0; border-radius:12px; background:' + ((o && o.bg) || 'transparent') + '; color:' + ((o && o.color) || ink) + '; font:inherit; font-size:14px; font-weight:' + ((o && o.fw) || 500) + '; cursor:pointer; white-space:nowrap">' + inner + '</button>';
     const ico = (d, s) => '<svg viewBox="0 0 24 24" width="' + (s || 18) + '" height="' + (s || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
     const card = (st, inner) => '<div data-rsv="1" style="position:absolute; pointer-events:auto; box-sizing:border-box; background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); ' + st + '">' + inner + '</div>';
     const IC = { back: 'M15 5l-7 7 7 7', copy: 'M9 9h11v11H9z M5 15H4V4h11v1', undo: 'M9 14L4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 0 11H11', redo: 'M15 14l5-5-5-5 M20 9H9.5a5.5 5.5 0 0 0 0 11H13', plus: 'M12 5v14 M5 12h14', minus: 'M5 12h14', trash: 'M5 7h14 M10 7V4h4v3 M7 7l1 13h8l1-13', pen: 'M4 20h4L19 9l-4-4L4 16v4Z', turn: 'M4 12a8 8 0 1 0 2.4-5.7 M4 4v4.5h4.5', lane: 'M5 4v16 M19 4v16 M12 6v3 M12 11v3 M12 16v3', farm: 'M3 11l9-7 9 7 M5 10v10h14V10 M10 20v-6h4v6', size: 'M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5', check: 'M5 12.5l4.5 4.5L19 7.5', close: 'M6 6l12 12 M18 6L6 18', grip: 'M8 9l4-4 4 4 M8 15l4 4 4-4', gripH: 'M9 8l-4 4 4 4 M15 8l4 4-4 4' };
     const hs = this.hist, canU = hs && hs.past.length, canR = hs && hs.future.length;
     const out = [], sv = [];
-    const szz = this.flSize(r, g), fm = (v) => String(+(v / 100).toFixed(1)), open = this.E.roomOpen(r), sizeTxt = fm(szz.W) + ' × ' + fm(szz.L) + ' m';
+    const szz = this.flSize(r, g), fm = (v) => String(Math.round(v) % 10 === 5 ? Math.round(v) / 100 : Math.round(v / 10) / 10), open = this.E.roomOpen(r), sizeTxt = (this.flSw(r) ? fm(szz.L) + ' × ' + fm(szz.W) : fm(szz.W) + ' × ' + fm(szz.L)) + ' m';
     // the room's size changed by itself (more pens in a room that grows): its size in the bar lights up for a moment
-    { const k = r.id + '|' + sizeTxt, now = performance.now(); if (F.szK && F.szK !== k && F.szK.split('|')[0] === r.id) F.szAt = now; F.szK = k; }
+    { const k = r.id + '|' + sizeTxt, now = performance.now(); if (F.szK && F.szK !== k && F.szK.split('|')[0] === r.id) { F.szAt = now; const old = F.szT && now - F.szT < 6000 && F.szD ? F.szD : F.szL; F.szD = old; F.szW = old && !F.pull && !F.drag ? sizeSay(old, this.flSw(r) ? [szz.L, szz.W] : [szz.W, szz.L]) : ''; F.szT = now; clearTimeout(this.flSzT); this.flSzT = setTimeout(() => { if (this.FL === F && F.szW) { F.szW = ''; this.flBump(); } }, 6100); } if (F.szK !== k) F.szL = this.flSw(r) ? [szz.L, szz.W] : [szz.W, szz.L]; F.szK = k; }
     const szGlow = F.szAt && performance.now() - F.szAt < 2400 ? '; border-radius:6px; padding:2px 6px; margin:0 -6px; animation:flSz 2.4s ease-out both; animation-delay:-' + Math.round(performance.now() - F.szAt) + 'ms' : '';
     const dockOn = false;
     const inView = (x, y, w, h) => x - w / 2 >= 16 && x + w / 2 <= WB - 8 && y - h / 2 >= 84 && y + h / 2 <= this.H - 16 && !(x - w / 2 < 304 && y + h / 2 > 752) && !(dockOn && y + h / 2 > this.H - 172);
@@ -1522,28 +1844,30 @@ Object.assign(Component.prototype, {
     const addB = (k, a, label) => btn(a, ico(IC.plus, 17) + label, { bg: F.add === k ? '#E4EBDD' : 'transparent', pad: '0 12px' });
     out.push(card('left:12px; right:12px; top:12px; height:60px; display:flex; align-items:center; gap:2px; padding:0 8px;',
       btn('back', ico(IC.back), { aria: 'Back', bg: tint }) +
-      '<button type="button" data-fl="rsz:open" aria-label="Room details: name and size" style="pointer-events:auto; display:inline-flex; align-items:center; gap:8px; height:44px; margin-left:6px; padding:0 12px; border:0; border-radius:12px; background:' + (det ? '#E4EBDD' : 'transparent') + '; color:' + ink + '; font:inherit; cursor:pointer; white-space:nowrap"><span style="font-size:17px; font-weight:600; letter-spacing:-.01em">' + esc(r.name) + '</span><span style="display:flex; color:' + mut + '">' + ico(IC.pen, 16) + '</span><span style="font-size:14px; color:' + mut + szGlow + '">' + sizeTxt + '</span></button>' +
-      sep + addB('lane', 'addlane', 'Add lane') + addB('door', 'adddoor', 'Add door') + addB('dev', 'adddev', 'Add device') + '<span style="flex:1"></span>' +
-      btn('undo', ico(IC.undo), { aria: 'Undo' + (canU ? ' ' + hs.past[hs.past.length - 1].label : ''), color: canU ? ink : '#B5BCB3' }) + btn('redo', ico(IC.redo), { aria: 'Redo', color: canR ? ink : '#B5BCB3' }) +
+      '<button type="button" data-fl="rsz:open" aria-label="Room details: name, size, copies, delete" title="Room details: name, size, copies, delete" style="pointer-events:auto; display:inline-flex; align-items:center; gap:8px; height:44px; margin-left:6px; padding:0 12px; border:0; border-radius:12px; background:' + (det ? '#E4EBDD' : 'transparent') + '; color:' + ink + '; font:inherit; cursor:pointer; white-space:nowrap"><span style="font-size:17px; font-weight:600; letter-spacing:-.01em">' + esc(r.name) + '</span><span style="display:flex; color:' + mut + '">' + ico(IC.pen, 16) + '</span><span style="font-size:14px; color:' + mut + szGlow + '">' + sizeTxt + '</span>' + (F.szW && !F.pull ? '<span role="status" style="font-size:14px; font-weight:500; color:#2E6B4C">' + F.szW + '</span>' : '') + '</button>' +
+      sep + addB('lane', 'addlane', 'Add lane') + addB('door', 'adddoor', 'Add door') + addB('dev', 'adddev', 'Add device') + (lanesAll.some((L) => L.runs.length) ? addB('space', 'addspace', 'Add store') : '') + '<span style="flex:1"></span>' +
+      btn('undo', ico(IC.undo), { aria: 'Undo' + (canU ? ' ' + esc(hs.past[hs.past.length - 1].label) : ''), tip: canU ? 'Undo: ' + esc(hs.past[hs.past.length - 1].label) : '', color: canU ? ink : '#B5BCB3' }) + btn('redo', ico(IC.redo), { aria: 'Redo', color: canR ? ink : '#B5BCB3' }) +
       sep + btn('done', 'Done', { bg: ink, color: '#fff', fw: 600, pad: '0 16px' })));
     const hintLane = F.noteLane != null && g.lanes[F.noteLane] && g.lanes[F.noteLane].empty && !F.drag && !(F.sel && F.sel.lane === F.noteLane);
     // the side panel shows only while something is picked (a lane, a group, a door, a device, the room's details) or added
     const selP = this.flPanel(r, g, lanesAll, { btn: btn, ico: ico, IC: IC, esc: esc, ink: ink, mut: mut, line: line, tint: tint });
     if (selP) out.push('<div data-rsv="1" data-panel="1" style="position:absolute; right:12px; top:84px; max-height:calc(100% - 96px); width:352px; pointer-events:auto; box-sizing:border-box; background:' + tint + '; border-radius:18px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); display:flex; flex-direction:column; overflow:hidden">' + selP + '</div>');
     if (!lanesAll.length && !F.add && !(F.pk && !F.pk.fresh && F.pk.k !== 'door') && !u.ed && !this.flNoPigs(r)) { // in the middle of the floor, away from its door; a small room keeps its walls in sight: above it, or beside it when there is no space above
-      const b = this.flBBox(this.flPoly(rm, 0, g.dW, 0, g.dL)), small = b.y1 - b.y0 < 190 || b.x1 - b.x0 < 300, up = small && b.y0 - 44 >= 130, by = small && !up && b.x0 >= 290, x = Math.max(150, Math.min(WB - 150, by ? b.x0 - 140 : (b.x0 + b.x1) / 2)), y = Math.max(130, Math.min((this.H || 800) - 90, up ? b.y0 - 44 : (b.y0 + b.y1) / 2));
-      out.push('<div style="position:absolute; left:' + Math.round(x) + 'px; top:' + Math.round(y) + 'px; transform:translate(-50%, -50%); pointer-events:none">' + btn('addlane', ico(IC.plus, 18) + 'Add the first lane of pens', { bg: ink, color: '#fff', fw: 600, h: 52, pad: '0 22px 0 18px' }) + '</div>');
+      const b = this.flBBox(this.flPoly(rm, 0, g.dW, 0, g.dL)), small = b.y1 - b.y0 < 110 || b.x1 - b.x0 < 250, di = g.doors.findIndex((x) => x.main), dp = small && this.flDoorXZ(rm, di), dy = dp ? this.flWallScr(dp.x / 100, dp.z / 100).y - this.flEl.getBoundingClientRect().top : 1e9, up = small && b.y0 - 44 >= 130 && dy > b.y0 + 30, by = small && !up && b.x0 >= 290, x = Math.max(150, Math.min(WB - 150, by ? b.x0 - 140 : (b.x0 + b.x1) / 2)), y = Math.max(130, Math.min((this.H || 800) - 90, up ? b.y0 - 44 : (b.y0 + b.y1) / 2));
+      out.push('<div style="position:absolute; left:' + Math.round(x) + 'px; top:' + Math.round(y) + 'px; transform:translate(-50%, -50%); pointer-events:none">' + btn('addlane', ico(IC.plus, 18) + 'Add the first lane of pens', { bg: ink, color: '#fff', fw: 600, h: 52, pad: '0 22px 0 18px' }) + ((s) => (s ? '<div style="display:flex; justify-content:center; margin-top:8px">' + btn('twbeside', 'Same as ' + esc(s.name), { bg: '#E4EBDD', fw: 600, h: 44, pad: '0 18px', aria: 'Give this room the pens of ' + esc(s.name) }) + '</div>' : ''))(this.twBeside(r)) + '</div>');
     }
     // the bottom line while adding: what to do, and Cancel (Esc too)
-    const hint = (t) => '<div data-hint="1" style="position:absolute; left:312px; right:376px; bottom:24px; display:flex; justify-content:center; pointer-events:none; z-index:6"><div style="pointer-events:auto; background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); padding:6px 6px 6px 14px; display:flex; align-items:center; gap:14px; white-space:nowrap">' + this.gdLine('click', t) + btn('addcancel', 'Cancel', { bg: tint, pad: '0 16px' }) + '</div></div>';
+    const stand = (a, z, html) => { const q = this.gdSpot(html, 312, 376, !!selP); return '<div ' + a + ' style="position:absolute; ' + q.css + ' display:flex; justify-content:center; pointer-events:none; z-index:' + z + '">' + q.html + '</div>'; };
+    const hint = (t) => stand('data-hint="1"', 6, '<div style="pointer-events:auto; background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); padding:6px 6px 6px 14px; display:flex; align-items:center; gap:14px; white-space:nowrap">' + this.gdLine('click', t) + btn('addcancel', 'Cancel', { bg: tint, pad: '0 16px' }) + '</div>');
     if (F.add === 'door') out.push(hint('Click a wall to put the door there'));
-    if (F.add === 'dev' && F.addDev) out.push(hint(this.devServes(F.addDev) === 'pens' ? (F.addDev === 'camera' ? 'Click the lane it watches' : 'Click the lane it runs along') : this.devServes(F.addDev) === 'room' ? 'Click a wall to put it there' : 'Click where it goes'));
-    if (this.labelsEl) this.labelsEl.classList.toggle('fmplace', F.add === 'door' || (F.add === 'dev' && !!F.addDev && this.devServes(F.addDev) !== 'pens'));
+    if (F.add === 'space') out.push(hint('Click a pen to put the store in its place' + (this.flStoreEnds(g).length ? ', or free floor' : '')));
+    if (F.add === 'dev' && F.addDev) out.push(hint(this.devServes(F.addDev) === 'pens' ? (F.dvDraft ? 'Let go at the last pen' : 'Drag along the pens it ' + (F.addDev === 'camera' ? 'watches' : 'serves') + ', or click a whole lane') : this.devServes(F.addDev) === 'room' ? 'Click a wall to put it there' : 'Click where it goes'));
+    if (this.labelsEl) this.labelsEl.classList.toggle('fmplace', F.add === 'door' || F.add === 'space' || (F.add === 'dev' && !!F.addDev && this.devServes(F.addDev) !== 'pens'));
     // the tags on the room (pen codes, lane letters, doors, devices), in overlay pixels: a + of a spot never sits on one
     let tags = null;
     const onTag = (p) => { if (!tags) { tags = []; const bb = this.flEl.getBoundingClientRect(); this.labels.forEach((Lb) => { if (!Lb.el || !Lb.shown || Lb.roomId !== r.id || ['pen', 'lane', 'door', 'device'].indexOf(Lb.kind) < 0 || Lb.el.style.display === 'none') return; const b = Lb.el.getBoundingClientRect(); if (b.width) tags.push({ l: b.left - bb.left - 6, t: b.top - bb.top - 6, r: b.right - bb.left + 6, b: b.bottom - bb.top + 6 }); }); } return tags.some((t) => p.x + 22 > t.l && p.x - 22 < t.r && p.y + 22 > t.t && p.y - 22 < t.b); };
     const clearAlong = (u, v0, v1) => { const vm = (v0 + v1) / 2; let p = this.flScr(rm, u, vm); for (let k = 1; onTag(p) && k * 60 <= (v1 - v0) / 2 - 60; k++) { const a = this.flScr(rm, u, vm + k * 60), b = this.flScr(rm, u, vm - k * 60); if (!onTag(a)) { p = a; break; } if (!onTag(b)) { p = b; break; } } return p; };
-    const dot = (x, y, a, aria, bg, sz) => '<button type="button" ' + a + ' aria-label="' + aria + '" style="position:absolute; left:' + Math.round(x - (sz || 44) / 2) + 'px; top:' + Math.round(y - (sz || 44) / 2) + 'px; width:' + (sz || 44) + 'px; height:' + (sz || 44) + 'px; border-radius:' + ((sz || 44) / 2) + 'px; border:2px dashed ' + hl + '; background:' + (bg || 'rgba(255,255,255,.9)') + '; color:#2E7D57; display:flex; align-items:center; justify-content:center; cursor:pointer; pointer-events:auto; padding:0">' + ico(IC.plus, 20) + '</button>';
+    const dot = (x, y, a, aria, bg, sz) => '<button type="button" ' + a + ' aria-label="' + aria + '" style="position:absolute; left:' + Math.round(x - (sz || 44) / 2) + 'px; top:' + Math.round(y - (sz || 44) / 2) + 'px; width:' + (sz || 44) + 'px; height:' + (sz || 44) + 'px; border-radius:' + ((sz || 44) / 2) + 'px; border:2px dashed ' + hl + '; background:' + (bg || 'rgba(255,255,255,.9)') + '; color:#2E7D57; display:flex; align-items:center; justify-content:center; cursor:pointer; pointer-events:auto; touch-action:none; padding:0">' + ico(IC.plus, 20) + '</button>';
     const pts = (a) => a.map((p) => Math.round(p.x) + ',' + Math.round(p.y)).join(' ');
     const strip = (poly, extra) => '<polygon points="' + pts(poly) + '" fill="rgba(255,255,255,.4)" stroke="' + hl + '" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round" ' + (extra || '') + '/>';
     F.tg = [];
@@ -1587,29 +1911,35 @@ Object.assign(Component.prototype, {
     if (F.add === 'lane' && g.lanes.length) {
       // every spot is a dashed outline of the lane it would make; spots never overlap (the one that would is moved on or dropped)
       const taken = (i, side) => g.lanes.some((o, j) => j !== i && !o.inline && !g.lanes[i].inline && (side === 'right' ? (o.x0 >= g.lanes[i].x1 && o.x0 < g.lanes[i].x1 + 400) : (o.x1 <= g.lanes[i].x0 && o.x1 > g.lanes[i].x0 - 400)));
-      const hand = !this.E.roomOpen(r), wallW = (r.outline && r.outline.length) ? Math.max.apply(0, r.outline.map((p) => p[0])) : g.W, wallL = this.flWall(g);
+      const hand = !this.E.roomOpen(r), wallW = (r.outline && r.outline.length) ? Math.max.apply(0, r.outline.map((p) => p[0])) : g.W, wallL = this.flWall(g), odd = this.flOdd(r);
       // an open room: a spot past its walls is offered only where the room can grow to take it (tried on a copy of the document)
       const ok = (op) => { if (hand) return true; const key = this.dv + ':' + r.id; if (!this.flGrowOk || this.flGrowOk.key !== key) this.flGrowOk = { key: key, m: {}, why: '' }; const c = this.flGrowOk, k = JSON.stringify(op); if (c.m[k] == null) { const p = this.E.applyOps(this.M(), [Object.assign({ room: r.id, push: true }, op)]).problems[0] || ''; c.m[k] = p; if (p && !c.why) c.why = p.replace(/:.*$/, ''); } return !c.m[k]; };
-      const give = (op) => { if (!hand) return false; const key = this.dv + ':' + r.id; if (!this.flGive || this.flGive.key !== key) this.flGive = { key: key, m: {} }; const c = this.flGive.m, k = JSON.stringify(op); if (c[k] == null) { const q = this.E.applyOps(this.M(), [Object.assign({ room: r.id }, op), { op: 'fit_walkways', room: r.id, soft: true }]), rr = q.doc && !q.problems.length && q.doc.rooms.find((x) => x.id === r.id); c[k] = rr ? this.E.roomGeom(rr, this.E.typesMap(q.doc)).dW <= wallW + 1 : false; } return c[k]; };
+      const give = (op) => { if (!hand) return false; const key = this.dv + ':' + r.id; if (!this.flGive || this.flGive.key !== key) this.flGive = { key: key, m: {} }; const c = this.flGive.m, k = JSON.stringify(op); if (c[k] == null) { const q = this.E.applyOps(this.M(), [Object.assign({ room: r.id }, op), { op: 'fit_walkways', room: r.id, soft: true }]), rr = q.doc && !q.problems.length && q.doc.rooms.find((x) => x.id === r.id); c[k] = rr ? (odd ? this.flOddOk(q.doc, rr) : this.E.roomGeom(rr, this.E.typesMap(q.doc)).dW <= wallW + 1 && (op.side !== 'left' || this.flWaysLeft(g, this.E.roomGeom(rr, this.E.typesMap(q.doc)), wallW))) : false; } return c[k]; };
       // in a room with a set size the outline is the lane as it will stand (placed on a copy)
-      const lands = (op, q) => { if (!hand) return q; const key = this.dv + ':' + r.id; if (!this.flLand || this.flLand.key !== key) this.flLand = { key: key, m: {} }; const c = this.flLand.m, k = JSON.stringify(op); if (c[k] === undefined) { c[k] = null; try { const f1 = (ops) => this.E.applyOps(this.M(), ops), o1 = Object.assign({ room: r.id }, op), n = (f1([o1]).info || {}).lane, a = f1([o1, { op: 'fit_walkways', room: r.id, soft: true }]), rr = !a.problems.length && a.doc.rooms.find((x) => x.id === r.id); if (rr && n != null) { const g2 = this.E.roomGeom(rr, this.E.typesMap(a.doc)), L2 = this.flLane(g2, n), v = this.flLimit(g2, n); if (L2 && v - L2.s > 200) c[k] = [L2.u0, L2.u1, L2.s, v]; } } catch (e) { console.error(e); } } return c[k] && inRoom([c[k][0] + 20, c[k][1] - 20, c[k][2], c[k][3] - 40]) && !clash(c[k]) ? c[k] : q; };
-      const acc = [], dots = [], qs = [];
+      const lands = (op, q) => { if (!hand) return q; const key = this.dv + ':' + r.id; if (!this.flLand || this.flLand.key !== key) this.flLand = { key: key, m: {} }; const c = this.flLand.m, k = JSON.stringify(op); if (c[k] === undefined) { c[k] = null; try { const f1 = (ops) => this.E.applyOps(this.M(), ops), o1 = Object.assign({ room: r.id }, op), n = (f1([o1]).info || {}).lane, a = f1([o1, { op: 'fit_walkways', room: r.id, soft: true }]), rr = !a.problems.length && a.doc.rooms.find((x) => x.id === r.id); if (rr && n != null) { const g2 = this.E.roomGeom(rr, this.E.typesMap(a.doc)), L2 = this.flLane(g2, n), v = this.flLimit(g2, n); if (L2 && v - L2.s > 200) c[k] = [L2.u0, L2.u1, L2.s, v]; } } catch (e) { console.error(e); } } return c[k] && inRoom([c[k][0] + 20, c[k][1] - 20, c[k][2], c[k][3] - 40]) && !clash(c[k]) ? c[k] : odd ? null : q; };
+      const acc = [], dots = [], qs = [], outs = []; let mains = 0;
+      // (a strip in front of a door somebody put there is offered last, behind the free ones)
+      const atDoor = (q) => q[2] <= g.v0 + 150 && g.doors.some((x) => x.side === g.entry && !x.auto && Array.isArray(r.doors) && r.doors.length && Math.min(q[1], x.u + x.w / 2) - Math.max(q[0], x.u - x.w / 2) > x.w / 4);
+      // (a strip of free floor in the room runs all along it, as the lane would, unless something stands in it)
+      const long = (q) => { if (!q) return q; const z = [q[0], q[1], q[2], (odd ? this.flFar(g, q[0], q[1], q[2]) : wallL) - 40]; return z[3] > q[3] && inRoom(z) && !clash(z) ? z : q; };
       let maxEnd = 0;
       g.lanes.forEach((ln, i) => { const L = lanesAll[i], lim = this.flLimit(g, i); acc.push([L.u0, L.u1, L.s, ln.empty ? lim : (L.cont ? Math.max(L.cont.v0 + 300, Math.min(lim, L.cont.v0 + 300)) : L.end)]); });
       g.ends.forEach((e) => { const a = this.flUV(g, { row: true }, e.v0, e.u0), b = this.flUV(g, { row: true }, e.v0 + e.depth, e.u0 + e.len); acc.push([Math.min(a[0], b[0]), Math.max(a[0], b[0]), a[1], b[1]]); });
       const clash = (q) => acc.some((a) => q[0] < a[1] + 20 && q[1] > a[0] - 20 && q[2] < a[3] + 20 && q[3] > a[2] - 20);
       // a spot is inside the room, or wholly past a wall that grows (clear of the wall's thickness): never across a wall
-      const TWc = Math.round(((rm.gm && rm.gm.TW) || 0.25) * 100) + 30, inRoom = (q) => q[0] >= 20 && q[1] <= wallW - 20 && q[2] >= 0 && q[3] <= wallL - 20;
+      const TWc = Math.round(((rm.gm && rm.gm.TW) || 0.25) * 100) + 30, inRoom = (q) => q[0] >= 20 && q[1] <= wallW - 20 && q[2] >= 0 && q[3] <= wallL - 20 && this.flInside(g, q, -2);
       // and its + never sits on a tag (a pen's code, a lane's letter, a door's name): it slides along the spot until it is clear
       const take = (q, attr, aria, tight) => {
-        if (!tight && clash(q)) return false;
+        // (a room with a cut-off corner: only what stands wholly inside its walls)
+        if (!q || (odd && !this.flInside(g, q, -2)) || (!tight && clash(q))) return false;
         const alongV = (q[3] - q[2]) >= (q[1] - q[0]), um = (q[0] + q[1]) / 2, vm = (q[2] + q[3]) / 2, half = alongV ? (q[3] - q[2]) / 2 - 60 : (q[1] - q[0]) / 2 - 60;
         const near = (c) => dots.some((d) => Math.hypot(d.x - c.x, d.y - c.y) < 58), bad = (c) => onTag(c) || near(c), p0 = this.flScr(rm, um, vm); let p = p0;
         // (in a narrow walkway between two rows of tags no place is clear: then it only keeps clear of the other +)
         [bad, near].some((no) => { p = p0; for (let k = 1; no(p) && k * 60 <= half; k++) { const d = k * 60; let hit = null; [d, -d].some((x) => { const c = alongV ? this.flScr(rm, um, vm + x) : this.flScr(rm, um + x, vm); if (!no(c)) { hit = c; return true; } return false; }); if (hit) p = hit; } return !no(p); });
         if (dots.some((d) => Math.hypot(d.x - p.x, d.y - p.y) < 58)) return false;
         acc.push(q); dots.push(p); qs.push(q); F.dots = dots; F.spots = (dots.length > 1 ? F.spots : []).concat([{ q: q, fl: /data-fl="([^"]+)"/.exec(attr)[1] }]);
-        if (!tight) sv.push(strip(this.flPoly(rm, q[0], q[1], q[2], q[3]))); out.push(dot(p.x, p.y, attr, aria));
+        const shut = atDoor(q), main = !tight && !shut && inRoom([q[0] + 20, q[1] - 20, q[2], q[3] - 20]) && q[3] - q[2] >= 0.6 * (wallL - g.v0); if (main) mains++;
+        if (!tight) sv.push(strip(this.flPoly(rm, q[0], q[1], q[2], q[3])).replace('rgba(255,255,255,.4)', main ? 'rgba(46,125,87,.16)' : 'rgba(255,255,255,.4)')); outs.push([main, dot(p.x, p.y, attr, aria), shut]);
         return true;
       };
       // straight on after a lane that stops short: the free floor past its last pen comes first
@@ -1620,12 +1950,16 @@ Object.assign(Component.prototype, {
         if (ln.inline) return;
         const len = Math.max(400, Math.min(900, (L.end - L.s))), v0 = L.s, v1 = L.s + len;
         // beside the outer lanes: in the room where it fits, else on the wall that grows (the room grows sideways to take it)
-        if (!taken(i, 'right')) { const q = [L.u1 + 120, L.u1 + 360, v0, v1]; if (inRoom(q)) take(lands({ op: 'place_lane', beside: ln.name, side: 'right' }, q), 'data-fl="spot:' + i + ':right"', 'Add a lane beside lane ' + ln.name + ', on the right'); else if (!hand && ok({ op: 'place_lane', beside: ln.name, side: 'right' })) take([wallW + TWc, wallW + TWc + 240, v0, v1], 'data-fl="spot:' + i + ':right"', 'Add a lane beside lane ' + ln.name + ', on the right: the room grows'); else if (wallW - L.u1 >= 40 && give({ op: 'place_lane', beside: ln.name, side: 'right' })) take([L.u1 + 8, wallW - 8, v0, Math.max(v1, L.end)], 'data-fl="spot:' + i + ':right"', 'Add a lane beside lane ' + ln.name + ', on the right: the walkways get narrower', true); }
+        if (!taken(i, 'right')) { const q = [L.u1 + 120, L.u1 + 360, v0, v1]; if (odd || inRoom(q)) {
+          const op = { op: 'place_lane', beside: ln.name, side: 'right' }; take(long(lands(op, q)), 'data-fl="spot:' + i + ':right"', 'Add a lane beside lane ' + ln.name + ', on the right');
+          // (a room with a set size has two places where there is floor for both: beside this lane, and against the far wall)
+          if (hand && r.outline.length === 4 && !g.lanes.some((o) => !o.inline && o.x0 >= ln.x1)) { const far = lands(Object.assign({ wall: true }, op), q); take(long(lands(Object.assign({ gap: g.aisle.between }, op), q)), 'data-fl="spot:' + i + ':near"', 'Add a lane beside lane ' + ln.name); if (far !== q) take(far, 'data-fl="spot:' + i + ':wall"', 'Add a lane along the far wall'); }
+        } else if (!hand && ok({ op: 'place_lane', beside: ln.name, side: 'right' })) take([wallW + TWc, wallW + TWc + 240, v0, v1], 'data-fl="spot:' + i + ':right"', 'Add a lane beside lane ' + ln.name + ', on the right: the room grows'); else if (wallW - L.u1 >= 40 && give({ op: 'place_lane', beside: ln.name, side: 'right' })) take([L.u1 + 8, wallW - 8, v0, Math.max(v1, L.end)], 'data-fl="spot:' + i + ':right"', 'Add a lane beside lane ' + ln.name + ', on the right: the walkways get narrower', true); }
         else { // between two lanes: the + stands in their walkway, and the lanes past it move over
           const nx = lanesAll.filter((o, j) => j < g.lanes.length && j !== i && !g.lanes[j].inline && o.u0 >= L.u1).sort((p, q) => p.u0 - q.u0)[0];
           if (nx && nx.u0 - L.u1 >= 40 && (hand ? give({ op: 'place_lane', beside: ln.name, side: 'right' }) : ok({ op: 'place_lane', beside: ln.name, side: 'right' }))) take([L.u1 + 8, nx.u0 - 8, v0, Math.max(v1, L.end)], 'data-fl="spot:' + i + ':right"', 'Add a lane between lane ' + ln.name + ' and lane ' + nx.ln.name, true);
         }
-        if (!taken(i, 'left')) { const q = [L.u0 - 360, L.u0 - 120, v0, v1]; if (inRoom(q)) take(lands({ op: 'place_lane', beside: ln.name, side: 'left' }, q), 'data-fl="spot:' + i + ':left"', 'Add a lane beside lane ' + ln.name + ', on the left'); else if (!hand && ok({ op: 'place_lane', beside: ln.name, side: 'left' })) take([-TWc - 240, -TWc, v0, v1], 'data-fl="spot:' + i + ':left"', 'Add a lane beside lane ' + ln.name + ', on the left: the room grows'); }
+        if (!taken(i, 'left')) { const q = [L.u0 - 360, L.u0 - 120, v0, v1]; if (odd || inRoom(q)) take(long(lands({ op: 'place_lane', beside: ln.name, side: 'left' }, q)), 'data-fl="spot:' + i + ':left"', 'Add a lane beside lane ' + ln.name + ', on the left'); else if (!hand && ok({ op: 'place_lane', beside: ln.name, side: 'left' })) take([-TWc - 240, -TWc, v0, v1], 'data-fl="spot:' + i + ':left"', 'Add a lane beside lane ' + ln.name + ', on the left: the room grows'); else if (L.u0 >= 40 && give({ op: 'place_lane', beside: ln.name, side: 'left' })) take([8, L.u0 - 8, v0, Math.max(v1, L.end)], 'data-fl="spot:' + i + ':left"', 'Add a lane beside lane ' + ln.name + ', on the left: the walkways get narrower', true); }
       });
       // (not past the far wall: the same is a walkway across the lane, and of 157 real barns none had it)
       // a lane across the room: at the back (on free floor, else past the wall that grows) and by the door
@@ -1635,6 +1969,12 @@ Object.assign(Component.prototype, {
         let v0 = maxEnd + 60, done = false;
         for (let k = 0; k < 4 && clash([across[0], across[1], v0, v0 + 260]); k++) { const hit = acc.filter((a) => across[0] < a[1] + 20 && across[1] > a[0] - 20 && v0 < a[3] + 20 && v0 + 260 > a[2] - 20); v0 = Math.max.apply(0, hit.map((a) => a[3])) + 40; }
         if (v0 + 260 <= wallL - 20) done = take([across[0], across[1], v0, v0 + 260], 'data-fl="endrow:far"', 'Add a lane across the back of the room');
+        // (no floor behind the longest lane of a room with a set size: beside that lane, behind the shorter ones)
+        if (!done && hand && !odd) {
+          const key = this.dv + ':' + r.id; if (!this.flAcr || this.flAcr.key !== key) { const q = this.E.applyOps(this.M(), [{ op: 'place_lane', room: r.id, end: 'far' }, { op: 'fit_walkways', room: r.id, soft: true }]), rr = q.doc && !q.problems.length && q.doc.rooms.find((x) => x.id === r.id); this.flAcr = { key: key, g: rr ? this.E.roomGeom(rr, this.E.typesMap(q.doc)) : null }; }
+          const g2 = this.flAcr.g, e = g2 && g2.ends[g2.ends.length - 1];
+          if (e && e.wide) { const a = this.flUV(g2, { row: true }, e.v0, e.u0), b = this.flUV(g2, { row: true }, e.v0 + e.depth, e.u0 + e.len), u0 = Math.min(a[0], b[0]), u1 = Math.max(a[0], b[0]), dp = b[1] - a[1]; let v = a[1]; for (let k = 0; k < 4 && clash([u0, u1, v, v + dp]); k++) v = Math.max.apply(0, acc.filter((x) => u0 < x[1] + 20 && u1 > x[0] - 20 && v < x[3] + 20 && v + dp > x[2] - 20).map((x) => x[3])) + 40; if (v + dp <= wallL + 5) done = take([u0, u1, v + 8, v + dp - 8], 'data-fl="endrow:far"', 'Add a lane across, beside the longest lane'); }
+        }
         if (!done && !hand && ok({ op: 'place_lane', end: 'far' })) { const far = Math.max.apply(0, acc.filter((a) => a[3] > wallL).map((a) => a[3]).concat([wallL + TWc - 40])); for (let k = 0; k < 5 && !done; k++) done = take([across[0], across[1], far + 40 + k * 130, far + 300 + k * 130], 'data-fl="endrow:far"', 'Add a lane across the back: the room grows'); }
       }
       // (in a room with a set size only where its lanes can still move up by a row and a walkway)
@@ -1642,18 +1982,26 @@ Object.assign(Component.prototype, {
       // spots past the walls of an open room are framed too: the view takes them in once
       const past = qs.filter((q) => q[0] < 0 || q[1] > g.W || q[2] < 0 || q[3] > wallL), pk = past.length ? JSON.stringify(past.map((q) => q.map(Math.round))) : '';
       if (pk !== (F.addKey || '')) { F.addKey = pk; F.addQ = past.length ? past : null; if (past.length) this.reframe(500); }
+      // (with free floor in the room the other places are still there, but step back)
+      outs.sort((a, b) => (a[2] ? 1 : 0) - (b[2] ? 1 : 0)).forEach((o) => out.push(mains && !o[0] ? o[1].replace('padding:0">', 'padding:0; opacity:.5">') : o[1]));
       if (dots.length && !F.choice) out.push(hint('Click a + to put the lane there'));
-      if (!dots.length && !F.choice) out.push('<div style="position:absolute; left:12px; right:376px; bottom:24px; display:flex; justify-content:center; pointer-events:none"><div style="pointer-events:auto; background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); padding:6px 6px 6px 16px; display:flex; align-items:center; gap:12px; white-space:nowrap"><span style="font-size:14px; font-weight:600">No room for another lane</span>' + (!hand ? '<span style="font-size:13px; color:' + mut + '; padding-right:10px">' + esc((this.flGrowOk && this.flGrowOk.why) || 'The room next to it is in the way') + '</span>' : this.flCanWider(r) ? btn('wider', 'Make the room wider', { bg: ink, color: '#fff', fw: 600, pad: '0 16px' }) : '<span style="font-size:13px; color:' + mut + '; padding-right:10px">The room next to it is in the way</span>') + '</div></div>');
+      if (!dots.length && !F.choice) out.push(stand('', 6, '<div style="pointer-events:auto; background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); padding:6px 6px 6px 16px; display:flex; align-items:center; gap:12px; white-space:nowrap"><span style="font-size:14px; font-weight:600">No room for another lane</span>' + (!hand ? '<span style="font-size:13px; color:' + mut + '; padding-right:10px">' + esc((this.flGrowOk && this.flGrowOk.why) || 'The room next to it is in the way') + '</span>' : this.flLessDeep(r, g) ? btn('lessdeep', 'Make lane ' + esc(g.lanes[0].name) + ' ' + +(this.flLessDeep(r, g) / 100).toFixed(1) + ' m deep', { bg: ink, color: '#fff', fw: 600, pad: '0 16px' }) + (this.flCanWider(r) ? btn('wider', 'Make the room wider', { bg: tint, fw: 600, pad: '0 16px' }) : '') : this.flCanWider(r) ? btn('wider', 'Make the room wider', { bg: ink, color: '#fff', fw: 600, pad: '0 16px' }) : '<span style="font-size:13px; color:' + mut + '; padding-right:10px">The room next to it is in the way</span>') + '</div>'));
+    }
+    // Add store: the free floor at the end of each lane, and the pen under the pointer
+    if (F.add === 'space') {
+      this.flStoreEnds(g).forEach((q) => { const L = lanesAll[q.i], p = this.flScr(rm, L.um, L.end + q.w / 2); sv.push(strip(this.flPoly(rm, L.u0, L.u1, L.end + 8, L.end + q.w - 8))); out.push(dot(p.x, p.y, 'data-fl="stat:' + q.i + '"', 'Put the store at the end of lane ' + esc(L.ln.name))); });
+      const h = F.spH; if (h) sv.push('<polygon points="' + pts(this.flPoly(rm, h.u - h.su / 2, h.u + h.su / 2, h.v - h.sv / 2, h.v + h.sv / 2)) + '" fill="rgba(46,125,87,.28)" stroke="#1F5D3E" stroke-width="2.5" stroke-linejoin="round"/>');
     }
     // Add device: a device that serves pens goes on a lane (a spot on each); the others follow the pointer and land where clicked
     if (F.add === 'dev' && F.addDev) {
       if (this.devServes(F.addDev) === 'pens') {
-        this.flRows(g).forEach((ln, i) => { const L = lanesAll[i]; if (ln.empty || !L.runs.length) return; sv.push(strip(this.flBand(rm, g, L, L.s, L.end, 10))); const p = L.row ? this.flSpot(rm, g, L, L.um, (L.s + L.end) / 2) : clearAlong(L.um, L.s, L.end); out.push(dot(p.x, p.y, 'data-fl="devlane:' + i + '"', 'Put it on lane ' + esc(ln.name))); });
+        if (!F.dvDraft) this.flRows(g).forEach((ln, i) => { const L = lanesAll[i]; if (ln.empty || !L.runs.length) return; sv.push(strip(this.flBand(rm, g, L, L.s, L.end, 10))); const p = L.row ? this.flSpot(rm, g, L, L.um, (L.s + L.end) / 2) : clearAlong(L.um, L.s, L.end); out.push(dot(p.x, p.y, 'data-fl="devlane:' + i + '"', 'Put it on lane ' + esc(ln.name))); });
       } else {
         const P = this.devPaths ? this.devPaths() : {};
         out.push('<div data-devgh="1" aria-hidden="true" style="position:absolute; left:0; top:0; width:40px; height:40px; box-sizing:border-box; border-radius:20px; border:2px dashed #2E7D57; background:rgba(255,255,255,.92); color:#1F5D3E; display:none; align-items:center; justify-content:center; pointer-events:none; z-index:5; box-shadow:0 2px 6px rgba(17,21,17,.18)">' + ico(P[F.addDev] || IC.plus, 18) + '</div>');
       }
     }
+    this.dvMore(rm, inView, onTag, dot, (h) => h.replace('2px dashed', '2px solid').replace(ico(IC.plus, 20), ico(IC.check, 20)), out);
     if (F.gd && F.gd.on) out.push(this.flGdHtml());
     // the choice at the end of a lane
     if (F.choice) {
@@ -1668,11 +2016,13 @@ Object.assign(Component.prototype, {
     // a gap handle at each walkway of a lane, and at the walkway of a lane that has not got its pens yet
     const sc0 = this.flScale(rm, 300, g.v0 + 300), horiz = Math.abs(sc0.vx) > Math.abs(sc0.vy);
     const pillP = [], pill = (i, k, cont, cm, live, p) => (pillP.push(p), !inView(p.x, p.y, 44, 44)) ? '' : this.flGripH('data-gap="1" data-lane="' + i + '"' + (cont ? ' data-cont="1"' : ' data-run="' + k + '"'), p, { x: sc0.vx, y: sc0.vy }, live, 'Walkway. Drag to make it wider or narrower');
+    if (F.dl) { const b0 = this.flEl.getBoundingClientRect(), p = F.dl.map((q) => this.flWallScr(q.x / 100, q.z / 100, this.Y.WC)); this.flUnderS += '<line data-doorline="1" x1="' + (p[0].x - b0.left).toFixed(1) + '" y1="' + (p[0].y - b0.top).toFixed(1) + '" x2="' + (p[1].x - b0.left).toFixed(1) + '" y2="' + (p[1].y - b0.top).toFixed(1) + '" stroke="#2E7D57" stroke-width="1.5"/>'; }
     // the walls: a grip on each while the room's details are open, on the one under the pointer else
-    if (!F.drag && !F.ed && r.at && !((r.rot || 0) % 90) && !(r.outline && r.outline.length && r.outline.length !== 4)) {
-      if (F.add === 'door' || F.pull === 'door' || (F.add === 'dev' && F.addDev && this.devServes(F.addDev) === 'room')) { const b0 = this.flEl.getBoundingClientRect(); ['x0', 'x1', 'z0', 'z1'].forEach((s) => { const w = this.flWallEnds(s), a = this.flWallScr(w.a[0], w.a[1]), b = this.flWallScr(w.b[0], w.b[1]); this.flUnderS += ('<line x1="' + (a.x - b0.left).toFixed(1) + '" y1="' + (a.y - b0.top).toFixed(1) + '" x2="' + (b.x - b0.left).toFixed(1) + '" y2="' + (b.y - b0.top).toFixed(1) + '" stroke="rgba(46,125,87,.28)" stroke-width="14" stroke-linecap="round"/><line x1="' + (a.x - b0.left).toFixed(1) + '" y1="' + (a.y - b0.top).toFixed(1) + '" x2="' + (b.x - b0.left).toFixed(1) + '" y2="' + (b.y - b0.top).toFixed(1) + '" stroke="#2E7D57" stroke-width="2" stroke-dasharray="8 6"/>'); }); }
-      const wl = F.pk && F.pk.k === 'room' && !F.pk.dup ? ['x0', 'x1', 'z0', 'z1'] : F.pull && F.pull.indexOf('wall:') === 0 ? [F.pull.slice(5)] : F.hovW && !F.add && !F.pick ? [F.hovW.s] : [], b0 = this.flEl.getBoundingClientRect();
-      wl.forEach((s) => { const q = this.flWallGrip(s), w = this.flWallEnds(s), a = this.flWallScr(w.a[0], w.a[1]), b = this.flWallScr(w.b[0], w.b[1]), live = F.pull === 'wall:' + s; if (live || (F.hovW && F.hovW.s === s)) sv.push('<line x1="' + (a.x - b0.left).toFixed(1) + '" y1="' + (a.y - b0.top).toFixed(1) + '" x2="' + (b.x - b0.left).toFixed(1) + '" y2="' + (b.y - b0.top).toFixed(1) + '" stroke="#2E7D57" stroke-width="4" stroke-linecap="round"/>'); if (q && (!F.pull || live)) out.push(this.flGripH('data-pull="wall:' + s + '"', q, q.d, live, 'Wall. Drag to make the room bigger or smaller')); });
+    if (!F.drag && !F.ed && r.at && !((r.rot || 0) % 90)) {
+      if (F.add === 'door' || F.pull === 'door' || (F.add === 'dev' && F.addDev && this.devServes(F.addDev) === 'room')) { const b0 = this.flEl.getBoundingClientRect(); this.flSides(r).forEach((s) => { const w = this.flWallEnds(s), a = this.flWallScr(w.a[0], w.a[1]), b = this.flWallScr(w.b[0], w.b[1]); this.flUnderS += ('<line x1="' + (a.x - b0.left).toFixed(1) + '" y1="' + (a.y - b0.top).toFixed(1) + '" x2="' + (b.x - b0.left).toFixed(1) + '" y2="' + (b.y - b0.top).toFixed(1) + '" stroke="rgba(46,125,87,.28)" stroke-width="14" stroke-linecap="round"/><line x1="' + (a.x - b0.left).toFixed(1) + '" y1="' + (a.y - b0.top).toFixed(1) + '" x2="' + (b.x - b0.left).toFixed(1) + '" y2="' + (b.y - b0.top).toFixed(1) + '" stroke="#2E7D57" stroke-width="2" stroke-dasharray="8 6"/>'); }); }
+      const wl = F.pk && F.pk.k === 'room' && !F.pk.dup && !(F.pk.shape && !F.pull) ? this.flSides(r) : F.pull && F.pull.indexOf('wall:') === 0 ? [F.pull.slice(5)] : F.hovW && !F.add && !F.pick ? [F.hovW.s] : [], b0 = this.flEl.getBoundingClientRect();
+      if (F.pk && F.pk.shape && !F.add) { if (F.hovW && !F.pull) wl.push(F.hovW.s); this.flShapeDots(out, dot, WB); }
+      wl.forEach((s) => { if (!this.flWallEnds(s)) return; const q = this.flWallGrip(s), w = this.flWallEnds(s), a = this.flWallScr(w.a[0], w.a[1]), b = this.flWallScr(w.b[0], w.b[1]), live = F.pull === 'wall:' + s; if (live || (F.hovW && F.hovW.s === s)) sv.push('<line x1="' + (a.x - b0.left).toFixed(1) + '" y1="' + (a.y - b0.top).toFixed(1) + '" x2="' + (b.x - b0.left).toFixed(1) + '" y2="' + (b.y - b0.top).toFixed(1) + '" stroke="#2E7D57" stroke-width="4" stroke-linecap="round"/>'); if (q && (!F.pull || live) && !(F.pk && F.pk.shape && !live)) out.push(this.flGripH('data-pull="wall:' + s + '"', q, q.d, live, 'Wall. Drag to make the room bigger or smaller')); });
     }
     if (F.pk && F.pk.k === 'walk' && !F.drag) { const e = this.flWalkEdge(F.pk); if (e) { let p = null; for (const t of [0.5, 0.35, 0.65, 0.2, 0.8]) { const q = this.flWalkEdgeP(e, 0, t); if (inView(q.x, q.y, 44, 44)) { p = q; p.t = t; break; } } if (p) { const q = this.flWalkEdgeP(e, 1, p.t); out.push(this.flGripH('data-pull="walk"', p, { x: q.x - p.x, y: q.y - p.y }, F.pull === 'walk', 'Walkway. Drag to make it wider or narrower')); } } }
     g.lanes.forEach((ln, i) => {
@@ -1707,23 +2057,29 @@ Object.assign(Component.prototype, {
       }
     }
     if (F.sel && F.sel.run != null && !F.drag && !F.ed) { const L = lanesAll[F.sel.lane], ru = L && L.runs[F.sel.run]; if (ru) { let hh = 90; try { const ty = this.M().types.find((x) => x.id === ru.type); hh = (ty && PEN_KIT.specForType(ty).wallH) || 90; } catch (e) { /* the usual height */ } this.flLiftY = (0.1 + hh / 100) * Math.min(1, this.flDtK || 0); /* (round the top of the pens: on the floor it ran on under the walls) */ const one = this.flOne(), a0 = one == null ? 0 : ru.offs ? ru.offs[one] : one * ru.w, bd = one == null ? this.flBand(rm, g, L, ru.v0, ru.v1, 5, ru.d) : this.flBand(rm, g, L, ru.v0 + a0, ru.v0 + a0 + (ru.ws ? ru.ws[one] : ru.w), 0, ru.d); this.flLiftY = 0; this.flUnderS = '<polygon points="' + pts(bd) + '" fill="none" stroke="#1F5D3E" stroke-width="3" stroke-linejoin="round"/>'; } }
-    // the dot at the end of the picked row: more pens or fewer
-    if (F.sel && !F.drag && !F.ed && !F.add && !F.pick && !F.xw && !F.gap && this.flOne() == null) { const q = this.flPensK(); if (q) { const y = this.flPensY(q.ru); const e0 = this.flScr(rm, q.L.um, q.ru.v1, y), e1 = this.flScr(rm, q.L.um, q.ru.v1 - (q.ru.v1 - q.ru.v0) / q.ru.n, y); /* (beside the name of the last pen where the pens are small) */ for (const t of Math.hypot(e0.x - e1.x, e0.y - e1.y) < 80 ? [0.84, 0.16, 0.5] : [0.5, 0.3, 0.7, 0.12, 0.88]) { const u = this.flPensU(q, t), p = this.flScr(rm, u, q.ru.v1, y), p1 = this.flScr(rm, u, q.ru.v1 + 100, y); if (!inView(p.x, p.y, 44, 44) || pillP.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 40)) continue; q.dot = p; out.push(this.flGripH('data-pull="pens"', p, { x: p1.x - p.x, y: p1.y - p.y }, F.pull === 'pens', 'Drag to add pens or take some away')); break; }
-      const e = F.pull === 'pens' ? null : this.flDeepEdge(q); if (e) for (const t of q.ru.n % 2 ? [0.5, 0.3, 0.7] : [(Math.floor(q.ru.n / 2) + 0.5) / q.ru.n, 0.25, 0.75, 0.5, 0.12]) { const v = q.ru.v0 + (q.ru.v1 - q.ru.v0) * t, p = this.flScr(rm, e.u, v, y), p1 = this.flScr(rm, e.u + e.sg * 100, v, y); if (!inView(p.x, p.y, 44, 44) || Math.hypot(p.x - (q.dot || e0).x, p.y - (q.dot || e0).y) < 76 || pillP.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 44)) continue; out.push(this.flGripH('data-pull="deep"', p, { x: p1.x - p.x, y: p1.y - p.y }, F.pull === 'deep', 'Drag to make the pens deeper')); break; } } }
+    // the grips of the picked group of pens; while one is pulled a tag says what it makes
+    if (F.sel && !F.drag && !F.ed && !F.add && !F.pick && !F.xw && !F.gap && this.flOne() == null) { const q = this.flPensK(); if (q) {
+      const G = this.flGrips(rm, g, q, inView, pillP), P = F.pull, m = (x) => Math.round(x) / 100 + ' m', da = G.da || this.flGrDa, dc = G.dc || this.flGrDc; this.flGrDa = da; this.flGrDc = dc;
+      if (G.wide) out.push(this.flGripH('data-pull="wide"', G.wide, da, P === 'wide', 'Drag to make the pens wider or narrower'));
+      if (G.deep) out.push(this.flGripH('data-pull="deep"', G.deep, dc, P === 'deep', 'Drag to make the pens deeper or shallower'));
+      if (G.pens && P !== 'wide') /* (the size that is pulled is told just there) */ out.push(this.flGripH('data-pull="pens"', G.pens, da, P === 'pens', 'Drag for more pens or fewer, click for one more', ico(IC.plus, 16)));
+      const t = G[P]; if (t) out.push(this.dvTag(t.x, t.y - 24, P === 'pens' ? q.ru.n + (q.ru.n === 1 ? ' pen' : ' pens') : m(P === 'wide' ? q.ru.w : q.ru.d)));
+    } }
+    this.dvDraw(rm, g, pts, inView, sv, out);
     if (F.hov && !F.add && !F.pull && !(F.pk && JSON.stringify(F.pk) === JSON.stringify(F.hov))) { const w = this.flWalkOf(g, F.hov); if (w) sv.push('<polygon points="' + pts(this.flPoly(rm, w.q[0], w.q[1], w.q[2], w.q[3])) + '" fill="rgba(46,125,87,.13)"/>'); }
     if (F.pk && F.pk.k === 'walk') { const w = this.flWalkOf(g, F.pk); if (w) sv.push('<polygon points="' + pts(this.flPoly(rm, w.q[0], w.q[1], w.q[2], w.q[3])) + '" fill="rgba(46,125,87,.30)" stroke="#1F5D3E" stroke-width="2.5" stroke-linejoin="round"/>'); }
     if (F.xw && !F.drag) {
-      const L0 = lanesAll[F.xw.lane], v0 = L0 && !L0.row ? this.flXwAt(L0, F.xw.hv != null ? F.xw.hv : F.xw.n) : null;
-      if (v0 != null) (F.xw.all ? lanesAll.filter((q, k) => k < g.lanes.length && q && q.runs.length) : [L0]).forEach((q) => { sv.push('<polygon points="' + pts(this.flPoly(rm, q.u0, q.u1, v0 - 12, v0 + 12)) + '" fill="' + hl + '" stroke="#fff" stroke-width="1.5"/>'); });
+      // (in every lane the line lies where that lane will be cut)
+      const xn = F.xw.hv != null ? F.xw.hv : F.xw.n; (F.xw.all ? this.E.splitCuts(g, F.xw.lane, xn) : [{ lane: F.xw.lane, after: xn }]).forEach((c) => { const q = lanesAll[c.lane], v = q ? this.flXwAt(q, c.after) : null; if (v != null) sv.push('<polygon data-xwline="' + c.lane + ':' + c.after + '" points="' + pts(this.flBand(rm, g, q, v - 12, v + 12)) + '" fill="' + hl + '" stroke="#fff" stroke-width="1.5"/>'); });
     }
     // (the walkway whose number is being typed is shown on the floor)
     if (F.wkOn && F.sel && this.exOn === 'lane' && !F.drag) { const wq = lanesAll[F.sel.lane] && this.flWalks(g, F.sel.lane).find((x) => x.side === F.wkOn); if (wq && wq.cm > 0) sv.push('<polygon points="' + pts(this.flPoly(rm, wq.q[0], wq.q[1], wq.q[2], wq.q[3])) + '" fill="rgba(46,125,87,.38)" stroke="none"/>'); }
     // the room is too short: only a hand-sized room says so
     const outN = dv ? dv.pens.filter((p) => p.outside || p.out).length : 0;
-    const ff = outN && r.outline && r.outline.length ? this.flFitFront() : null, fw = !ff && outN && r.outline && r.outline.length ? this.flFitWide() : null;
-    if (outN && r.outline && r.outline.length) out.push(card('left:' + Math.round((WB - (fw || ff ? 660 : 460)) / 2) + 'px; top:84px; padding:6px 6px 6px 16px; display:flex; align-items:center; gap:8px; white-space:nowrap', '<span style="font-size:14px; font-weight:600">' + outN + (outN === 1 ? ' pen doesn’t fit' : ' pens don’t fit') + '</span>' + btn('fitpens', outN === 1 ? 'Remove it' : 'Remove them', { bg: tint, fw: 600, pad: '0 16px' }) + (fw ? btn('fitwide', 'Make the pens ' + +(fw.w / 100).toFixed(2) + ' m wide', { bg: tint, fw: 600, pad: '0 16px' }) : '') + (ff ? btn('fitfront', 'Start at the wall', { bg: tint, fw: 600, pad: '0 16px' }) : '') + btn('fitroom', this.flFitRoomTx(r, g), { aria: 'Make the room bigger', bg: ink, color: '#fff', fw: 600, pad: '0 16px' })));
+    const fb = outN && r.outline && r.outline.length ? this.flFitBehind() : null, ff = !fb && outN && r.outline && r.outline.length ? this.flFitFront() : null, fw = !fb && !ff && outN && r.outline && r.outline.length ? this.flFitWide() : null;
+    if (outN && r.outline && r.outline.length) out.push(card('left:' + Math.round((WB - (fb || fw || ff ? 660 : 460)) / 2) + 'px; top:84px; padding:6px 6px 6px 16px; display:flex; align-items:center; gap:8px; white-space:nowrap', '<span style="font-size:14px; font-weight:600">' + outN + (outN === 1 ? ' pen doesn’t fit' : ' pens don’t fit') + '</span>' + btn('fitpens', outN === 1 ? 'Remove it' : 'Remove them', { bg: tint, fw: 600, pad: '0 16px' }) + (fb ? btn('fitroom', this.flFitRoomTx(r, g), { aria: 'Make the room bigger', bg: tint, fw: 600, pad: '0 16px' }) + btn('fitbehind', 'Put ' + (outN === 1 ? 'it' : 'them') + ' behind lane ' + this.flLane(g, fb.lane - 1).ln.name, { bg: ink, color: '#fff', fw: 600, pad: '0 16px' }) : '') + (fw ? btn('fitwide', 'Make the pens ' + +(fw.w / 100).toFixed(2) + ' m wide', { bg: tint, fw: 600, pad: '0 16px' }) : '') + (ff ? btn('fitfront', 'Start at the wall', { bg: tint, fw: 600, pad: '0 16px' }) : '') + (fb ? '' : btn('fitroom', this.flFitRoomTx(r, g), { aria: 'Make the room bigger', bg: ink, color: '#fff', fw: 600, pad: '0 16px' }))));
     // the toast and the hint sit between the view bar (bottom left) and the panel, never over either
-    if (F.msg && !(outN && r.outline && r.outline.length && F.msgAct && F.msgAct.no)) out.push('<div style="position:absolute; left:312px; right:376px; bottom:24px; display:flex; justify-content:center; pointer-events:none; z-index:7"><div style="pointer-events:' + (F.msgUndo ? 'auto' : 'none') + '; box-sizing:border-box; background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); padding:' + (F.msgUndo ? '6px 6px 6px 16px' : '10px 18px') + '; font-size:14px; font-weight:500; display:flex; align-items:center; gap:10px; white-space:nowrap"><span>' + esc(F.msg) + '</span>' + (F.msgAct ? /* (other rooms: said by name, and no button asks to be pressed. It comes in the place of the question about this room) */ (F.msgAct.no ? btn('sameno', F.msgAct.no, { pad: '0 14px', bg: tint, fw: 600 }) : '') + btn('samego', F.msgAct.tx || 'Change them too', { pad: '0 14px', bg: F.msgAct.far ? tint : ink, color: F.msgAct.far ? ink : '#fff', fw: 600 }) : F.msgUndo ? btn('undo', 'Undo', { pad: '0 14px', bg: tint, fw: 600 }) : '') + '</div></div>');
+    if (F.msg && !(outN && r.outline && r.outline.length && F.msgAct && F.msgAct.no)) out.push(stand('', 7, '<div style="pointer-events:' + (F.msgUndo ? 'auto' : 'none') + '; box-sizing:border-box; background:#fff; border-radius:16px; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); padding:' + (F.msgUndo ? '6px 6px 6px 16px' : '10px 18px') + '; font-size:14px; font-weight:500; display:flex; align-items:center; gap:10px; white-space:nowrap"><span>' + esc(F.msg) + '</span>' + (F.msgAct ? /* (other rooms: said by name, and no button asks to be pressed. It comes in the place of the question about this room) */ (F.msgAct.no ? btn('sameno', F.msgAct.no, { pad: '0 14px', bg: tint, fw: 600 }) : '') + btn('samego', F.msgAct.tx || 'Change them too', { pad: '0 14px', bg: F.msgAct.far ? tint : ink, color: F.msgAct.far ? ink : '#fff', fw: 600 }) : F.msgUndo ? btn('undo', 'Undo', { pad: '0 14px', bg: tint, fw: 600 }) : '') + '</div>'));
     return '<svg width="' + this.W + '" height="' + this.H + '" style="position:absolute; left:0; top:0; pointer-events:none; overflow:visible" aria-hidden="true">' + sv.join('') + '</svg>' + out.join('');
   },
   // the panel: one card at a time, only while something is picked or added. A lane (its groups in order), Add pens (the pen
@@ -1740,39 +2096,43 @@ Object.assign(Component.prototype, {
     const VAL = 154, exact = (sum, rows) => this.flExact('data-fl="exact"', sum, rows), m2 = (x) => String(Math.round(x) / 100), gap14 = '<div style="height:12px"></div>', to4 = ['M12 5v14 M6 13l6 6 6-6', 'M5 12h14 M13 6l6 6-6 6', 'M12 19V5 M6 11l6-6 6 6', 'M19 12H5 M11 6l-6 6 6 6'], toI = (d) => '<span aria-hidden="true" style="display:inline-flex; vertical-align:-3px; margin-left:6px; color:' + mut + '">' + ico(d, 16) + '</span>';
     const row = (left, right) => '<div style="display:flex; align-items:center; justify-content:space-between; min-height:56px; padding:0 8px 0 14px; gap:8px"><span style="font-size:14px">' + left + '</span>' + right + '</div>';
     const act = (a, icon, text, o) => btn(a, '<span style="display:flex; color:' + ((o && o.color) || mut) + '">' + ico(icon, 18) + '</span><span style="flex:1; text-align:left"><span style="display:block">' + text + '</span>' + (o && o.sub ? '<span style="display:block; font-size:12px; color:' + mut + '; font-weight:400; line-height:16px">' + o.sub + '</span>' : '') + '</span>' + (o && o.chev ? '<span style="display:flex; color:' + mut + '">' + ico('M9 5l7 7-7 7', 16) + '</span>' : ''), { w: (o && o.w) || 328, h: (o && o.hh) || ((o && o.sub) ? 64 : 56), pad: '0 14px', just: 'flex-start', color: (o && o.color) || ink, aria: o && o.aria });
-    const ck = F.np ? 'np' : F.pick && F.sel ? 'pick' : F.add === 'dev' ? 'adddev' : F.pk ? F.pk.k + ':' + (F.pk.i != null ? F.pk.i : F.pk.id || '') : F.sel ? 'lane:' + F.sel.lane + (of(F.sel.lane).length ? '' : ':e') : 'x';
-    const body = (inner) => '<div data-scroll="' + ck + '" style="flex:0 1 auto; min-height:0; overflow:auto; padding:0 12px 12px">' + inner + '</div>';
+    const ck = F.ed ? 'np' : F.pick && F.sel ? 'pick' : F.add === 'dev' ? 'adddev' : F.pk ? F.pk.k + ':' + (F.pk.i != null ? F.pk.i : F.pk.id || '') : F.sel ? 'lane:' + F.sel.lane + (of(F.sel.lane).length ? '' : ':e') : 'x';
+    // (what stands between F marks stays below the part that scrolls, so nothing in the list can lie under it)
+    const body = (inner) => { const i = inner.indexOf('<!--F-->'), j = i < 0 ? -1 : inner.indexOf('<!--/F-->', i), ft = j < 0 ? '' : inner.slice(i + 8, j), rest = j < 0 ? inner : inner.slice(0, i) + inner.slice(j + 9); return '<div data-scroll="' + ck + '" style="flex:0 1 auto; min-height:0; overflow:auto; padding:0 12px 12px">' + rest + '</div>' + ft; };
     const foot = (inner) => '<div style="padding:10px 12px 12px; border-top:1px solid ' + line + '">' + inner + '</div>';
     const field = (k, aria, val, w) => '<input data-fl-in="' + k + '" inputmode="' + (k === 'name' ? 'text' : /^(rn|dupn|xwn)/.test(k) ? 'numeric' : 'decimal') + '" aria-label="' + aria + '"' + (k === 'name' ? ' maxlength="3"' : '') + ' value="' + esc(val) + '" style="width:' + w + 'px; height:44px; box-sizing:border-box; border:1.5px solid ' + line + '; border-radius:12px; text-align:center; font:inherit; font-size:16px; font-weight:600; pointer-events:auto; background:#fff; color:' + ink + (k === 'name' ? '; text-transform:uppercase' : '') + '">';
-    const textIn = (k, aria, val, w, ph) => '<input data-fl-in="' + k + '" inputmode="text" aria-label="' + aria + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' value="' + esc(val) + '" style="width:' + w + 'px; height:44px; box-sizing:border-box; border:1.5px solid ' + line + '; border-radius:12px; padding:0 12px; font:inherit; font-size:15px; pointer-events:auto; background:#fff; color:' + ink + '">';
+    // (a text that is not saved yet has a tick in its field: a click on it saves, as Enter does. was: the text as it is stored)
+    const textIn = (k, aria, val, w, ph, was) => { const a = String(val).trim(), on = a !== String(was).trim() && (a || k === 'dvcode'); return '<span style="position:relative; display:inline-flex"><input data-fl-in="' + k + '" inputmode="text" aria-label="' + aria + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + ' value="' + esc(val) + '" style="width:' + w + 'px; height:44px; box-sizing:border-box; border:1.5px solid ' + line + '; border-radius:12px; padding:0 ' + (on ? 44 : 12) + 'px 0 12px; font:inherit; font-size:15px; pointer-events:auto; background:#fff; color:' + ink + '">' + (on ? '<span style="position:absolute; right:0; top:0">' + btn('txok:' + k, ico(IC.check, 18), { aria: 'Save', keep: 1 }) + '</span>' : '') + '</span>'; };
     const thumbOf = (tid) => { const t = this.M().types.find((x) => x.id === tid), th = this.flTh || {}; if (t && t.parts) return this.flTypeThumb(t); return th[tid] || (t && t.base ? th[t.base] : null) || (t ? th[this.flThumbId(t)] : null) || null; };
     const pic = (u, w, hh) => '<span style="width:' + w + 'px; height:' + hh + 'px; border-radius:8px; background:#EEF0E6 center/cover no-repeat' + (u ? ' url(' + u + ')' : '') + '; flex-shrink:0"></span>';
     // two pens side by side, the dark bar is what stands on their side wall (feeder, crate): the same way round, or facing in pairs
     const pairI = (m) => '<svg viewBox="0 0 34 16" width="34" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" style="flex-shrink:0; margin-right:8px; vertical-align:-3px"><path d="M1 1h32v14H1z M17 1v14"/><path stroke-width="3" d="' + (m ? 'M14 4v8 M20 4v8' : 'M4 4v8 M20 4v8') + '"/></svg>';
     const seg = (items, cur) => '<div style="padding:8px"><div style="display:flex; gap:2px; padding:3px; border-radius:14px; background:#E6E9DF">' + items.map((x) => '<button type="button" data-fl="' + x[0] + '"' + (x[2] ? ' aria-label="' + x[2] + '"' : '') + ' style="pointer-events:auto; flex:1; height:44px; padding:0 8px; border:0; border-radius:11px; background:' + (cur === x[0] ? '#fff' : 'transparent') + '; box-shadow:' + (cur === x[0] ? '0 1px 2px rgba(17,21,17,.14)' : 'none') + '; font:inherit; font-size:14px; font-weight:' + (cur === x[0] ? 600 : 500) + '; color:' + ink + '; cursor:pointer; white-space:nowrap">' + x[1] + '</button>').join('') + '</div></div>';
-    const tileOf = (p, a, sub) => { const nw = F.newType && p.id === F.newType, st = this.flStep(p.id), sz = (p.w / 100).toFixed(2).replace(/\.?0+$/, '') + ' × ' + (p.l / 100).toFixed(2).replace(/\.?0+$/, '') + ' m'; return '<div role="button" data-hov="' + p.id + '" ' + a + ' style="pointer-events:auto;' + (nw ? ' background:#E4F0E8;' : '') + ' display:flex; align-items:center; gap:12px; padding:8px 10px; min-height:64px; box-sizing:border-box; cursor:pointer; touch-action:none; user-select:none">' + pic(this.flThumbUrl(p), 56, 44) + '<span style="flex:1; min-width:0"><span style="display:flex; align-items:baseline; gap:8px"><span style="flex:1; min-width:0; font-size:14px; font-weight:500; line-height:18px">' + esc(p.name) + '</span><span style="font-size:12px; line-height:16px; color:' + mut + '; white-space:nowrap">' + sz + '</span></span>' + (nw && sub || st === 2 || p.inside ? '<span style="display:block; font-size:12px; color:' + (nw && sub ? '#1F5D3E' : mut) + '; line-height:16px">' + (nw && sub ? sub : (st === 2 ? 'Goes in by 2' + (p.inside ? ' · ' : '') : '') + esc(p.inside || '')) + '</span>' : '') + '</span></div>'; };
+    const tileOf = (p, a, sub, put) => { const perOf = () => { const t = p.own ? this.M().types.find((x) => x.id === p.id) : put && this.flTypeLike(p), n = t ? (t.perPen || {})[(t.uses || [])[0]] : p.per; return n > 1 && !/^\d/.test(p.inside || '') ? n + ' pigs' : ''; }, inside = [perOf(), p.inside || ''].filter(Boolean).join(' · '), nw = F.newType && p.id === F.newType, st = this.flStep(p.id), sz = (p.w / 100).toFixed(2).replace(/\.?0+$/, '') + ' × ' + (p.l / 100).toFixed(2).replace(/\.?0+$/, '') + ' m'; return '<div role="button" data-hov="' + p.id + '" ' + a + ' style="pointer-events:auto;' + (nw ? ' background:#E4F0E8;' : '') + ' display:flex; align-items:center; gap:12px; padding:8px 10px; min-height:64px; box-sizing:border-box; cursor:pointer; touch-action:none; user-select:none">' + pic(this.flThumbUrl(p), 56, 44) + '<span style="flex:1; min-width:0"><span style="display:flex; align-items:baseline; gap:8px"><span style="flex:1; min-width:0; font-size:14px; font-weight:500; line-height:18px">' + esc(p.name) + '</span><span style="font-size:12px; line-height:16px; color:' + mut + '; white-space:nowrap">' + sz + '</span></span>' + (nw && sub || st === 2 || inside ? '<span style="display:block; font-size:12px; color:' + (nw && sub ? '#1F5D3E' : mut) + '; line-height:16px">' + (nw && sub ? sub : (st === 2 ? 'Goes in by 2' + (inside ? ' · ' : '') : '') + esc(inside)) + '</span>' : '') + '</span></div>'; };
     // the stages: the room's own one is open, each of the others is one row that opens
     const groupsOf = (gs, tile) => { const flat = gs.filter((gp) => !gp.fold), fold = gs.filter((gp) => gp.fold);
       return flat.map((gp) => lab(esc(gp.name)) + grp(gp.items.map(tile))).join('') + (!fold.length ? '' : (flat.length ? lab('All pen types') : gap14) + grp([].concat(...fold.map((gp) => { const nm = esc(gp.name), op = F.pgo && F.pgo[gp.name] != null ? F.pgo[gp.name] : gp.open;
         return [btn('pgrp:' + nm, '<span style="flex:1; text-align:left; font-weight:' + (op ? 600 : 500) + '">' + nm + '</span><span style="display:flex; color:' + mut + '">' + ico(op ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6', 16) + '</span>', { w: 328, h: 52, pad: '0 14px', just: 'flex-start', aria: nm + (op ? ', close' : ', open') }).replace('<button ', '<button aria-expanded="' + !!op + '" data-has="' + esc(gp.items.map((p) => p.name).join('|')) + '" ')].concat(op ? gp.items.map(tile) : []); })))); };
-    // ----- Custom pen type: the one to start from -----
-    if (F.np) {
-      const list = groupsOf(this.flGroups().filter((gp) => gp.name !== 'Your pen types'), (p) => tileOf(p, 'data-fl="np:pick:' + p.id + '"', ''));
-      return head('Custom pen type', 'Start from the closest one', 'np:close') + body(list);
-    }
+    // ----- Custom pen type: the one to start from (on the editor's screen: flNpHtml) -----
+    if (F.ed) return head('Start from', '') + body(groupsOf(this.flGroups(), (p) => tileOf(p, 'data-fl="np:pick:' + p.id + '"' + (p.own ? ' data-own="1"' : ''), '')));
     // ----- Add pens: the pen types; tap one (or drag it onto the lane) -----
-    const penList = () => { const pensL = groupsOf(this.flGroups(), (p) => tileOf(p, 'data-fl="pickt:' + p.id + '" data-pre="' + p.id + '"', 'Just made')), none = gap14 + grp([act('np:open', IC.plus, 'Custom pen type', { hh: 52 }), act('space', IC.box || 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8', 'Store, wash area, office', { hh: 52 })]); return this.flNoPigs(r) ? none + pensL : pensL + none; };
+    const penList = (bare) => { const L0 = bare && this.flLane(g, F.pick.lane), now = L0 && L0.runs[F.pick.swap] ? L0.runs[F.pick.swap].type : '', t0 = now && this.M().types.find((x) => x.id === now), pensL = groupsOf(this.flGroups().map((gp) => now ? Object.assign({}, gp, { items: gp.items.filter((p) => p.id !== now && !(t0 && p.id === t0.preset)) }) : gp).filter((gp) => gp.items.length), (p) => tileOf(p, 'data-fl="pickt:' + p.id + '" data-pre="' + p.id + '"', 'Just made', true)), bx = IC.box || 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8', none = gap14 + grp([act('np:open', IC.plus, 'Custom pen type', { hh: 52 }), act('space', bx, 'Store, wash area, office', { hh: 52 })]);
+      // (they stay in view under a long list)
+      const half = (a, i, t, aria) => btn(a, ico(i, 18) + t, { w: 163, h: 52, fw: 500, aria: aria, pad: '0 6px' }), foot = '<!--F--><div style="flex:none; padding:8px 12px 12px; border-top:1px solid ' + line + '"><div style="display:flex; background:#fff; border-radius:14px">' + half('space', bx, 'Store, office', 'Store, wash area, office') + '<span style="width:1px; margin:12px 0; background:' + line + '"></span>' + half('np:open', IC.plus, 'Custom pen', 'Custom pen type') + '</div></div><!--/F-->';
+      return bare ? pensL : this.flNoPigs(r) ? none + pensL : pensL + foot; };
     if (F.pick && F.sel) {
       const ln = this.flLn(g, F.pick.lane); if (!ln) { F.pick = null; return ''; }
       const at = F.pick.at; let where = 'At the end of lane ' + esc(ln.name);
       if (!of(F.pick.lane).length) where = 'Lane ' + esc(ln.name);
       else if (at != null) { const x = of(F.pick.lane, at - 1), y = of(F.pick.lane, at); if (x.length && y.length) where = 'Between ' + esc(x[x.length - 1].code) + ' and ' + esc(y[0].code); }
+      if (F.pick.swap != null) { const was = of(F.pick.lane, F.pick.swap); return head('Another kind of pen', 'In the place of ' + span(was), 'pick:close') + body(penList(true)); }
       return head('Add pens', where, 'pick:close') + body(penList());
     }
     // ----- Add device: the kinds of smart device; pick one, then place it in the room -----
     if (F.add === 'dev') {
-      const P = this.devPaths ? this.devPaths() : {}, cur = F.addDev;
-      const item = (k) => { const on = cur === k[0]; return '<button type="button" data-fl="devk:' + k[0] + '" style="pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:8px 12px; border:0; background:' + (on ? '#E4EBDD' : 'transparent') + '; font:inherit; color:' + ink + '; text-align:left; cursor:pointer"><span style="flex-shrink:0; width:36px; height:36px; box-sizing:border-box; border-radius:18px; display:flex; align-items:center; justify-content:center; ' + (on ? 'background:#121815; color:#fff' : 'background:#fff; color:#4F5A52; border:1.5px dashed #8A938D') + '">' + ico(P[k[0]] || IC.plus, 17) + '</span><span style="flex:1; min-width:0"><span style="display:block; font-size:14px; font-weight:500; line-height:18px">' + esc(this.flDevName(k[0])) + '</span><span style="display:block; font-size:12px; color:' + mut + '; line-height:16px">' + esc(k[1]) + '</span></span></button>'; };
+      // (what is in the room already is said: a sensor was looked for on the map after it had been added twice)
+      const P = this.devPaths ? this.devPaths() : {}, cur = F.addDev, has = (k) => ((this.flRoom() || {}).devices || []).filter((x) => x.kind === k).length;
+      const item = (k) => { const on = cur === k[0]; return '<button type="button" data-fl="devk:' + k[0] + '" style="pointer-events:auto; display:flex; align-items:center; gap:12px; width:100%; min-height:60px; padding:8px 12px; border:0; background:' + (on ? '#E4EBDD' : 'transparent') + '; font:inherit; color:' + ink + '; text-align:left; cursor:pointer"><span style="flex-shrink:0; width:36px; height:36px; box-sizing:border-box; border-radius:18px; display:flex; align-items:center; justify-content:center; ' + (on ? 'background:#121815; color:#fff' : 'background:#fff; color:#4F5A52; border:1.5px dashed #8A938D') + '">' + ico(P[k[0]] || IC.plus, 17) + '</span><span style="flex:1; min-width:0"><span style="display:block; font-size:14px; font-weight:500; line-height:18px">' + esc(this.flDevName(k[0])) + '</span><span style="display:block; font-size:12px; color:' + mut + '; line-height:16px">' + esc(k[1]) + '</span></span>' + (has(k[0]) ? '<span data-fl-here="' + k[0] + '" style="flex-shrink:0; font-size:12px; color:' + mut + '">' + has(k[0]) + ' here</span>' : '') + '</button>'; };
       const list = this.flDevGroups().map((gp) => lab(esc(gp[0])) + grp(gp[1].map(item))).join('');
       return head('Add device', '', 'selback') + body(list);
     }
@@ -1793,15 +2153,16 @@ Object.assign(Component.prototype, {
           return '<span style="display:inline-grid; grid-template-columns:repeat(' + (tall ? 2 : 3) + ', 13px); gap:0 ' + (tall ? 8 : 3) + 'px; font-size:12px; line-height:' + (tall ? 13 : 15) + 'px; font-variant-numeric:tabular-nums; text-align:center">' + cells.map((n) => '<span>' + n + '</span>').join('') + '</span>'; };
         return head('Duplicate room', esc(r.name), 'dup:close') + body('<div style="height:6px"></div>' + grp([row('How many', '<span style="display:inline-flex; align-items:center; gap:4px">' + btn('dup:less', ico(IC.minus), { aria: 'One fewer', bg: tint, keep: 1, color: k <= 1 ? off : ink }) + field('dupn', 'How many rooms to add', F.dupTxt != null ? F.dupTxt : k, VAL - 96) + btn('dup:more', ico(IC.plus), { aria: 'One more', bg: tint, keep: 1 }) + '</span>')]) +
           (r.at ? '<div style="height:12px"></div>' + grp([seg([['dup:row', 'In a row', 'The copies stand beside it'], ['dup:cor', 'Across a corridor', 'The copies stand on both sides of a corridor, their main doors on it']], F.pk.across ? 'dup:cor' : 'dup:row')].concat(cor && k > 2 ? [side('Numbers', seg([['dup:along', numb([1, 2, 3], [4, 5, 6]), 'One side of the corridor first, then the other'], ['dup:pairs', numb([1, 3, 5], [2, 4, 6]), 'To and fro over the corridor']], F.pk.pairs ? 'dup:pairs' : 'dup:along'))] : [])) +
-            '<div style="height:12px"></div>' + ((c1, g1) => exact(cor ? c1 + ' m' : g1 + ' m between', [cor ? row('Corridor, m', field('dupc', 'Corridor in metres', c1, VAL)) : '', cor && k === 1 ? '' : row('Gap, m', field('dupg', 'Space between the rooms in metres', g1, VAL))]))(F.dupcTxt != null ? F.dupcTxt : +((F.pk.across || 0) / 100).toFixed(2), F.dupgTxt != null ? F.dupgTxt : +((F.pk.gap != null ? F.pk.gap : this.flDupGap(r)) / 100).toFixed(2)) : '') + (() => { const mv = r.at ? this.flDupMoves(r, F.pk.back) : []; return '<div style="padding:' + (mv.length ? 12 : 0) + 'px 14px 12px; font-size:13px; line-height:18px; color:' + mut + '">' + (mv.length ? (mv.length < 3 ? mv.map(esc).join(' and ') : mv.length + ' rooms') + (mv.length === 1 ? ' moves' : ' move') + ' over for ' + (k === 1 ? 'it' : 'them') : '') + '</div>'; })() +
+            '<div style="height:12px"></div>' + ((c1, g1) => exact(cor ? c1 + ' m' : F.pk.end ? 'at the end of the row' : esc(this.flDupNext(r)) || 'rooms ' + g1 + ' m apart', [cor ? row('Corridor, m', field('dupc', 'Corridor in metres', c1, VAL)) : '', cor && k === 1 ? '' : row('Between the rooms, m', field('dupg', 'Space between the rooms in metres', g1, VAL))]))(F.dupcTxt != null ? F.dupcTxt : +((F.pk.across || 0) / 100).toFixed(2), F.dupgTxt != null ? F.dupgTxt : +((F.pk.gap != null ? F.pk.gap : this.flDupGap(r)) / 100).toFixed(2)) : '') + (() => { const mv = r.at ? this.flDupMoves(r, F.pk.back) : []; return '<div style="padding:' + (mv.length ? 12 : 0) + 'px 14px 12px; font-size:13px; line-height:18px; color:' + mut + '">' + (mv.length ? (mv.length < 3 ? mv.map(esc).join(' and ') : mv.length + ' rooms') + (mv.length === 1 ? ' moves' : ' move') + ' over for ' + (k === 1 ? 'it' : 'them') : '') + '</div>'; })() +
           btn('dup:go', '<span style="text-align:center; min-width:0"><span style="display:block">' + (k === 1 ? 'Add 1 room' : 'Add ' + k + ' rooms') + '</span><span style="display:block; font-size:12px; font-weight:400; opacity:.78; line-height:16px; max-width:296px; overflow:hidden; text-overflow:ellipsis">' + esc(nms) + '</span></span>', { w: 328, h: 60, bg: ink, color: '#fff', fw: 600 }));
       }
-      const nL = (r.lanes || []).filter((l) => (l.runs || []).length).length, nP = dv ? dv.pens.length : 0;
+      if (F.pk.shape) { const L = [F.pk.c != null && this.E.stepCorner(r.outline || [], F.pk.c) ? act('shape:del', IC.trash, 'Delete corner', { color: red }) : '', this.flOdd(r) ? act('shape:rect', 'M5 5h14v14H5Z', 'Make it a rectangle', {}) : ''].filter(Boolean); return head('Reshape walls', esc(r.name), 'shape:close') + (L.length ? body('<div style="height:6px"></div>' + grp(L)) : ''); }
+      const nL = (r.lanes || []).concat(r.ends || []).filter((l) => (l.runs || []).length).length, nP = dv ? dv.pens.length : 0;
       return head(F.pk.fresh ? 'New room' : 'Room details', nP ? nL + (nL === 1 ? ' lane · ' : ' lanes · ') + nP + (nP === 1 ? ' pen' : ' pens') + this.flPlacesTx(dv.pens) : '', 'selback') +
-        body('<div style="height:6px"></div>' + grp([row('Name', textIn('rmname', 'Room name', nm, VAL))]) +
-          gap14 + exact(m2(s.W) + ' × ' + m2(s.L) + ' m', [sz('Width', 'w', s.W), sz('Length', 'l', s.L), dwk ? row(dwl + ' to the pens, m', field('dw', dwl + ' to the pens in metres', val('dw', dwk.cm), VAL)) : '']) +
+        body('<div style="height:6px"></div>' + grp([row('Name', textIn('rmname', 'Room name', nm, VAL, '', r.name))]) +
+          gap14 + exact((this.flSw(r) ? m2(s.L) + ' × ' + m2(s.W) : m2(s.W) + ' × ' + m2(s.L)) + ' m', (this.flSw(r) ? [sz('Width', 'l', s.L), sz('Length', 'w', s.W)] : [sz('Width', 'w', s.W), sz('Length', 'l', s.L)]).concat([dwk ? row(dwl === 'Door wall' ? 'Space at the door, m' : 'Space in front, m', field('dw', 'From the ' + dwl.toLowerCase() + ' to the pens in metres', val('dw', dwk.cm), VAL)) : '']).filter(Boolean)) +
           // (an empty room turns with its main door, dragged to another wall)
-          gap14 + grp([!nP || (open && !this.flLoose(r)) ? '' : act('rsz:grow', 'M8 4H4v4 M16 4h4v4 M8 20H4v-4 M16 20h4v-4', 'Fit to the pens', { hh: 52 }), r.at && !this.flBare(r) ? act('rmturn:' + (this.flFacing(r) + 1) % 4, IC.turn, 'Turn the room', { hh: 52 }) : '', nL > 1 ? act('rside:' + (r.aLeft === false ? 'L' : 'R'), 'M8 7l-4 4 4 4 M4 11h16 M16 9l4 4-4 4', 'Start lane A on the other side', { hh: 52 }) : '', act('dup:open', IC.copy, 'Duplicate room', { hh: 52 }), act('rmdel', IC.trash, 'Delete room', { color: red, hh: 52 })].filter(Boolean)));
+          gap14 + grp([r.at && !((r.rot || 0) % 90) ? act('shape:open', 'M4 4h9v7h7v9H4Z', 'Reshape walls', { hh: 52 }) : '', !nP || this.flOdd(r) || (open && !this.flLoose(r)) ? '' : act('rsz:grow', 'M8 4H4v4 M16 4h4v4 M8 20H4v-4 M16 20h4v-4', 'Fit to the pens', { hh: 52 }), r.at && !this.flBare(r) ? act('rmturn:' + (this.flFacing(r) + 1) % 4, IC.turn, 'Turn the room', { hh: 52 }) : '', nP && this.flRowsTurn(r) ? act('rowsturn', ROWS_ICO, 'Turn only the rows', { hh: 52 }) : '', nL > 1 ? act('rside:' + (r.aLeft === false ? 'L' : 'R'), 'M8 7l-4 4 4 4 M4 11h16 M16 9l4 4-4 4', 'Start lane A on the other side', { hh: 52 }) : '', act('dup:open', IC.copy, 'Duplicate room', { hh: 52 }), this.M().rooms.some((q) => q !== r && q.at && !this.flBare(q)) ? act('likeroom', 'M4 5h7v14H4z M13 5h7v14h-7z M6.500 12h2 M15.500 12h2', 'Make this like another room', { hh: 52 }) : '', nP && this.twOthers(r).length ? act('likeothers', 'M4 5h7v14H4z M15 5h5v5h-5z M15 14h5v5h-5z', 'Make other rooms like this', { hh: 52 }) : '', this.flWas(r) ? act('rmback', IC.undo, 'Put it back as it was', { hh: 52, sub: (this.roomsIn || []).indexOf(this.flWas(r)) >= 0 ? 'When you opened Edit layout' : 'Before it was last changed' }) : '', act('rmdel', IC.trash, 'Delete room', { color: red, hh: 52 })].filter(Boolean)));
     }
     // ----- a door: what it leads to, main or not, delete -----
     // a walkway: what it runs between, and its width
@@ -1828,15 +2189,15 @@ Object.assign(Component.prototype, {
     // ----- a device: its code, the lanes it serves, delete -----
     if (F.pk && F.pk.k === 'dev') {
       const d = dv && (dv.devices || []).find((x) => x.id === F.pk.id); if (!d) { F.pk = null; return ''; }
-      const code = F.dvIn != null ? F.dvIn : (d.code || '');
+      const code = F.dvIn && F.dvIn.id === d.id ? F.dvIn.v : (d.code || '');
       let serves = '';
       if (d.serves === 'pens') {
         const lanes = this.flRows(g).filter((ln) => !ln.empty), has = (ln) => { const ps = of(ln.i); const n = ps.filter((p) => d.pens.indexOf(p.code) >= 0).length; return !n ? 0 : n === ps.length ? 2 : 1; };
-        const chip = (ln) => { const k = ln.i, st = has(ln); return '<button type="button" data-fl="dvlane:' + k + '" aria-pressed="' + (st === 2) + '" aria-label="Lane ' + esc(ln.name) + (st === 1 ? ', some pens' : '') + '" style="pointer-events:auto; width:44px; height:44px; box-sizing:border-box; border-radius:22px; border:1.5px ' + (st === 1 ? 'dashed' : 'solid') + ' ' + (st ? '#121815' : '#C9CEC4') + '; background:' + (st === 2 ? '#121815' : '#fff') + '; color:' + (st === 2 ? '#fff' : ink) + '; font:inherit; font-size:15px; font-weight:600; cursor:pointer">' + esc(ln.name) + '</button>'; };
+        const chip = (ln) => { const k = ln.i, st = has(ln); return '<button type="button" data-fl="dvlane:' + k + '" aria-pressed="' + (st === 2) + '" aria-label="Lane ' + esc(ln.name) + (st === 1 ? ', some pens' : '') + '" style="pointer-events:auto; width:44px; height:44px; box-sizing:border-box; border-radius:22px; border:1.5px solid ' + (st === 2 ? '#121815' : st ? '#2E7D57' : '#C9CEC4') + '; background:' + (st === 2 ? '#121815' : st ? '#DCE8D6' : '#fff') + '; color:' + (st === 2 ? '#fff' : ink) + '; font:inherit; font-size:15px; font-weight:600; cursor:pointer">' + esc(ln.name) + '</button>'; };
         serves = lab(d.kind === 'camera' ? 'Watches the pens of' : 'Serves the pens of') + grp(['<div style="display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px">' + lanes.map(chip).join('') + '</div>']);
       }
       return head(esc(this.flDevName(d.kind)), esc(d.kind === 'camera' ? (d.where || '').replace(/^Serves/, 'Watches') : d.where || ''), 'selback') +
-        body('<div style="height:6px"></div>' + grp([row('Code', textIn('dvcode', 'Device code, as on its label', code, 178, 'On its label'))]) + serves + '<div style="height:14px"></div>' + grp([act('dvdel', IC.trash, 'Delete device', { color: red })]));
+        body('<div style="height:6px"></div>' + grp([row('Code', textIn('dvcode', 'Device code, as on its label', code, 178, 'On its label', d.code || ''))]) + serves + '<div style="height:14px"></div>' + grp([act('dvdel', IC.trash, 'Delete device', { color: red })]));
     }
     // ----- a lane: its groups in order, each one row (how many, edit, delete); drag a row by its handle to reorder -----
     if (F.sel) {
@@ -1850,45 +2211,47 @@ Object.assign(Component.prototype, {
         const fmax = F.fresh && F.fresh.max ? Math.floor(F.fresh.max * (F.fresh.w || ru.w) / ru.w) : 0, fresh = F.fresh && F.fresh.lane === i && F.fresh.run === k && fmax > ru.n;
         const grip = many ? '<span data-grip="' + k + '" role="button" aria-label="Drag to change the order" style="pointer-events:auto; flex-shrink:0; width:32px; height:60px; display:flex; align-items:center; justify-content:center; color:' + mut + '; cursor:grab; touch-action:none; user-select:none"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="' + gripI + '"/></svg></span>' : '<span style="width:14px; flex-shrink:0"></span>';
         const size = m2(ru.w) + ' × ' + m2(ru.d) + ' m', sub = (spc ? (on ? '' : size) : span(ps) + (st === 2 ? ' · in pairs' : '') + (on ? '' : ' · ' + size));
-        const top = '<button type="button" data-hov="' + esc(ru.type) + '" data-fl="grp:' + k + '" aria-expanded="' + on + '" style="pointer-events:auto; display:flex; align-items:center; gap:10px; width:100%; min-height:' + (on ? 56 : 60) + 'px; padding:' + (on ? '8px 0 4px' : '8px 0') + '; border:0; background:transparent; font:inherit; color:' + ink + '; text-align:left; cursor:pointer">' + (spc ? '<span style="width:48px; height:36px; border-radius:8px; background:#EEF0E6; color:' + mut + '; flex-shrink:0; display:flex; align-items:center; justify-content:center">' + ico(IC.box || 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8', 18) + '</span>' : pic(thumbOf(ru.type), 48, 36)) + '<span style="flex:1; min-width:0"><span style="display:block; font-size:14px; font-weight:' + (on ? 600 : 500) + '; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">' + (one == null ? '' : 'Pen ' + esc(ps[one].code) + ' · ') + esc(this.flTypeName(ru.type)) + '</span>' + (sub ? '<span style="display:block; font-size:12px; color:' + mut + '; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">' + sub + '</span>' : '') + '</span>' + (on || spc ? '' : '<span style="flex-shrink:0; font-size:13px; color:' + mut + '">' + ru.n + (ru.n === 1 ? ' pen' : ' pens') + '</span>') + '</button>';
+        const top = '<button type="button" data-hov="' + esc(ru.type) + '" data-fl="' + (on && !spc && one == null ? 'swap:' + k + '" aria-label="' + esc(this.flTypeName(ru.type)) + ', change to another kind' : many || spc ? 'grp:' + k + '" aria-expanded="' + on : 'ed:edit:' + k + '" aria-label="Edit ' + esc(this.flTypeName(ru.type))) + '" style="pointer-events:auto; display:flex; align-items:center; gap:10px; width:100%; min-height:' + (on ? 56 : 60) + 'px; padding:' + (on ? '8px 0 4px' : '8px 0') + '; border:0; background:transparent; font:inherit; color:' + ink + '; text-align:left; cursor:pointer">' + (spc ? '<span style="width:48px; height:36px; border-radius:8px; background:#EEF0E6; color:' + mut + '; flex-shrink:0; display:flex; align-items:center; justify-content:center">' + ico(IC.box || 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8', 18) + '</span>' : pic(thumbOf(ru.type), 48, 36)) + '<span style="flex:1; min-width:0"><span style="display:block; font-size:14px; font-weight:' + (on ? 600 : 500) + '; line-height:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">' + (one == null ? '' : 'Pen ' + esc(ps[one].code) + ' · ') + esc(this.flTypeName(ru.type)) + '</span>' + (sub ? '<span style="display:block; font-size:12px; color:' + mut + '; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">' + sub + '</span>' : '') + '</span>' + (on && !spc && one == null ? '<span style="flex-shrink:0; display:flex; align-items:center; gap:2px; font-size:13px; font-weight:500; padding-right:6px">Change<span style="display:flex; color:' + mut + '">' + ico('M9 5l7 7-7 7', 16) + '</span></span>' : on ? '' : '<span style="flex-shrink:0; display:flex; align-items:center; gap:2px; font-size:13px; color:' + mut + '; padding-right:6px">' + (spc ? '' : ru.n + (ru.n === 1 ? ' pen' : ' pens')) + ico('M6 9l6 6 6-6', 16) + '</span>') + '</button>';
         // the picked group: what is asked on the left, its number in one column on the right, all of one width; the others are one line each
         const COL = 154, num = (key, aria, v, w, mode) => '<input data-fl-in="' + key + '" inputmode="' + (mode || 'decimal') + '" aria-label="' + aria + '" value="' + esc(F.rmIn && F.rmIn.k === key ? F.rmIn.v : v) + '" style="width:' + w + 'px; height:44px; box-sizing:border-box; border:1.5px solid ' + line + '; border-radius:12px; text-align:center; font:inherit; font-size:16px; font-weight:600; pointer-events:auto; background:#fff; color:' + ink + '">';
         const line1 = (lb, small, ctl) => '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:52px"><span style="flex:1; min-width:0; font-size:14px; line-height:18px">' + lb + (small ? '<span style="display:block; font-size:12px; line-height:16px; color:' + mut + '">' + small + '</span>' : '') + '</span><span style="flex-shrink:0; width:' + COL + 'px; display:flex; align-items:center; justify-content:space-between">' + ctl + '</span></div>';
         const ty = this.M().types.find((x) => x.id === ru.type), bs = ty ? PEN_KIT.baseOf(ty) : '', grpPen = !spc && ty && !/^(gest|free|crate|diag|swing|twin|ffarrow|boar)$/.test(bs || ''), per = grpPen ? (ty.perPen || {})[ty.uses[0]] || 0 : 0;
-        const l2 = !on || one != null ? '' : spc ? line1('Name', '', textIn('sp:' + k, 'Its name', F.rmIn && F.rmIn.k === 'sp:' + k ? F.rmIn.v : this.flTypeName(ru.type), COL, 'Name'))
+        const l2 = !on || one != null ? '' : spc ? line1('Name', '', textIn('sp:' + k, 'Its name', F.rmIn && F.rmIn.k === 'sp:' + k ? F.rmIn.v : this.flTypeName(ru.type), COL, 'Name', this.flTypeName(ru.type)))
           : line1('Pens', fresh ? 'up to ' + fmax + ' fit' : '', btn('nminus:' + k, ico(IC.minus), { aria: st === 2 ? 'Two fewer' : 'One fewer', bg: tint, keep: 1, color: ru.n <= st ? off : ink }) + field('rn:' + k, 'How many pens', F.rnTxt != null && F.rnRun === k ? F.rnTxt : ru.n, 58) + btn('nplus:' + k, ico(IC.plus), { aria: st === 2 ? 'Two more' : 'One more', bg: tint, keep: 1 }));
         // its size: across its front, and how deep it is
         const lp = on && grpPen && one == null ? line1('Pigs per pen', per > 1 ? (((x) => x < 1 ? x.toFixed(2) : Math.round(x * 10) / 10)(ru.w * ru.d / 10000 / per)) + ' m² each' : '', btn('ppn:' + k + ':-', ico(IC.minus), { aria: 'One pig fewer', bg: tint, keep: 1, color: per <= 1 ? off : ink }) + num('pp:' + k, 'Pigs per pen', per, 58, 'numeric') + btn('ppn:' + k + ':+', ico(IC.plus), { aria: 'One pig more', bg: tint, keep: 1 })) : '';
-        const fl = on && one == null ? this.flFillWide(g, i, L, k) : null; if (fl) fillB = gap14 + btn('fillwide:' + k, 'Fill the gap: pens ' + m2(fl) + ' m wide', { w: 328, h: 48, bg: '#fff', fw: 500, keep: 1 });
+        // (for the picked group only, tucked away as the exact sizes of the lane are)
+        const pzI = (ax, aria, v) => num('pz:' + ax + ':' + k, aria, m2(v), VAL), lz = !on || one != null ? '' : '<div style="border-top:1px solid ' + line + '; margin:4px -8px 0 -14px">' + this.flExact('data-fl="exact:group"', m2(ru.w) + ' × ' + m2(ru.d) + ' m', [row('Width, m', pzI('w', 'How wide a pen is along the lane, in metres', ru.w)), row('Depth, m', pzI('l', 'How deep a pen is, in metres', ru.d)), k > 0 ? row('Walkway before, m', num('gw:' + k, 'Walkway before these pens, in metres', m2(ru.gap || 0), VAL)) : ''], 'group', spc ? 'Size' : 'Pen size') + '</div>';
+        const fl = on && one == null ? this.flFillWide(g, i, L, k) : null; /* (a pen that takes more pigs when it is wider says so before the click) */ const fn = fl && ty ? this.flPigsFor(ty, fl, ty.l) : 0; if (fl) fillB = gap14 + btn('fillwide:' + k, 'Fill the gap: pens ' + m2(fl) + ' m wide' + (fn && fn !== (ty.perPen || {})[ty.uses[0]] ? ', ' + fn + ' pigs' : ''), { w: 328, h: 48, bg: '#DCE8D6', fw: 600, keep: 1 });
         const l3 = one != null ? '' : on && side && ru.n > 1 ? '<div style="margin:-4px -8px 0">' + seg([['pat:same:' + k, pairI(0) + 'All the same', 'All the same way round'], ['pat:mirror-pairs:' + k, pairI(1) + 'In pairs', 'Mirrored in pairs: two and two share a side']], 'pat:' + pat + ':' + k) + '</div>' : on ? '<div style="height:4px"></div>' : '';
         // and what is done with the whole group
-        const foot2 = !on ? '' : one != null ? '<div style="border-top:1px solid ' + line + '; margin:4px -8px 0 0">' + btn('onestore', ico(IC.box || 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8', 16) + 'Put a store here', { w: many ? 296 : 314, h: 48, fw: 500, aria: 'Put a store in the place of pen ' + esc(ps[one].code) }) + '</div><div style="display:flex; border-top:1px solid ' + line + '; margin:0 -8px 0 0">' + btn('ed:edit:' + k, ico(IC.pen, 16) + 'Edit pen', { w: many ? 148 : 157, h: 48, fw: 500, aria: 'Edit only pen ' + esc(ps[one].code) }) + '<span style="width:1px; margin:12px 0; background:' + line + '"></span>' + btn('onedel', ico(IC.trash, 16) + 'Delete pen', { w: many ? 147 : 156, h: 48, fw: 500, aria: 'Delete only pen ' + esc(ps[one].code), color: red }) + '</div>' : '<div style="display:flex; border-top:1px solid ' + line + '; margin:0 -8px 0 0">' + (spc ? '' : btn('ed:edit:' + k, ico(IC.pen, 16) + 'Edit pen', { w: many ? 148 : 157, h: 48, fw: 500, aria: ru.n === 1 ? 'Edit this pen' : 'Edit these ' + ru.n + ' pens' }) + '<span style="width:1px; margin:12px 0; background:' + line + '"></span>') + btn('delrun:' + k, ico(IC.trash, 16) + (spc ? 'Delete' : ru.n === 1 ? 'Delete pen' : 'Delete pens'), { w: spc ? 296 : many ? 147 : 156, h: 48, fw: 500, aria: spc ? 'Delete ' + esc(this.flTypeName(ru.type)) : ru.n === 1 ? 'Delete this pen' : 'Delete these ' + ru.n + ' pens', color: red }) + '</div>';
-        const wdiv = k > 0 && ru.gap >= 40 ? '<div style="padding:5px 14px 5px ' + (many ? 32 : 14) + 'px; font-size:12px; line-height:16px; color:' + mut + '; background:' + tint + '">Walkway ' + m2(ru.gap) + ' m</div>' : '';
-        return wdiv + '<div data-grow="' + k + '" style="display:flex; position:relative; background:#fff;' + (k ? ' border-top:1px solid ' + line + ';' : '') + '">' + grip + '<div style="flex:1; min-width:0; padding-right:8px">' + top + l2 + lp + l3 + foot2 + '</div></div>';
+        const foot2 = !on || (spc && L.runs.length === 1) ? '' : one != null ? '<div style="border-top:1px solid ' + line + '; margin:4px -8px 0 0">' + btn('onestore', ico(IC.box || 'M4 8l8-4 8 4v8l-8 4-8-4z M4 8l8 4 8-4 M12 12v8', 16) + 'Put a store here', { w: many ? 296 : 314, h: 48, fw: 500, aria: 'Put a store in the place of pen ' + esc(ps[one].code) }) + '</div><div style="display:flex; border-top:1px solid ' + line + '; margin:0 -8px 0 0">' + btn('ed:edit:' + k, ico(IC.pen, 16) + 'Edit pen', { w: many ? 148 : 157, h: 48, fw: 500, aria: 'Edit only pen ' + esc(ps[one].code) }) + '<span style="width:1px; margin:12px 0; background:' + line + '"></span>' + btn('onedel', ico(IC.trash, 16) + 'Delete pen', { w: many ? 147 : 156, h: 48, fw: 500, aria: 'Delete only pen ' + esc(ps[one].code), color: red }) + '</div>' : '<div style="display:flex; border-top:1px solid ' + line + '; margin:0 -8px 0 0">' + (spc ? '' : btn('ed:edit:' + k, ico(IC.pen, 16) + 'Edit pen', { w: many ? 148 : 157, h: 48, fw: 500, aria: ru.n === 1 ? 'Edit this pen' : 'Edit these ' + ru.n + ' pens' }) + '<span style="width:1px; margin:12px 0; background:' + line + '"></span>') + btn('delrun:' + k, ico(IC.trash, 16) + (spc ? 'Delete' : ru.n === 1 ? 'Delete pen' : 'Delete ' + ru.n + ' pens'), { w: spc ? 296 : many ? 147 : 156, h: 48, fw: 500, aria: spc ? 'Delete ' + esc(this.flTypeName(ru.type)) : ru.n === 1 ? 'Delete this pen' : 'Delete these ' + ru.n + ' pens', color: red }) + '</div>';
+        const wdiv = k > 0 && ru.gap >= 40 ? '<button type="button" data-fl="towalk:' + k + '" aria-label="Walkway ' + m2(ru.gap) + ' m, change it" style="pointer-events:auto; display:flex; align-items:center; justify-content:space-between; width:100%; min-height:44px; border:0; font:inherit; text-align:left; cursor:pointer; padding:5px 14px 5px ' + (many ? 32 : 14) + 'px; font-size:12px; line-height:16px; color:' + mut + '; background:' + tint + '">Walkway ' + m2(ru.gap) + ' m' + ico('M9 5l7 7-7 7', 16) + '</button>' : '';
+        return wdiv + '<div data-grow="' + k + '" style="display:flex; position:relative; background:#fff;' + (k ? ' border-top:1px solid ' + line + ';' : '') + '">' + grip + '<div style="flex:1; min-width:0; padding-right:8px">' + (spc && L.runs.length === 1 ? '' : top) + l2 + lp + lz + l3 + foot2 + '</div></div>';
       });
       const listH = '<div data-grows="1" style="background:#fff; border-radius:14px; overflow:hidden">' + rowsH.join('') + '<div style="border-top:1px solid ' + line + '">' + act('pick:open', IC.plus, 'Add pens', { hh: 48 }) + '</div></div>';
-      const turn = L.runs.length && !this.flIsSpace(L.runs[0].type) ? ((w) => act('turn', IC.turn, 'Turn the lane around', w ? { sub: w, hh: 60 } : { hh: 52 }))(this.flFaces(g, i, L)) : '';
-      const xwB = n > 1 ? act('xw:open', 'M4 9h16 M4 15h16 M8 4v5 M16 4v5 M8 15v5 M16 15v5', 'Add a walkway across', { hh: 52 }) : '', dup = (L.runs.length && !L.row && !ln.inline ? act('duplane', IC.copy, 'Duplicate lane', { hh: 52 }) : ''), fmM = (v) => String(+(v / 100).toFixed(2));
+      const turn = L.runs.length && !this.flIsSpace(L.runs[0].type) ? ((w) => act('turn', IC.turn, many ? 'Turn all ' + n + ' pens around' : 'Turn the pens around', w ? { sub: w, hh: 60 } : { hh: 52 }))(this.flFaces(g, i, L)) : '';
+      const rowsB = g.lanes.length === 1 && !L.row && this.flRowsTurn(r) ? act('rowsturn', ROWS_ICO, 'Run the lane the other way', { hh: 52 }) : '';
+      const xwB = n > 1 ? act('xw:open', 'M4 9h16 M4 15h16 M8 4v5 M16 4v5 M8 15v5 M16 15v5', 'Add a walkway across', { hh: 52 }) : '', dup = (L.runs.length && (L.row ? ((r.ends || [])[i - (r.lanes || []).length] || {}).at !== 'door' : !ln.inline) ? act('duplane', IC.copy, 'Duplicate lane', { hh: 52 }) : ''), fmM = (v) => String(+(v / 100).toFixed(2));
       // moving: the lane is dragged by its letter, or the walkway to what stands on each side of it is typed (0 = against it)
       if (F.xw && F.xw.lane === i) {
         const x = F.xw, more = lanesAll.filter((q, k) => k !== i && k < g.lanes.length && q && q.runs.length).length > 0 && !L.row;
-return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div style="height:6px"></div>' + (more ? grp([seg([['xw:all:0', 'This lane'], ['xw:all:1', 'All lanes']], 'xw:all:' + (x.all ? 1 : 0))]) + '<div style="height:12px"></div>' : '') + exact((x.wt != null ? x.wt : fmM(x.w)) + ' m', [row('After pen number', field('xwn', 'After which pen', x.nt != null ? x.nt : x.n, VAL)), row('Width, m', field('xww', 'Width in metres', x.wt != null ? x.wt : fmM(x.w), VAL))]) + '<div style="height:12px"></div>' + btn('xw:go', 'Add the walkway', { w: 328, h: 52, bg: ink, color: '#fff', fw: 600 }));
+return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div style="height:6px"></div>' + (more ? grp([seg([['xw:all:0', 'This lane'], ['xw:all:1', 'All lanes']], 'xw:all:' + (x.all ? 1 : 0))]) + '<div style="height:12px"></div>' : '') + exact((x.wt != null ? x.wt : fmM(x.w)) + ' m', [row('After pen number', field('xwn', 'After which pen', x.nt != null ? x.nt : x.hv != null ? x.hv : x.n, VAL)), row('Width, m', field('xww', 'Width in metres', x.wt != null ? x.wt : fmM(x.w), VAL))]) + '<div style="height:12px"></div>' + btn('xw:go', 'Add the walkway', { w: 328, h: 52, bg: ink, color: '#fff', fw: 600 }));
       }
-      // the exact numbers of a lane: the pens of the group that is open, then how far it is to what stands round the lane (0 = against it)
-      const kO = !many ? 0 : F.sel.run, ruO = kO != null ? L.runs[kO] : null, inp = (k, aria, v) => field(k, aria, F.rmIn && F.rmIn.k === k ? F.rmIn.v : v, VAL), pw = ruO && !ruO.space ? 'Pen ' : '', cap = (t) => (pw ? pw + t : t.charAt(0).toUpperCase() + t.slice(1));
-      const sizes = (!ruO ? [] : [row(cap('width, m'), inp('pz:w:' + kO, 'How wide a pen is along the lane, in metres', m2(ruO.w))), row(cap('depth, m'), inp('pz:l:' + kO, 'How deep a pen is, in metres', m2(ruO.d))), kO > 0 ? row('Walkway before, m', inp('gw:' + kO, 'Walkway before these pens, in metres', m2(ruO.gap || 0))) : ''])
-        .concat(this.flWalks(g, i).map((x) => row('To ' + esc(/^Lane/.test(x.name) ? 'l' + x.name.slice(1) : 'the ' + x.name.replace(/^The /, '').replace(/^(Left|Right|Front|Back) /, '').toLowerCase()) + ', m' + toI(this.flArrowTo(this.flRm(), this.flUV(g, L, L.um, (L.s + L.end) / 2), x.q)), inp('wk:' + x.side, 'Walkway to ' + esc(x.name.toLowerCase()) + ' in metres', m2(x.cm)))));
-      const exactB = exact(ruO ? m2(ruO.w) + ' × ' + m2(ruO.d) + ' m' : '', sizes);
-      // a new lane is named first (its pens are numbered from the name), then pens are added
+      // the exact numbers of a lane: how far it is to what stands round it (0 = against it)
+      const inp = (k, aria, v) => field(k, aria, F.rmIn && F.rmIn.k === k ? F.rmIn.v : v, VAL);
+      const sizes = this.flWalks(g, i).map((x) => row('To ' + esc(/^Lane/.test(x.name) ? 'l' + x.name.slice(1) : 'the ' + x.name.replace(/^The /, '').replace(/^(Left|Right|Front|Back) /, '').toLowerCase()) + ', m' + toI(this.flArrowTo(this.flRm(), this.flUV(g, L, L.um, (L.s + L.end) / 2), x.q)), inp('wk:' + x.side, 'Walkway to ' + esc(x.name.toLowerCase()) + ' in metres', m2(x.cm))));
+      const exactB = exact('', sizes);
       const nm = F.ren && F.nameV != null ? F.nameV : ln.name, ex = (x) => x ? 'Its pens: ' + esc(x) + '1, ' + esc(x) + '2, ' + esc(x) + '3…' : 'Type a letter';
       const nameRow = row('Name' + (L.runs.length ? '' : '<span data-nameex="1" style="display:block; font-size:12px; color:' + mut + '">' + ex(nm) + '</span>'), field('name', 'Lane name', nm, 154));
-      const del = act('dellane', IC.trash, 'Delete lane', { color: red, hh: 52, aria: 'Delete lane ' + esc(ln.name) });
+      const st1 = L.runs.length === 1 && this.flIsSpace(L.runs[0].type), del = act('dellane', IC.trash, st1 ? 'Delete' : 'Delete lane', { color: red, hh: 52, aria: 'Delete ' + (st1 ? esc(this.flTypeName(L.runs[0].type)) : 'lane ' + esc(ln.name)) });
       // an empty lane beside one that has pens: the same again is one tap
       const lk = !L.runs.length && !L.row ? this.flLikeOf(g, i) : null, lkT = lk ? lk.runs.map((q) => q.n + ' × ' + this.flTypeName(q.type)).join(', ') : '';
       const sameB = lk ? btn('like', '<span style="text-align:center; min-width:0"><span style="display:block">Same as lane ' + esc(lk.name) + '</span><span style="display:block; font-size:12px; font-weight:400; opacity:.78; line-height:16px; max-width:296px; overflow:hidden; text-overflow:ellipsis">' + esc(lkT) + '</span></span>', { w: 328, h: 60, bg: '#fff', fw: 600 }) + this.flLikeAlt(g, i, lk).map((q) => '<div style="height:8px"></div>' + btn('like:' + q.i, '<span style="min-width:0; overflow:hidden; text-overflow:ellipsis">Same as lane ' + esc(q.name) + '<span style="font-weight:400; color:' + mut + '"> · ' + esc(q.runs.map((u) => u.n + ' × ' + this.flTypeName(u.type)).join(', ')) + '</span></span>', { w: 328, h: 48, bg: '#fff', fw: 600, aria: 'Same as lane ' + esc(q.name) })).join('') : '';
+      const store = L.runs.length === 1 && this.flIsSpace(L.runs[0].type); if (store) return head(esc(this.flTypeName(L.runs[0].type)), '', 'selback') + body('<div style="height:6px"></div>' + listH + (exactB && gap14 + exactB) + fillB + gap14 + grp([del]));
       return head('Lane ' + esc(ln.name), n ? n + (n === 1 ? ' pen' : ' pens') + this.flPlacesTx(all) : L.runs.length ? '' : 'No pens yet', 'selback') +
-        body(L.runs.length ? '<div style="height:6px"></div>' + grp([nameRow]) + gap14 + listH + gap14 + exactB + fillB + gap14 + grp([dup, turn, xwB, del].filter(Boolean))
-          : /* an empty lane: its name, the lane beside it again, and the pens to choose from, on one card */ '<div style="height:6px"></div>' + grp([nameRow]) + (sameB ? gap14 + sameB : '') + penList() + gap14 + grp([del]));
+        body(L.runs.length ? '<div style="height:6px"></div>' + grp([nameRow]) + gap14 + listH + (exactB && gap14 + exactB) + fillB + gap14 + grp([dup, turn, rowsB, xwB, del].filter(Boolean))
+          : /* an empty lane: the lane beside it again and the pens to choose from, then its name, on one card */ (sameB ? '<div style="height:6px"></div>' + sameB : '') + penList() + gap14 + grp([nameRow, rowsB].filter(Boolean)) + gap14 + grp([del]));
     }
     return '';
   },
@@ -1915,10 +2278,23 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     return C[key];
   },
   // the copies go where the ground is free; an arrow that was pressed stays
-  flDupWay(r) { const p = this.FL.pk; if (!r.at || p.backSet) return; p.back = this.flDupMoves(r, false).length > this.flDupMoves(r, true).length; },
+  // (a gap in the row that is large enough, between two rooms, comes before pushing rooms that stand)
+  flDupWay(r) {
+    const p = this.FL.pk; if (!r.at || p.backSet) return; if (p.hole) { delete p.gap; p.hole = false; p.end = false; }
+    const on = this.flDupMoves(r, false).length, bk = this.flDupMoves(r, true).length; p.back = on > bk; if (!Math.min(on, bk) || p.dup > 1 || p.across || p.gap != null) return;
+    const h = dupHoles(this.M().rooms.filter((q) => q.at).map((q) => Object.assign({ id: q.id }, this.fp(q))), r.id, this.flFacing(r) % 2 === 1, this.flDupGap(r) / 100).find((q) => { p.gap = Math.round(q.gap * 100); const ok = !this.flDupMoves(r, q.back).length && this.flDupGhosts(r).length; if (!ok) delete p.gap; return ok; });
+    if (h) { p.back = h.back; p.hole = true; p.end = !!h.end; }
+  },
+  // how far the first copy is from the room it stands next to, when that is another one than the room it is a copy of: '2.6 m from Room 5'; else ''
+  flDupNext(r) {
+    const g = this.flDupGhosts(r)[0]; if (!g) return ''; const d = (f) => Math.hypot(Math.max(0, f.x0 - g.x1, g.x0 - f.x1), Math.max(0, f.z0 - g.z1, g.z0 - f.z1)), me = d(this.fp(r)); let b = null;
+    this.M().rooms.forEach((q) => { if (!q.at || q.id === r.id) return; const e = d(this.fp(q)); if (e < me - 0.05 && (!b || e < b.d)) b = { d: e, n: q.name }; }); return b ? (b.d < 0.05 ? 'beside ' : +b.d.toFixed(1) + ' m from ') + b.n : '';
+  },
   flDupFrame(u) {
     const rm = this.flRm(), g = rm && this.flDupGhosts(rm.r); if (!g || !g.length) return null;
     const T = this.T, bx = rm.box.clone(), pts = []; g.forEach((q) => bx.expandByPoint(new T.Vector3(q.x0 + this.off.x, 0, q.z0 + this.off.z)).expandByPoint(new T.Vector3(q.x1 + this.off.x, 0, q.z1 + this.off.z)));
+    // (with the rooms beside it and beside the copy: one places it among them, not next to one room alone)
+    { const S = [this.fp(rm.r)].concat(g), c = this.flFacing(rm.r) % 2 ? 'x' : 'z', a = c === 'x' ? 'z' : 'x'; this.M().rooms.filter((q) => q.at && q.id !== rm.r.id).map((q) => this.fp(q)).filter((f) => S.some((s) => Math.min(f[c + '1'], s[c + '1']) - Math.max(f[c + '0'], s[c + '0']) > 0.5 && Math.max(f[a + '0'] - s[a + '1'], s[a + '0'] - f[a + '1']) < 3)).forEach((q) => bx.expandByPoint(new T.Vector3(q.x0 + this.off.x, 0, q.z0 + this.off.z)).expandByPoint(new T.Vector3(q.x1 + this.off.x, 0, q.z1 + this.off.z))); }
     [bx.min.y, bx.max.y].forEach((y) => [[bx.min.x, bx.min.z], [bx.max.x, bx.min.z], [bx.min.x, bx.max.z], [bx.max.x, bx.max.z]].forEach((p) => pts.push(new T.Vector3(p[0], y, p[1]))));
     return this.fitCam(bx, this.rmYaw(rm, u), u.plan ? 1.5702 : 0.9, this.insets(u), pts);
   },
@@ -1930,26 +2306,32 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     const n = this.E.nextRoomNames(this.M(), r.section, r, k); return n[0] + (k > 1 ? ' to ' + n[k - 1] : '');
   },
   // where the pens picked from the list go: the place Add pens was pressed for, or the empty lane whose card shows the list
+  // can the rows of this room run the other way (see turn_rows)
+  flRowsTurn(r) { return !!r.at && (r.lanes || []).length > 0 && !(r.ends || []).length && !(r.pens || []).length && !(r.pillars || []).length && !(r.outline && r.outline.length && r.outline.length !== 4); },
   flPickAt() { const F = this.FL; return F.pick || (F.sel && F.sel.lane != null ? { lane: F.sel.lane, at: null } : null); },
   // Add a walkway across: the line follows the pointer from one pair of pens to the next, and a click puts the walkway there
   flXwAt(L, n) { let v = null; L.ln.runs.forEach((u) => { if (u.space || v != null || u.i0 == null) return; if (n > u.i0 && n <= u.i0 + u.n) { const j = n - u.i0 - 1; v = L.s + u.off + (u.offs ? u.offs[j] : j * u.w) + (u.ws ? u.ws[j] : u.w); } }); return v; },
+  // the two pens the walkway goes between: their numbers stand beside the line, and the direction names them
+  flXwPens() { const x = this.FL && this.FL.xw, L = x && this.flLane(this.flGeom(), x.lane), n = x ? (x.hv != null ? x.hv : x.n) : 0; return L ? { lane: x.lane, n: n, codes: [L.ln.name + n, L.ln.name + (n + 1)] } : null; },
   flXwNear(e) {
-    const F = this.FL, x = F.xw, rm = this.flRm(), L = x && this.flLane(this.flGeom(), x.lane), uv = rm && L && !L.row ? this.uvAt(e, rm) : null; if (!uv) return false; const v = uv[1] * 100, w0 = uv[0] * 100, g = this.flGeom(), tot = L.runs.reduce((a, u) => a + (u.space ? 0 : u.n), 0), off = () => { if (x.hv != null) { x.hv = null; this.dirty = true; this.flBump(); } return false; };
+    const F = this.FL, x = F.xw, rm = this.flRm(), g = this.flGeom(), L = x && this.flLane(g, x.lane), uv = rm && L ? this.uvAt(e, rm) : null; if (!uv) return false; const au = uv[0] * 100, av = uv[1] * 100, v = L.row ? (g.rev ? g.dW - au : au) : av, w0 = L.row ? av : au, tot = L.runs.reduce((a, u) => a + (u.space ? 0 : u.n), 0), off = () => { if (x.hv != null) { x.hv = null; this.dirty = true; this.flBump(); } return false; };
     // (only over the pens it goes through: the way to the card leads over the rest of the room)
-    const on = (x.all ? g.lanes.map((q, k) => this.flLane(g, k)).filter((q) => q && !q.row && q.runs.length) : [L]).some((q) => w0 > q.u0 - 25 && w0 < q.u1 + 25); if (!on || v < L.s - 60 || v > L.end + 60) return off();
-    let best = null; for (let n = 1; n < tot; n++) { const w = this.flXwAt(L, n); if (w != null && (!best || Math.abs(w - v) < best.d)) best = { n: n, d: Math.abs(w - v) }; } if (!best) return off(); if (best.n !== x.hv) { x.hv = best.n; this.dirty = true; this.flBump(); } return true;
+    const on = (x.all && !L.row ? g.lanes.map((q, k) => this.flLane(g, k)).filter((q) => q && !q.row && q.runs.length) : [L]).some((q) => w0 > q.u0 - 25 && w0 < q.u1 + 25); if (!on || v < L.s - 60 || v > L.end + 60) return off();
+    let best = null; for (let n = 1; n < tot; n++) { const w = this.flXwAt(L, n); if (w != null && (!best || Math.abs(w - v) < best.d)) best = { n: n, d: Math.abs(w - v) }; } if (!best) return off(); if (best.n !== x.hv) { x.hv = best.n; x.nt = null; this.dirty = true; this.flBump(); } return true;
   },
   flXwDown(e) {
     e.preventDefault(); e.stopPropagation(); if (this.stopOrbit) this.stopOrbit(); let ok = this.flXwNear(e);
     const mv = (q) => { if (this.FL.xw) ok = this.flXwNear(q); }, up = () => { document.removeEventListener('pointermove', mv, true); document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); this.flNoPick = performance.now(); this.flLaneT = performance.now(); const x = this.FL.xw; if (ok && x) { if (x.hv != null) { x.n = x.hv; x.nt = null; } this.flAct('xw:go'); } };
     document.addEventListener('pointermove', mv, true); document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   },
+  // a corridor for new rooms is as wide as the farm's others: the width most metres of its ways have (1.5 m where there is none yet; a road is no corridor)
+  flCorW() { const by = {}; (this.M().paths || []).forEach((p) => { const w = Math.round(this.pathWm(p) * 100), P = this.pathPts(p); if (w < 120 || w > 320) return; by[w] = (by[w] || 0) + P.slice(1).reduce((n, q, i) => n + Math.hypot(q.x - P[i].x, q.z - P[i].z), 0); }); const k = Object.keys(by).sort((a, b) => by[b] - by[a])[0]; return k ? +k : 150; },
   // Duplicate room: a copy is dragged to where it goes (or its place is clicked): beside the room on either side, some way off, or over a corridor in front of the door. The other copies follow
   flDupPlaces(r) {
     const p = this.FL.pk, was = Object.assign({}, p), out = [], live = this.flDupLive; this.flDupLive = true;
     // (each place with the usual gap, and how far a copy goes when the gap is a metre more)
     const g0 = this.flDupGap(r), get = (o) => { Object.assign(p, o); return this.flDupGhosts(r).slice(); };
-    [[0, false], [0, true], [p.across || 150, false], [p.across || 150, true]].forEach((q) => { const o = { across: q[0], back: q[1] }; out.push(Object.assign({}, o, { g: get(Object.assign({ gap: g0 }, o)), g1: get(Object.assign({ gap: g0 + 100 }, o)) })); });
+    const cw = this.flCorW(); [[0, false], [0, true], [p.across || cw, false], [p.across || cw, true]].forEach((q) => { const o = { across: q[0], back: q[1] }; out.push(Object.assign({}, o, { g: get(Object.assign({ gap: g0 }, o)), g1: get(Object.assign({ gap: g0 + 100 }, o)) })); });
     delete p.gap; Object.assign(p, was, { across: was.across || 0, back: !!was.back }); this.flDupLive = live; return out;
   },
   flDupTo(r, places, i, X, Z) {
@@ -1959,8 +2341,8 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
       if (!best || d < best.d - 1e-6) best = { d: d, o: o, a: a, m: m };
     }); if (!best) return;
     const o = best.o, ex = { across: o.across, back: o.back }; let gap = Math.round((g0 + best.m * 100) / 10) * 10; if (gap < 70) gap = 0; if (Math.abs(gap - g0) < 70) gap = g0; ex.gap = Math.min(10000, gap);
-    if (o.across) { const R = this.fp(r), mid = dn ? (R.x0 + R.x1) / 2 : (R.z0 + R.z1) / 2, sg = Math.sign(best.a[1] - mid) || 1; let w = Math.round((o.across / 100 + sg * (P[1] - best.a[1])) * 10) * 10; if (Math.abs(best.a[1] - mid) < 1) w = o.across; if (Math.abs(w - 150) < 50) w = 150; ex.across = Math.max(150, Math.min(2000, w)); }
-    if ((p.across || 0) !== ex.across || !!p.back !== ex.back || p.gap !== ex.gap) { Object.assign(p, ex, { backSet: true }); this.FL.dupgTxt = null; this.FL.dupcTxt = null; this.flBump(); }
+    if (o.across) { const R = this.fp(r), mid = dn ? (R.x0 + R.x1) / 2 : (R.z0 + R.z1) / 2, sg = Math.sign(best.a[1] - mid) || 1; let w = Math.round((o.across / 100 + sg * (P[1] - best.a[1])) * 10) * 10; if (Math.abs(best.a[1] - mid) < 1) w = o.across; { const cw = this.flCorW(); if (Math.abs(w - cw) < 50) w = cw; } ex.across = Math.max(150, Math.min(2000, w)); }
+    if ((p.across || 0) !== ex.across || !!p.back !== ex.back || p.gap !== ex.gap) { Object.assign(p, ex, { backSet: true, end: false }); this.FL.dupgTxt = null; this.FL.dupcTxt = null; this.flBump(); }
   },
   flDupOver(e) { const r = this.flRoom(), q = this.pathGround(e); return !r || !r.at || !q ? -1 : this.flDupGhosts(r).findIndex((g) => q.x >= g.x0 && q.x <= g.x1 && q.z >= g.z0 && q.z <= g.z1); },
   flDupDown(e) {
@@ -1986,7 +2368,10 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     this.M().rooms.forEach((x) => { if (x === r || !x.at || base(x) !== base(r)) return; const q = this.fp(x); if (q[c1] <= f[c0] || q[c0] >= f[c1]) return; row.push(q); });
     // (the usual distance between them: one passage left open in a long row is not repeated)
     row.sort((p, q) => p[a0] - q[a0]); const ds = row.slice(1).map((q, i) => q[a0] - row[i][a1]).filter((d) => d > -0.01 && d < 8).sort((p, q) => p - q);
-    return Math.max(yard, ds.length ? Math.round(ds[(ds.length - 1) >> 1] * 100) : 0);
+    // (barns, houses and sheds are buildings of their own: they stand 10 m apart until two of them say otherwise)
+    // (the only one of its name: the distance the rooms of its section keep beside each other)
+    if (!ds.length && r.section) { const all = [f]; this.M().rooms.forEach((x) => { if (x === r || !x.at || x.section !== r.section) return; const q = this.fp(x); if (q[c1] > f[c0] && q[c0] < f[c1]) all.push(q); }); all.sort((p, q) => p[a0] - q[a0]); all.slice(1).map((q, i) => q[a0] - all[i][a1]).filter((d) => d > -0.01 && d < 4).sort((p, q) => p - q).forEach((d) => ds.push(d)); }
+    return Math.max(yard, ds.length ? Math.round(ds[(ds.length - 1) >> 1] * 100) : /\b(barn|house|shed|building)\b/i.test(r.name) ? 1000 : 0);
   },
   flRoomAct(k, v, w, el) {
     const F = this.FL, r = this.flRoom(), rm = this.flRm(); if (!r) return false;
@@ -1995,14 +2380,15 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
       if (F.dupcTxt != null) { const c = this.flCm(F.dupcTxt, 20); F.dupcTxt = null; if (c > 0 && F.pk && F.pk.across) F.pk.across = Math.max(60, Math.min(2000, Math.round(c))); }
       if (F.dupgTxt != null) { const c = parseFloat(F.dupgTxt.replace(',', '.')); F.dupgTxt = null; if (c >= 0 && F.pk) F.pk.gap = Math.min(10000, Math.round(c * 100)); }
       if (v === 'row') { F.pk.across = 0; this.flDupWay(r); this.flBump(); return true; }
-      if (v === 'cor') { F.pk.across = F.pk.across || 150; this.flDupWay(r); this.flBump(); return true; }
+      if (v === 'cor') { F.pk.across = F.pk.across || this.flCorW(); this.flDupWay(r); this.flBump(); return true; }
       if (v === 'on' || v === 'back') { F.pk.back = v === 'back'; F.pk.backSet = true; this.flBump(); return true; }
       if (v === 'along' || v === 'pairs') { F.pk.pairs = v === 'pairs'; this.flBump(); return true; }
       if (v === 'open') { F.pk = { k: 'room', dup: 1 }; this.flDupWay(r); F.focusReq = 'dupn'; } else if (v === 'close') F.pk = { k: 'room' };
-      else if (v === 'less' || v === 'more') { F.pk.dup = n(F.pk.dup + (v === 'more' ? 1 : -1)); this.flDupWay(r); }
+      else if (v === 'less' || v === 'more') { const ae = document.activeElement; if (ae && ae.getAttribute && ae.getAttribute('data-fl-in') === 'dupn') ae.blur(); /* (the field that has the cursor would keep its old number) */ F.pk.dup = n(F.pk.dup + (v === 'more' ? 1 : -1)); this.flDupWay(r); }
       else if (v === 'go') { const c = F.pk.dup, cor = F.pk.across || 0, gap = F.pk.gap != null ? F.pk.gap : this.flDupGap(r), o = { back: !!F.pk.back, pairs: !!F.pk.pairs }; this.flClearAll(); this.doDuplicate([r.id], c, false, gap, cor, o); return true; }
       this.flBump(); return true;
     }
+    if (k === 'shape') return this.flShapeAct(v);
     const dv = this.Dv().room[r.id];
     if (k === 'addcancel') { this.flAddOff(); return true; }
     if (k === 'devk') { F.addDev = F.addDev === v ? null : v; this.flBump(); return true; }
@@ -2012,8 +2398,13 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     if (k === 'dwall') { this.flDoorWall(v); return true; }
     if (k === 'ddel') { this.flDoorDel(); return true; }
     if (k === 'dvdel') { this.flDevDel(); return true; }
-    if (k === 'dvlane') { this.flDevLane(+v); return true; }
+    if (k === 'txok') { const key = v + (w == null ? '' : ':' + w), t = this.flEl.querySelector('[data-fl-in="' + key + '"]'); if (t) { this.flRoomIn(key, t.value, true); t._done = true; t.blur(); } return true; }
+    if (k === 'dvlane') { this.flDevLane(+v, w === 'off'); return true; }
     if (k === 'rside') { const flip = v === 'R'; if ((r.aLeft === false) === flip) return true; this.flop({ op: 'set_room', room: r.id, aLeft: !flip }, 'Move lane A to the other side'); return true; }
+    if (k === 'likeroom') { this.twPickStart(); return true; }
+    if (k === 'rmback') { const w = this.flWas(r); if (!w) return true; const nm = r.name; this.flClearAll(); const res = this.flop({ op: 'room_back', room: r.id, was: w }, 'Put ' + nm + ' back as it was'); if (!res.problems.length) { this.flMsg(w.name + ' is as it was', true); this.reframe(500); } this.flBump(); return true; }
+    if (k === 'likeothers') { this.twMakeStart(); return true; }
+    if (k === 'rowsturn') { const s = F.sel, cnt = () => this.flRoom().lanes.reduce((n, l) => n + (l.runs || []).reduce((m, x) => m + (x.space ? 0 : x.n || 0), 0), 0), n0 = cnt(); if (!this.flop({ op: 'turn_rows', room: r.id }, 'Turn the rows of ' + r.name).problems.length) { if (s) F.sel = { lane: s.lane, run: s.run }; this.reframe(500); /* (fewer pens fit the other way: that is said, with Undo beside it) */ const n1 = cnt(); if (n1 !== n0) this.flMsg('The rows are turned: ' + (n1 === 1 ? '1 pen fits' : n1 + ' pens fit') + ' this way, it had ' + n0, true); } this.flBump(); return true; }
     if (k === 'rmdel') { const id = r.id; this.flClearAll(); this.doDelete('room', [id]); return true; }
     return false;
   },
@@ -2057,11 +2448,17 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
       return;
     }
     if (k === 'dvcode') {
-      if (!final) { F.dvIn = val; return; }
-      F.dvIn = null; const d = F.pk && F.pk.k === 'dev' && this.Dv().room[r.id] && this.Dv().room[r.id].devices.find((x) => x.id === F.pk.id); if (!d) return;
-      const code = String(val || '').trim();
-      if (code !== (d.code || '')) this.flop({ op: 'set_device', room: r.id, device: d.id, code: code, model: d.model || '' }, code ? 'Give the ' + this.flDevName(d.kind).toLowerCase() + ' its code' : 'Take the code off the ' + this.flDevName(d.kind).toLowerCase()); else this.flBump();
+      if (final) { this.flCodeSave(); return; }
+      const id = F.pk && F.pk.k === 'dev' ? F.pk.id : ''; if (F.dvIn && F.dvIn.id !== id) this.flCodeSave();
+      if (id) F.dvIn = { id: id, v: String(val || '') };
     }
+  },
+  // the typed code goes to the device it was typed for, also when another thing is picked by now. That it is saved is said once the press that left the field is over: that press may have a message of its own
+  flCodeSave() {
+    const F = this.FL, r = this.flRoom(), q = F.dvIn; F.dvIn = null; const d = q && r && this.dvOf(q.id), code = d ? q.v.trim() : '';
+    if (!d || code === (d.code || '')) { this.flBump(); return; }
+    const nm = this.flDevName(d.kind).toLowerCase(); if (this.flop({ op: 'set_device', room: r.id, device: d.id, code: code, model: d.model || '' }, code ? 'Give the ' + nm + ' its code' : 'Take the code off the ' + nm).problems.length) return;
+    this.checkpoint(); const n = this.hist.past.length, tell = () => { if (this.flDown) { this.flAfterUp = tell; return; } if (this.FL === F && this.flowOn() && !F.msg && this.hist.past.length === n) this.flMsg('Code saved', true); }; tell();
   },
   // ----- devices -----
   // a feeder device is the feed line (a pen's feeder is one of its parts: one name, one meaning)
@@ -2069,7 +2466,7 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
   // what Add device offers: the room's smart devices. Heat lamps and moving floors are fitted in pens (a pen part), not here
   flDevGroups() {
     const have = {}; (this.devKinds ? this.devKinds() : []).forEach((x) => { have[x.id] = 1; });
-    const G = [['Climate', [['climate', 'One for the room'], ['fan', 'On a wall'], ['temp', 'Hangs where it measures'], ['nh3', 'Hangs where it measures']]], ['Feed and water', [['feeder', 'Runs along a lane'], ['water', 'Meters a lane’s water']]], ['Watching', [['camera', 'Watches a lane'], ['scale', 'Weighs in a lane']]]];
+    const G = [['Climate', [['climate', 'One for the room'], ['fan', 'On a wall'], ['temp', 'Hangs where it measures'], ['nh3', 'Hangs where it measures'], ['heat', 'Over the pens you choose']]], ['Feed and water', [['feeder', 'Runs along a lane'], ['water', 'Meters the pens you choose']]], ['Watching', [['camera', 'Watches the pens you choose'], ['scale', 'Weighs in the pens you choose']]]];
     return G.map((g) => [g[0], g[1].filter((k) => have[k[0]])]).filter((g) => g[1].length);
   },
   flAddDevAt(e) {
@@ -2079,21 +2476,21 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     if (res.problems.length || !res.made || !res.made.length) return;
     this.flAddEnd(); this.flPick({ k: 'dev', id: res.made[res.made.length - 1] });
   },
-  flAddDevLane(i) {
+  flAddDevLane(i, some) {
     const F = this.FL, r = this.flRoom(), kind = F.addDev, dv = this.Dv().room[r.id]; if (!kind || !dv) return;
-    const pens = dv.pens.filter((p) => p.lane === i && p.shape == null).map((p) => p.code); if (!pens.length) return;
+    const pens = some || dv.pens.filter((p) => p.lane === i && p.shape == null).map((p) => p.code); if (!pens.length) return;
     const res = this.flop({ op: 'add_device', room: r.id, kind: kind, pens: pens }, 'Add a ' + this.flDevName(kind).toLowerCase());
     if (res.problems.length || !res.made || !res.made.length) return;
     this.flAddEnd(); this.flPick({ k: 'dev', id: res.made[res.made.length - 1] });
   },
-  // a lane in the device card: all its pens on, or all off (one lane stays at least)
-  flDevLane(k) {
+  // a lane in the device card: one it serves, whole or in part, comes off, as the tick on the map does; one it does not serve comes on whole. The only lane is not taken off: served in part, a click makes it whole
+  flDevLane(k, off) {
     const F = this.FL, r = this.flRoom(), dv = this.Dv().room[r.id], d = dv && F.pk && dv.devices.find((x) => x.id === F.pk.id); if (!d) return;
-    const ps = dv.pens.filter((p) => p.lane === k && p.shape == null).map((p) => p.code), all = ps.every((c) => d.pens.indexOf(c) >= 0);
+    const ps = dv.pens.filter((p) => p.lane === k && p.shape == null).map((p) => p.code), whole = ps.every((c) => d.pens.indexOf(c) >= 0), all = off || whole || (ps.some((c) => d.pens.indexOf(c) >= 0) && d.pens.some((c) => ps.indexOf(c) < 0));
     const next = all ? d.pens.filter((c) => ps.indexOf(c) < 0) : d.pens.concat(ps.filter((c) => d.pens.indexOf(c) < 0));
     if (!next.length) { this.flMsg('It serves one lane at least'); return; }
     const ln = this.flLn(this.flGeom(), k);
-    this.flop({ op: 'set_device_pens', room: r.id, device: d.id, pens: next }, (all ? 'Take lane ' : 'Add lane ') + (ln ? ln.name : '') + (all ? ' off the ' : ' to the ') + this.flDevName(d.kind).toLowerCase());
+    this.flop({ op: 'set_device_pens', room: r.id, device: d.id, pens: this.dvOrder(next) }, (all ? 'Take lane ' : 'Add lane ') + (ln ? ln.name : '') + (all ? ' off the ' : ' to the ') + this.flDevName(d.kind).toLowerCase());
   },
   flDevDel() {
     const F = this.FL, r = this.flRoom(), d = F.pk && F.pk.k === 'dev' ? F.pk.id : null; if (!r || !d) return;
@@ -2101,40 +2498,6 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     F.pk = null;
     const res = this.flop({ op: 'remove_device', room: r.id, device: d }, 'Delete the ' + nm.toLowerCase());
     if (!res.problems.length) this.flMsg(nm + ' deleted', true);
-  },
-  // a device marker: pressed and dragged it moves (along a wall, or in the room); just clicked it opens its card
-  // a device that belongs to pens (a camera, a feed line) hangs at its lane: dragged over another lane it belongs to that one. More than one lane is picked on its card
-  flDevPens(id) { const r = this.flRoom(), dv = r && this.Dv().room[r.id], d = dv && (dv.devices || []).find((x) => x.id === id); return !!d && d.serves === 'pens'; },
-  flDevDown(L, ev) {
-    if (ev.button !== 0) return;
-    ev.preventDefault(); ev.stopPropagation();
-    const F = this.FL, r = this.flRoom(), rm = this.flRm(); if (!r || !rm || !L.devId || F.ed) return;
-    const id = L.devId, kind = L.devKind, x0 = ev.clientX, y0 = ev.clientY, n = (this.flDvN = (this.flDvN || 0) + 1);
-    let moved = false, last = '';
-    const free = this.devServes(kind) !== 'pens';
-    // the lane under the pointer, else the nearest one
-    const laneAt = (e) => { const uv = this.uvAt(e, rm), g = this.flGeom(); if (!uv) return null; const u = uv[0] * 100, v = uv[1] * 100, d = (a, lo, hi) => Math.max(0, lo - a, a - hi); let b = null; g.lanes.concat(g.ends).forEach((q, k) => { const L = this.flLane(g, k); if (!L || !L.runs || !L.runs.some((x) => !x.space && x.n)) return; const s = Math.hypot(d(u, L.u0, L.u1), d(v, L.s, L.end)); if (!b || s < b.s) b = { k: k, s: s, nm: L.ln.name }; }); return b; };
-    const mv = (e) => {
-      if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 5) return;
-      if (!free) {
-        if (!moved) { moved = true; this.shield('grabbing'); this.stopOrbit(); this.tw = null; }
-        const q = laneAt(e), dv = this.Dv().room[r.id]; if (!q || last === String(q.k)) return; last = String(q.k);
-        const ps = dv.pens.filter((p) => p.lane === q.k && p.shape == null).map((p) => p.code), d = dv.devices.find((x) => x.id === id); if (!ps.length || !d || (d.pens.length === ps.length && ps.every((c) => d.pens.indexOf(c) >= 0))) return;
-        this.say('Move the ' + this.flDevName(kind).toLowerCase() + ' to lane ' + q.nm, 'fl:dev:' + id + ':' + n);
-        this.flRaw({ op: 'set_device_pens', room: r.id, device: id, pens: ps }); this.sync([r.id]); this.dirty = true; this.flBump(); return;
-      }
-      if (!moved) { moved = true; this.shield('grabbing'); this.stopOrbit(); this.tw = null; }
-      const spot = this.deviceSpotAt(e, rm, kind); if (!spot || spot.pens) return;
-      const key = JSON.stringify(spot); if (key === last) return; last = key;
-      this.say('Move the ' + this.flDevName(kind).toLowerCase(), 'fl:dev:' + id + ':' + n);
-      this.flRaw(Object.assign({ op: 'move_device', room: r.id, device: id }, spot)); this.sync([r.id]); this.dirty = true;
-    };
-    const up = () => {
-      window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true);
-      this.unshield(); this.flLaneT = performance.now();
-      if (!(F.pk && F.pk.k === 'dev' && F.pk.id === id)) this.flPick({ k: 'dev', id: id }); else this.flBump();
-    };
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true);
   },
   // ----- doors -----
   // the place on a wall nearest the pointer (cm along the wall), two metres from another door; one wall only when given
@@ -2156,19 +2519,18 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     if (skip < 0 && wallI == null) { const on = this.flWallUnder(e, rm, cps, sg); if (on) best = on; }
     if (!best || (maxD != null && best.dist > maxD)) return null;
     let off = best.t * best.len;
-    const horiz = Math.abs(best.tv) < 0.2;
+    const horiz = Math.abs(best.tv) < 0.2, nu = sg * best.tv, nv = -sg * best.tu, stops = this.flDoorStops(r, g, cps, best, nu, nv, skip);
     if (horiz) {
       // on the walls across the lanes a door lands on an aisle when it is near one
-      const lanes = g.lanes.slice().sort((p, q) => p.x0 - q.x0), stops = []; let at = 0;
-      lanes.forEach((ln) => { if (ln.x0 - at >= 60) stops.push((at + ln.x0) / 2); at = ln.x1; });
-      if (g.dW - at >= 60) stops.push((at + g.dW) / 2);
-      const pu = best.a[0] + best.tu * off; let su = Math.round(pu / 10) * 10;
-      stops.forEach((c0) => { if (Math.abs(c0 - pu) < 30) su = c0; });
-      off = (su - best.a[0]) / best.tu;
+      const lanes = g.lanes.slice().sort((p, q) => p.x0 - q.x0), way = (p, q) => { if (q - p >= 60) stops.push({ o: ((p + q) / 2 - best.a[0]) / best.tu }); }; let at = 0;
+      lanes.forEach((ln) => { way(at, ln.x0); at = ln.x1; }); way(at, g.dW);
     }
-    const own = skip >= 0 ? g.doors[skip] : null, set = own ? (own.set != null ? own.set : own.wall === best.i ? own.lim : undefined) : undefined, wd = this.E.doorWide(best.len, set), ed = this.E.doorEdge(best.len, set), raw = Math.round(off / 10) * 10; let wide = wd;
-    off = Math.max(ed, Math.min(best.len - ed, raw));
+    const own = skip >= 0 ? g.doors[skip] : null, set = own ? (own.set != null ? own.set : own.wall === best.i ? own.lim : undefined) : undefined, wd = this.E.doorWide(best.len, set), ed = this.E.doorEdge(best.len, set); let wide = wd;
     const others = g.doors.filter((x, k) => k !== skip && x.wall === best.i), clash = (o) => others.some((x) => this.E.doorClash(x, { offset: o, w: wd }));
+    // the catch is as short on the screen from near by as from far off: closer in, any place beside it can be had
+    const px = (o) => this.flScr(rm, best.a[0] + best.tu * o, best.a[1] + best.tv * o), s0 = px(off), s1 = px(off + 50), held = doorCatch(stops.filter((q) => q.o >= ed && q.o <= best.len - ed && !clash(q.o)), off, Math.min(60, 500 / (Math.hypot(s1.x - s0.x, s1.y - s0.y) || 1)));
+    const raw = held ? held.o : Math.round(off / 10) * 10;
+    off = Math.max(ed, Math.min(best.len - ed, raw));
     if (clash(off)) {
       const alt = []; others.forEach((x) => { const by = (x.w + wd) / 2 + 40; alt.push(x.offset - by, x.offset + by); });
       const ok = alt.filter((o) => o >= ed && o <= best.len - ed && !clash(o)).sort((p, q) => Math.abs(p - off) - Math.abs(q - off));
@@ -2176,9 +2538,21 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
       const e0 = this.E.doorEdge(best.len, own && own.set != null ? own.set : 60), at = Math.max(e0, Math.min(best.len - e0, raw)), fit = this.E.doorFits(g.doors, best.i, best.len, at, own ? own.set : undefined, skip);
       if (ok.length && (!fit || Math.abs(ok[0] - raw) <= 50)) off = ok[0]; else if (fit) { off = at; wide = Math.max(40, Math.min(wd, 2 * (Math.min.apply(null, others.map((x) => Math.abs(x.offset - at) - (x.set != null ? x.w / 2 : Math.min(x.w, 60) / 2))) - 20), 2 * Math.min(at, best.len - at) - 20)); } else return null;
     }
-    const out = !!(r.outline && r.outline.length);
-    return { wall: best.i, wallName: out ? best.i : ['front', 'right', 'back', 'left'][best.i % 4], offset: Math.round(off), w: wide, dist: best.dist, horiz: horiz, pu: best.a[0] + best.tu * off, pv: best.a[1] + best.tv * off, nu: sg * best.tv, nv: -sg * best.tu };
+    const out = !!(r.outline && r.outline.length), pu = best.a[0] + best.tu * off, pv = best.a[1] + best.tv * off;
+    return { line: held && r.at ? [this.E.worldAt(r, g, pu, pv), held.to || this.E.worldAt.apply(null, [r, g].concat(acrossTo(cps, pu, pv, -nu, -nv)))] : null, wall: best.i, wallName: out ? best.i : ['front', 'right', 'back', 'left'][best.i % 4], offset: Math.round(off), w: wide, dist: best.dist, horiz: horiz, pu: pu, pv: pv, nu: nu, nv: nv };
   },
+  // where a door on this wall catches (o: cm along it): opposite a door across the room or across a corridor (to: that door, site cm), and the middle of the wall
+  flDoorStops(r, g, cps, w, nu, nv, skip) {
+    const out = [];
+    if (r.at) {
+      const at = (u, v) => this.E.worldAt(r, g, u, v), a = at(w.a[0], w.a[1]), b = at(w.a[0] + w.tu, w.a[1] + w.tv), n = at(w.a[0] + nu, w.a[1] + nv), F = this.M().rooms.filter((q) => q.at).map((q) => Object.assign({ id: q.id }, this.fp(q))), me = F.find((f) => f.id === r.id);
+      const near = F.filter((f) => f.x0 < me.x1 + 6 && f.x1 > me.x0 - 6 && f.z0 < me.z1 + 6 && f.z1 > me.z0 - 6);
+      doorsAcross(this.E.doorSites(this.M(), near.map((f) => f.id)), near, { room: r.id, k: skip, x: a.x, z: a.z, tx: b.x - a.x, tz: b.z - a.z, nx: n.x - a.x, nz: n.z - a.z }).forEach((q) => out.push(q));
+    }
+    return out.concat({ o: w.len / 2 });
+  },
+  // the thin line that shows while a door is held by such a place
+  flDoorLine(sp) { const F = this.FL, l = sp && sp.line || null, k = l ? l.map((p) => Math.round(p.x) + ',' + Math.round(p.z)).join() : ''; if (k === (F.dlK || '')) return; F.dlK = k; F.dl = l; this.flBump(); },
   // the standing wall of the open room the pointer is on: the first one the line of sight meets
   flWallUnder(e, rm, cps, sg) {
     const T = this.T, b = this.renderer.domElement.getBoundingClientRect(), TW = rm.gm.TW, PAD = 0.08;
@@ -2192,7 +2566,7 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
       const c = cps[(i + 1) % cps.length], dx = c[0] - a[0], dv = c[1] - a[1], len = Math.hypot(dx, dv); if (len < 60) return;
       const tu = dx / len, tv = dv / len, nu = sg * tv, nv = -sg * tu, L = len / 100, au = a[0] / 100, av = a[1] / 100;
       const so = [(o[0] - au) * tu + (o[1] - av) * tv, (o[0] - au) * nu + (o[1] - av) * nv, o[2]], sd = [d[0] * tu + d[1] * tv, d[0] * nu + d[1] * nv, d[2]];
-      const lo = [-TW - PAD, -PAD, -PAD], hi = [L + TW + PAD, TW + PAD, this.Y.WH]; let t0 = 0, t1 = Infinity;
+      const lo = [-TW - PAD, -PAD, this.Y.YF - PAD], hi = [L + TW + PAD, TW + PAD, this.Y.YF + this.Y.WC]; let t0 = 0, t1 = Infinity;
       for (let k = 0; k < 3; k++) { if (Math.abs(sd[k]) < 1e-9) { if (so[k] < lo[k] || so[k] > hi[k]) return; continue; } const x = (lo[k] - so[k]) / sd[k], y = (hi[k] - so[k]) / sd[k]; t0 = Math.max(t0, Math.min(x, y)); t1 = Math.min(t1, Math.max(x, y)); }
       if (t0 > t1) return;
       if (!best || t0 < best.at - 1e-6) best = { at: t0, i: i, dist: 0, a: a, len: len, t: Math.max(0, Math.min(1, (so[0] + sd[0] * t0) / L)), tu: tu, tv: tv };
@@ -2202,7 +2576,7 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
   // Add door: the door shows on the wall under the pointer
   flDoorGhost(e) {
     const rm = this.flRm(), T = this.T; if (!rm) return;
-    const sp = this.flDoorSpot(e, rm, -1, null, 160);
+    const sp = this.flDoorSpot(e, rm, -1, null, 160); this.flDoorLine(sp);
     if (!this.dgh) { this.dgh = new T.Mesh(this.unitBox, this.mat.ghost); this.dgh.renderOrder = 6; this.scene.add(this.dgh); }
     if (!sp) { if (this.dgh.visible) { this.dgh.visible = false; this.dirty = true; } return; }
     const TW = rm.gm.TW, K = 0.01, lp = new T.Vector3(rm.X0 + sp.pu * K + sp.nu * TW / 2, this.Y.YF, rm.Z0 - sp.pv * K - sp.nv * TW / 2);
@@ -2242,23 +2616,25 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
   flDoorDown(L, ev) {
     if (ev.button !== 0) return;
     ev.preventDefault(); ev.stopPropagation();
-    const F = this.FL, r = this.flRoom(), rm = (L && L.rm) || this.flRm(); if (!r || !rm || F.ed || L.door == null) return;
+    const F = this.FL, r = this.flRoom(), rm = (L && L.rm) || this.flRm(); if (!r || !rm || F.ed || L.door == null) return; this.flFinger(ev);
     const i = L.door, d0 = rm.gm.doors[i], wallI = d0 ? d0.wall : null, side0 = ((this.flGeom() || { doors: [] }).doors[i] || {}).side, at0 = this.flDoorXZ(rm, i), x0 = ev.clientX, y0 = ev.clientY, n = (this.flDdN = (this.flDdN || 0) + 1);
     this.stopOrbit(); this.tw = null;
-    let moved = false; const n0 = this.flNumFrom();
+    let moved = false, last = null; const n0 = this.flNumFrom();
     const mv = (e) => {
       if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 5) return;
-      if (!moved) { F.pull = 'door'; this.flBump(); } moved = true;
+      // (with the card of another door open: the card is about the one in the hand)
+      if (!moved) { F.pull = 'door'; if (F.pk && F.pk.k === 'door') F.pk = { k: 'door', i: i }; this.flBump(); } moved = true;
       // a door goes round a corner once the pointer is a metre nearer to the other wall (one that joins two rooms stays on its wall)
       const c0 = rm.gm.doors[i], at = c0 ? c0.wall : wallI, here = this.flDoorSpot(e, rm, i, at), any = c0 && c0.to && c0.to.kind === 'room' ? null : this.flDoorSpot(e, rm, i, null), sp = any && here && any.wall !== at && here.dist - any.dist > 100 ? any : here; if (!sp) return;
       this.shield(sp.horiz ? 'ew-resize' : 'ns-resize');
-      const cur = rm.gm.doors[i]; if (cur && cur.wall === sp.wall && Math.abs(cur.offset * 100 - sp.offset) < 1) return;
+      this.flDoorLine(sp);
+      const c1 = rm.gm.doors[i], cur = last || (c1 && [c1.wall, c1.offset * 100]); if (cur && cur[0] === sp.wall && Math.abs(cur[1] - sp.offset) < 1) return; last = [sp.wall, sp.offset];
       this.say('Move the door', 'fl:door:' + r.id + ':' + n);
       this.flRaw({ op: 'move_door', room: r.id, door: i, wall: sp.wallName, offset: sp.offset }); this.sync([r.id]); this.dirty = true;
     };
     const up = () => {
-      window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true);
-      this.unshield(); this.flLaneT = performance.now(); F.pull = '';
+      window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true);
+      this.unshield(); this.flLaneT = performance.now(); F.pull = ''; this.flDoorLine(null);
       { const c1 = this.flGeom().doors[i]; if (moved && d0 && c1 && c1.main && c1.side && c1.side !== side0 && this.flBare(r)) {
         // (an empty room: its lanes will run away from the door, and the door stays where it was let go)
         const at = this.flDoorXZ(rm, i); this.flRaw({ op: 'face_room', room: r.id, to: (((Math.round((r.rot || 0) / 90)) % 4) + ['front', 'right', 'back', 'left'].indexOf(c1.side)) % 4 }); this.sync([r.id]);
@@ -2268,7 +2644,7 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
       if (!(F.pk && F.pk.k === 'door' && F.pk.i === i)) this.flPick({ k: 'door', i: i }); else this.flBump();
       if (moved) this.flNumSay(n0);
     };
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true);
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   },
   // where a door stands on the farm, and how far along its wall a point of the farm lies
   // the drawn paths that end at a door go along with it when it slides along its wall: the end, and the corner before it, so the path stays square
@@ -2312,7 +2688,9 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
   flDelKey() {
     const F = this.FL; if (!F || F.ed || F.np) return;
     if (F.pk && F.pk.k === 'door') { this.flDoorDel(); return; }
+    if (F.pk && F.pk.shape) { if (F.pk.c != null && this.E.stepCorner(this.flRoom().outline || [], F.pk.c)) this.flShapeAct('del'); return; }
     if (F.pk && F.pk.k === 'dev') { this.flDevDel(); return; }
+    if (F.pk && F.pk.k === 'room' && !F.pk.dup) { this.flAct('rmdel'); return; }
     if (this.flOne() != null && !F.pick) { this.flOneDel(); return; }
     if (F.sel && F.sel.run != null && !F.pick) { this.flDelRun(F.sel.lane, F.sel.run); return; }
     if (F.sel && !F.pick) this.flDelLane(F.sel.lane);
@@ -2330,12 +2708,13 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
   flPtrMove(e) {
     const F = this.FL; if (!F || !this.flowOn()) return;
     const c = this.renderer && this.renderer.domElement, over = e.target === c; if (F.xw && !e.buttons) { if (over) this.flXwNear(e); if (c) c.style.cursor = 'pointer'; return; } if (F.pk && F.pk.dup && !e.buttons && c) c.style.cursor = over && this.flDupOver(e) >= 0 ? 'grab' : 'default'; if (!F.add || F.hov) this.flHovWalk(e, over); if (!F.add) return;
-    if (F.add === 'door') { if (over) this.flDoorGhost(e); else if (this.dgh && this.dgh.visible) { this.dgh.visible = false; this.dirty = true; } return; }
+    if (F.add === 'space') { const p = over ? this.flPenHit(e) : null; if ((p && p.code) !== (F.spH && F.spH.code)) { F.spH = p; if (c) c.style.cursor = p ? 'pointer' : 'default'; this.flBump(); } return; }
+    if (F.add === 'door') { if (over) this.flDoorGhost(e); else { this.flDoorLine(null); if (this.dgh && this.dgh.visible) { this.dgh.visible = false; this.dirty = true; } } return; }
     if (F.add === 'dev' && F.addDev && this.devServes(F.addDev) !== 'pens') {
       const gh = this.flEl && this.flEl.querySelector('[data-devgh]'), rm = this.flRm(); if (!gh || !rm) return;
       const wall = this.devServes(F.addDev) === 'room', uv = over ? this.uvAt(e, rm) : null, inside = !!uv && uv[0] >= 0 && uv[0] <= rm.gm.dW && uv[1] >= 0 && uv[1] <= rm.gm.dL;
       if (!inside) { gh.style.display = 'none'; return; }
-      let gx = e.clientX, gy = e.clientY; if (wall) { const w = ['x0', 'x1', 'z0', 'z1'].map((q) => { const n = this.flWallEnds(q), a = this.flWallScr(n.a[0], n.a[1]), z = this.flWallScr(n.b[0], n.b[1]), dx = z.x - a.x, dy = z.y - a.y, t = Math.max(0.03, Math.min(0.97, ((gx - a.x) * dx + (gy - a.y) * dy) / (dx * dx + dy * dy || 1))); return { x: a.x + dx * t, y: a.y + dy * t }; }).sort((m, n) => Math.hypot(m.x - gx, m.y - gy) - Math.hypot(n.x - gx, n.y - gy))[0]; gx = w.x; gy = w.y; }
+      let gx = e.clientX, gy = e.clientY; if (wall) { const w = this.flSides(rm.r).map((q) => { const n = this.flWallEnds(q), a = this.flWallScr(n.a[0], n.a[1]), z = this.flWallScr(n.b[0], n.b[1]), dx = z.x - a.x, dy = z.y - a.y, t = Math.max(0.03, Math.min(0.97, ((gx - a.x) * dx + (gy - a.y) * dy) / (dx * dx + dy * dy || 1))); return { x: a.x + dx * t, y: a.y + dy * t }; }).sort((m, n) => Math.hypot(m.x - gx, m.y - gy) - Math.hypot(n.x - gx, n.y - gy))[0]; gx = w.x; gy = w.y; }
       const b = this.flEl.getBoundingClientRect(); gh.style.display = 'flex'; gh.style.transform = 'translate(' + Math.round(gx - b.left - 20) + 'px,' + Math.round(gy - b.top - 20) + 'px)';
     }
   },
@@ -2350,7 +2729,7 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     if (e.button !== 0) return;
     const F = this.FL, k = +el.getAttribute('data-grip'), list = this.flEl.querySelector('[data-grows]'); if (!list || !F.sel) return;
     const rows = Array.from(list.querySelectorAll('[data-grow]')), me = rows[k]; if (!me) return;
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault(); e.stopPropagation(); this.flFinger(e);
     const rects = rows.map((x) => x.getBoundingClientRect()), h = rects[k].height, y0 = e.clientY, lane = F.sel.lane;
     let to = k, moved = false;
     const mv = (ev) => {
@@ -2363,12 +2742,11 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
       if (cy < 0) { for (let j = k - 1; j >= 0; j--) if (top < rects[j].top + rects[j].height / 2) to = j; } else { for (let j = k + 1; j < rects.length; j++) if (bot > rects[j].top + rects[j].height / 2) to = j; }
       rows.forEach((x, j) => { if (j === k) return; const sh = (k < to && j > k && j <= to) ? -h : (k > to && j >= to && j < k) ? h : 0; x.style.transition = 'transform .12s'; x.style.transform = sh ? 'translateY(' + sh + 'px)' : ''; });
     };
-    const up = () => {
-      window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); document.body.style.cursor = '';
-      if (!moved) return;
-      if (to !== k) this.flMoveRun(lane, k, to); else this.flBump();
-    };
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true);
+    const off = () => { window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', gone, true); window.removeEventListener('keydown', esc, true); document.body.style.cursor = ''; };
+    const up = () => { off(); if (!moved) return; if (to !== k) this.flMoveRun(lane, k, to); else this.flBump(); };
+    // (Esc: the group goes back to its place in the list)
+    const esc = (ev) => { if (ev.key !== 'Escape' || !moved) return; ev.preventDefault(); ev.stopImmediatePropagation(); gone(); }, gone = () => { off(); this.flBump(); };
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', gone, true); window.addEventListener('keydown', esc, true);
   },
   // a lane picked by pulling it: the camera waits until it is let go, so that nothing slides under the pointer
   flPickQuiet(sel) { const rf = this.rf; this.flSelect(sel); this.rf = rf; this.stopOrbit(); this.tw = null; },
@@ -2481,7 +2859,7 @@ return head('Walkway across', 'Lane ' + esc(ln.name), 'xw:close') + body('<div s
     if (at === 'mirror') { F.sel = { lane: 0, run: 0, jr: 3 }; F.zoom = true; }
     if (at === 'wide') { F.sel = { lane: 0, run: 0 }; }
     if (/^ed(crate|drag|sel|ask|split|one)$/.test(at) || at === 'edgroup' || at === 'edgrow') { F.sel = { lane: 0, run: 0, jr: at === 'edone' ? 0 : 3 }; F.zoom = true; F.hold = { kind: 'ed', at: at }; }
-    if (at === 'np') { F.np = {}; }
+    if (at === 'np') this.flNpOpen();
     if (at === 'newtype') { F.newType = 'our-crate'; F.sel = { lane: 0, run: null }; F.zoom = true; F.pick = { lane: 0, at: null }; }
     if (at === 'cont') F.noteLane = 3;
     if (at === 'move') F.mv = { lane: 1, left: 120, leftName: 'A', right: 120, rightName: 'C', held: true };

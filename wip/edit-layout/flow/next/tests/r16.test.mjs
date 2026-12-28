@@ -2,8 +2,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as E from '../layout.engine.js';
 const read = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), OBJ = {};
-const NET = new Function(read('flow.net.js') + '\nreturn { farmNet, farmTidy, farmKeep, farmOnce, farmReach, farmRound };')();
-new Function('Component', 'farmNet', 'farmTidy', 'farmKeep', 'farmOnce', 'farmReach', 'farmRound', 'OVH', read('flow.paths.js'))({ prototype: OBJ }, NET.farmNet, NET.farmTidy, NET.farmKeep, NET.farmOnce, NET.farmReach, NET.farmRound, {});
+const NET = new Function(read('flow.net.js') + '\nreturn { farmNet, farmTidy, farmKeep, farmOnce, farmReach, farmRound, farmLeg, farmStub };')();
+new Function('Component', 'farmNet', 'farmTidy', 'farmKeep', 'farmOnce', 'farmReach', 'farmRound', 'farmLeg', 'farmStub', 'OVH', read('flow.paths.js'))({ prototype: OBJ }, NET.farmNet, NET.farmTidy, NET.farmKeep, NET.farmOnce, NET.farmReach, NET.farmRound, NET.farmLeg, NET.farmStub, {});
 const page = (ops) => {
   const P = Object.create(OBJ); let doc = E.applyOps({ types: [], zones: [], sections: [], rooms: [], paths: [] }, ops).doc;
   Object.assign(P, { E, M: () => doc, op: (o) => { const r = E.applyOps(doc, [].concat(o)); assert.deepEqual(r.problems, []); doc = r.doc; return r; }, say() {}, flMsg() {}, showToast() {}, Dv: () => E.derive(doc), rectOf: (k, id) => { const z = E.derive(doc).zone[id]; return z && { x0: z.hull.x0 / 100, x1: z.hull.x1 / 100, z0: z.hull.z0 / 100, z1: z.hull.z1 / 100, empty: z.empty }; }, fp: (r) => { const f = E.derive(doc).room[r.id].fp; return { x0: f.x0 / 100, x1: f.x1 / 100, z0: f.z0 / 100, z1: f.z1 / 100 }; }, roomById: (id) => doc.rooms.find((r) => r.id === id) });

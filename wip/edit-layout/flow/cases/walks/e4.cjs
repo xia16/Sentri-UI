@@ -1,0 +1,7 @@
+// round 31: one more crate in both rows of one farrowing room, then the other rooms are made like it from its card; and a room that is made like another one keeps the lamps the other one does not have
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('e4', async (U) => { await U.farm(); await U.edit();
+  const n = () => U.peek(() => { const f = window.__flow, o = {}; f.M().rooms.filter((r) => /^Farrowing Room/.test(r.name)).forEach((r) => { o[r.name.slice(-1)] = f.Dv().room[r.id].pens.length + '/' + (r.devices || []).map((x) => x.kind).join(); }); return o; }), line = () => U.peek(() => { const e = document.querySelector('[data-twline]'); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; });
+  U.say(await n()); await U.tag('Room 1', 'room', 1400); await U.tag('A', 'lane', 900); await U.tap('[data-fl^="nminus"]', 700); await U.key('Escape', 700); await U.tap('[data-fl="roomcard"], [aria-label^="Room details"]', 900); await U.tap('[data-fl="likeothers"]', 1500); await U.shot('ask'); U.say(await line());
+  U.ok(/^Give Farrowing Room 2, 3 and 4 the pens( and devices)? of Farrowing Room 1 too\?/.test(await line()), 'the other rooms of that name are asked about, all at once'); await U.tap('[data-tw="go"]', 1500); const a = await n(); U.say(a); U.ok(['1', '2', '3', '4'].every((k) => /^51\//.test(a[k])), 'all four are the same now'); U.ok(/heat/.test(a[2]), 'Room 2 keeps its heat lamps'); await U.shot('done');
+});

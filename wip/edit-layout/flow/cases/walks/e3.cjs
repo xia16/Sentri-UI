@@ -1,0 +1,10 @@
+// round 31: a room is changed; the rooms that were the same are offered the change, and a click on one of them leaves it out (and takes it back in)
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('e3', async (U) => { await U.farm(); await U.edit();
+  const n = () => U.peek(() => { const f = window.__flow, o = {}; f.M().rooms.filter((r) => /^Farrowing Room/.test(r.name)).forEach((r) => { o[r.name.slice(-1)] = f.Dv().room[r.id].pens.length; }); return o; }), line = () => U.peek(() => { const e = document.querySelector('[data-twline]'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; });
+  const room = async (nm) => { const p = await U.peek((nm) => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === nm), b = document.querySelector('[data-twroom="' + r.id + '"]'); if (!b) return null; const q = f.fp(r), s = f.pathScr(q.x0 + (q.x1 - q.x0) * 0.5, q.z0 + (q.z1 - q.z0) * 0.7); return { x: s.x, y: s.y }; }, nm); if (!p) return U.ok(false, nm + ' is not lit'); await U.at(p.x, p.y, 500); };
+  await U.tag('Room 1', 'room', 1400); await U.tag('A', 'lane', 900); await U.tap('[data-fl^="nminus"]', 700); await U.key('Escape', 700); await U.tap('[data-a="vw:back"], [aria-label^="Back"]', 1500); await U.shot('ask'); U.say(await line());
+  U.ok(/Give Farrowing Room 2, 3 and 4 the pens( and devices)? of Farrowing Room 1 too\? · click a room to leave it out/.test(await line()), 'the three rooms like it are offered, and one can be left out');
+  await room('Farrowing Room 3'); U.say(await line()); U.ok(/Farrowing Room 2 and 4/.test(await line()), 'Room 3 is left out'); await U.shot('out'); await room('Farrowing Room 3'); U.ok(/2, 3 and 4/.test(await line()), 'and taken in again'); await room('Farrowing Room 3');
+  await U.tap('[data-tw="go"]', 1500); U.say(await n()); await U.shot('done'); const c = await n(); U.ok(c[1] === 51 && c[2] === 51 && c[3] === 52 && c[4] === 51, 'Room 2 and 4 follow Room 1, Room 3 stays');
+  await U.tap('[data-fl="undo"], [aria-label^="Undo"]', 1200); const d = await n(); U.ok(d[1] === 51 && d[2] === 52 && d[4] === 52, 'one step back takes both back'); U.say(d); });
