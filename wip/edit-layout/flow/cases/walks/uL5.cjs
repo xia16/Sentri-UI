@@ -1,0 +1,11 @@
+// L5: Add device in a room without pens: the kinds that go along pens are grey and say why, a click or Enter on them does nothing; the others are placed as always. With the first pens they are there
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('uL5', async (U) => {
+  const list = () => U.peek(() => [...document.querySelectorAll('[data-fl^="devk:"]')].map((e) => [e.getAttribute('data-fl').slice(5), e.getAttribute('aria-disabled') === 'true', e.innerText.replace(/\s+/g, ' ').trim()])), PENS = ['heat', 'floor', 'feeder', 'water', 'camera', 'scale'];
+  await U.farm(); await U.edit(); await U.tag('Quarantine 1', 'room', 1700); await U.press('Add device', 900); let l = await list(); U.ok(l.length === 10 && !l.some((x) => x[1]), 'with pens: none is grey'); await U.key('Escape', 700);
+  await U.tag('A', 'lane', 1000); await U.key('Backspace', 1200); await U.press('Add device', 900); l = await list(); await U.shot('list'); U.say(l);
+  U.ok(l.length === 10 && l.every((x) => x[1] === (PENS.indexOf(x[0]) >= 0)) && l.filter((x) => x[1]).every((x) => /Needs pens in a lane/.test(x[2])), 'without pens: ' + l.filter((x) => x[1]).map((x) => x[2]).join(' | '));
+  await U.tap('[data-fl="devk:camera"]', 900); U.ok((await U.peek(() => window.__flow.FL.addDev || '')) === '' && (await list()).length === 10, 'a click on Camera does nothing'); await U.peek(() => document.querySelector('[data-fl="devk:water"]').focus()); await U.key('Enter', 700); U.ok((await U.peek(() => window.__flow.FL.addDev || '')) === '' && (await list()).length === 10, 'Enter on Water line neither');
+  await U.tap('[data-fl="devk:nh3"]', 900); const p = await U.pt(300, 700); await U.at(p.x, p.y, 1100); U.ok(/^Ammonia sensor/.test((await U.panel()).trim()), 'an ammonia sensor is placed: ' + (await U.panel()).trim().slice(0, 30)); await U.key('Escape', 700);
+  await U.key('Meta+z', 900); await U.key('Meta+z', 900); await U.press('Add device', 900); l = await list(); U.ok(l.length === 10 && !l.some((x) => x[1]), 'the pens are back: none is grey'); await U.tap('[data-fl="devk:camera"]', 900); await U.tap('[data-fl="devlane:0"]', 1000); U.ok(/^Camera/.test((await U.panel()).trim()), 'and a camera is put up');
+});

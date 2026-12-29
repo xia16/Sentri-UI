@@ -1,0 +1,8 @@
+// point 17: Remove them takes out a lane that has no pens left, in the same undo step, and picks nothing afterwards; a lane that keeps some pens stays
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), K = require('../../tools/lanes_lib.cjs');
+walk('f17', async (U) => { await U.farm(); await U.edit(); await K.firstLane(U, 'Group pen', 9.2); const s0 = await K.st(U); U.say(K.brief(s0));
+  await U.tap('[data-fl="duplane"]', 1300); const s1 = await K.st(U); U.say(K.brief(s1)); await U.shot('out'); U.ok(s1.lanes.length === 2 && s1.out > 0, 'the copy of the lane stands outside the room');
+  await U.tap('[data-fl="fitpens"]', 1300); const s2 = await K.st(U); U.say(K.brief(s2)); await U.shot('removed'); U.ok(s2.lanes.length === 1 && s2.lanes[0].n === 'A' && s2.lanes[0].x0 === s0.lanes[0].x0 && !s2.out, 'the lane went with its pens and lane A stands where it stood'); U.ok(!s2.sel && !s2.pick, 'nothing is picked afterwards');
+  await U.tap('[data-fl="undo"]', 1200); const s3 = await K.st(U); U.say(K.brief(s3)); U.ok(s3.lanes.length === 2 && s3.lanes[1].runs.length === 1, 'one undo brings the lane and its pens back'); await U.tap('[data-fl="undo"]', 1200);
+  // a lane that keeps some of its pens stays: two more than fit along 24 m
+  await U.tag('A', 'lane', 900); await U.tap('[data-fl="nplus:0"]', 900); await U.tap('[data-fl="nplus:0"]', 1200); const s4 = await K.st(U); U.say(K.brief(s4)); await U.tap('[data-fl="fitpens"]', 1300); const s5 = await K.st(U); U.say(K.brief(s5)); await U.shot('some'); U.ok(s4.out > 0 && s5.lanes.length === 1 && s5.lanes[0].runs[0][0] === 8 && !s5.out && s5.sel && s5.sel.lane === 0, 'a lane that keeps some pens stays, and stays picked'); });

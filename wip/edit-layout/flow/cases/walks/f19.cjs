@@ -1,0 +1,25 @@
+// 19: Add part also stands under the list of what is in the pen; a right click puts back what is carried, it never places it
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('f19', async (U) => {
+  const right = async (p, to) => { U.clicks++; await U.page.mouse.move(p.x, p.y, { steps: 4 }); await U.wait(250); await U.page.mouse.down({ button: 'right' }); await U.wait(60); if (to) { await U.page.mouse.move(to.x, to.y, { steps: 8 }); await U.wait(100); } await U.page.mouse.up({ button: 'right' }); await U.wait(700); };
+  await U.farm(); await U.edit();
+  // on the farm: a new room
+  await U.press('Add room', 900); const n0 = (await U.state()).rooms.length, v = U.page.viewportSize(), free = { x: v.width * 0.45, y: v.height * 0.8 }; await U.page.mouse.move(free.x, free.y, { steps: 5 }); await right(free); U.ok((await U.state()).rooms.length === n0 && !(await U.peek(() => window.__flow.ui().tool)), 'farm: a right click puts the new room back'); await U.shot('farm'); if (await U.peek(() => window.__flow.ui().tool)) await U.key('Escape', 500);
+  await U.tag('Nursery 2', 'room', 1600);
+  // in the room: a door, a sensor
+  const doors = async () => (await U.state()).room.doors.length, devs = async () => (await U.state()).room.devices, g = (await U.state()).room;
+  await U.press('Add door', 700); let p = await U.pt(0, g.l * 0.35); const d0 = await doors(); await right(p); U.ok((await doors()) === d0 && !(await U.peek(() => window.__flow.FL.add)), 'a right click puts the door back'); if (await U.peek(() => window.__flow.FL.add)) await U.key('Escape', 500); await U.press('Add device'); await U.tap('[data-fl="devk:temp"]', 600); p = await U.pt(g.w / 2, g.l / 2); const v0 = await devs(); await right(p); U.ok((await devs()) === v0 && !(await U.peek(() => window.__flow.FL.addDev)), 'and the sensor'); for (let i = 0; i < 3 && await U.peek(() => window.__flow.FL.add); i++) await U.key('Escape', 500);
+  // the pen
+  await U.tag('A', 'lane', 1200); await U.press('Edit pen', 1700);
+  const ed = () => U.peek(() => { const e = window.__flow.FL.ed; return e ? { n: e.parts.length, carry: !!(e.drag && e.drag.carry), tray: !!e.tray, yaw: Math.round(window.__flow.cam.yaw * 100) } : null; }), rows = U.A.locator('[data-edcard="type"] [data-fl^="ed:part:"], [data-edcard="type"] [data-fl="ed:addpart"]'), txt = (await rows.allInnerTexts()).map((x) => x.split('\n')[0]); U.say(txt); await U.shot('list');
+  U.ok(txt[txt.length - 1] === 'Add part', 'the list In the pen ends with Add part'); const e0 = await ed();
+  const row = U.A.locator('[data-edcard="type"] [data-fl="ed:addpart"]'), names = () => U.A.locator('[data-edpart]').allInnerTexts(); if (await row.count()) { const b = await U.locBox(row.first()); await U.at(b.x + 90, b.y + b.height / 2, 700); } else await U.tap('[data-fl="ed:addpart"]', 700); const a = (await names()).join('|'); await U.shot('parts'); await U.tap('[data-fl="ed:addpart"]', 600); await U.tap('[data-fl="ed:addpart"]', 600); U.ok(a && (await names()).join('|') === a, 'it opens the same list as the button at the top');
+  const c = await U.peek(() => { const f = window.__flow, q = f.flS(new f.T.Vector3(f.flE.group.position.x, 0.06, f.flE.group.position.z)), b = f.renderer.domElement.getBoundingClientRect(); return { x: q.x + b.left, y: q.y + b.top }; }), feeder = '[data-edpart="feeder"]';
+  await U.tap(feeder, 500); U.ok((await ed()).carry, 'a feeder in the hand'); await U.page.mouse.move(c.x - 60, c.y, { steps: 6 }); await U.wait(300); await U.shot('carry'); await right({ x: c.x - 60, y: c.y }); let e = await ed(); U.ok(e && e.n === e0.n && !e.carry, 'a right click puts it back, nothing is added: ' + JSON.stringify(e)); await U.shot('right');
+  // a left click still places it
+  const again = async () => { if (!(await U.has(feeder))) await U.tap('[data-fl="ed:addpart"]', 500); await U.tap(feeder, 500); };
+  await again(); await U.at(c.x - 60, c.y, 900); e = await ed(); U.ok(e && e.n === e0.n + 1, 'a click places it: ' + JSON.stringify(e)); await U.shot('placed'); await U.key('Meta+z', 700); e = await ed(); U.ok(e.n === e0.n, 'undo takes it out again');
+  await again(); await right({ x: c.x - 60, y: c.y }, { x: c.x + 120, y: c.y + 10 }); e = await ed(); U.ok(e && e.carry && e.yaw !== e0.yaw, 'pressed and pulled it turns the view, the feeder stays in the hand: ' + JSON.stringify(e)); await U.key('Escape', 400); e = await ed(); U.ok(e && !e.carry && e.n === e0.n, 'Esc puts it back too');
+  // the other button while it is dragged out of the list
+  if (!(await U.has(feeder))) await U.tap('[data-fl="ed:addpart"]', 500); const f = await U.locBox(U.A.locator(feeder).first()); await U.page.mouse.move(f.x + 30, f.y + 20); await U.page.mouse.down(); await U.page.mouse.move(c.x - 60, c.y, { steps: 10 }); await U.wait(200); await U.page.mouse.down({ button: 'right' }); await U.wait(100); await U.page.mouse.up({ button: 'right' }); await U.page.mouse.up(); await U.wait(600); e = await ed(); U.ok(e && e.n === e0.n && !e.carry, 'dragged out of the list and the right button pressed: nothing is added ' + JSON.stringify(e));
+});

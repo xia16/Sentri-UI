@@ -1,0 +1,12 @@
+// tline.cjs: rooms picked on the farm (Shift-click): the line at the bottom says what can be done with them, for 1 to 4 rooms, and it is true
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('tline', async (U) => {
+  const line = () => U.peek(() => { const e = document.querySelector('[data-guide]'); return e && +getComputedStyle(e).opacity > .5 ? e.innerText.trim() : ''; }), at = () => U.peek(() => { const o = {}; window.__flow.M().rooms.forEach((r) => { o[r.name] = [r.at.x, r.at.z]; }); return o; });
+  await U.farm(); await U.edit(); const pick = async (n) => { const t = (await U.tags('room')).find((x) => x.text.includes(n)); await U.page.keyboard.down('Shift'); await U.at(t.x, t.y, 900); await U.page.keyboard.up('Shift'); await U.page.mouse.move(t.x - 60, 150); await U.wait(500); };
+  await pick('Gestation 1'); U.ok(/^Drag the room to move it$/.test(await line()), 'one room: ' + (await line()));
+  await pick('Gestation 2'); U.ok(/^Drag one of the rooms to move them all$/.test(await line()), 'two rooms: ' + (await line())); await U.shot('two');
+  { const a = await at(), t = (await U.tags('room')).find((x) => x.text.includes('Gestation 2')); /* (by its name: a point below it can lie on the name of the next room) */ await U.drag({ x: t.x, y: t.y }, { x: t.x + 60, y: t.y - 220 }, { hold: 200 }); await U.wait(900); const b = await at(), mv = (n) => Math.abs(b[n][0] - a[n][0]) + Math.abs(b[n][1] - a[n][1]) > 50; U.ok(mv('Gestation 1') && mv('Gestation 2') && !mv('Gestation 3'), 'one is dragged, both go'); await U.shot('moved'); await U.key('Meta+z', 1200); U.ok(JSON.stringify(await at()) === JSON.stringify(a), 'Undo puts both back'); }
+  await U.key('Escape', 400); for (const n of ['Gestation 1', 'Gestation 2', 'Gestation 3']) await pick(n); U.ok(/move them all$/.test(await line()), 'three: ' + (await line())); await pick('Sick'); U.ok(/move them all$/.test(await line()), 'four: ' + (await line()));
+  await U.press('Plan', 1300); U.ok(/move them all$/.test(await line()), 'in Plan: ' + (await line())); await U.shot('plan'); await U.press('3D', 1300); if (await U.find('Show chat')) await U.press('Show chat', 1300); await U.shot('chat'); U.ok(/move them all$/.test(await line()), 'with the chat: ' + (await line()));
+  await U.key('Escape', 600); U.ok(/^Drag a room to move it, click it to open it$/.test(await line()), 'nothing picked: ' + (await line()));
+});

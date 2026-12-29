@@ -1,0 +1,12 @@
+// round 45, "wall": a door in a side wall, and a lane is put right in front of it (Duplicate lane in a room of a set size): the door steps aside along its wall, one Undo brings both back
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('wsidedoor', async (U) => { await U.farm(); await U.edit();
+  const st = () => U.peek(() => { const f = window.__flow, g = f.flGeom(); return { lanes: g.lanes.map((l) => [l.name, Math.round(l.x0), Math.round(l.x1), Math.round(g.v0 + (l.voff || 0)), Math.round(g.v0 + (l.voff || 0) + l.len)]), doors: g.doors.map((d) => [d.side, Math.round(d.u), Math.round(d.v), Math.round(d.w)]), past: f.hist.past.length, msg: f.FL.msg || '' }; });
+  const set = async (k, v) => { await U.exact('[data-fl-in="' + k + '"]'); await U.tap('[data-fl-in="' + k + '"]', 200); await U.key('Meta+a', 100); await U.type(v); await U.key('Enter', 900); };
+  await U.press('Plan', 900); await U.press('Add room', 900); await U.at(1100, 700, 1700); await U.key('Enter', 900); if (!(await U.has('[data-fl="exact"]')) && !(await U.has('[data-fl-in="rmw"]'))) await U.tap('[data-fl="rsz:open"]', 900);
+  await set('rmw', '12'); await set('rml', '26'); await U.key('Escape', 700); await U.press('Add lane', 1200); await U.press('Grow-finish pen', 1300);
+  await U.tag('A', 'lane', 900); { const t = (await U.tags('lane')).find((x) => x.text === 'A'), p = await U.pt(0, 1000), q = await U.pt(1000, 1000); await U.drag({ x: t.x, y: t.y }, { x: t.x + q.x - p.x, y: t.y }, { hold: 250, ms: 900 }); }
+  await U.key('Escape', 600); await U.press('Add door', 1000); { const p = await U.pt(0, 700); await U.at(p.x, p.y, 1200); } await U.key('Escape', 600); const a = await st(); await U.shot('door'); U.ok(a.doors.some((d) => d[0] === 'left'), 'a door in the left wall: ' + JSON.stringify(a)); const d0 = a.doors.find((d) => d[0] === 'left');
+  await U.tag('A', 'lane', 900); await U.press('Duplicate lane', 1400); await U.shot('lane'); const b = await st(), B = b.lanes.find((l) => l[1] < 40), d1 = b.doors.find((d) => d[0] === 'left'); U.say(b); U.ok(!!B, 'the copy stands at the left wall'); U.ok(B && d1 && (d1[2] + d1[3] / 2 <= B[3] + 30 || d1[2] - d1[3] / 2 >= B[4] - 30), 'the door is beside the lane now: ' + d0 + ' / ' + d1); U.ok(/door moved/.test(b.msg) || /moved over/.test(b.msg), 'and that is said: ' + b.msg);
+  await U.key('Meta+z', 900); const c = await st(); U.ok(JSON.stringify([c.lanes, c.doors]) === JSON.stringify([a.lanes, a.doors]), 'one Undo: as it was');
+});

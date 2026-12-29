@@ -1,0 +1,15 @@
+// B43: rooms are picked (Ctrl/Cmd+A, Shift+click) while the details of the farm or of a zone are open: one card, not two. With a room in the hand Ctrl/Cmd+A picks nothing
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('tB43', async (U) => { const H = require(process.env.FLOW + '/cases/zone_hand.cjs')(U); await U.farm(); await U.edit(); const cards = () => U.peek(() => ({ plc: [...document.querySelectorAll('[data-pcard] > div')].filter((e) => e.offsetParent).length, sel: /rooms? selected/.test(document.body.innerText) })), esc = async () => { for (let i = 0; i < 3; i++) await U.key('Escape', 500); };
+  const one = async (w, n) => { const c = await cards(), s = await H.st(); U.ok(s.sel === n && c.plc === 0, w + ': ' + s.sel + ' rooms picked, cards of a place: ' + c.plc); };
+  await U.press('Farm details: name', 1200).catch(async () => U.tap('[aria-label^="Farm details"]', 1200)); U.ok((await cards()).plc === 1, 'Farm details is open'); await U.key('Meta+a', 1000); await U.shot('1all'); await one('Farm details, Cmd+A', (await H.st()).rooms.length); await esc();
+  await U.tap('[aria-label^="Farm details"]', 1200); const t = (await U.tags('room')).find((x) => /Room 1/.test(x.text)); await U.page.keyboard.down('Shift'); await H.click(t, 900); await U.page.keyboard.up('Shift'); await U.shot('2shift'); await one('Farm details, Shift+click', 1); await esc();
+  await U.tag('Production Zone 1', 'zone', 1800); await U.press('Zone details: name, rooms, delete', 1000); await U.key('Meta+a', 1000); await U.shot('3zone'); { const c = await cards(), s = await H.st(); U.ok(s.sel > 5 && c.plc === 0, 'Zone details, Cmd+A: ' + s.sel + ' picked, cards of a place ' + c.plc); } await U.key('Escape', 1400);
+  // the card opens again after the pick is let go of, and the text of its field is picked with the cursor in it
+  await U.press('Zone details: name, rooms, delete', 1000); U.ok((await cards()).plc === 1, 'the card opens again'); await U.tap('[data-pa-in="plc:name"]', 300); await U.key('Meta+a', 600); U.ok((await H.st()).sel === 0, 'with the cursor in Name Cmd+A picks the text'); await U.key('Escape', 500); await U.key('Escape', 500);
+  // while rooms are chosen for the zone it changes nothing
+  await U.press('Zone details: name, rooms, delete', 1000).catch(() => 0); await U.press('Add or take out rooms', 1000); await U.key('Meta+a', 800); { const s = await H.st(); U.ok(s.sel === 0 && /Rooms of/.test(await U.peek(() => (document.querySelector('[data-pcard]') || {}).innerText || '')), 'while rooms are chosen it does nothing: ' + s.sel); } await U.shot('4choose'); await esc();
+  // a room in the hand
+  await U.press('Add room', 900); await U.hover({ x: 640, y: 690 }, 700); await U.key('Meta+a', 900); await U.shot('5hand'); { const s = await H.st(); U.ok(s.sel === 0 && s.tool === 'room', 'a room in the hand: nothing is picked, the room stays in the hand (' + s.sel + ', ' + s.tool + ')'); } await U.key('Escape', 600);
+  await U.press('Add path', 900); await U.key('Meta+a', 700); U.ok((await H.st()).sel === 0, 'a path being drawn: nothing is picked'); await U.shot('6path');
+});

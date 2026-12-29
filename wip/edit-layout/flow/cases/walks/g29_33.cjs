@@ -1,0 +1,12 @@
+// a sensor, a fan and a water line dragged with Esc: back where they were, with nothing to undo. A sensor dragged out through the wall stays on the wall
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('g29_33', async (U) => {
+  const K = require('../hold_hand.cjs')(U); await U.farm(); await U.edit(); const where = () => U.peek(() => window.__flow.ui().view + ' ' + (window.__flow.ui().roomId || ''));
+  await U.tag('Nursery 1', 'room', 1900); const d0 = await K.doc(), n0 = await K.past(), w0 = await where(), kinds = await U.peek(() => window.__flow.flRoom().devices.map((d) => d.kind)); U.say(kinds);
+  for (const kind of ['temp', 'fan', 'water'].filter((k) => kinds.indexOf(k) >= 0)) for (const again of kind === 'temp' ? [0, 1] : [0]) { const a = await K.dev(kind), mid = await K.hold(a, { x: a.x + (kind === 'water' ? 90 : 40), y: a.y + 60 }, { esc: true, shot: kind + (again || ''), at: K.doc }); U.ok(mid !== d0, kind + ' moves in the hand'); U.ok((await K.doc()) === d0, kind + ', Esc' + (again ? ' with its card open' : '') + ': it is where it was'); U.ok((await K.past()) === n0, 'and there is nothing to undo'); U.ok((await where()) === w0, 'and the room is still open: ' + (await where())); if (!again && kind !== 'temp') await U.key('Escape', 600); }
+  if (/room/.test(await where())) { await U.key('Escape', 600); }
+  // out through the wall
+  const at = () => U.peek(() => { const f = window.__flow, r = f.flRoom(), d = r.devices.find((x) => x.kind === 'temp'), g = f.flGeom(); return { u: d.u, v: d.v, wall: d.wall, off: d.offset, in: d.u == null ? d.wall != null : d.u >= 0 && d.u <= g.dW && d.v >= 0 && d.v <= g.dL }; });
+  for (const room of ['Nursery 1', 'Sick room']) { await K.home(); await U.tag(room, 'room', 1900); const [W, L] = await K.size(); for (const [n, u, v] of [['left', -260, L * 0.4], ['right', W + 260, L * 0.5], ['back', W * 0.45, L + 200]]) { const p = await U.pt(u, v), a = await K.dev('temp'); if (p.x < 20 || p.y < 100 || p.x > 1040) { U.say('off the screen', room, n, p); continue; } await K.hold(a, p, { shot: room[0] + '_' + n }); const q = await at(); await U.shot(room[0] + '_' + n + '_up'); U.ok(q.in, room + ', past the ' + n + ' wall: it stays in the room: ' + JSON.stringify(q)); U.say((await U.panel()).slice(0, 140)); }
+    const p = await U.pt(W / 2, L / 2), a = await K.dev('temp'); await K.hold(a, p); const q = await at(); U.ok(q.u != null && q.in, 'and back into the middle of the room: ' + JSON.stringify(q)); }
+});

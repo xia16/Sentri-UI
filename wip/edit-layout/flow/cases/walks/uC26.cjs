@@ -1,0 +1,11 @@
+// C26: Gestation 1 gets a lane, its neighbours move over. Its pens made shallower: the neighbours come back, the room keeps its left wall, and nothing says that somebody moved over to make room
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('uC26', async (U) => {
+  const H = require(process.env.FLOW + '/tools/u_rooms.cjs')(U); await U.farm(); await U.edit(); await U.tag('Gestation 1', 'room');
+  const st = async (n) => { await U.shot(n); const a = await H.fp('Gestation 1'), b = await H.fp('Gestation 2'), s = await H.said(), r = (v) => Math.round(v * 100) / 100; U.say(n, r(a.x0), r(a.x1), '|', r(b.x0), r(b.x1), '| ' + s.msg); return { a: a, b: b, msg: s.msg }; };
+  const b0 = await H.fp('Gestation 2'), gap = b0.x0 - (await H.fp('Gestation 1')).x1;
+  await U.press('Add lane', 900); await U.tap('[data-fl="spot:4:right"]', 1500); await U.press('Boars and gilts', 500).catch(() => {}); await U.press('Gilt pen', 2500); const s0 = await st('0added'); U.ok(s0.b.x0 > b0.x0 + 1, 'the lane pushed Gestation 2');
+  const ring = async () => { const q = await U.peek(() => { const f = document.querySelector('[aria-label*="deeper or shallower"]'), b = f.getBoundingClientRect(), F = window.__flow, rm = F.flRm(), g = F.flGeom(), l = g.lanes[5], m = F.flScr(rm, (l.x0 + l.x1) / 2, g.v0 + l.len / 2), e = F.flEl.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, s: Math.sign(m.x + e.left - b.x - b.width / 2) }; }); return Object.assign(await H.sc(q), { s: q.s }); };
+  let last = s0; for (const [n, d] of [['1shallow', 50], ['2deep', -50], ['3shallow', 50]]) { const r = await ring(); await U.drag(r, { x: r.x + r.s * d, y: r.y + r.s * d * 0.36 }, { hold: 180, steps: 20, ms: 1500 }); const s = await st(n); U.ok(Math.abs(s.a.x0 - s0.a.x0) < 0.05, n + ': the left wall stays'); U.ok(s.b.x0 - s.a.x1 < gap + 0.05, n + ': no gap beside it that was not there before'); if (d > 0) { U.ok(!/moved over/.test(s.msg), n + ': nobody made room: ' + s.msg); U.ok(s.b.x0 < last.b.x0 - 0.3, n + ': Gestation 2 comes nearer'); } last = s; }
+  for (let i = 0; i < 6 && (await H.past()) > 0; i++) await U.key('Meta+z', 1000); const e = await st('4undo'); U.ok(e.b.x0 < s0.b.x0 - 1, 'Undo brings all of it back');
+});

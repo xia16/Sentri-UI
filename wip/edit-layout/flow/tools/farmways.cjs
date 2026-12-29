@@ -1,0 +1,29 @@
+// farmways.cjs: the ways "Suggest paths" lays on real farm plans, held against the real corridors, without a browser (seconds).
+//   CASES=<farms.json> [ONLY=id,id] [V=1] node tools/farmways.cjs
+// The rooms stand exactly as in the plan (door in the wall the plan gives, at the app's own place), the app's own code does the rest.
+const fs = require('fs'), path = require('path'), url = require('url'), D = path.join(__dirname, '..', 'next');
+(async () => {
+  const E = await import(url.pathToFileURL(path.join(D, 'layout.engine.js')).href), OBJ = {};
+  new Function('Component', 'farmNet', 'OVH', fs.readFileSync(path.join(D, 'flow.paths.js'), 'utf8'))({ prototype: OBJ }, new Function(fs.readFileSync(path.join(D, 'flow.net.js'), 'utf8') + ';return farmNet;')(), {});
+  const only = (process.env.ONLY || '').split(',').filter(Boolean), cases = JSON.parse(fs.readFileSync(process.env.CASES, 'utf8')).filter((c) => !only.length || only.includes(c.id)), WALL = { bottom: 'south', top: 'north', left: 'west', right: 'east' }, tot = { n: 0, ok: 0, wide: 0, len: 0, on: 0, pn: 0, pok: 0 };
+  const dist = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], q = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / q)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz); };
+  const along = (pts) => { const o = []; pts.slice(1).forEach((b, i) => { const a = pts[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 50)); for (let k = 0; k <= n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }); return o; };
+  for (const c of cases) {
+    let doc = E.applyOps({ types: [], zones: [], sections: [], rooms: [], paths: [] }, c.rooms.map((r) => ({ op: 'add_room', name: r.name, at: { x: r.x, z: r.y }, size: r.door === 'left' || r.door === 'right' ? { w: r.l - 50, l: r.w - 50 } : { w: r.w - 50, l: r.l - 50 }, door: { wall: WALL[r.door] } })), {}).doc;
+    const T = { E, M: () => doc, op: (o) => { const r = E.applyOps(doc, [].concat(o)); doc = r.doc; }, say() {}, flMsg() {}, rectOf: () => null, Dv: () => ({ room: {} }), roomById: (id) => doc.rooms.find((r) => r.id === id), fp: (r) => { const f = E.fpOf ? E.fpOf(r, E.roomGeom(r, {})) : (() => { const g = E.roomGeom(r, {}); return { x0: r.at.x, z0: r.at.z, x1: r.at.x + g.fw, z1: r.at.z + g.fl }; })(); return { x0: f.x0 / 100, z0: f.z0 / 100, x1: f.x1 / 100, z1: f.z1 / 100 }; } };
+    Object.setPrototypeOf(T, OBJ); const off = doc.rooms.map((r, i) => { const f = T.fp(r), q = c.rooms[i]; return Math.hypot(f.x0 * 100 - q.x, f.z0 * 100 - q.y); }).filter((d) => d > 30).length;
+    // DOORS=1: the farmer has put each door where the plan has it (the case gives its place along the wall, from the wall's left or top end)
+    if (process.env.DOORS) { const S = E.doorSites(doc), mv = []; c.rooms.forEach((r, i) => { const s = S.find((q) => q.room === doc.rooms[i].id && q.main), d = (r.doors || []).find((q) => q.wall === r.door), ho = r.door === 'top' || r.door === 'bottom'; if (!s || !d) return; const by = (ho ? r.x : r.y) + d.at - (ho ? s.x : s.z), to = Math.round(s.offset + by * (ho ? s.tx : s.tz)); mv.push({ op: 'move_door', room: s.room, door: s.k, offset: Math.max(Math.min(85, s.len / 2), Math.min(s.len - Math.min(85, s.len / 2), to)) }); }); const q = E.applyOps(doc, mv); doc = q.doc; if (q.problems.length && process.env.V) console.log('   door', q.problems.slice(0, 2).join('; ')); }
+    T.pathSuggest(false); const P = (doc.paths || []).map((p) => [p.w || 120, p.pts]), ways = c.ways.filter((w) => w.roof);
+    let ok = 0, wide = 0; const miss = [];
+    ways.forEach((w) => { const q = along(w.pts), by = {}; let hit = 0; q.forEach((p) => { const m = P.filter((x) => x[1].slice(1).some((b, i) => dist(p, x[1][i], b) <= Math.max(w.width, x[0]) / 2 + 60)).sort((a, b) => Math.abs(a[0] - w.width) - Math.abs(b[0] - w.width))[0]; if (m) { hit++; by[m[0]] = (by[m[0]] || 0) + 1; } }); const wd = +(Object.keys(by).sort((a, b) => by[b] - by[a])[0] || 0), part = hit / q.length, g = part >= 0.75, wo = g && Math.abs(wd - w.width) <= Math.max(45, w.width * 0.3); if (g) ok++; if (wo) wide++; if (!g) miss.push(w.name + ' ' + Math.round(part * 100) + '%'); else if (!wo) miss.push(w.name + ' ' + wd + ' wide, not ' + w.width); });
+    // of what is laid: how much lies on a way of the plan (roof or not)
+    let len = 0, on = 0; P.forEach((p) => along(p[1]).forEach((q) => { len++; if (c.ways.some((w) => w.pts.slice(1).some((b, i) => dist(q, w.pts[i], b) <= w.width / 2 + 100))) on++; }));
+    // paths that are far wider than any real way they lie on: a gap paved over
+    const paved = P.filter((p) => p[0] > 300).map((p) => p[0] + ' at ' + p[1][0].map((v) => Math.round(v / 100)).join(','));
+    tot.n += ways.length; tot.ok += ok; tot.wide += wide; tot.len += len; tot.on += on; console.log(c.id.padEnd(11), 'roofed ways ' + ok + '/' + ways.length, 'width ' + wide, '| ' + P.length + ' paths, ' + Math.round(100 * on / Math.max(1, len)) + '% on a real way', off ? '| ' + off + ' rooms off' : '', paved.length ? '| wide: ' + paved.join('; ') : '', '| ' + miss.join('; '));
+    if (process.env.JSONOUT) { const o = process.env.JSONOUT, all = fs.existsSync(o) ? JSON.parse(fs.readFileSync(o)) : {}; all[c.id] = { rooms: c.rooms, ways: c.ways, paths: P, doors: E.doorSites(doc).filter((s) => s.main).map((s) => [s.x, s.z, s.nx, s.nz]), got: doc.rooms.map((r) => { const f = T.fp(r); return [f.x0 * 100, f.z0 * 100, f.x1 * 100, f.z1 * 100]; }) }; fs.writeFileSync(o, JSON.stringify(all)); }
+    if (process.env.V) P.forEach((p) => console.log('    ', p[0], JSON.stringify(p[1])));
+  }
+  console.log('ALL roofed ways ' + tot.ok + '/' + tot.n + ' = ' + Math.round(1000 * tot.ok / tot.n) / 10 + '%, right width ' + tot.wide + ' = ' + Math.round(1000 * tot.wide / tot.n) / 10 + '% | ' + Math.round(100 * tot.on / tot.len) + '% of what is laid lies on a real way');
+})();

@@ -1,0 +1,5578 @@
+[
+ {
+  "id": "support-12",
+  "title": "Boar stud for 100-200 boars: single pens in rows beside a central collection area",
+  "country": "China (German design)",
+  "source": "https://www.minitube.com/userdata/filegallery/original/219_spermnotes-china_en_180705.pdf",
+  "seen": "plan",
+  "stage": "Boars",
+  "weight": 0.5,
+  "room": {
+   "w": 1080,
+   "l": 8350,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "boar pen",
+      "n": 33,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 50
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "boar pen",
+      "n": 33,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 50
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "boar pen",
+      "n": 33,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 50
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   0,
+   120,
+   0,
+   120
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 340,
+    "w": 120,
+    "main": true,
+    "to": "collection area"
+   },
+   {
+    "wall": "back",
+    "at": 340,
+    "w": 120,
+    "to": "outside, fenced walk to the quarantine barn"
+   }
+  ],
+  "pen_contents": "One boar per pen; collection area has dummies inside crates",
+  "target": "A boar stud. This is one of two boar barns with about 100 single pens. One row stands against the wall, then an alley, then two rows back to back, and another alley. Every pen has one boar. The collection area and the lab are between the two barns.",
+  "assumed": [
+   "up to 100 boars a barn; 33 in each of three rows filled in",
+   "pen size is not labelled; 250 by 280 filled in for about 7 m2",
+   "120 filled in",
+   "size follows from those"
+  ],
+  "checks": [
+   "One boar to a pen, so a pen number stands for a boar.",
+   "Two equal barns lie on both sides of the collection area.",
+   "Rows 2 and 3 stand back to back.",
+   "3 rows, each with boar pens.",
+   "Across the room: the first row stands on the left wall, an alley between rows 1 and 2, no alley between rows 2 and 3, an alley along the right wall."
+  ],
+  "source_check": "opened again, partly confirmed"
+ },
+ {
+  "id": "na-sow-2",
+  "title": "Breeding section of the same 2,000-sow barn: 8 rows of stalls plus a row of pens",
+  "country": "Canada",
+  "source": "https://www.canarm.com/media/assets/product/documents/Hog_EquipmentLayouts.pdf",
+  "seen": "plan",
+  "stage": "Breeding",
+  "weight": 2,
+  "room": {
+   "w": 2743,
+   "l": 3048,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "boar or gilt pen",
+      "n": 14,
+      "w": 196,
+      "l": 305,
+      "gapBefore": 152
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding stall",
+      "n": 46,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 121
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   88,
+   74,
+   62,
+   81,
+   62,
+   81,
+   62,
+   81,
+   62,
+   81
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 430,
+    "w": 90,
+    "main": true,
+    "to": "farrowing corridor and gestation room"
+   }
+  ],
+  "pen_contents": "Stalls with gates across the head alley so a boar stands in front of about 5 sows a side. Pens made of swing panels.",
+  "target": "First there is a row of 14 pens for boars and gilts, along the office side. Behind that come eight rows of breeding stalls, 46 in each, tail to tail in pairs. The feed alleys between the stalls have gates so a boar can be stopped in front of a few sows at a time.",
+  "assumed": [
+   "alleys are scaled off the drawing and stretched 6 percent to close on the printed 90 ft",
+   "end walkways of 120 to 150 are what is left of the 100 ft length"
+  ],
+  "checks": [
+   "The pen row comes first, all stall rows are on one side of it.",
+   "From the left, row 1: 14 boar or gilt pens; rows 2 to 9: 46 breeding stalls.",
+   "14 boar or gilt pens, 368 breeding stalls: 382 in all.",
+   "10 alleys between the walls.",
+   "Sizes, along the row x deep, cm: boar or gilt pen 196 x 305; breeding stall 61 x 213.",
+   "Room about 27.4 m across the rows and 30.5 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "s-eu-uk-15",
+  "title": "Ireland (Moorepark): service house, stalls in the middle and pens across both ends",
+  "country": "Ireland",
+  "source": "https://teagasc.ie/wp-content/uploads/2025/05/Map-of-facility.pdf",
+  "seen": "plan",
+  "stage": "Breeding",
+  "weight": 2,
+  "room": {
+   "w": 1080,
+   "l": 1945,
+   "shape": "rectangle with a store in one corner"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "group pen",
+      "n": 1,
+      "w": 300,
+      "l": 300,
+      "gapBefore": 0
+     },
+     {
+      "pen": "boar pen",
+      "n": 1,
+      "w": 240,
+      "l": 300,
+      "gapBefore": 0
+     },
+     {
+      "pen": "group pen",
+      "n": 1,
+      "w": 300,
+      "l": 300,
+      "gapBefore": 0
+     },
+     {
+      "pen": "group pen (narrow)",
+      "n": 1,
+      "w": 240,
+      "l": 300,
+      "gapBefore": 0
+     }
+    ],
+    "endRow": "front"
+   },
+   {
+    "runs": [
+     {
+      "pen": "service stall",
+      "n": 17,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 120
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "service stall",
+      "n": 17,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 120
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "pen",
+      "n": 2,
+      "w": 200,
+      "l": 300,
+      "gapBefore": 0
+     },
+     {
+      "pen": "pen",
+      "n": 2,
+      "w": 200,
+      "l": 300,
+      "gapBefore": 120
+     },
+     {
+      "pen": "corner store",
+      "n": 1,
+      "w": 160,
+      "l": 300,
+      "gapBefore": 0,
+      "notPen": true
+     }
+    ],
+    "endRow": "back"
+   },
+   {
+    "runs": [
+     {
+      "pen": "straw well",
+      "n": 1,
+      "w": 1105,
+      "l": 300,
+      "gapBefore": 0,
+      "notPen": true
+     }
+    ],
+    "at": {
+     "x": 390,
+     "y": 420
+    }
+   }
+  ],
+  "alleys": [
+   120,
+   400,
+   120
+  ],
+  "doors": [
+   {
+    "wall": "left",
+    "at": 360,
+    "w": 200,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "right",
+    "at": 360,
+    "w": 200,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 460,
+    "w": 110,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Central straw well with cross channels between the stall rows; boar in one end pen.",
+  "target": "In the middle there are two rows of 17 service stalls with a sunken straw area between them. You can walk all the way round. Across one end there are four pens of different widths, one with the boar. Across the other end there are four more, with a gate you can walk through in the middle and a store in the corner.",
+  "assumed": [
+   "no sizes on the drawing; usual stall and pen sizes filled in",
+   "120 walkways and 400 for the straw area filled in",
+   "size follows from those",
+   "the double doors are set on the front walkway"
+  ],
+  "checks": [
+   "Pens stand across both ends of the room.",
+   "A walkway goes all the way round the stalls.",
+   "The straw area between the stalls is not a pen and not an alley.",
+   "A walk-through splits the far row of pens in two and two.",
+   "A store takes one far corner.",
+   "A boar pen is one of the four pens at the front.",
+   "2 rows, each with 17 service stalls.",
+   "Across the front end: 1 group pen, then 1 boar pen, then 1 group pen, then 1 group pen (narrow)."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "support-5",
+  "title": "Mating and waiting barn for about 200 sows with boar alleys along the outer walls",
+  "country": "Germany",
+  "source": "https://www.topagrar.com/schwein/news/deckzentrum-acht-tipps-fuer-einen-gelungenden-neubau-13563931.html",
+  "seen": "plan",
+  "stage": "Breeding",
+  "weight": 2,
+  "room": {
+   "w": 1340,
+   "l": 2480,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     },
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     },
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     },
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     },
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     },
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     },
+     {
+      "pen": "self-catching stall",
+      "n": 8,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "boar pen",
+      "n": 1,
+      "w": 252,
+      "l": 250,
+      "gapBefore": 0
+     },
+     {
+      "pen": "recovery pen",
+      "n": 2,
+      "w": 304,
+      "l": 250,
+      "gapBefore": 0
+     },
+     {
+      "pen": "gilt pen",
+      "n": 1,
+      "w": 468,
+      "l": 250,
+      "gapBefore": 0
+     }
+    ],
+    "endRow": "back"
+   }
+  ],
+  "alleys": [
+   100,
+   700,
+   100
+  ],
+  "doors": [
+   {
+    "wall": "left",
+    "at": 2155,
+    "w": 150,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "right",
+    "at": 2155,
+    "w": 150,
+    "to": "outside"
+   },
+   {
+    "wall": "front",
+    "at": 670,
+    "w": 300,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Stalls the sow opens and closes herself, straw in the middle, movable gates between groups",
+  "target": "Two rows of 32 stalls, heads to the outer walls. Between the heads and the wall there is a narrow alley on both sides, and that is for the boar. In the middle between the rows is a wide straw area. We close folding gates and then we have eight groups of eight sows. At the end across the barn there are a boar pen, two recovery pens and a gilt pen.",
+  "assumed": [
+   "no sizes on the sketch; size follows from the parts",
+   "stalls 65 by 220 filled in; the end pens follow from their floor areas at a depth of 250",
+   "boar alleys of 100 and a middle of 700 filled in",
+   "the text says two recovery pens, the drawing shows three cells; two are used"
+  ],
+  "checks": [
+   "A boar alley runs along both outer walls, in front of the sows.",
+   "The middle is straw and belongs to the group pens, eight stalls to a group.",
+   "A row of four special pens stands across the end, behind a cross alley.",
+   "Stalls are numbered 1 to 32 on one side and 33 to 64 on the other.",
+   "The boar alleys are cut by gates.",
+   "2 rows, each with 4 times 8 self-catching stalls.",
+   "Across the back end: 1 boar pen, then 2 recovery pens, then 1 gilt pen.",
+   "64 self-catching stalls, 1 boar pen, 2 recovery pens, 1 gilt pen: 68 in all."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "china-24",
+  "title": "Farrowing unit with unequal rows, 9 crates (100-sow farm)",
+  "country": "China",
+  "source": "https://www.sohu.com/a/513900614_121123902",
+  "seen": "text",
+  "stage": "Farrowing",
+  "weight": 2,
+  "room": {
+   "w": 780,
+   "l": 1200,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 5,
+      "w": 180,
+      "l": 240,
+      "gapBefore": 150
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 4,
+      "w": 180,
+      "l": 240,
+      "gapBefore": 150
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   100,
+   100,
+   100
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 390,
+    "w": 90,
+    "main": true
+   }
+  ],
+  "pen_contents": "Not described.",
+  "target": "A farrowing room with nine crates. Five stand on one side and four on the other, so there is one empty place at the end. You can walk round the rows. There are three of these rooms.",
+  "assumed": [
+   "five and four is worked out from the length, given as five crates plus 3 m",
+   "depth of 240 filled in",
+   "100 each is what the crates leave of the 7.8 m",
+   "150 at both ends from the 3 m",
+   "the door is not given"
+  ],
+  "checks": [
+   "One row has five crates, the other four.",
+   "The place of a tenth crate is empty floor.",
+   "Three equal rooms.",
+   "From the left, row 1: 5 farrowing crates; row 2: 4 farrowing crates.",
+   "9 farrowing crates in all.",
+   "Across the room: an alley along the left wall, an alley between rows 1 and 2, an alley along the right wall.",
+   "Room about 7.8 m across the rows and 12.0 m along them."
+  ],
+  "source_check": "opened again, partly confirmed"
+ },
+ {
+  "id": "na-sow-14",
+  "title": "MWPS-72683 farrowing house: four rooms end to end, you walk through one to reach the next",
+  "country": "USA",
+  "source": "https://www.ndsu.edu/agriculture/sites/default/files/2024-12/72683.pdf",
+  "seen": "plan",
+  "stage": "Farrowing",
+  "weight": 1,
+  "room": {
+   "w": 710,
+   "l": 914,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 5,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 76
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 5,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 76
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   76,
+   132,
+   76
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 355,
+    "w": 90,
+    "main": true,
+    "to": "the room before"
+   },
+   {
+    "wall": "back",
+    "at": 355,
+    "w": 90,
+    "to": "the next room"
+   },
+   {
+    "wall": "left",
+    "at": 38,
+    "w": 90,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Creep or feeder boxes at the crate heads on the middle alley, one heater per room.",
+  "target": "Four farrowing rooms one behind the other, ten crates in each. There is no corridor, you walk through one room to get to the next. Each room has five crates on each side of the middle alley and a narrow alley behind the sows.",
+  "assumed": [
+   "the building is 24 ft wide outside; the inside figures add up to 710"
+  ],
+  "checks": [
+   "The far door leads into the next room, not to a corridor.",
+   "The doors line up on the middle alley from room to room.",
+   "2 rows, each with 5 farrowing crates.",
+   "10 farrowing crates in all.",
+   "Across the room: a 76 cm alley along the left wall, a 132 cm alley between rows 1 and 2, a 76 cm alley along the right wall.",
+   "Sizes, along the row x deep, cm: farrowing crate 152 x 213."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "na-sow-21",
+  "title": "Old barn at Reile, North Dakota type plan 726-1-9: farrowing pens fitted round posts, stairs and a grain bin",
+  "country": "USA",
+  "source": "http://www.ag.ndsu.edu/aben-plans/nd726-1-9.pdf",
+  "seen": "plan",
+  "stage": "Farrowing",
+  "weight": 1,
+  "room": {
+   "w": 853,
+   "l": 1176,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "farrowing pen",
+      "n": 8,
+      "w": 132,
+      "l": 351,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing pen",
+      "n": 5,
+      "w": 130,
+      "l": 351,
+      "gapBefore": 0
+     },
+     {
+      "pen": "stairway",
+      "n": 1,
+      "w": 61,
+      "l": 351,
+      "gapBefore": 0,
+      "notPen": true
+     },
+     {
+      "pen": "farrowing pen",
+      "n": 1,
+      "w": 135,
+      "l": 351,
+      "gapBefore": 0
+     },
+     {
+      "pen": "grain bin",
+      "n": 1,
+      "w": 330,
+      "l": 351,
+      "gapBefore": 0,
+      "notPen": true
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   151,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 426.5,
+    "w": 240,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 426.5,
+    "w": 240,
+    "to": "outside"
+   },
+   {
+    "wall": "left",
+    "at": 1116,
+    "w": 90,
+    "to": "loose sow area next door"
+   }
+  ],
+  "pen_contents": "Covered 18 in creep along the outer wall in every pen; waterers in pairs on every second divider; posts stand in the dividers.",
+  "target": "We put farrowing pens in half of the old barn. Eight pens along the left. Along the right there are five, then the stairs to the loft, one more pen, and then the grain bin. The pens are not all the same width because the posts are where they are.",
+  "assumed": [
+   "pen widths run from 127 to 135 cm; the average of each side is used",
+   "room length is the sum of the pens"
+  ],
+  "checks": [
+   "Right side: 5 pens, stairs, 1 pen, grain bin.",
+   "14 pens in all.",
+   "Stairs and grain bin take no pen number.",
+   "Big doors at both ends of the alley.",
+   "The other half of the barn, behind a wall, is one open area.",
+   "Across the room: the first row stands on the left wall, a 151 cm alley between rows 1 and 2, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: farrowing pen 132 x 351; farrowing pen 130 x 351; farrowing pen 135 x 351."
+  ],
+  "merged_from": [
+   "small-other-15"
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "na-sow-3",
+  "title": "Farrowing room, 2,000-sow unit: 7 rows of 14 crates (4 such rooms)",
+  "country": "Canada",
+  "source": "https://www.canarm.com/media/assets/product/documents/Hog_EquipmentLayouts.pdf",
+  "seen": "plan",
+  "stage": "Farrowing",
+  "weight": 2,
+  "room": {
+   "w": 2108,
+   "l": 2290,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 14,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 80
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 14,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 80
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 14,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 80
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 14,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 80
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 14,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 80
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 14,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 80
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 14,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 80
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   79,
+   88,
+   61,
+   88,
+   61,
+   88,
+   61,
+   91
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 336,
+    "w": 90,
+    "main": true,
+    "to": "corridor"
+   }
+  ],
+  "pen_contents": "One feeder at the head of each crate. Sow sits off-centre and neighbours are mirrored, so feeders come in close pairs.",
+  "target": "Seven rows of 14 farrowing crates in one room, so 98 crates. The first six rows stand head to head in pairs. The last row is on its own and looks at the wall. We have four of these rooms next to each other on one corridor.",
+  "assumed": [
+   "no room size printed; about 21 by 23 m scaled off the drawing",
+   "alleys scaled off the drawing",
+   "door positions are not drawn; one door on the first feed alley"
+  ],
+  "checks": [
+   "Seven rows: an odd number, so the last row has no partner.",
+   "Four equal rooms side by side can be made from this one.",
+   "7 rows, each with 14 farrowing crates.",
+   "98 farrowing crates in all.",
+   "Across the room: an alley along the left wall, an alley between rows 1 and 2, an alley between rows 2 and 3, an alley between rows 3 and 4, an alley between rows 4 and 5, an alley between rows 5 and 6, an alley between rows 6 and 7, an alley along the right wall.",
+   "Sizes, along the row x deep, cm: farrowing crate 152 x 213."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "nw-eu-2",
+  "title": "Dutch farrowing room with 2 x 6 diagonal crates, odd numbers on one side and even on the other",
+  "country": "Netherlands",
+  "source": "https://edepot.wur.nl/19251",
+  "seen": "plan",
+  "stage": "Farrowing",
+  "weight": 2,
+  "room": {
+   "w": 530,
+   "l": 1116,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "farrowing pen with slanted crate",
+      "n": 6,
+      "w": 186,
+      "l": 215,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "farrowing pen with slanted crate",
+      "n": 6,
+      "w": 186,
+      "l": 215,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   0,
+   100,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 265,
+    "w": 90,
+    "main": true,
+    "to": "corridor"
+   }
+  ],
+  "pen_contents": "115 cm sloping solid floor and 100 cm plastic slats, diagonal crate, trough at the wall. Air through the ceiling, fan at the end opposite the door. A twin room has pens 187 wide.",
+  "target": "Twelve farrowing pens, six on each side of the feed path. The crates stand at an angle in the pens, with the trough at the wall, and every next one is turned the other way. We number them across the alley: odd numbers on one side, even on the other.",
+  "assumed": [
+   "path width is not given; 100 filled in",
+   "room size follows from the pens and the path"
+  ],
+  "checks": [
+   "Pen numbers go across the alley: 1, 3, 5 on one side and 2, 4, 6 on the other.",
+   "Crates stand at an angle and are mirrored from pen to pen.",
+   "Troughs are at the side walls.",
+   "2 rows, each with 6 farrowing pens with slanted crate.",
+   "12 farrowing pens with slanted crate in all.",
+   "Across the room: the first row stands on the left wall, an alley between rows 1 and 2, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: farrowing pen with slanted crate 186 x 215."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "nw-eu-5",
+  "title": "Bavarian organic farrowing barn: 2 x 18 pens with outdoor runs and outer feed alleys",
+  "country": "Germany",
+  "source": "https://orgprints.org/id/file/160916",
+  "seen": "plan",
+  "stage": "Farrowing",
+  "weight": 1,
+  "room": {
+   "w": 1626,
+   "l": 4090,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "organic farrowing pen with run",
+      "n": 18,
+      "w": 225,
+      "l": 633,
+      "gapBefore": 20
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "organic farrowing pen with run",
+      "n": 18,
+      "w": 225,
+      "l": 633,
+      "gapBefore": 20
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   120,
+   120,
+   120
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 813,
+    "w": 110,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 813,
+    "w": 110,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Pens mirrored in pairs in 450 cm building bays, gates hung on the shared post. The sow trough is at the outer edge of the run, reached from the outer alley.",
+  "target": "An organic farrowing barn with 18 pens on each side of the middle alley. Every pen has an inside part and its own run outside, behind the wall. We feed from a second alley along the outer edge of the runs. So there are three alleys, one inside and two outside.",
+  "assumed": [
+   "pen depth is 333 inside, 250 run and the outer wall between them"
+  ],
+  "checks": [
+   "Each pen has two parts with a wall between: 333 deep inside, 250 deep outside.",
+   "The two outer alleys are outside the building and are for feeding.",
+   "Doors at both ends of the middle alley.",
+   "2 rows, each with 18 organic farrowing pens with run.",
+   "36 organic farrowing pens with run in all.",
+   "Across the room: a 120 cm alley along the left wall, a 120 cm alley between rows 1 and 2, a 120 cm alley along the right wall.",
+   "Sizes, along the row x deep, cm: organic farrowing pen with run 225 x 633.",
+   "Room about 16.3 m across the rows and 40.9 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "s-eu-uk-20",
+  "title": "France (Kerveo Beuz): loose farrowing room, 48 pens in 6 rows with a cross alley",
+  "country": "France",
+  "source": "https://www.reussir.fr/un-batiment-maternite-neuf-equipe-de-cases-mise-bas-bien-etre",
+  "seen": "plan",
+  "stage": "Farrowing",
+  "weight": 2,
+  "room": {
+   "w": 2010,
+   "l": 2060,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 0
+     },
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 60
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 0
+     },
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 60
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 0
+     },
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 60
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 0
+     },
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 60
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 0
+     },
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 60
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 0
+     },
+     {
+      "pen": "loose farrowing pen",
+      "n": 4,
+      "w": 250,
+      "l": 280,
+      "gapBefore": 60
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   60,
+   30,
+   60,
+   30,
+   60,
+   30,
+   60
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 680,
+    "w": 90,
+    "main": true
+   }
+  ],
+  "pen_contents": "Covered piglet nest in a corner with a 150 W lamp, mirrored between neighbouring pens; trough at the front.",
+  "target": "An almost square farrowing room with 48 pens where the sows walk loose. There are six rows of eight, head to head in pairs. In front of the pens is a very narrow alley, behind them a wider one. A cross alley cuts all rows after the fourth pen.",
+  "assumed": [
+   "alley widths are not given; narrow 30 and wider 60 are what the pens leave",
+   "the cross alley is what eight pens leave of the 20.6 m",
+   "doors are not clear"
+  ],
+  "checks": [
+   "A cross alley cuts every row after four pens.",
+   "Narrow front alleys and wider back alleys take turns.",
+   "No row stands against a wall.",
+   "6 rows, each with 4 loose farrowing pens, then a cross alley, then 4 loose farrowing pens.",
+   "48 loose farrowing pens in all.",
+   "Across the room: an alley along the left wall, a narrow strip between rows 1 and 2, an alley between rows 2 and 3, a narrow strip between rows 3 and 4, an alley between rows 4 and 5, a narrow strip between rows 5 and 6, an alley along the right wall.",
+   "Sizes, along the row x deep, cm: loose farrowing pen 250 x 280.",
+   "Room about 20.1 m across the rows and 20.6 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "small-other-17",
+  "title": "Single-row lean-to on the side of a two-storey barn",
+  "country": "United States (North Dakota)",
+  "source": "http://www.ag.ndsu.edu/aben-plans/nd726-1-11.pdf",
+  "seen": "plan",
+  "stage": "Farrowing",
+  "weight": 2,
+  "room": {
+   "w": 488,
+   "l": 1402,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "farrowing crate",
+      "n": 8,
+      "w": 152,
+      "l": 213,
+      "gapBefore": 91
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   199,
+   76
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 120,
+    "w": 244,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "right",
+    "at": 200,
+    "w": 90,
+    "to": "old barn"
+   },
+   {
+    "wall": "right",
+    "at": 1200,
+    "w": 90,
+    "to": "old barn"
+   },
+   {
+    "wall": "back",
+    "at": 110,
+    "w": 183,
+    "to": "sow area"
+   }
+  ],
+  "pen_contents": "61 sow space with 46 creep on each side.",
+  "target": "A farrowing room built on against the old barn. One row of eight crates stands free in the middle. On the outer side the alley is wide, on the barn side there is a narrow feed alley. At the end a sliding door goes to an open area for the sows.",
+  "assumed": [
+   "the wide alley is what is left; 183 is printed",
+   "places of the two doors to the old barn"
+  ],
+  "checks": [
+   "One row that touches no wall.",
+   "The two alleys are very different: about 180 to 200 on one side, 76 on the other.",
+   "Two doors go into the old barn on the feed side.",
+   "The next room is one open pen for sows.",
+   "One row: 8 farrowing crates.",
+   "Across the room: a 199 cm alley along the left wall, a 76 cm alley along the right wall.",
+   "Sizes, along the row x deep, cm: farrowing crate 152 x 213.",
+   "Room about 4.9 m across the rows and 14.0 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "china-19",
+  "title": "Finishing unit, 2 rows of 10, back to back with the next unit (same Hunan design)",
+  "country": "China",
+  "source": "https://jishu.zhuwang.cc/zhuchangjs/20210108/459155.html",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 3,
+  "room": {
+   "w": 1300,
+   "l": 4050,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "finishing pen",
+      "n": 10,
+      "w": 400,
+      "l": 600,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "finishing pen",
+      "n": 10,
+      "w": 400,
+      "l": 600,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   100,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 650,
+    "w": 100,
+    "main": true,
+    "to": "corridor"
+   }
+  ],
+  "pen_contents": "Rear part slatted, 24 pigs per pen.",
+  "target": "Ten pens on each side of the alley, four metres wide and six deep. The room is one of four that stand against each other on one corridor.",
+  "assumed": [
+   "length follows from the ten pens of 400 in the text; the drawing scales nearer 300 a pen"
+  ],
+  "checks": [
+   "Four equal rooms side by side on one corridor.",
+   "2 rows, each with 10 finishing pens.",
+   "20 finishing pens in all.",
+   "Across the room: the first row stands on the left wall, a 100 cm alley between rows 1 and 2, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: finishing pen 400 x 600."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "na-grow-11",
+  "title": "NDSU 40 x 128 ft grower barn with pens that get wider along the row",
+  "country": "USA (North Dakota)",
+  "source": "http://www.ag.ndsu.edu/aben-plans/nd726-1-13.pdf",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 1,
+  "room": {
+   "w": 1219,
+   "l": 3901,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "starter pen",
+      "n": 8,
+      "w": 122,
+      "l": 564,
+      "gapBefore": 0
+     },
+     {
+      "pen": "grower pen",
+      "n": 8,
+      "w": 183,
+      "l": 564,
+      "gapBefore": 0
+     },
+     {
+      "pen": "finishing pen",
+      "n": 4,
+      "w": 244,
+      "l": 564,
+      "gapBefore": 0
+     },
+     {
+      "pen": "small pen",
+      "n": 2,
+      "w": 122,
+      "l": 564,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "finishing pen",
+      "n": 8,
+      "w": 366,
+      "l": 564,
+      "gapBefore": 0
+     },
+     {
+      "pen": "finishing pen (narrower)",
+      "n": 2,
+      "w": 244,
+      "l": 564,
+      "gapBefore": 0
+     },
+     {
+      "pen": "isolation pen",
+      "n": 2,
+      "w": 122,
+      "l": 564,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "isolation room",
+      "n": 1,
+      "w": 564,
+      "l": 229,
+      "gapBefore": 0,
+      "notPen": true
+     },
+     {
+      "pen": "storage room",
+      "n": 1,
+      "w": 564,
+      "l": 229,
+      "gapBefore": 91,
+      "notPen": true
+     }
+    ],
+    "endRow": "front"
+   }
+  ],
+  "alleys": [
+   0,
+   91,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 609.5,
+    "w": 90,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 609.5,
+    "w": 90,
+    "to": "loading chute"
+   }
+  ],
+  "pen_contents": "4 ft and 6 ft feeders in the shared fence at the alley, one per two pens. Nipple drinkers on the shared fence at the outside wall. Slats 6 ft wide on one side, 8 ft on the other. Heating cable in the starter floor only. Fences are concrete panels by the alley and open wire over the slats.",
+  "target": "A barn where the pigs move along as they grow. On the left the pens get wider: eight very narrow ones, eight wider, four wider still and two narrow ones at the end. On the right there are eight wide pens, two narrower and two small ones for sick pigs. At the door there is an isolation room on one side and a store on the other.",
+  "assumed": [
+   "pen depth is not given as one figure; it is what the 91 alley leaves of the 40 ft"
+  ],
+  "checks": [
+   "The left row has four runs of pens: 122, 183, 244 and 122 wide.",
+   "The right row has pens of 366, 244 and 122.",
+   "Fences do not line up across the alley: 22 pens face 12.",
+   "Isolation room and store take a strip of 229 at the door end.",
+   "Pigs come in at one end and leave at the other.",
+   "From the left, row 1: 8 starter pens, then 8 grower pens, then 4 finishing pens, then 2 small pens; row 2: 8 finishing pens, then 2 finishing pens (narrower), then 2 isolation pens.",
+   "Across the front end: the isolation room (no pen), then a 91 cm gap, then the storage room (no pen).",
+   "8 starter pens, 8 grower pens, 12 finishing pens, 2 small pens, 2 finishing pens (narrower), 2 isolation pens: 34 in all."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "na-grow-15",
+  "title": "Four-pen finishing barn with a feed room notch (USDA plan 6211)",
+  "country": "USA (Mississippi)",
+  "source": "http://www.ag.ndsu.edu/aben-plans/6211.pdf",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 1,
+  "room": {
+   "w": 857,
+   "l": 1524,
+   "shape": "L-shape",
+   "outline": [
+    [
+     0,
+     0
+    ],
+    [
+     857,
+     0
+    ],
+    [
+     857,
+     1219
+    ],
+    [
+     585,
+     1219
+    ],
+    [
+     585,
+     1524
+    ],
+    [
+     0,
+     1524
+    ]
+   ]
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "finishing pen",
+      "n": 4,
+      "w": 305,
+      "l": 737,
+      "gapBefore": 0
+     },
+     {
+      "pen": "feed room",
+      "n": 1,
+      "w": 305,
+      "l": 465,
+      "gapBefore": 0,
+      "notPen": true
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   120,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 60,
+    "w": 90,
+    "main": true,
+    "to": "loading chute"
+   },
+   {
+    "wall": "back",
+    "at": 60,
+    "w": 90,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Three feeder positions offered: round or square in the middle of the pen, double in the shared fence, or single at the front beside the gate. Waterers on the shared fence over the slats. One feed auger line across all pens. Swing gates 2 ft 6 in to 3 ft.",
+  "target": "Four finishing pens in one row, with an alley along the front wall. The last place in the row is the feed room. It is not as deep as the pens, so the building has a step in the back wall there.",
+  "assumed": [
+   "the alley is not dimensioned; 120 filled in, so the inside is 857 wide"
+  ],
+  "checks": [
+   "The feed room is the fifth place in the row and has no pen number.",
+   "The building is L-shaped: the feed room is less deep than the pens.",
+   "A door at each end of the alley.",
+   "One row: 4 finishing pens, then the feed room (no pen).",
+   "Across the room: an alley along the left wall, the row stands on the right wall.",
+   "Sizes, along the row x deep, cm: finishing pen 305 x 737.",
+   "Room about 8.6 m across the rows and 15.2 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "na-grow-21",
+  "title": "Hoop barn: one bedded pen with a concrete feeding pad across the end",
+  "country": "USA",
+  "source": "https://www.ncat.org/publication/hooped-shelters-for-hogs/",
+  "seen": "text",
+  "stage": "Finishing",
+  "weight": 1,
+  "room": {
+   "w": 914,
+   "l": 2438,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "pen for 200 pigs",
+      "n": 1,
+      "w": 2438,
+      "l": 914,
+      "gapBefore": 0
+     }
+    ],
+    "face": "none"
+   },
+   {
+    "runs": [
+     {
+      "pen": "concrete feeding floor",
+      "n": 1,
+      "w": 914,
+      "l": 550,
+      "gapBefore": 0,
+      "notPen": true
+     }
+    ],
+    "at": {
+     "x": 0,
+     "y": 0
+    },
+    "runsAcross": true,
+    "inside": true
+   }
+  ],
+  "alleys": [
+   0,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 457,
+    "w": 480,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 457,
+    "w": 480,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Feeders and usually two freeze-proof waterers on the pad. Bedding behind a 12 to 18 in curb. Back third for sleeping, middle third for dunging.",
+  "target": "A hoop barn, and the whole barn is one pen for about 200 pigs. At one end there is a concrete floor right across where they eat. The rest is deep straw. There is no alley. Both ends can be opened and we go in with the tractor.",
+  "assumed": [
+   "the feeding floor is 16 to 20 ft; 550 used"
+  ],
+  "checks": [
+   "The barn is one single pen.",
+   "A raised concrete feeding floor fills the first 5 to 6 m over the full width.",
+   "No alley.",
+   "Both ends open wide enough for a tractor.",
+   "Sizes, along the row x deep, cm: pen for 200 pigs 2438 x 914.",
+   "Room about 9.1 m across the rows and 24.4 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "nw-eu-10",
+  "title": "Dutch straw finishing section: back-to-back rows in the middle, alleys on both side walls joined at the far end",
+  "country": "Netherlands",
+  "source": "https://edepot.wur.nl/48623",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 1,
+  "room": {
+   "w": 1050,
+   "l": 1380,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "straw finisher pen",
+      "n": 6,
+      "w": 210,
+      "l": 405,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "straw finisher pen",
+      "n": 6,
+      "w": 210,
+      "l": 405,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   120,
+   0,
+   120
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 60,
+    "w": 90,
+    "main": true,
+    "to": "central corridor"
+   },
+   {
+    "wall": "front",
+    "at": 990,
+    "w": 90,
+    "to": "central corridor"
+   }
+  ],
+  "pen_contents": "235 cm sloping straw floor at the alley, 170 cm slats at the back. Feeder shared by a pair of pens.",
+  "target": "Two rows of six pens stand back to back in the middle of the room. The alleys run along the side walls and meet at the far end. So you go in by one door, walk round the back and come out by the other door.",
+  "assumed": [
+   "size is worked out from the pens and the 120 paths"
+  ],
+  "checks": [
+   "The rows stand back to back and touch no side wall.",
+   "You can walk round the far end, from one alley to the other.",
+   "Two doors to the corridor, one for each alley.",
+   "2 rows, each with 6 straw finisher pens.",
+   "12 straw finisher pens in all.",
+   "Across the room: a 120 cm alley along the left wall, no alley between rows 1 and 2, a 120 cm alley along the right wall.",
+   "Sizes, along the row x deep, cm: straw finisher pen 210 x 405."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "nw-eu-13",
+  "title": "Swedish long-trough finishing section: trough at the front, dung strip in the middle shared by both rows",
+  "country": "Sweden",
+  "source": "https://stud.epsilon.slu.se/1357/1/johansson_et_al_100616.pdf",
+  "seen": "photo",
+  "stage": "Finishing",
+  "weight": 2,
+  "room": {
+   "w": 780,
+   "l": 7220,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "long-trough pen",
+      "n": 20,
+      "w": 341,
+      "l": 230,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "long-trough pen",
+      "n": 20,
+      "w": 341,
+      "l": 230,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   90,
+   140,
+   90
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 45,
+    "w": 90,
+    "main": true,
+    "to": "corridor"
+   },
+   {
+    "wall": "front",
+    "at": 735,
+    "w": 90,
+    "to": "corridor"
+   },
+   {
+    "wall": "back",
+    "at": 45,
+    "w": 90,
+    "to": "corridor"
+   }
+  ],
+  "pen_contents": "Trough along the whole front (30 cm of the 230 depth), liquid feed, concrete walls to 60 cm with pipes above, heated floor and front pipe, scraper under the slats.",
+  "target": "A long, narrow finishing section with 20 pens on each side. We walk along the outer walls, and the long troughs are there too. The strip between the two rows is not an alley. It is the dung area and each pen has its own piece of it. At the far end there is free space to turn the straw cart.",
+  "assumed": [
+   "400 places at 10 a pen gives 40 pens, 20 a row",
+   "walks along the walls are not dimensioned; 90 filled in",
+   "20 pens of 341 plus about 4 m to turn the cart",
+   "door places are not given for this section"
+  ],
+  "checks": [
+   "The 140 cm strip in the middle belongs to the pens and is closed off with gates.",
+   "People walk along the outer walls only.",
+   "Troughs are on the outer side of the pens.",
+   "Free turning space at the far end.",
+   "2 rows, each with long-trough pens.",
+   "Sizes, along the row x deep, cm: long-trough pen 341 x 230."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "nw-eu-9",
+  "title": "Danish test section 5B: one row of 4 very deep pens, alley along the opposite wall",
+  "country": "Denmark",
+  "source": "https://www.landbrugsinfo.dk/-/media/landbrugsinfo/public/a/9/6/store_stier_erfaring_2309.pdf",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 1,
+  "room": {
+   "w": 948,
+   "l": 1610,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "big finisher pen",
+      "n": 4,
+      "w": 380,
+      "l": 795,
+      "gapBefore": 90
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   0,
+   153
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 871.5,
+    "w": 90,
+    "main": true,
+    "to": "corridor"
+   }
+  ],
+  "pen_contents": "42 pigs per pen, 120 cm gate in each front. Every pen has a different interior: solid floor in the middle or at both ends, low lying walls, dunging walls, different feeder places.",
+  "target": "Just four big pens in one row against the left wall. The alley runs along the other wall. The pens are eight metres deep. Next to the first pen there is a narrow strip that we do not use.",
+  "assumed": [
+   "the alley is what the pens leave of the 948, walls included"
+  ],
+  "checks": [
+   "Only one row, with the alley along the opposite wall.",
+   "A strip of about 90 beside the first pen is not a pen.",
+   "One row: 4 big finisher pens.",
+   "Across the room: the row stands on the left wall, a 153 cm alley along the right wall.",
+   "Sizes, along the row x deep, cm: big finisher pen 380 x 795.",
+   "Room about 9.5 m across the rows and 16.1 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "s-eu-uk-2",
+  "title": "Spain (La Rioja): 5,977-place site, pavilions 1 and 3, cross alley at one end and odd end pens",
+  "country": "Spain",
+  "source": "https://www.larioja.org/medio-ambiente/es/prevencion-control-ambiental/autorizacion-ambiental-integrada-aai/expedientes-tramitados-anos/expedientes-ippc-2022.ficheros/1368981-AAI_2_Proyecto%20Autorizaci%C3%B3n%20Ambiental%20Integrada%20Maria%20Soledad%20Cabezon.pdf",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 3,
+  "room": {
+   "w": 1484,
+   "l": 6020,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "wide pen",
+      "n": 1,
+      "w": 340,
+      "l": 326,
+      "gapBefore": 0
+     },
+     {
+      "pen": "standard pen",
+      "n": 20,
+      "w": 284,
+      "l": 326,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "narrow pen",
+      "n": 1,
+      "w": 234,
+      "l": 326,
+      "gapBefore": 106
+     },
+     {
+      "pen": "standard pen",
+      "n": 20,
+      "w": 284,
+      "l": 326,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "narrow pen",
+      "n": 1,
+      "w": 234,
+      "l": 326,
+      "gapBefore": 106
+     },
+     {
+      "pen": "standard pen",
+      "n": 20,
+      "w": 284,
+      "l": 326,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "narrow pen",
+      "n": 1,
+      "w": 234,
+      "l": 326,
+      "gapBefore": 106
+     },
+     {
+      "pen": "standard pen",
+      "n": 20,
+      "w": 284,
+      "l": 326,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   90,
+   0,
+   90,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 371,
+    "w": 90,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "front",
+    "at": 1113,
+    "w": 90,
+    "to": "outside"
+   },
+   {
+    "wall": "right",
+    "at": 53,
+    "w": 90,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 371,
+    "w": 90,
+    "to": "next barn"
+   },
+   {
+    "wall": "back",
+    "at": 1113,
+    "w": 90,
+    "to": "next barn"
+   }
+  ],
+  "pen_contents": "Round feeder on every second partition at the alley side, shared by two pens; an end pen has its own.",
+  "target": "Four rows of 21 pens and two alleys, the middle rows back to back. Just inside the front wall there is a cross alley, so the first pen of three rows is a narrow one. The first row on the left has no cross alley. Its first pen is extra wide and goes right to the wall. One of the narrow pens is for sick pigs.",
+  "assumed": [
+   "alley widths scale to about 90 and the cross alley to about 100",
+   "size follows from the pens"
+  ],
+  "checks": [
+   "The cross alley lies between the front wall and the first pens.",
+   "Three rows start with a narrow pen (234), one row with a wide pen (340).",
+   "The left row has no gap at the front and closes the cross alley there.",
+   "One narrow pen is the sick pen.",
+   "From the left, row 1: 1 wide pen, then 20 standard pens; rows 2 to 4: 1 narrow pen, then 20 standard pens.",
+   "1 wide pen, 80 standard pens, 3 narrow pens: 84 in all.",
+   "Across the room: the first row stands on the left wall, an alley between rows 1 and 2, no alley between rows 2 and 3, an alley between rows 3 and 4, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: wide pen 340 x 326; standard pen 284 x 326; narrow pen 234 x 326."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "s-eu-uk-25",
+  "title": "France (Romille trial barn): straw, raised feeding slab and open yard",
+  "country": "France",
+  "source": "https://www.reussir.fr/porc/un-engraissement-alternatif-de-porcs-en-test-romille",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 0.5,
+  "room": {
+   "w": 980,
+   "l": 1350,
+   "shape": "stepped"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "straw pen with yard",
+      "n": 1,
+      "w": 1350,
+      "l": 430,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "straw pen with yard",
+      "n": 1,
+      "w": 1350,
+      "l": 430,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   120,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 490,
+    "w": 100,
+    "main": true,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Dry feeders on the slab, drinkers in the yard, heated kennel along the outer wall, movable barriers. Floor levels differ in steps.",
+  "target": "Two straw pens with an alley between them, 30 pigs in each. First there is straw, then a raised floor where they eat, and then a yard outside. The alley stops where the yards begin. The two yards touch each other, so they are a bit wider than the pens.",
+  "assumed": [
+   "alley width is not given; 120 filled in",
+   "width follows from the pens and the alley",
+   "doors are not given"
+  ],
+  "checks": [
+   "Each pen has three parts: straw 650, feeding floor 200, yard 500 outside.",
+   "The alley ends where the yards begin.",
+   "The two yards share one fence in the middle and are wider than the inside parts.",
+   "2 rows, each with 1 straw pen with yard.",
+   "2 straw pens with yard in all.",
+   "Across the room: the first row stands on the left wall, an alley between rows 1 and 2, the last row stands on the right wall."
+  ],
+  "shapes": [
+   {
+    "pen": "left pen",
+    "outline": [
+     [
+      0,
+      0
+     ],
+     [
+      430,
+      0
+     ],
+     [
+      430,
+      850
+     ],
+     [
+      490,
+      850
+     ],
+     [
+      490,
+      1350
+     ],
+     [
+      0,
+      1350
+     ]
+    ]
+   },
+   {
+    "pen": "right pen",
+    "outline": [
+     [
+      550,
+      0
+     ],
+     [
+      980,
+      0
+     ],
+     [
+      980,
+      1350
+     ],
+     [
+      490,
+      1350
+     ],
+     [
+      490,
+      850
+     ],
+     [
+      550,
+      850
+     ]
+    ]
+   }
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "s-eu-uk-29",
+  "title": "UK: straw shed with scrape passages down both sides, 44-pig pens",
+  "country": "United Kingdom",
+  "source": "https://www.pig-world.co.uk/features/housing-features/raising-the-roof.html",
+  "seen": "text",
+  "stage": "Finishing",
+  "weight": 2,
+  "room": {
+   "w": 2200,
+   "l": 5000,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "straw pen for 44 pigs",
+      "n": 15,
+      "w": 333,
+      "l": 1025,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "straw pen for 44 pigs",
+      "n": 15,
+      "w": 333,
+      "l": 1025,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   150,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 1100,
+    "w": 120,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "front",
+    "at": 125,
+    "w": 250,
+    "to": "outside"
+   },
+   {
+    "wall": "front",
+    "at": 2075,
+    "w": 250,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 125,
+    "w": 250,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 2075,
+    "w": 250,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Straw bed, dunging strip at the outer side. Two feed bins per row of pens.",
+  "target": "A straw shed for about 1,300 pigs. One passage down the middle and big pens on both sides, 44 pigs in each. Along the outer walls the floor is lower. That is where they dung, and we scrape it with the tractor right through all the pens.",
+  "assumed": [
+   "1,340 pigs at 44 a pen is about 30 pens; 15 on each side",
+   "pens fill the 22 by 50 m shed",
+   "150 filled in",
+   "door places are not given"
+  ],
+  "checks": [
+   "A lower dung strip runs along both outer walls, inside the pens.",
+   "The tractor goes in at the ends of the strips.",
+   "One passage in the middle.",
+   "2 rows, each with straw pens for 44 pigs.",
+   "Across the room: the first row stands on the left wall, an alley between rows 1 and 2, the last row stands on the right wall.",
+   "Room about 22.0 m across the rows and 50.0 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "s-eu-uk-5",
+  "title": "Italy (Novellara, RE): heavy-pig house, 2 rows of 28 very deep narrow pens",
+  "country": "Italy",
+  "source": "https://serviziambiente.regione.emilia-romagna.it/viavasweb/progettoIniziale/scaricaAllegato/647993/6837",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 3,
+  "room": {
+   "w": 1792,
+   "l": 8775,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "heavy-pig pen",
+      "n": 27,
+      "w": 304,
+      "l": 850,
+      "gapBefore": 0
+     },
+     {
+      "pen": "last pen (wider)",
+      "n": 1,
+      "w": 351,
+      "l": 850,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "heavy-pig pen",
+      "n": 27,
+      "w": 304,
+      "l": 850,
+      "gapBefore": 0
+     },
+     {
+      "pen": "last pen (wider)",
+      "n": 1,
+      "w": 351,
+      "l": 850,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   6,
+   80,
+   6
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 896,
+    "w": 80,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 896,
+    "w": 80,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Slats 300 at both ends of the pen, solid floor between; short liquid-feed trough on every second partition, shared by two pens; nipple drinkers; perforated concrete partitions; one gate per pen onto the alley.",
+  "target": "A house for heavy pigs with 28 pens on each side of one narrow alley. The pens are very deep, eight and a half metres, and three wide. The last pen on each side is a bit wider because it takes the rest of the length. There is a door at each end of the alley.",
+  "assumed": [
+   "walls between pens, about 8 cm each, are left out, so the rows come out about 2 m short"
+  ],
+  "checks": [
+   "Pens are almost three times as deep as wide.",
+   "The last pen on each side is wider (351 against 304).",
+   "A door at both ends, in line with the alley.",
+   "2 rows, each with 27 heavy-pig pens, then 1 last pen (wider).",
+   "54 heavy-pig pens, 2 last pens (wider): 56 in all.",
+   "Across the room: the first row stands on the left wall, an 80 cm alley between rows 1 and 2, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: heavy-pig pen 304 x 850; last pen (wider) 351 x 850.",
+   "Room about 17.9 m across the rows and 87.8 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "small-other-14",
+  "title": "Tie-stall dairy barn turned into finishing pens",
+  "country": "United States (Minnesota)",
+  "source": "https://conservancy.umn.edu/server/api/core/bitstreams/6e082b4a-f579-47b8-8fcc-587ded7347f3/content",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 1,
+  "room": {
+   "w": 1035,
+   "l": 1480,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "finishing pen",
+      "n": 8,
+      "w": 180,
+      "l": 487,
+      "gapBefore": 20
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "finishing pen",
+      "n": 8,
+      "w": 180,
+      "l": 487,
+      "gapBefore": 20
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   61,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 517.5,
+    "w": 61,
+    "main": true,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Tie-stall version: feeders on the outer walls, waterers by the alley. Free-stall version: feeders at the outer alleys.",
+  "target": "An old dairy barn where the cows stood tied. Now it has long, narrow finishing pens on both sides of a very narrow alley. The slats are on the alley side and the feeders on the back wall. The old posts are inside the pens.",
+  "assumed": [
+   "only a cross-section is drawn; eight pens a side filled in",
+   "180 wide filled in; depth is what the alley leaves of a 10.4 m barn",
+   "length follows from the pens",
+   "doors are not shown"
+  ],
+  "checks": [
+   "The alley is only about 60 wide.",
+   "Feeders are on the outer wall, away from the alley.",
+   "The old posts stand inside the pens.",
+   "2 rows, each with finishing pens.",
+   "Across the room: the first row stands on the left wall, a 61 cm alley between rows 1 and 2, the last row stands on the right wall."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "small-other-7",
+  "title": "Backyard fattener shed with a sick pen standing apart",
+  "country": "Philippines",
+  "source": "https://baboyph.com/blog/pig-pen-designs-layouts-philippines",
+  "seen": "plan",
+  "stage": "Finishing",
+  "weight": 3,
+  "room": {
+   "w": 345,
+   "l": 500,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "fattening pen for 5 pigs",
+      "n": 2,
+      "w": 250,
+      "l": 240,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   80,
+   25
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 40,
+    "w": 80,
+    "main": true,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Trough 250 long across the whole front of each pen; one nipple drinker in a back corner.",
+  "target": "Just two pens side by side, five pigs in each. In front there is a narrow walk for feeding and behind them a drain. The sick pen is not in this shed. It stands on its own a bit further away.",
+  "assumed": [
+   "the door is not told; the end of the feed walk is used"
+  ],
+  "checks": [
+   "Only two pens in the room.",
+   "A drain channel of 25 behind the pens is not an alley.",
+   "One sick pen of 200 x 200 stands in its own small hut.",
+   "One row: 2 fattening pens for 5 pigs.",
+   "Across the room: an 80 cm alley along the left wall, the row stands on the right wall.",
+   "Sizes, along the row x deep, cm: fattening pen for 5 pigs 250 x 240.",
+   "Room about 3.5 m across the rows and 5.0 m along them."
+  ],
+  "outside": "A separate hut some way off with one sick pen of 200 x 200.",
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "group-sow-1",
+  "title": "Dry sow house, free-access stalls in small pens, two passages",
+  "country": "Ireland",
+  "source": "https://teagasc.ie/wp-content/uploads/media/website/publications/2012/Towards_January2013_Updates_implicationsand_optionsfor_grouphousing_pregnantsows.pdf",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 3,
+  "room": {
+   "w": 1900,
+   "l": 6100,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "sow pen with 10 stalls",
+      "n": 10,
+      "w": 610,
+      "l": 415,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow pen with 10 stalls",
+      "n": 7,
+      "w": 610,
+      "l": 415,
+      "gapBefore": 90
+     },
+     {
+      "pen": "gilt pen",
+      "n": 6,
+      "w": 237.5,
+      "l": 415,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow pen with 10 stalls",
+      "n": 7,
+      "w": 610,
+      "l": 415,
+      "gapBefore": 90
+     },
+     {
+      "pen": "gilt pen",
+      "n": 6,
+      "w": 237.5,
+      "l": 415,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow pen with 10 stalls",
+      "n": 10,
+      "w": 610,
+      "l": 415,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "recovery pen",
+      "n": 2,
+      "w": 475,
+      "l": 207.5,
+      "gapBefore": 415
+     }
+    ],
+    "endRow": "back"
+   }
+  ],
+  "alleys": [
+   0,
+   120,
+   0,
+   120,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 475,
+    "w": 110,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "front",
+    "at": 1425,
+    "w": 110,
+    "to": "outside"
+   },
+   {
+    "wall": "back",
+    "at": 1425,
+    "w": 110,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "10 sows, 10 self-closing stalls 58.5 x 210 with the heads to the wall or to the centre line; loose area 200 deep on the passage side. Recovery pens share a trough between them.",
+  "target": "A dry sow house with four long rows of pens and two passages. Ten pens stand along each side wall. In the middle there is a double row, back to back, with seven sow pens and then six narrow gilt pens on each side. At the far end two recovery pens stand across, so the left passage stops there.",
+  "assumed": [
+   "width of each recovery pen; the block is about 950 wide for two"
+  ],
+  "checks": [
+   "The two middle rows stand back to back; the wall rows are longer than they are.",
+   "At the far end two recovery pens close the left passage; the right passage goes on to a door.",
+   "Two doors in front, one for each passage.",
+   "From the left, row 1: 10 sow pens with 10 stalls; rows 2 to 3: 7 sow pens with 10 stalls, then 6 gilt pens; row 4: 10 sow pens with 10 stalls.",
+   "Across the back end: 2 recovery pens.",
+   "34 sow pens with 10 stalls, 12 gilt pens, 2 recovery pens: 48 in all.",
+   "Across the room: the first row stands on the left wall, a 120 cm alley between rows 1 and 2, no alley between rows 2 and 3, a 120 cm alley between rows 3 and 4, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: sow pen with 10 stalls 610 x 415; gilt pen 237.5 x 415; recovery pen 475 x 207.5."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "group-sow-15",
+  "title": "Converted stall room, floor-fed, six unequal pens with a door each",
+  "country": "Canada",
+  "source": "https://www.aasv.org/shap/issues/v14n2/v14n2p89.pdf",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 1,
+  "room": {
+   "w": 610,
+   "l": 4975,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "large pen",
+      "n": 1,
+      "w": 1221,
+      "l": 610,
+      "gapBefore": 0
+     },
+     {
+      "pen": "large pen",
+      "n": 1,
+      "w": 1189,
+      "l": 610,
+      "gapBefore": 0
+     },
+     {
+      "pen": "small pen",
+      "n": 1,
+      "w": 615,
+      "l": 610,
+      "gapBefore": 0
+     },
+     {
+      "pen": "small pen",
+      "n": 1,
+      "w": 582,
+      "l": 610,
+      "gapBefore": 0
+     },
+     {
+      "pen": "small pen",
+      "n": 1,
+      "w": 811,
+      "l": 610,
+      "gapBefore": 0
+     },
+     {
+      "pen": "small pen",
+      "n": 1,
+      "w": 557,
+      "l": 610,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   0,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "right",
+    "at": 610,
+    "w": 110,
+    "main": true,
+    "to": "hallway"
+   },
+   {
+    "wall": "right",
+    "at": 1815,
+    "w": 110,
+    "to": "hallway"
+   },
+   {
+    "wall": "right",
+    "at": 2717,
+    "w": 110,
+    "to": "hallway"
+   },
+   {
+    "wall": "right",
+    "at": 4012,
+    "w": 110,
+    "to": "hallway"
+   },
+   {
+    "wall": "right",
+    "at": 4696,
+    "w": 110,
+    "to": "hallway"
+   }
+  ],
+  "pen_contents": "Block half-walls about 100 high make feeding bays; feed drops in 100 wide spots; slatted strip along the far side, about a third of the floor, with hanging drinkers and sprinklers.",
+  "target": "One long room with six pens in a row and no alley. The doors in the long wall open straight into the pens. They are all different sizes. It was four big pens once and we split two of them later with a fence, not in the middle. One pen has no door of its own.",
+  "assumed": [
+   "only floor areas are given (74.5, 72.5, 37.5, 35.5, 49.5 and 34.0 m2); widths follow from a depth of 610",
+   "size follows from those pens"
+  ],
+  "checks": [
+   "Six pens in one row, wall to wall, no alley.",
+   "Five doors in the long wall open straight into pens; the fourth pen has none.",
+   "All six pens have different widths; the first two are about twice as big as the rest.",
+   "The pen order from the first door is large, large, small, small, small, small.",
+   "2 large pens, 4 small pens: 6 in all."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "group-sow-19",
+  "title": "Old small pens joined into one ESF pen",
+  "country": "Netherlands",
+  "source": "https://edepot.wur.nl/669722",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 1,
+  "room": {
+   "w": 1000,
+   "l": 1080,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "pen for 48 sows with a feeding station",
+      "n": 1,
+      "w": 1080,
+      "l": 1000,
+      "gapBefore": 0
+     }
+    ],
+    "face": "none"
+   },
+   {
+    "runs": [
+     {
+      "pen": "lying bay",
+      "n": 2,
+      "w": 320,
+      "l": 290,
+      "gapBefore": 0,
+      "notPen": true
+     },
+     {
+      "pen": "wide lying bay",
+      "n": 1,
+      "w": 440,
+      "l": 290,
+      "gapBefore": 0,
+      "notPen": true
+     }
+    ],
+    "at": {
+     "x": 0,
+     "y": 0
+    },
+    "inside": true
+   },
+   {
+    "runs": [
+     {
+      "pen": "lying bay",
+      "n": 2,
+      "w": 320,
+      "l": 290,
+      "gapBefore": 0,
+      "notPen": true
+     },
+     {
+      "pen": "wide lying bay",
+      "n": 1,
+      "w": 440,
+      "l": 290,
+      "gapBefore": 0,
+      "notPen": true
+     }
+    ],
+    "at": {
+     "x": 710,
+     "y": 0
+    },
+    "inside": true
+   }
+  ],
+  "alleys": [
+   0,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 500,
+    "w": 120,
+    "main": true
+   }
+  ],
+  "pen_contents": "One station, drawn in two possible places: in the middle or in a corner. Openings between joined pens at least 150.",
+  "target": "There used to be small pens on both sides of an alley. We took the fronts out and now it is one pen for 48 sows. The old side walls are still partly there and make six lying bays, three on each side. The old alley and slats in the middle are now pen floor too.",
+  "assumed": [
+   "the door is not read from the plan"
+  ],
+  "checks": [
+   "The whole room is one pen.",
+   "Three lying bays on each side: 320, 320 and 440 wide, 290 deep.",
+   "The 420 cm strip between the bays belongs to the pen.",
+   "The bays have no pen number.",
+   "Sizes, along the row x deep, cm: pen for 48 sows with a feeding station 1080 x 1000.",
+   "Room about 10.0 m across the rows and 10.8 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "group-sow-21",
+  "title": "Organic farm: hut, run and stalls as three parts",
+  "country": "Germany",
+  "source": "https://www.dgfz-bonn.de/services/files/presse/001_LSZ_Gruppenhaltung_Folge%20201.pdf",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 0.5,
+  "room": {
+   "w": 1380,
+   "l": 1500,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "sow pen with 10 stalls",
+      "n": 3,
+      "w": 500,
+      "l": 880,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gilt, boar or reserve pen",
+      "n": 7,
+      "w": 214,
+      "l": 400,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   100,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 930,
+    "w": 90,
+    "main": true
+   }
+  ],
+  "pen_contents": "10 stalls at 50 spacing on the feed alley; straw hut with a 60 opening.",
+  "target": "A small organic farm. There is one narrow feed alley. On one side there are three deep sow pens: stalls at the alley, then an open run, then a low hut at the back. On the other side there are seven smaller pens for gilts, the boar and spares.",
+  "assumed": [
+   "30 sows at 10 stalls a pen is three pens",
+   "the seven pens fill the same length; 400 deep is filled in",
+   "length follows from three pens of 500",
+   "door is not read from the plan"
+  ],
+  "checks": [
+   "One pen is 880 deep: stalls 240, run 380, hut 260.",
+   "Part of the run has no roof.",
+   "A boar pen is one of the seven pens on the other side.",
+   "From the left, row 1: sow pens with 10 stalls; row 2: gilt, boar or reserve pens.",
+   "Across the room: the first row stands on the left wall, a 100 cm alley between rows 1 and 2, the last row stands on the right wall."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "group-sow-24",
+  "title": "Narrow deep pens with the trough down the side",
+  "country": "Sweden",
+  "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11706077/",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 2,
+  "room": {
+   "w": 960,
+   "l": 2900,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "long pen for 10 sows",
+      "n": 10,
+      "w": 290,
+      "l": 840,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   0,
+   120
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 900,
+    "w": 100,
+    "main": true
+   }
+  ],
+  "pen_contents": "Trough 645 long and 34 wide along one side wall of the pen, at a right angle to the front; one nipple drinker; daily straw.",
+  "target": "Narrow, deep pens in one row. Each is less than three metres wide and more than eight deep, for eight to ten sows. The trough runs along the side wall of the pen, not at the front. You go in through a gate at the alley.",
+  "assumed": [
+   "number of pens is not given; ten filled in",
+   "alley of 120",
+   "length follows from ten pens",
+   "no door is drawn"
+  ],
+  "checks": [
+   "Pens are almost three times as deep as they are wide.",
+   "The trough runs down the side of the pen.",
+   "The back 190 cm of each pen is slats.",
+   "One row: long pens for 10 sows.",
+   "Across the room: the row stands on the left wall, an alley along the right wall.",
+   "Sizes, along the row x deep, cm: long pen for 10 sows 290 x 840."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "group-sow-6",
+  "title": "Converted stall room: short stalls, pens behind pens, outdoor run",
+  "country": "Germany",
+  "source": "https://www.lfl.bayern.de/mam/cms07/publikationen/daten/informationen/p_44482.pdf",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 1,
+  "room": {
+   "w": 1200,
+   "l": 1290,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "gilt pen",
+      "n": 1,
+      "w": 455,
+      "l": 600,
+      "gapBefore": 120
+     },
+     {
+      "pen": "large sow pen",
+      "n": 1,
+      "w": 715,
+      "l": 600,
+      "gapBefore": 0
+     }
+    ],
+    "face": "none"
+   },
+   {
+    "runs": [
+     {
+      "pen": "pen with 7 stalls",
+      "n": 1,
+      "w": 455,
+      "l": 390,
+      "gapBefore": 120
+     },
+     {
+      "pen": "large sow pen",
+      "n": 1,
+      "w": 715,
+      "l": 600,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "single pen",
+      "n": 2,
+      "w": 227,
+      "l": 210,
+      "gapBefore": 0
+     }
+    ],
+    "at": {
+     "x": 990,
+     "y": 120
+    }
+   }
+  ],
+  "alleys": [
+   0,
+   0,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "left",
+    "at": 60,
+    "w": 100,
+    "main": true,
+    "to": "mating room"
+   }
+  ],
+  "pen_contents": "Shoulder dividers 80 long at 50 spacing on both side walls of the pen, 360 between the two rows. Variant (Abb. 9): 6 and 4 ad lib feeders 60 apart on the centre partition and lying kennels on the outer wall.",
+  "target": "We turned an old stall room into group pens. There is only an alley in front. On the left there is a gilt pen with a big sow pen behind it. On the right there are two single pens next to a pen with seven stalls, and another big sow pen behind those. The two big pens have doors to a run outside.",
+  "assumed": [
+   "the two single pens are 210 deep; their width is half of the 455"
+  ],
+  "checks": [
+   "No alley between the left and the right half.",
+   "The two big pens at the back are only reached through the front pens.",
+   "Each big pen opens onto its own outdoor run.",
+   "Two single pens stand beside the 7-stall pen, in the same depth.",
+   "From the left, row 1: 1 gilt pen, then 1 large sow pen; row 2: 1 pen with 7 stalls, then 1 large sow pen.",
+   "1 gilt pen, 2 large sow pens, 1 pen with 7 stalls, 2 single pens: 6 in all.",
+   "Sizes, along the row x deep, cm: gilt pen 455 x 600; large sow pen 715 x 600; pen with 7 stalls 455 x 390; single pen 227 x 210.",
+   "Room about 12.0 m across the rows and 12.9 m along them."
+  ],
+  "outside": "Two outdoor runs of 600 x 280 on the far wall, one behind each large sow pen.",
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "group-sow-9",
+  "title": "Converted stall room: one ESF pen fills the room",
+  "country": "Germany",
+  "source": "https://www.lfl.bayern.de/mam/cms07/publikationen/daten/informationen/p_44482.pdf",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 2,
+  "room": {
+   "w": 1200,
+   "l": 1290,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "reserve stall",
+      "n": 4,
+      "w": 65,
+      "l": 260,
+      "gapBefore": 0
+     },
+     {
+      "pen": "single pen",
+      "n": 2,
+      "w": 210,
+      "l": 260,
+      "gapBefore": 130
+     },
+     {
+      "pen": "reserve stall",
+      "n": 4,
+      "w": 65,
+      "l": 260,
+      "gapBefore": 130
+     }
+    ],
+    "endRow": "front",
+    "fromWall": 120
+   },
+   {
+    "runs": [
+     {
+      "pen": "pen for 50 sows with a feeding station",
+      "n": 1,
+      "w": 1200,
+      "l": 910,
+      "gapBefore": 0
+     }
+    ],
+    "endRow": "back"
+   }
+  ],
+  "alleys": [],
+  "doors": [
+   {
+    "wall": "left",
+    "at": 60,
+    "w": 100,
+    "main": true,
+    "to": "mating room"
+   }
+  ],
+  "pen_contents": "One station in the middle of the pen, a waiting area of about 300 in front, lying bays with dividers 150 deep, a 180 passage at the far end. Gates can cut off a 22 m2 selection or training pen.",
+  "target": "The whole room is one pen for about 50 sows, with a feeding station in the middle. Along the front there is an alley, and behind it a short row with four stalls, two single pens and four more stalls. Everything behind that is the big pen, wall to wall.",
+  "assumed": [
+   "the free space left and right of the single pens is what the stalls leave"
+  ],
+  "checks": [
+   "One big pen fills the room from wall to wall.",
+   "In front of it one row across the room: 4 stalls, 2 single pens, 4 stalls.",
+   "The feeding station stands inside the pen, away from the alley.",
+   "The only alley runs along the front.",
+   "Across the front end: 4 reserve stalls, then a cross alley, then 2 single pens, then a cross alley, then 4 reserve stalls.",
+   "Across the back end: 1 pen for 50 sows with a feeding station.",
+   "8 reserve stalls, 2 single pens, 1 pen for 50 sows with a feeding station: 11 in all.",
+   "Sizes, along the row x deep, cm: reserve stall 65 x 260; single pen 210 x 260; pen for 50 sows with a feeding station 1200 x 910."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "na-sow-19",
+  "title": "Small gestation house 6074: one row with a boar pen in the middle",
+  "country": "USA",
+  "source": "http://www.ag.ndsu.edu/aben-plans/6074.pdf",
+  "seen": "plan",
+  "stage": "Gestation group",
+  "weight": 1,
+  "room": {
+   "w": 396,
+   "l": 2012,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "feeding stall",
+      "n": 12,
+      "w": 69,
+      "l": 163,
+      "gapBefore": 41
+     },
+     {
+      "pen": "boar pen",
+      "n": 1,
+      "w": 274,
+      "l": 163,
+      "gapBefore": 0
+     },
+     {
+      "pen": "feeding stall",
+      "n": 12,
+      "w": 69,
+      "l": 163,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   97,
+   136
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 48.5,
+    "w": 90,
+    "main": true
+   },
+   {
+    "wall": "back",
+    "at": 48.5,
+    "w": 90
+   }
+  ],
+  "pen_contents": "Stalls open to the shared slatted strip behind; gates close the strip at the boar pen. Waterers on the back wall.",
+  "target": "Just one row, with the alley along the wall. There are 12 stalls, then a boar pen as wide as four stalls, then 12 more stalls. Behind the sows runs a slatted strip, and that long side is open.",
+  "assumed": [
+   "the strip behind the stalls is what is left of the width"
+  ],
+  "checks": [
+   "A pen as wide as four stalls stands in the middle of the row.",
+   "A slatted strip about 1.2 m wide runs behind the whole row.",
+   "A door at each end of the alley.",
+   "One row: 12 feeding stalls, then 1 boar pen, then 12 feeding stalls.",
+   "24 feeding stalls, 1 boar pen: 25 in all.",
+   "Across the room: a 97 cm alley along the left wall, a 136 cm alley along the right wall.",
+   "Sizes, along the row x deep, cm: feeding stall 69 x 163; boar pen 274 x 163.",
+   "Room about 4.0 m across the rows and 20.1 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "china-5",
+  "title": "Gestation barn 1, 12 rows split into east and west halves (Shandong, 6,000 sows)",
+  "country": "China",
+  "source": "https://www.mdpi.com/2076-2615/15/17/2521",
+  "seen": "plan",
+  "stage": "Gestation stalls",
+  "weight": 2,
+  "room": {
+   "w": 3940,
+   "l": 13920,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 100
+     },
+     {
+      "pen": "gestation stall",
+      "n": 104,
+      "w": 65,
+      "l": 220,
+      "gapBefore": 200
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100,
+   100
+  ],
+  "doors": [
+   {
+    "wall": "left",
+    "at": 6960,
+    "w": 200,
+    "main": true,
+    "to": "covered link to the next barn"
+   },
+   {
+    "wall": "right",
+    "at": 6960,
+    "w": 200,
+    "to": "covered link to the next barn"
+   }
+  ],
+  "pen_contents": "Individual stalls; paired rows share a feed side.",
+  "target": "Twelve long rows of gestation stalls. A cross alley in the middle cuts all of them into an east half and a west half, with about 104 stalls in each half. You come in at that cross alley, from the next barn, not at the end of the rows. The numbers run on through both halves of a row.",
+  "assumed": [
+   "no sizes are given; size follows from the stalls and alleys",
+   "65 by 220 filled in",
+   "100 filled in",
+   "cross alley of 200 filled in",
+   "104 stalls in a half row is worked out from 312 pigs in three half rows"
+  ],
+  "checks": [
+   "One cross alley half way cuts all 12 rows into an east and a west half.",
+   "You come in at the cross alley, from the long side.",
+   "Stall numbers run on from one half to the other.",
+   "12 rows, each with 104 gestation stalls, then a cross alley, then 104 gestation stalls.",
+   "2496 gestation stalls in all.",
+   "13 alleys between the walls."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "na-sow-1",
+  "title": "Gestation stall barn, 2,000-sow unit (Canarm layouts p.7, Nov 2022): 10 rows cut into 7 blocks",
+  "country": "Canada",
+  "source": "https://www.canarm.com/media/assets/product/documents/Hog_EquipmentLayouts.pdf",
+  "seen": "plan",
+  "stage": "Gestation stalls",
+  "weight": 3,
+  "room": {
+   "w": 3048,
+   "l": 12009,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     },
+     {
+      "pen": "sow stall",
+      "n": 27,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 61
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   107,
+   61,
+   99,
+   61,
+   99,
+   61,
+   99,
+   61,
+   99,
+   61,
+   107
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 643.5,
+    "w": 110,
+    "main": true,
+    "to": "farrowing corridor"
+   }
+  ],
+  "pen_contents": "Stalls only. Heads to the wider feed alleys, tails to the narrow back alleys.",
+  "target": "It is one big stall barn, about 30 metres wide and 120 long. There are ten rows of sow stalls standing tail to tail in pairs. Every row is cut by six narrow cross alleys, so you get seven blocks. The first block has 26 stalls, the other six have 27.",
+  "assumed": [
+   "alley widths are scaled off the drawing; they close on the printed 100 ft",
+   "only one end alley opening into the farrowing corridor is drawn; the door is set on the second feed alley"
+  ],
+  "checks": [
+   "Six cross alleys cut all ten rows at the same places.",
+   "Feed alleys and narrower back alleys take turns across the room.",
+   "10 rows, each with 26 sow stalls, then 6 times a 61 cm gap and 27 sow stalls.",
+   "1880 sow stalls in all.",
+   "11 alleys between the walls, widths repeating 107 / 61 / 99 cm.",
+   "Sizes, along the row x deep, cm: sow stall 61 x 213.",
+   "Room about 30.5 m across the rows and 120.1 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "na-sow-9",
+  "title": "Murphy-Brown barn before conversion: 500 stalls with pens at the cross alley",
+  "country": "USA",
+  "source": "https://www.hogslat.com/images/uploaded/wp-content/uploads/2014/03/MB-stanchion-floorplan_edited-LARGE-1024x441.jpg",
+  "seen": "plan",
+  "stage": "Gestation stalls",
+  "weight": 3,
+  "room": {
+   "w": 1285,
+   "l": 8382,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 62,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 104
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 0
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 63,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 62,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 104
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 0
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 63,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 62,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 104
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 0
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 63,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 62,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 104
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 0
+     },
+     {
+      "pen": "pen",
+      "n": 1,
+      "w": 229,
+      "l": 229,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 63,
+      "w": 61,
+      "l": 229,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   84,
+   58,
+   85,
+   58,
+   84
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 642.5,
+    "w": 90,
+    "main": true
+   }
+  ],
+  "pen_contents": "Stalls; one open pen each side of the cross alley in every row.",
+  "target": "Four long rows of stalls. In the middle of each row there is a cross alley with one pen on each side of it. So it goes 62 stalls, a pen, the alley, a pen, then 63 stalls.",
+  "assumed": [
+   "five alleys share the 370 cm that is left; split like the maker's other barns",
+   "the eight pens are scaled off the drawing, about 7.5 ft square",
+   "doors are not shown"
+  ],
+  "checks": [
+   "Next to the cross alley stand pens, not stalls, on both sides in every row.",
+   "The far half has one stall more than the near half.",
+   "4 rows, each with 62 sow stalls, then 1 pen, then a 91 cm gap, then 1 pen, then 63 sow stalls.",
+   "500 sow stalls, 8 pens: 508 in all.",
+   "Across the room: an alley along the left wall, a narrow strip between rows 1 and 2, an alley between rows 2 and 3, a narrow strip between rows 3 and 4, an alley along the right wall.",
+   "Room about 12.8 m across the rows and 83.8 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "china-25",
+  "title": "Boar and waiting-sow house, single mixed row (same 100-sow farm)",
+  "country": "China",
+  "source": "https://www.sohu.com/a/513900614_121123902",
+  "seen": "text",
+  "stage": "Mixed",
+  "weight": 2,
+  "room": {
+   "w": 550,
+   "l": 2400,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "boar pen",
+      "n": 4,
+      "w": 300,
+      "l": 430,
+      "gapBefore": 0
+     },
+     {
+      "pen": "mating pen",
+      "n": 1,
+      "w": 300,
+      "l": 430,
+      "gapBefore": 0
+     },
+     {
+      "pen": "waiting sow pen",
+      "n": 3,
+      "w": 300,
+      "l": 430,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   0,
+   120
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 490,
+    "w": 90,
+    "main": true
+   }
+  ],
+  "pen_contents": "Not described.",
+  "target": "One row of eight pens, all the same size. Four are for boars, one is for mating and three are for sows that wait. The alley runs along the front of them. The house is long and narrow.",
+  "assumed": [
+   "the order in the row is not told; boars first filled in",
+   "depth of 430 filled in, as in the sister farm plans",
+   "the alley is what is left of the 5.5 m",
+   "the door is not given"
+  ],
+  "checks": [
+   "One row of eight pens of one size: 4 for boars, 1 for mating, 3 for sows.",
+   "Pigs of different kinds stand in the same row.",
+   "Every pen is 300 along the row.",
+   "One alley along the front of the pens.",
+   "4 boar pens, 1 mating pen, 3 waiting sow pens: 8 in all.",
+   "Across the room: the row stands on the left wall, an alley along the right wall.",
+   "Room about 5.5 m across the rows and 24.0 m along them."
+  ],
+  "source_check": "opened again, partly confirmed"
+ },
+ {
+  "id": "na-sow-17",
+  "title": "Kentucky breeding and gestation building 6333: boar stalls among sow stalls, mating area behind",
+  "country": "USA",
+  "source": "http://www.ag.ndsu.edu/aben-plans/6333.pdf",
+  "seen": "plan",
+  "stage": "Mixed",
+  "weight": 1,
+  "room": {
+   "w": 853,
+   "l": 4694,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 26,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 76
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 2,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 30
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 2,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 30
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 2,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 30
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 2,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 30
+     },
+     {
+      "pen": "boar stall",
+      "n": 1,
+      "w": 76,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "sow stall",
+      "n": 1,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "gilt or young boar pen",
+      "n": 5,
+      "w": 183,
+      "l": 427,
+      "gapBefore": 91
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sow stall",
+      "n": 36,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 91
+     },
+     {
+      "pen": "sow stall",
+      "n": 37,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 30
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   91,
+   122
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 472.5,
+    "w": 90,
+    "main": true
+   },
+   {
+    "wall": "back",
+    "at": 472.5,
+    "w": 90
+   }
+  ],
+  "pen_contents": "117 sow stalls, 9 boar stalls, 5 pens. Pens have gates at both ends.",
+  "target": "Two long rows on one alley. On the right it is all sow stalls, with a small gap in the middle to slip through. On the left it starts with 26 sow stalls, then boars stand in between the sows, one boar to two sows, and at the far end there are five deep pens for gilts and young boars. Behind the left stalls there is floor for mating.",
+  "assumed": [
+   "the alley behind the right row is what is left of the width"
+  ],
+  "checks": [
+   "Left row: 26 sow stalls, then groups of sow and boar stalls, then five pens 183 wide.",
+   "Boar stalls are wider than the sow stalls beside them (76 against 61).",
+   "The five pens are twice as deep as the stalls in the same row.",
+   "Small slips of about 30 cm split the stalls.",
+   "Right row: 36 stalls, a slip, 37 stalls.",
+   "Free floor for mating lies behind the left stalls.",
+   "117 sow stalls, 9 boar stalls, 5 gilt or young boar pens: 131 in all.",
+   "Room about 8.5 m across the rows and 46.9 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "na-sow-25",
+  "title": "Alberta A209 dry sow room: pens on the side wall and across the far end",
+  "country": "Canada",
+  "source": "https://dn790007.ca.archive.org/0/items/swinehousinglayo00albe/swinehousinglayo00albe.pdf",
+  "seen": "plan",
+  "stage": "Mixed",
+  "weight": 1,
+  "room": {
+   "w": 1080,
+   "l": 1620,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "sow or breeding pen",
+      "n": 7,
+      "w": 188,
+      "l": 300,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 60,
+      "l": 210,
+      "gapBefore": 60
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 60,
+      "l": 210,
+      "gapBefore": 60
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "corner pen",
+      "n": 1,
+      "w": 300,
+      "l": 300,
+      "gapBefore": 0
+     },
+     {
+      "pen": "end pen",
+      "n": 2,
+      "w": 330,
+      "l": 300,
+      "gapBefore": 120
+     }
+    ],
+    "endRow": "back"
+   }
+  ],
+  "alleys": [
+   0,
+   120,
+   90,
+   150
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 360,
+    "w": 90,
+    "main": true,
+    "to": "utility room"
+   },
+   {
+    "wall": "back",
+    "at": 360,
+    "w": 90,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Slats along the outer wall of the pens and at the stall tails.",
+  "target": "Seven pens down the left wall and two rows of 20 stalls beside them. Across the far end there are three more pens, one in the corner and two after the alley. The alley goes on between those end pens to the outside door. That makes 40 stalls and 10 pens.",
+  "assumed": [
+   "pen sizes are not printed; they fill the 36 by 54 ft room",
+   "alley widths are what the usual stall size leaves",
+   "stalls start 60 from the front wall"
+  ],
+  "checks": [
+   "Pens stand along the left wall and across the far end, in an L.",
+   "The alley cuts through the end row to an outside door.",
+   "40 stalls and 10 pens in all.",
+   "From the left, row 1: 7 sow or breeding pens; rows 2 to 3: 20 dry sow stalls.",
+   "Across the back end: 1 corner pen, then a cross alley, then 2 end pens.",
+   "Across the room: the first row stands on the left wall, an alley between rows 1 and 2, an alley between rows 2 and 3, an alley along the right wall.",
+   "Room about 10.8 m across the rows and 16.2 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "na-sow-7",
+  "title": "Dry sow and breeding room, 150-sow barn: L-shaped room round the weaner rooms",
+  "country": "Canada",
+  "source": "https://www.canarm.com/media/assets/product/documents/Hog_EquipmentLayouts.pdf",
+  "seen": "plan",
+  "stage": "Mixed",
+  "weight": 1,
+  "room": {
+   "w": 1522,
+   "l": 2621,
+   "shape": "L-shape",
+   "outline": [
+    [
+     0,
+     0
+    ],
+    [
+     1522,
+     0
+    ],
+    [
+     1522,
+     1403
+    ],
+    [
+     1309,
+     1403
+    ],
+    [
+     1309,
+     2621
+    ],
+    [
+     0,
+     2621
+    ]
+   ]
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 183
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 183
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 0
+     },
+     {
+      "pen": "dry sow stall",
+      "n": 20,
+      "w": 61,
+      "l": 213,
+      "gapBefore": 183
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "breeding pen",
+      "n": 4,
+      "w": 305,
+      "l": 305,
+      "gapBefore": 0
+     },
+     {
+      "pen": "breeding pen",
+      "n": 4,
+      "w": 305,
+      "l": 305,
+      "gapBefore": 183
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "boar or holding pen",
+      "n": 5,
+      "w": 244,
+      "l": 213,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   91,
+   61,
+   91,
+   0,
+   122,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "right",
+    "at": 1311,
+    "w": 120,
+    "main": true,
+    "to": "hallway to the rest of the barn"
+   },
+   {
+    "wall": "left",
+    "at": 1311,
+    "w": 120,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Boar pens alternate with sow pens.",
+  "target": "Three rows of stalls with a wide alley straight through the middle, 20 stalls each side of it. Behind the third row there are eight breeding pens, four and four. Then an alley and five more pens, but only on one half, because the weaner rooms take the other corner. The middle alley goes on as the hallway of the barn.",
+  "assumed": [
+   "alleys scaled off the drawing",
+   "width is the sum of rows and alleys"
+  ],
+  "checks": [
+   "The room is L-shaped: one corner is missing.",
+   "The last pen row stops half way.",
+   "A 1.8 m alley crosses every row in the middle and carries on out of the room.",
+   "From the left, rows 1 to 3: 20 dry sow stalls, then a 183 cm gap, then 20 dry sow stalls; row 4: 4 breeding pens, then a 183 cm gap, then 4 breeding pens; row 5: 5 boar or holding pens.",
+   "120 dry sow stalls, 8 breeding pens, 5 boar or holding pens: 133 in all.",
+   "Across the room: an alley along the left wall, an alley between rows 1 and 2, an alley between rows 2 and 3, no alley between rows 3 and 4, an alley between rows 4 and 5, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: dry sow stall 61 x 213; breeding pen 305 x 305; boar or holding pen 244 x 213."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "small-other-16",
+  "title": "Pig wing beside a milking parlour: 8 pens and 3 sideways crates",
+  "country": "United States (North Dakota)",
+  "source": "http://www.ag.ndsu.edu/aben-plans/nd726-1-10.pdf",
+  "seen": "plan",
+  "stage": "Mixed",
+  "weight": 0.5,
+  "room": {
+   "w": 610,
+   "l": 1158,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "farrowing pen",
+      "n": 8,
+      "w": 137,
+      "l": 366,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "sideways crate",
+      "n": 1,
+      "w": 213,
+      "l": 152,
+      "gapBefore": 300
+     },
+     {
+      "pen": "sideways crate",
+      "n": 2,
+      "w": 213,
+      "l": 152,
+      "gapBefore": 90
+     }
+    ],
+    "face": "none"
+   }
+  ],
+  "alleys": [
+   0,
+   92,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 412,
+    "w": 90,
+    "main": true,
+    "to": "milking parlour"
+   },
+   {
+    "wall": "back",
+    "at": 412,
+    "w": 150,
+    "to": "grow-out room"
+   }
+  ],
+  "pen_contents": "Heated creep at the wall end of each pen. In the next room one waterer sits at the partition and serves both pens, with a feeder along the top wall.",
+  "target": "Next to the milking parlour we have a farrowing room. Eight pens stand along one wall. Along the other wall there is a water tap and a feeder first, then three crates turned sideways, one and then two. We can move those crates. Behind this room is another one with two pens for growing pigs.",
+  "assumed": [
+   "the free space for tap and feeder and the gap between the crates are read off the drawing",
+   "the alley is what is left of the width"
+  ],
+  "checks": [
+   "Three crates lie with their long side along the wall.",
+   "The right row starts with equipment, not with a pen.",
+   "There is a gap between the first crate and the other two.",
+   "The room behind is one step of 36 cm lower or higher.",
+   "From the left, row 1: 8 farrowing pens; row 2: 1 sideways crate, then a cross alley, then 2 sideways crates.",
+   "8 farrowing pens, 3 sideways crates: 11 in all.",
+   "Across the room: the first row stands on the left wall, a 92 cm alley between rows 1 and 2, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: farrowing pen 137 x 366; sideways crate 213 x 152."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "small-other-6",
+  "title": "Smallholder pen-and-paddock sty",
+  "country": "India (Assam)",
+  "source": "https://cgspace.cgiar.org/server/api/core/bitstreams/4965e054-a7c1-4844-809b-a872579f102f/content",
+  "seen": "plan",
+  "stage": "Mixed",
+  "weight": 2,
+  "room": {
+   "w": 610,
+   "l": 915,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "pen with roof and open yard",
+      "n": 3,
+      "w": 305,
+      "l": 610,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   }
+  ],
+  "alleys": [
+   0,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "left",
+    "at": 152,
+    "w": 80,
+    "main": true,
+    "to": "outside"
+   },
+   {
+    "wall": "left",
+    "at": 457,
+    "w": 80,
+    "to": "outside"
+   },
+   {
+    "wall": "left",
+    "at": 762,
+    "w": 80,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Troughs 45 wide built into the floor by a wall. Farrowing pens get a fenced creep with a bulb and a guard rail. Boar and farrowing pens are 305 x 244 instead of 305 x 305.",
+  "target": "Three pens next to each other. The front half of each pen has a roof, the back half is an open yard with a wall round it. There is no alley, every pen has its own door. Bigger farms put two rows like this along a passage.",
+  "assumed": [
+   "the yard is taken as big as the roofed part",
+   "size follows from the pens",
+   "doors are not told; one in front of each pen"
+  ],
+  "checks": [
+   "Half of each pen is in the open air.",
+   "No alley for people.",
+   "Three equal pens side by side.",
+   "Across the room: the row stands on the left wall, the row stands on the right wall."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "china-2",
+  "title": "Nursery unit, floors 2 and 3 of the same building (Sichuan)",
+  "country": "China",
+  "source": "https://www.mdpi.com/2077-0472/12/6/891",
+  "seen": "plan",
+  "stage": "Nursery",
+  "weight": 1,
+  "room": {
+   "w": 1450,
+   "l": 3300,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "nursery pen",
+      "n": 12,
+      "w": 267,
+      "l": 412,
+      "gapBefore": 55
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "first pen (narrow)",
+      "n": 1,
+      "w": 200,
+      "l": 426,
+      "gapBefore": 136
+     },
+     {
+      "pen": "nursery pen",
+      "n": 10,
+      "w": 267,
+      "l": 426,
+      "gapBefore": 0
+     },
+     {
+      "pen": "last pen (narrow)",
+      "n": 1,
+      "w": 157,
+      "l": 426,
+      "gapBefore": 0
+     }
+    ],
+    "face": "both"
+   },
+   {
+    "runs": [
+     {
+      "pen": "nursery pen",
+      "n": 12,
+      "w": 267,
+      "l": 412,
+      "gapBefore": 55
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   100,
+   100,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 462,
+    "w": 100,
+    "main": true,
+    "to": "lobby"
+   }
+  ],
+  "pen_contents": "A hatched strip about 135 wide runs through every row (at the wall in the outer rows, on one alley side in the middle row); its meaning is not stated. First pen of the outer rows is labelled 260.",
+  "target": "A nursery room with three rows of 12 pens and two alleys. The outer rows stand against the walls. The middle row stands free. It starts later and stops earlier than the others, so you can walk round both ends. The door is at the first alley, not in the middle.",
+  "assumed": [
+   "length and the narrow pens are scaled off the drawing"
+  ],
+  "checks": [
+   "The middle row stands free between two alleys.",
+   "You can walk round both ends of the middle row.",
+   "First and last pen of the middle row are narrower.",
+   "One door, in line with the left alley.",
+   "From the left, row 1: 12 nursery pens; row 2: 1 first pen (narrow), then 10 nursery pens, then 1 last pen (narrow); row 3: 12 nursery pens.",
+   "34 nursery pens, 1 first pen (narrow), 1 last pen (narrow): 36 in all.",
+   "Across the room: the first row stands on the left wall, a 100 cm alley between rows 1 and 2, a 100 cm alley between rows 2 and 3, the last row stands on the right wall.",
+   "Room about 14.5 m across the rows and 33.0 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "na-grow-10",
+  "title": "Very small weaner rooms: half an alley or none (24 x 20 ft, 20 x 15 ft, 20 x 10 ft)",
+  "country": "Canada (Canarm AgSystems)",
+  "source": "https://www.canarm.com/media/assets/product/documents/Hog_EquipmentLayouts.pdf",
+  "seen": "plan",
+  "stage": "Nursery",
+  "weight": 1,
+  "room": {
+   "w": 610,
+   "l": 732,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "front pen",
+      "n": 1,
+      "w": 366,
+      "l": 274,
+      "gapBefore": 0
+     },
+     {
+      "pen": "back pen",
+      "n": 1,
+      "w": 366,
+      "l": 305,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right",
+    "align": "back"
+   },
+   {
+    "runs": [
+     {
+      "pen": "front pen",
+      "n": 1,
+      "w": 366,
+      "l": 274,
+      "gapBefore": 0
+     },
+     {
+      "pen": "back pen",
+      "n": 1,
+      "w": 366,
+      "l": 305,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left",
+    "align": "back"
+   }
+  ],
+  "alleys": [
+   0,
+   0,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 305,
+    "w": 60,
+    "main": true,
+    "to": "hall"
+   }
+  ],
+  "pen_contents": "One 3 ft double feeder per side, in the fence between front and back pen, at the alley. In the two-pen room one 4 ft feeder in the middle fence. In the one-pen room a feeder open on both sides stands free.",
+  "target": "A very small weaner room with four pens, two on each side. The alley is short, it only goes past the first two pens. The two pens at the back are a bit deeper and touch each other in the middle. The door is in the middle of the short wall.",
+  "assumed": [],
+  "checks": [
+   "The alley is about 60 wide and stops half way.",
+   "The two back pens touch each other: no alley between them.",
+   "The back pens are deeper than the front pens (305 against 274).",
+   "2 rows, each with 1 front pen, then 1 back pen.",
+   "2 front pens, 2 back pens: 4 in all.",
+   "Sizes, along the row x deep, cm: front pen 366 x 274; back pen 366 x 305.",
+   "Room about 6.1 m across the rows and 7.3 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "na-grow-8",
+  "title": "Weaner barn with eight small rooms off a central hall, one room",
+  "country": "Canada (Canarm AgSystems)",
+  "source": "https://www.canarm.com/media/assets/product/documents/Hog_EquipmentLayouts.pdf",
+  "seen": "plan",
+  "stage": "Nursery",
+  "weight": 3,
+  "room": {
+   "w": 823,
+   "l": 853,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 4,
+      "w": 213,
+      "l": 366,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 4,
+      "w": 213,
+      "l": 366,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   91,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 411.5,
+    "w": 90,
+    "main": true,
+    "to": "central hall"
+   }
+  ],
+  "pen_contents": "3 ft double-sided feeders at the alley end of the shared fence, one per two pens. Heated floor strip across all pens of a row, part way back. Swing gates along the alley.",
+  "target": "A small weaner room, four pens on each side of the alley. The door is right at the alley and the alley ends at the outside wall. We have eight of these rooms, four on each side of the hall. The rooms across the hall are mirrored.",
+  "assumed": [
+   "the alley is what two pen depths leave of the 27 ft"
+  ],
+  "checks": [
+   "Eight equal rooms, four on each side of a central hall.",
+   "The alley is a dead end.",
+   "A feeder in every second fence, shared by two pens.",
+   "2 rows, each with 4 weaner pens.",
+   "8 weaner pens in all.",
+   "Across the room: the first row stands on the left wall, a 91 cm alley between rows 1 and 2, the last row stands on the right wall.",
+   "Sizes, along the row x deep, cm: weaner pen 213 x 366.",
+   "Room about 8.2 m across the rows and 8.5 m along them."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "s-eu-uk-14",
+  "title": "Ireland (Moorepark): weaner room 2, six short rows and three separate alleys",
+  "country": "Ireland",
+  "source": "https://teagasc.ie/wp-content/uploads/2025/05/Map-of-facility.pdf",
+  "seen": "plan",
+  "stage": "Nursery",
+  "weight": 2,
+  "room": {
+   "w": 1920,
+   "l": 900,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 5,
+      "w": 180,
+      "l": 270,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 5,
+      "w": 180,
+      "l": 270,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 5,
+      "w": 180,
+      "l": 270,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 5,
+      "w": 180,
+      "l": 270,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   },
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 5,
+      "w": 180,
+      "l": 270,
+      "gapBefore": 0
+     }
+    ],
+    "face": "right"
+   },
+   {
+    "runs": [
+     {
+      "pen": "weaner pen",
+      "n": 5,
+      "w": 180,
+      "l": 270,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   0,
+   100,
+   0,
+   100,
+   0,
+   100,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 320,
+    "w": 90,
+    "main": true,
+    "to": "passage"
+   },
+   {
+    "wall": "front",
+    "at": 960,
+    "w": 90,
+    "to": "passage"
+   },
+   {
+    "wall": "front",
+    "at": 1600,
+    "w": 90,
+    "to": "passage"
+   }
+  ],
+  "pen_contents": "Double feeders shared by neighbouring pens; the odd fifth pen has half a feeder.",
+  "target": "Six short rows of five pens. There are three alleys and each has its own door to the passage. Inside the room you cannot get from one alley to the next, you have to go back out. The rows in between stand back to back.",
+  "assumed": [
+   "no sizes on the drawing; 180 by 270 filled in for 12 weaners",
+   "100 filled in",
+   "size follows from those"
+  ],
+  "checks": [
+   "Three doors in one wall, one for each alley.",
+   "The alleys do not meet inside the room.",
+   "6 rows, each with 5 weaner pens.",
+   "30 weaner pens in all.",
+   "Across the room: the first row stands on the left wall, an alley between rows 1 and 2, no alley between rows 2 and 3, an alley between rows 3 and 4, no alley between rows 4 and 5, an alley between rows 5 and 6, the last row stands on the right wall."
+  ],
+  "source_check": "opened again, arrangement confirmed"
+ },
+ {
+  "id": "na-grow-3",
+  "title": "Room-deep large pens with one alley along a side wall (2,400-head barn, 101 x 193 ft)",
+  "country": "USA (Illinois)",
+  "source": "https://www.growthland.com/wp-content/uploads/2025/06/Logan-County-Wean-to-Finish-Site-For-Sale.pdf",
+  "seen": "photo",
+  "stage": "Wean-to-finish",
+  "weight": 2,
+  "room": {
+   "w": 1524,
+   "l": 5852,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "big pen",
+      "n": 18,
+      "w": 320,
+      "l": 1445,
+      "gapBefore": 0
+     }
+    ],
+    "face": "left"
+   }
+  ],
+  "alleys": [
+   79,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 39.5,
+    "w": 79,
+    "main": true,
+    "to": "office"
+   },
+   {
+    "wall": "back",
+    "at": 39.5,
+    "w": 79,
+    "to": "loading dock"
+   }
+  ],
+  "pen_contents": "9 wet/dry feeders of 58 in per room, one per two pens, in the shared fence roughly mid-depth; 36 cup waterers per room. Inner gates at the feeder close off part of the pen so heavy pigs can be sorted before loading. Full slats, ceiling tube heaters.",
+  "target": "One row of 18 very deep pens. The alley is narrow and runs along one side wall. The pens go from the alley all the way to the other wall, more than 14 metres. Part of the time we close gates in the pens and split them in two. The room next door is almost the same.",
+  "assumed": [
+   "the alley is what the pen depth leaves of the 50 ft"
+  ],
+  "checks": [
+   "Pens on one side of the alley only.",
+   "Pens are more than four times as deep as wide.",
+   "Gates can split each pen in two.",
+   "The twin room has 17 of these pens and one narrow one.",
+   "One row: 18 big pens.",
+   "Across the room: a 79 cm alley along the left wall, the row stands on the right wall.",
+   "Sizes, along the row x deep, cm: big pen 320 x 1445.",
+   "Room about 15.2 m across the rows and 58.5 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ },
+ {
+  "id": "na-grow-6",
+  "title": "600-head wean-to-finish room, six numbered pens and no alley, folds out into one auto-sort pen",
+  "country": "USA (Iowa State / Pork Information Gateway)",
+  "source": "https://swineweb.com/automatic-sorting-technology-for-large-pen-finishing/",
+  "seen": "plan",
+  "stage": "Wean-to-finish",
+  "weight": 1,
+  "room": {
+   "w": 1524,
+   "l": 2743,
+   "shape": "rectangle"
+  },
+  "lanes": [
+   {
+    "runs": [
+     {
+      "pen": "starting pen for 100 pigs",
+      "n": 6,
+      "w": 457,
+      "l": 1524,
+      "gapBefore": 0
+     }
+    ],
+    "face": "none"
+   }
+  ],
+  "alleys": [
+   0,
+   0
+  ],
+  "doors": [
+   {
+    "wall": "front",
+    "at": 762,
+    "w": 110,
+    "main": true,
+    "to": "outside"
+   }
+  ],
+  "pen_contents": "Six feeders numbered 1 to 6 to match the pens, standing in pairs near one long wall, across the line between pens 1/2, 3/4 and 5/6. Sorting scale on the line between pens 2 and 3 near the feeders. One-way gates between resting and feeding areas. Waterers marked in the fences.",
+  "target": "Six big pens one behind the other, each as wide as the room. There is no alley. You walk through the gates from one pen to the next. Later we swing the gates round. Then it is one big pen with a feeding strip along the side and a sorting scale.",
+  "assumed": [
+   "pen length is the 27.4 m over six pens",
+   "the place of the door in the end wall"
+  ],
+  "checks": [
+   "No alley: you go from pen to pen through gates.",
+   "Each pen reaches from wall to wall.",
+   "Gates swing round later and make it one big pen with a feeding strip along one long wall.",
+   "The door opens into pen 1.",
+   "One row: 6 starting pens for 100 pigs.",
+   "Across the room: the row stands on the left wall, the row stands on the right wall.",
+   "Sizes, along the row x deep, cm: starting pen for 100 pigs 457 x 1524.",
+   "Room about 15.2 m across the rows and 27.4 m along them."
+  ],
+  "source_check": "as collected, not opened again"
+ }
+]

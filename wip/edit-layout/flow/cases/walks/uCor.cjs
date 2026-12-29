@@ -1,0 +1,7 @@
+// 'Across a corridor' for one copy where the ground across is taken: the card says how far off the copy stands, not the width of a corridor that is not there
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('uCor', async (U) => {
+  const H = require(process.env.FLOW + '/tools/u_rooms.cjs')(U), far = () => U.peek(() => { const f = window.__flow, r = f.flRoom(), q = f.flDupGhosts(r)[0], a = f.fp(r); return Math.round(Math.hypot(Math.max(0, a.x0 - q.x1, q.x0 - a.x1), Math.max(0, a.z0 - q.z1, q.z0 - a.z1)) * 10) / 10; });
+  await U.farm(); await U.edit(); await U.press('Add room', 1500); await U.at(400, 700, 1500); await U.press('Duplicate room', 1500); await U.press('Across a corridor', 1500); const d = await far(), p = (await U.panel()).replace(/\s+/g, ' '), n = (/([\d.]+) m/.exec(p.slice(p.indexOf('Exact sizes'))) || [])[1]; await U.shot('1taken'); U.ok(+n === d, 'the copy is ' + d + ' m off, the card says ' + n + ': ' + p.slice(p.indexOf('Exact'), p.indexOf('Exact') + 60));
+  await U.key('Escape', 600); await U.key('Meta+z', 1200); await H.up(); await U.tag('Nursery 1', 'room', 2200); await U.tap('[data-fl="rsz:open"]', 900); await U.press('Duplicate room', 1500); await U.press('Across a corridor', 1500); const e = await far(), t = (await U.panel()).replace(/\s+/g, ' '), m = (/([\d.]+) m/.exec(t.slice(t.indexOf('Exact sizes'))) || [])[1]; await U.shot('2free'); U.ok(+m === e, 'a free one: ' + e + ' m, the card says ' + m);
+});

@@ -1,0 +1,3 @@
+module.exports=[
+["    const html = this.flHtml();\n    el.innerHTML = html;","    if (F.hold && F.hold.kind === 'drag' && !F.drag) F.drag = { pre: PEN_KIT.PRESETS.find((p) => p.id === F.hold.pre), x: this.W * 0.4, y: this.H * 0.5, x0: 0, y0: 0, on: true, over: null };\n    const html = this.flHtml();\n    el.innerHTML = html;\n    if (F.hold && F.hold.kind === 'drag' && F.tg.length) { const t = F.tg[0], c = t.rect ? { x: (t.rect.x0 + t.rect.x1) / 2, y: (t.rect.y0 + t.rect.y1) / 2 } : { x: t.x, y: t.y }, b0 = el.getBoundingClientRect(); F.drag.x = c.x + b0.left + 40; F.drag.y = c.y + b0.top + 30; el.querySelectorAll('[data-tgt]').forEach((n) => { n.setAttribute('data-hot', n.getAttribute('data-tgt') === t.key ? '1' : ''); this.flHot(n); }); }"],
+];

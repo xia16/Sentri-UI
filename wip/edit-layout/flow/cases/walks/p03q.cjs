@@ -1,0 +1,12 @@
+// the right button, the rest: pulled it turns the view and the lane stays picked; Ctrl and a click is a right click; the browser's own menu comes on a text field only; Esc by the keyboard still leaves the room
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('p03q', async (U) => {
+  const T = require('../keys_hand.cjs')(U), P = U.page, at = { x: 640, y: 780 }; await U.farm(); await U.edit(); await U.tag('Nursery 1', 'room', 2200); const cam = () => U.peek(() => JSON.stringify(window.__flow.camera.position.toArray().map((v) => +v.toFixed(1))));
+  const pull = async (p, dx, dy) => { await P.mouse.move(p.x, p.y); await P.mouse.down({ button: 'right' }); await P.waitForTimeout(60); await P.mouse.move(p.x + dx, p.y + dy, { steps: 10 }); await P.waitForTimeout(60); await P.mouse.up({ button: 'right' }); await U.wait(700); };
+  await U.tag('B', 'lane', 900); const s0 = await T.see(), c0 = await cam(); await pull(at, 120, -10); const c1 = await cam(); U.ok(c1 !== c0 && (await T.see()) === s0, 'pulled 120 px with the right button: the view turns, the lane stays picked (' + (await T.see()) + ')');
+  await pull(at, 90, 0); await pull(at, -90, 0); U.ok((await T.see()) === s0, 'there and back again is no click');
+  await P.keyboard.down('Control'); await P.mouse.move(at.x, at.y); await P.mouse.down(); await P.waitForTimeout(90); await P.mouse.up(); await P.keyboard.up('Control'); await U.wait(700); U.ok(/room z1 n1 \| undo:0$/.test(await T.see()), 'Ctrl and a click closes the card (' + (await T.see()) + ')');
+  await U.tag('B', 'lane', 900); await U.peek(() => { window.__cm = []; window.addEventListener('contextmenu', (e) => { window.__cm.push([e.target.tagName, e.defaultPrevented]); }); return 0; });
+  const f = await (await U.A.locator('[data-fl-in="name"]')).boundingBox(); await T.right({ x: f.x + 20, y: f.y + 20 }); const s1 = await T.see(); U.ok(/lane:1/.test(s1), 'a right click in the name leaves the card open (' + s1 + ')'); await U.key('Escape', 500); await T.rest(); await T.right(at); const m = await U.peek(() => window.__cm); U.ok(m.length >= 2 && m[0][0] === 'INPUT' && !m[0][1] && m[m.length - 1][1], 'the menu of the browser: on the name, not on the map ' + JSON.stringify(m));
+  for (let i = 0; i < 3; i++) await T.right(at); U.ok(/room z1 n1/.test(await T.see()), 'three more right clicks: still in the room'); await U.key('Escape', 1500); U.ok(!/room z1 n1/.test(await T.see()), 'Esc leaves it as before (' + (await T.see()) + ')');
+});

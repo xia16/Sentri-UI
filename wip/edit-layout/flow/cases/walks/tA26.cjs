@@ -1,0 +1,12 @@
+// A26: three lanes back to back keep all their letters, in Plan and in 3D, each at its lane; and a tick of a picked device does not lie on a letter
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), K = require(process.env.K3 || '../../tools/lanes3_lib.cjs');
+walk('tA26', async (U) => { await U.farm(); await U.edit(); if (process.env.SMALL) await U.page.setViewportSize({ width: 1280, height: 720 }); await U.tag('Gestation 1', 'room'); await U.press('Plan', 1500);
+ const dr = async (n, cm) => { const p = (await U.tags('lane')).find((x) => x.text === n), a = await U.pt(200, 500), b = await U.pt(200 + cm, 500); await U.drag({ x: p.x, y: p.y }, { x: p.x + b.x - a.x, y: p.y + b.y - a.y }, { hold: 150, steps: 25 }); await U.key('Escape', 1200); };
+ const see = async (n) => { const t = (await U.tags('lane')).map((x) => x.text).sort().join(' '), s = await K.see(U); await U.shot(n); U.ok(t === 'A B C D E', n + ': ' + t + ' | ' + s.lanes.map((l) => l.name + ' ' + l.x0 + '-' + l.x1).join(', ')); };
+ await see('0'); await dr('B', 400); await see('B_at_C'); await dr('D', -400); await see('D_at_C'); await U.press('Zoom in', 1000); await see('in'); await U.press('Zoom out', 1000); await see('out'); await U.press('3D', 1800); await see('3D');
+ // the letter picks its own lane
+ for (const x of ['B', 'C', 'D']) { const p = (await U.tags('lane')).find((q) => q.text === x); await K.held(U, p, 150, 900); const s = await K.see(U); U.ok(s.sel && s.lanes[s.sel.lane].name === x, 'the letter ' + x + ' picks ' + (s.sel && s.lanes[s.sel.lane].name)); await U.key('Escape', 700); }
+ // the ticks of a camera, with short lanes
+ for (let k = 0; k < 2; k++) await U.key('Meta+z', 900); await U.tag('A', 'lane', 1200); await K.set(U, 'rn:0', 10); await U.key('Escape', 900); if (await U.find('Change them')) await U.press('Change them', 1500);
+ for (const i of [0, 1]) { const b = U.A.getByRole('button', { name: 'Camera' }).nth(i), q = await b.boundingBox().catch(() => null); if (!q) continue; await U.at(q.x + q.width / 2, q.y + q.height / 2, 1200); const ticks = await K.dots(U, '[data-lanemark]'), ls = await U.tags('lane'), on = ticks.filter((t) => ls.some((l) => Math.abs(l.x - t.x) < l.w / 2 + 12 && Math.abs(l.y - t.y) < l.h / 2 + 12)); await U.shot('cam' + i); U.ok(ticks.length > 0 && !on.length, 'camera ' + i + ': ' + ticks.length + ' marks, on a letter: ' + on.length); await U.key('Escape', 900); }
+});

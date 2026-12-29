@@ -1,0 +1,24 @@
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require(process.env.PW);
+const root = process.env.ROOT, outDir = process.env.OUT; fs.mkdirSync(outDir, { recursive: true });
+const srv = http.createServer((req, res) => { const f = path.join(root, decodeURIComponent(req.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); res.end(b); }); });
+let page; const shot = async (n) => { await page.waitForTimeout(500); await page.screenshot({ path: path.join(outDir, n + '.png') }); console.log('  shot', n); };
+(async () => {
+  await new Promise((r) => srv.listen(0, r));
+  const br = await chromium.launch({ args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
+  page = await br.newPage({ viewport: { width: 1360, height: 830 } });
+  page.on('pageerror', (e) => console.log('[pageerror]', e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/attribute d|GL Driver/.test(m.text())) console.log('[console]', m.text().slice(0, 240)); });
+  const go = async (w) => { await page.goto(`http://localhost:${srv.address().port}/${w}.dc.html`); await page.waitForTimeout(2800); };
+  const labels = () => page.evaluate(() => [...document.querySelectorAll('div,span')].filter((e) => e.children.length === 0 && /^[A-H]\d{1,2}$/.test((e.textContent || '').trim())).slice(0, 6).map((e) => { const cs = getComputedStyle(e), b = e.getBoundingClientRect(); return [e.textContent.trim(), cs.fontSize, cs.fontFamily.slice(0, 30), cs.backgroundColor, Math.round(b.width) + 'x' + Math.round(b.height)]; }));
+  await go('W_lay_count'); await page.keyboard.press('Enter'); await page.waitForTimeout(600); console.log('lay labels', JSON.stringify(await labels()));
+  await go('W_viewroom'); console.log('view labels', JSON.stringify(await labels())); await shot('v3_0_viewroom');
+  await go('W_lay_lane');
+  await page.getByText('Rename', { exact: true }).first().click(); await page.waitForTimeout(700); await shot('v3_1_rename');
+  await page.keyboard.press('Control+a'); await page.keyboard.type('Sows by the wall long name'); await page.waitForTimeout(400); await shot('v3_2_rename_long');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(900); await shot('v3_3_renamed');
+  await go('W_lay_lane'); await page.getByText('Turn', { exact: true }).first().click(); await page.waitForTimeout(1000); await shot('v3_4_turned');
+  await page.getByText('Delete lane', { exact: true }).first().click(); await page.waitForTimeout(1000); await shot('v3_5_deleted');
+  console.log('undo label', await page.locator('[data-fl="undo"]').getAttribute('aria-label'));
+  await br.close(); srv.close();
+})();

@@ -1,0 +1,9 @@
+// D12 zoomed out from an open room the red sign lies over the amber ones, and a click on it opens the pig it is about
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('vuD12', async (U) => {
+  const V = require(process.env.FLOW + '/tools/viewhands.cjs')(U); await U.farm(); await V.room('g2');
+  const signs = () => U.peek(() => { const f = window.__l3; return [...f.labels.values()].filter((L) => L.kind === 'flag' && L.vis && L.el.isConnected).map((L) => { const b = L.el.getBoundingClientRect(), on = document.elementsFromPoint; void on; return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width, urgent: L.lvl === 'urgent', pen: L.pen.code, z: +getComputedStyle(L.el).zIndex, o: [...L.el.parentElement.children].indexOf(L.el) }; }); });
+  let seen = 0;
+  for (let i = 0; i <= 6; i++) { if (i) await U.press('Zoom out', 700); await U.wait(500); const q = await signs(), over = (a, b) => a.z > b.z || (a.z === b.z && a.o > b.o); q.filter((a) => a.urgent).forEach((a) => q.filter((b) => !b.urgent && Math.abs(a.x - b.x) < a.w && Math.abs(a.y - b.y) < a.w).forEach((b) => { seen++; U.ok(over(a, b), 'zoomed out ' + i + ': the red sign of ' + a.pen + ' lies over the amber one of ' + b.pen); })); if (i === 0 || i === 3 || i === 6) { await U.hover({ x: 640, y: 180 }); await U.shot('out' + i); } }
+  U.ok(seen > 0, 'signs did come to lie on each other: ' + seen); const q = await signs(), red = q.filter((a) => a.urgent && !q.some((b) => b.urgent && b.o > a.o && Math.hypot(a.x - b.x, a.y - b.y) < a.w)), r = red.find((a) => q.some((b) => !b.urgent && Math.hypot(a.x - b.x, a.y - b.y) < 20)) || red[0], p = await V.scr(r); await U.at(p.x, p.y, 1800); await U.shot('clicked'); U.say(await V.txt()); U.ok(new RegExp('\\b' + r.pen + '\\b').test((await V.txt()) + ' ' + (await V.bar())), 'a click on the red sign opens the pig of ' + r.pen);
+});

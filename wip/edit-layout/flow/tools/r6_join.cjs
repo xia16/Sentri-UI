@@ -1,0 +1,21 @@
+const V = require('./v1h.cjs');
+(async () => {
+  const S = await V.open('W_lay_empty', 'jn');
+  const { page, shot, st, clickSel, close, errs } = S;
+  const lanes = async () => (await st()).lanes.join(' / ');
+  await clickSel('[data-fl="addlane"]'); await clickSel('[data-fl="spot:first"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(300); console.log('after name', JSON.stringify(await st()), await page.evaluate(() => (document.querySelector('[data-rsv]') || {}).innerText));
+  await clickSel('[data-fl="pick:open"]'); await page.evaluate(() => document.querySelector('[data-fl="pickt:crate"]').scrollIntoView({ block: 'center' })); await page.waitForTimeout(150); await clickSel('[data-fl="pickt:crate"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+  await clickSel('[data-fl="pick:open"]'); await page.evaluate(() => document.querySelector('[data-fl="pickt:sick"]').scrollIntoView({ block: 'center' })); await clickSel('[data-fl="pickt:sick"]'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+  console.log('lanes', await lanes());
+  await clickSel('[data-fl="pick:open"]'); await page.waitForTimeout(300);
+  const t = await page.evaluate(() => { const e = document.querySelector('[data-pre="diag"]'); e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return { x: b.left + 40, y: b.top + b.height / 2 }; });
+  await page.waitForTimeout(150); await page.mouse.move(t.x, t.y); await page.mouse.down(); await page.mouse.move(t.x - 30, t.y, { steps: 4 }); await page.waitForTimeout(300);
+  const j = await page.evaluate(() => { const q = __flow.FL.tg.find((x) => !x.poly && x.at != null); const b = __flow.flEl.getBoundingClientRect(); return q ? { k: q.key, x: q.x + b.left, y: q.y + b.top } : null; });
+  console.log('join', JSON.stringify(j));
+  await page.mouse.move(j.x, j.y, { steps: 14 }); await page.waitForTimeout(800);
+  console.log('held', await page.evaluate(() => JSON.stringify({ snap: __flow.FL.drag.pose && __flow.FL.drag.pose.snap, over: __flow.FL.drag.over })));
+  await shot('01_join_held');
+  await page.mouse.up(); await page.waitForTimeout(900); console.log('after', await lanes()); await shot('02_join_dropped');
+  console.log('errors', errs.length, errs.slice(0, 3).join(' | '));
+  await close();
+})();

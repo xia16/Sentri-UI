@@ -1,0 +1,5 @@
+// round 38, B12: a stall is not put through the crate or a creep box
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), H = require(process.env.FLOW + '/tools/pened.cjs');
+walk('tB12', async (U) => { await H.open(U, 'Room 1', 'A'); const drop = async (n, x, z) => { await U.tap('[data-fl="ed:addpart"]', 600); const q = await U.locBox(U.A.locator('[data-edpart="stalls"]').first()); await U.drag({ x: q.x + q.width / 2, y: q.y + q.height / 2 }, await H.pt(U, x, z), { hold: 200, steps: 24, mid: n + '_held' }); const e = await H.ed(U), d = await H.drawn(U), s = d.filter((p) => p.k === 'stalls'), c = d.find((p) => p.k === 'crate'); U.say(n, e.w, e.l, e.msg, s, c); await U.shot(n);
+    U.ok(s.every((p) => p.box[0] >= c.box[2] - 6 || p.box[2] <= c.box[0] + 6 || p.box[1] >= c.box[3] - 6 || p.box[3] <= c.box[1] + 6), n + ': no stall in the crate'); if (!s.length) U.ok(/crate|creep|room/i.test(e.msg || ''), n + ': it says why: ' + e.msg); await U.key('Escape', 700); if (s.length) await U.key('Meta+z', 900); };
+  await drop('middle', 0, 0); await drop('right', 80, 0); await drop('left', -80, 0); });

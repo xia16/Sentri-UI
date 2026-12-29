@@ -1,0 +1,10 @@
+// x1, no way round: the door of Gestation 3 opens on a slot of half a metre in front of the Sick room. The leg to it is red, a click is not taken, the line says why, and what was drawn stays.
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('fx1b', async (U) => {
+  const H = require('../rooms_hand.cjs')(U); await U.farm(); await U.edit(); const mine = async () => (await H.paths()).filter((p) => !p.auto), pts = () => U.peek(() => { const d = window.__flow.pathDraw; return d ? d.pts.length : -1; }), no = () => U.peek(() => (window.__flow.pathHv || {}).no || '');
+  const D = await U.peek(() => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === 'Gestation 3'), d = f.pathDoorSpots().find((q) => q.rid === r.id); return { x: d.x, z: d.z, sx: d.sx, sz: d.sz }; }), S = await H.box('Sick room'), N = (await mine()).length;
+  await U.press('Add path', 900); await H.click(await H.scr(S.x0 - 6, S.z1 + 5), 500); await H.click(await H.scr((S.x0 + S.x1) / 2, S.z1 + 5), 500); const n0 = await pts(); await U.hover(await H.scr(D.sx, D.sz), 700); await U.shot('red'); const why = await no(), line = await U.peek(() => { const e = document.querySelector('[data-phint]'); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; });
+  U.ok(why === 'Sick room', 'the leg to the door behind the Sick room has no way round: ' + why); U.ok(/no way round Sick room/.test(line), 'the line says why: ' + line); await H.click(await H.scr(D.sx, D.sz), 700); U.ok(n0 === 2 && (await pts()) === n0, 'the click is not taken, what was drawn stays: ' + (await pts()) + ' points'); await U.shot('refused');
+  // and it goes on from there
+  await U.hover(await H.scr(S.x1 + 4, S.z1 + 5), 600); U.ok(!(await no()), 'elsewhere it is green again'); await U.shot('green'); await H.click(await H.scr(S.x1 + 4, S.z1 + 5), 600); await U.key('Enter', 900); const l = await mine(); U.ok(l.length === N + 1 && !(await H.inside(l[l.length - 1].pts, 1.2)), 'and the path is made, in no room'); await U.shot('done');
+});

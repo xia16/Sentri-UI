@@ -1,0 +1,3 @@
+// round 38, B15: a crate in a narrow pen stays inside it
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), H = require(process.env.FLOW + '/tools/pened.cjs');
+walk('tB15', async (U) => { await H.open(U, 'Room 1', 'A'); for (const w of ['1.8', '1.5', '1.2', '1', '0.8']) { await H.set(U, 'edw', w); const e = await H.ed(U), d = (await H.drawn(U)).find((p) => p.k === 'crate'); U.say(w, e.w, d); await U.shot('w' + w.replace('.', '_')); U.ok(d.box[0] >= -e.w / 2 - 3 && d.box[2] <= e.w / 2 + 3, w + ' m: the crate from ' + d.box[0] + ' to ' + d.box[2] + ', walls at ' + e.w / 2); } });

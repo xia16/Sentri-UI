@@ -1,0 +1,11 @@
+// A20: in a room with a set size a lane put on the left of another one stands beside that one, where the strip was lit, not beside the lane before it
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), K = require(process.env.K3 || '../../tools/lanes3_lib.cjs');
+walk('tA20', async (U) => { await U.farm(); await U.edit(); await U.press('Add room', 900); await U.at(1100, 700, 2000); await K.set(U, 'rmw', 20); await K.set(U, 'rml', 24); await U.key('Escape', 700);
+ await U.press('Add lane', 1200); await U.press('Group pen', 1500); await U.key('Escape', 500); await U.press('Add lane', 1200); await U.tap('[data-fl="spot:0:wall"]', 1300); await U.press('Group pen', 1500); await U.key('Escape', 500);
+ let s = await K.see(U); const b0 = K.lane(s, 'B'), a0 = K.lane(s, 'A'), doors0 = JSON.stringify(s.doors); await U.press('Add lane', 1200); await U.shot('offered');
+ const spots = await U.peek(() => (window.__flow.FL.spots || []).map((x) => ({ fl: x.fl, q: x.q }))), sp = spots.find((x) => /left$/.test(x.fl)) || spots.find((x) => x.q[0] > a0.x1 + 250 && x.q[1] <= b0.x0); U.ok(!!sp, 'the strip beside B: ' + JSON.stringify(sp));
+ const p = await U.pt((sp.q[0] + sp.q[1]) / 2, 1200); await U.hover(p, 600); await U.shot('lit'); await K.held(U, p, 200, 1500); s = await K.see(U); let c = K.lane(s, 'C'); await U.shot('placed');
+ U.ok(c && Math.abs(c.x0 - sp.q[0]) < 40 && Math.abs(c.x1 - sp.q[1]) < 40, 'lane C stands at ' + c.x0 + '-' + c.x1 + ', lit was ' + sp.q.slice(0, 2).map(Math.round)); U.ok(K.lane(s, 'B').x0 === b0.x0 && K.lane(s, 'A').x0 === a0.x0, 'A and B stay');
+ await U.press('Gestation stall', 1500); s = await K.see(U); c = K.lane(s, 'C'); await U.shot('stalls'); U.ok(b0.x0 - c.x1 < 200 && c.x0 - a0.x1 > 300, 'with stalls it is ' + (b0.x0 - c.x1) + ' cm from B and ' + (c.x0 - a0.x1) + ' from A'); U.ok(K.lane(s, 'B').x0 === b0.x0, 'B stays'); U.ok(JSON.stringify(s.doors) === doors0, 'the door stays');
+ await U.key('Escape', 500); await U.key('Meta+z', 900); await U.key('Meta+z', 900); s = await K.see(U); U.ok(s.lanes.length === 2 && K.lane(s, 'B').x0 === b0.x0, 'Undo twice: ' + s.lanes.map((l) => l.name).join(' ')); await U.key('Meta+Shift+z', 900); await U.key('Meta+Shift+z', 900); s = await K.see(U); U.ok(K.lane(s, 'C') && K.lane(s, 'C').x0 === c.x0, 'Redo twice: C at ' + (K.lane(s, 'C') || {}).x0);
+});

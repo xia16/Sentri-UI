@@ -1,0 +1,8 @@
+// Esc while a room, a section or a zone is dragged puts it back where it was, and leaves no step to undo; the drag after it works
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('f24', async (U) => {
+  await U.farm(); await U.edit(); const all = () => U.peek(() => { const f = window.__flow, M = f.M(); return JSON.stringify([M.rooms.map((r) => [r.id, r.at]), M.sections, M.zones, M.paths]); }), undo = () => U.peek(() => { const b = [...document.querySelectorAll('button')].find((e) => /^Undo/.test(e.getAttribute('aria-label') || '')); return b ? !b.disabled && b.getAttribute('aria-disabled') !== 'true' : null; }), t0 = await all(), u0 = await undo();
+  const pull = async (kind, name, esc) => { const t = (await U.tags(kind)).find((q) => q.text.indexOf(name) >= 0); if (!t) { U.ok(false, 'no tag ' + name); return; } const x = t.x, y = t.y; await U.page.mouse.move(x, y); await U.wait(120); await U.page.mouse.down(); for (let i = 1; i <= 10; i++) { await U.page.mouse.move(x + 14 * i, y + 9 * i); await U.wait(30); } await U.wait(200); await U.shot('held_' + kind); if (esc) await U.key('Escape', 500); await U.page.mouse.up(); await U.wait(1300); };
+  for (const [k, n] of [['room', 'Gestation 3'], ['zone', 'Isolation Zone']]) { await pull(k, n, true); await U.shot('back_' + k); U.ok((await all()) === t0, 'Esc with ' + n + ' in the hand: the farm is as it was'); U.ok((await undo()) === u0, 'and there is nothing to undo'); }
+  await pull('room', 'Gestation 3', false); U.ok((await all()) !== t0, 'without Esc it moves'); await U.key('Meta+z', 1200); U.ok((await all()) === t0, 'and one undo brings it back');
+});

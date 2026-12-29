@@ -1,0 +1,8 @@
+// D24 the farm has one name: on the map, in its details and in the head of the app; a rename holds, and Undo brings the old one back
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('uD24', async (U) => {
+  const bar = () => U.peek(() => [...document.querySelectorAll('button,span,div')].filter((e) => !e.children.length && e.getBoundingClientRect().top < 110 && e.getBoundingClientRect().width).map((e) => e.textContent.trim()).filter((t) => /farm$|Sunrise/i.test(t)).join(' | '));
+  const head = await U.peek(() => (/Hillside Sow Farm/.exec(document.body.innerText) || [''])[0]); await U.shot('home'); await U.farm(); await U.shot('farm'); U.ok(/Hillside Sow Farm/.test(await bar()) && !/Your farm/.test(await bar()), 'Farm view: ' + (await bar()) + ' (the head: ' + head + ')');
+  await U.edit(); U.ok(/Hillside Sow Farm/.test(await bar()), 'Edit layout: ' + await bar()); await U.press('Farm details: name', 900); await U.shot('details'); const f = '[aria-label="Farm name"]', val = () => U.A.locator(f).first().inputValue(); U.ok(await val() === 'Hillside Sow Farm', 'its details: ' + await val());
+  await U.tap(f, 400); await U.key('Enter', 700); U.ok(!(await U.peek(() => window.__flow.M().name)), 'nothing typed, nothing saved'); await U.tap(f, 400); await U.key('Meta+a', 100); await U.type('Sunrise'); await U.key('Enter', 1200); U.ok(/Sunrise/.test(await bar()), 'renamed: ' + await bar()); await U.press('Undo', 1000); U.ok(/Hillside Sow Farm/.test(await bar()), 'Undo: ' + await bar()); await U.press('Redo', 1000); await U.press('Done', 2500); U.ok(/Sunrise/.test(await bar()), 'Done: ' + await bar()); await U.shot('done');
+});

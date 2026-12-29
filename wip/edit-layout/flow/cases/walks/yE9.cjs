@@ -1,0 +1,9 @@
+// yE9: 'Put it back as it was' brings the neighbours back that had moved over for the room, and the ground of the zone with them. PART: like (made like another room), size (a width that was typed), turn (turned)
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+(async () => { for (const part of (process.env.PART || 'like,size').split(',')) await walk('yE9_' + part, async (U) => {
+  const H = require(process.env.FLOW + '/cases/zone_hand.cjs')(U); await U.farm(); await U.edit(); const s0 = await H.st(); await U.shot('0'); await U.tag('Nursery 1', 'room', 2000); const open = async () => { if (!(await U.has('[data-fl="rmdel"]'))) await U.tap('[data-fl="rsz:open"]', 900); }; await open();
+  if (part === 'like') { await U.press('Make this like another room', 1500); await U.tag('Gestation 1', 'room', 2400); } else if (part === 'turn') await U.press('Turn the room', 1500); else { await U.exact('[data-fl-in="rmw"]').catch(() => 0); await U.tap('[data-fl-in="rmw"]', 300); await U.key('Meta+a', 100); await U.type('19'); await U.key('Enter', 1500); }
+  const s1 = await H.st(), n2 = (s) => H.by(s, 'Nursery 2').b[0]; U.say('made', s1.msg || s1.toast, n2(s0), n2(s1)); await U.shot('1made'); if (part !== 'turn') U.ok(n2(s1) > n2(s0) + 5, 'Nursery 2 moved over');
+  await open(); await U.tap('[data-fl="rmback"]', 1800); const s2 = await H.st(); U.ok(/^Nursery 1 is as it was/.test(s2.msg), 'it says: ' + s2.msg); await U.shot('2back'); await H.farm(); if (await U.has('[data-tw="no"]')) await U.tap('[data-tw="no"]', 700); const s3 = await H.clear('back'); await U.shot('3farm');
+  U.ok(JSON.stringify(s3.rooms) === JSON.stringify(s0.rooms) && JSON.stringify(s3.zones) === JSON.stringify(s0.zones), 'the farm is as it was: Nursery 2 at ' + n2(s3) + ' instead of ' + n2(s0)); await U.press('Undo', 1500); const s4 = await H.st(); U.ok(JSON.stringify(s4.rooms) === JSON.stringify(s1.rooms), 'one Undo: as it was made');
+}); })();

@@ -1,0 +1,3 @@
+// round 38: the Floor and the Walls card say in the direction line what to click
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), H = require(process.env.FLOW + '/tools/pened.cjs');
+walk('tPenLines', async (U) => { await H.open(U, 'Nursery 2', 'A'); for (const n of ['Floor', 'Walls']) { const b = (await U.buttons()).find((x) => new RegExp('^' + n).test(x)); await U.press(n, 900); const h = await H.hint(U); U.say(n, b, h); await U.shot(n); U.ok(h.line && /^(Click|Drag)/.test(h.text), n + ': ' + h.text); if (h.front && h.line) U.ok(h.front[3] <= h.line[1] || h.front[1] >= h.line[3] || h.front[2] <= h.line[0] || h.front[0] >= h.line[2], n + ': the word Front is clear of it'); await U.key('Escape', 800); } });

@@ -1,0 +1,10 @@
+// round 44: a pen clicked onto a camera by mistake goes off by a click; a camera on a whole lane is told by its letter
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('wdevoff', async (U) => {
+  await U.farm(); await U.edit(); await U.tag('Gestation 1', 'room', 2600); await U.press('Plan', 1500);
+  const pen = async (n) => { const p = await U.peek((n) => { const c = window.__flow, g = c.flGeom(), p = c.Dv().room.g1.pens.find((x) => x.code === 'B' + n); return [p.u, g.vflip ? g.dL - p.v : p.v]; }, n); return U.pt(p[0], p[1]); }, hit = async (n) => { const q = await pen(n), m = U.page.mouse; await m.move(q.x, q.y); await U.wait(400); await m.down(); await U.wait(200); await m.up(); await U.wait(1300); }, head = async () => (await U.panel()).replace(/\s+/g, ' ').slice(0, 60), dots = () => U.A.locator('[data-pull^="dev:"]').count();
+  await U.press('Add device', 800); await U.tap('[data-fl="devk:camera"]', 900); await U.drag(await pen(2), await pen(12)); await U.wait(900); await U.shot('row'); const h0 = await head(), n0 = await dots(); U.say(h0, n0); U.ok(/B2.B12/.test(h0) && n0 === 2, 'B2 to B12, with two dots');
+  await hit(40); await U.shot('added'); U.ok(/B40/.test(await head()), 'B40 came by a click'); await hit(6); U.ok(/B40/.test(await head()), 'a click in the middle of the row changes nothing'); await hit(40); await U.shot('off'); U.ok((await head()) === h0 && (await dots()) === n0, 'and went by a click, with the dots back: ' + (await head()));
+  await U.key('Escape'); for (const l of ['A', 'E']) { await U.press('Add device', 800); await U.tap('[data-fl="devk:camera"]', 900); await U.tag(l, 'lane', 1500); await U.key('Escape'); }
+  await U.press('Done', 2500); await U.press('Devices', 1200); await U.shot('tiles'); const t = await U.peek(() => { const c = window.__flow; return c.vdTiles(c.roomById('g1')).filter((x) => x.k === 'camera').map((x) => x.name + ' ' + x.at).join(', '); }); U.ok(/Lane A/.test(t) && /Lane E/.test(t) && /Door end/.test(t), t);
+});
