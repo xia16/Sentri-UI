@@ -1,0 +1,7 @@
+// yE3: the silos make way for a zone that is put down behind the farm, also while it is empty, and stand on no zone after a room came in, after Undo and after Done
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('yE3', async (U) => { const H = require(process.env.FLOW + '/cases/zone_hand.cjs')(U); await U.farm(); await U.edit();
+  const see = async (w) => { await U.wait(900); const p = await U.peek(() => { const f = window.__flow, o = []; f.lsRoot.traverse((m) => { if (!m.isInstancedMesh || m.material !== f.lm.silo) return; for (let i = 0; i < m.count; i++) { const e = m.instanceMatrix.array; o.push([Math.round((e[i * 16 + 12] - f.off.x) * 10) / 10, Math.round((e[i * 16 + 14] - f.off.z) * 10) / 10]); } }); return o; }), s = await H.st(); U.say(w, p); U.ok(p.length === 2 && p.every((q) => s.zones.every((z) => q[0] < z.b[0] - 2 || q[0] > z.b[2] + 2 || q[1] < z.b[1] - 2 || q[1] > z.b[3] + 2)), w + ': no silo on a zone'); return JSON.stringify(p); };
+  const a = await see('before'); await U.press('Add zone', 900); await H.click(await H.pt(65, -76), 2200); await U.key('Enter', 700); await see('empty zone'); await U.shot('1empty'); await U.press('Undo', 1500); U.ok((await see('Undo')) === a, 'Undo: they stand where they stood'); await U.press('Redo', 1500);
+  await H.farm(); await U.tag('Zone 3', 'zone', 1800); await U.press('Add the first room', 2200); await U.key('Enter', 500); await H.farm(); await see('with a room'); await U.shot('2room'); await U.press('Done', 2800); await see('Farm view'); await U.shot('3done');
+});

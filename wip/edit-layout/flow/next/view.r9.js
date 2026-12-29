@@ -11,6 +11,13 @@ Object.assign(Component.prototype, {
   // further away, or the sows in their stalls would lie on a bare floor
   vwNear() { if (!this.cam || !this.ppm) return false; if (this.gpS && this.gpS()) return (this.vwNr = true); const k = this.ppm(), rm = this.pkRoom && this.rooms ? this.rooms.find((r) => r.id === this.pkRoom) : null, f = rm && rm.pens.length <= 16 ? 0.42 : 1; this.vwNr = this.vwNr ? k > 23 * f : k >= 27 * f; return this.vwNr; },
 
+  // Farm view: what a click opened or closed moves the map, and the second click of a double click would fall on what lies there then. True for that second one, which does nothing.
+  // (while pens are picked nothing moves, and every click counts)
+  vwTwice(e, tap) {
+    const O = this.ovOn && this.ovOn() ? this.ovS() : {}, F = this.flyIn, now = performance.now(); if (!this.vOn() || (!tap && !e.detail) || O.selecting || O.picking || this.ui().sm) return false;
+    if (F && now < F.until && Math.hypot(e.screenX - F.x, e.screenY - F.y) <= 12) return true; this.flyIn = { x: e.screenX, y: e.screenY, until: now + 600 }; return false;
+  },
+
   // ---------- V1: labels ----------
   // which labels to show: items [{ key, rank, r: {l,t,r,b}, pin, was, edge }] in any order; returns the keys to show.
   // Lower rank first; a label shown last time keeps its place with 1 px to spare, a new one needs 6 px (no flicker);
@@ -32,9 +39,10 @@ Object.assign(Component.prototype, {
   // items [{ x, y, w, h, was, keep }]; returns for each its [dx, dy], or null when it does not show
   vwApart(items, far) {
     const n = items.length, gone = new Array(n).fill(false);
-    for (let round = 0; round < n; round++) {
-      const at = items.map((q) => [q.x, q.y]), need = (a, b) => (a.was && b.was ? 2 : 7), hit = (i, j) => { const a = items[i], b = items[j], m = need(a, b), ox = (a.w + b.w) / 2 + m - Math.abs(at[i][0] - at[j][0]), oy = (a.h + b.h) / 2 + m / 2 - Math.abs(at[i][1] - at[j][1]); return ox > 0.01 && oy > 0.01 ? [ox, oy] : null; };
-      for (let k = 0; k < 24; k++) {
+    // (before one goes, all of them once more a little closer to each other)
+    for (let round = -1; round < n; round++) {
+      const at = items.map((q) => [q.x, q.y]), need = (a, b) => (round >= 0 && !gone.some(Boolean) || (a.was && b.was) ? 2 : 7), hit = (i, j) => { const a = items[i], b = items[j], m = need(a, b), ox = (a.w + b.w) / 2 + m - Math.abs(at[i][0] - at[j][0]), oy = (a.h + b.h) / 2 + m / 2 - Math.abs(at[i][1] - at[j][1]); return ox > 0.01 && oy > 0.01 ? [ox, oy] : null; };
+      for (let k = 0; k < 60; k++) {
         let any = false;
         for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
           if (gone[i] || gone[j]) continue; const o = hit(i, j); if (!o) continue; any = true;
@@ -45,7 +53,7 @@ Object.assign(Component.prototype, {
         if (!any) break;
       }
       const bad = items.map((q, i) => { if (gone[i]) return -1; let c = Math.hypot(at[i][0] - q.x, at[i][1] - q.y) > far ? 1 : 0; for (let j = 0; j < n; j++) if (j !== i && !gone[j] && hit(Math.min(i, j), Math.max(i, j))) c++; return c; });
-      if (!bad.some((c) => c > 0)) return items.map((q, i) => (gone[i] ? null : [at[i][0] - q.x, at[i][1] - q.y]));
+      if (!bad.some((c) => c > 0)) return items.map((q, i) => (gone[i] ? null : [at[i][0] - q.x, at[i][1] - q.y])); if (round < 0) continue;
       // (the one that goes: not the kept one, rather one that did not show before, then the one in most trouble, then the later letter)
       let out = -1; bad.forEach((c, i) => { if (c < 0 || items[i].keep || (c === 0 && !bad.every((x, k) => x <= 0 || items[k].keep))) return; if (out < 0) { out = i; return; } const a = items[i], b = items[out]; if ((a.was ? 1 : 0) !== (b.was ? 1 : 0) ? !a.was : bad[i] !== bad[out] ? bad[i] > bad[out] : true) out = i; });
       if (out < 0) break; gone[out] = true;
@@ -55,14 +63,48 @@ Object.assign(Component.prototype, {
   // the lane whose letter is never in the way: the one in hand, else the picked one, else the one that was moved last
   vwLaneKept(u) { const F = this.FL; if (!F || !this.flowOn || !this.flowOn(u)) return -1; return F.mv ? F.mv.lane : F.sel ? F.sel.lane : F.mvd && F.mvd.room === u.roomId ? F.mvd.lane : -1; },
   vwLetters(cands, u, roomView) {
-    if (!this.FLOWMODE || !roomView || !this.flowOn || !this.flowOn(u)) return;
-    const ls = cands.filter((L) => L.vis && L.kind === 'lane' && L.roomId === u.roomId), kept = this.vwLaneKept(u); if (ls.length < 2) return;
+    if (!this.FLOWMODE || !roomView) return;
+    const ls = cands.filter((L) => L.vis && L.kind === 'lane' && !(L.ltOk && this.flowOn(u)) && L.roomId === u.roomId), kept = this.vwLaneKept(u); if (ls.length < 2) return;
     const its = ls.map((L) => ({ x: L.sx, y: L.sy, w: L.w, h: L.h, was: !!L.vwWas, keep: L.lane === kept })), was = its.some((q) => q.was);
     let show = ls.map(() => true);
+    // (nine to fourteen lanes: all of them have a letter when they fit a little further apart)
+    const all = ls.length > 8 && ls.length < 15 ? this.vwApart(its, 48) : [];
     // a hall with very many rows: every second, third ... letter, as many as have space
-    if (ls.length > 8) { const by = ls.map((L, i) => i).sort((a, b) => ls[a].lane - ls[b].lane), m = was ? 0 : 4, hits = (a, b) => Math.abs(its[a].x - its[b].x) < (its[a].w + its[b].w) / 2 + m && Math.abs(its[a].y - its[b].y) < (its[a].h + its[b].h) / 2 + m; const st = [1, 2, 3, 4, 6, 8, 12].find((q) => { const k = by.filter((x, i) => i % q === 0); return !k.some((x, i) => i && hits(x, k[i - 1])); }) || 12; by.forEach((x, i) => { show[x] = i % st === 0 || its[x].keep; }); }
-    const on = ls.map((L, i) => i).filter((i) => show[i]), to = this.vwApart(on.map((i) => its[i]), 26);
+    if (ls.length > 8 && !(all.length && all.every(Boolean))) { const by = ls.map((L, i) => i).sort((a, b) => ls[a].lane - ls[b].lane), m = was ? 0 : 4, hits = (a, b) => Math.abs(its[a].x - its[b].x) < (its[a].w + its[b].w) / 2 + m && Math.abs(its[a].y - its[b].y) < (its[a].h + its[b].h) / 2 + m; const st = [1, 2, 3, 4, 6, 8, 12].find((q) => { const k = by.filter((x, i) => i % q === 0); return !k.some((x, i) => i && hits(x, k[i - 1])); }) || 12; by.forEach((x, i) => { show[x] = i % st === 0 || its[x].keep; }); }
+    // (one would go because the kept letter does not give way: with no lane in the hand it does too, when all of them have a place then)
+    const on = ls.map((L, i) => i).filter((i) => show[i]), t0 = this.vwApart(on.map((i) => its[i]), 26), t1 = t0.every(Boolean) || (this.FL && this.FL.mv) ? t0 : this.vwApart(on.map((i) => Object.assign({}, its[i], { keep: false })), 26), t2 = t1.every(Boolean) || (on.length > 8 && on.length < its.length) ? t1 : this.vwApart(on.map((i) => its[i]), 48), to = t2.every(Boolean) ? t2 : t0; // (t2: a narrow room, the letters fan out before one of them goes)
     ls.forEach((L, i) => { const k = on.indexOf(i), d = k < 0 ? null : to[k]; if (!d) { L.vis = false; return; } L.sx += d[0]; L.sy += d[1]; });
+  },
+  // Farm view: the warning signs of the first pens stand on the letters of the lanes when the room is seen from its far end. The letters are read as a set: the row of them takes one step,
+  // away from the pens along the lanes, to where no sign, bar or door lies on them (50 px at most: further out they stand by other lanes, beyond the wall; then rather in, over their own first pens). The letter of a lane across the room, or behind another one, steps by itself
+  vwRowAside(cands, rectOf, under, proj, u, roomView) {
+    if (!this.FLOWMODE || !roomView || !this.IP || this.flowOn(u)) return; const own = (k) => cands.filter((L) => L.vis && L.kind === k && L.roomId === u.roomId), ls = own('lane'), signs = own('flag').concat(own('cam')).map(rectOf); if (!ls.length || !signs.length) return;
+    const doors = own('door').map(rectOf), touch = (a, l, m) => l.filter((b) => a.l < b.r + m && a.r > b.l - m && a.t < b.b + m / 2 && a.b > b.t - m / 2).length, g = ls[0].rm.gm.lanes, first = {};
+    this.labels.forEach((L) => { if (L.kind === 'pen' && L.roomId === u.roomId && L.pen && L.pen.shape == null && !(first[L.pen.lane] && first[L.pen.lane].pen.j < L.pen.j)) first[L.pen.lane] = L; });
+    const row = (L) => { const ln = !L.isEnd && g[L.lane]; return !!ln && !ln.voff; }, at = (L, d) => { const q = rectOf(L); return { l: q.l + d[0], r: q.r + d[0], t: q.t + d[1], b: q.b + d[1] }; };
+    [ls.filter(row)].concat(ls.filter((L) => !row(L)).map((L) => [L])).forEach((set) => {
+      if (!set.some((L) => touch(rectOf(L), signs, 7))) return; const way = [0, 0], rest = ls.filter((L) => set.indexOf(L) < 0).map(rectOf);
+      set.forEach((L) => { const p = first[L.lane]; if (!p) return; const q = p.pos.clone(); q.y = L.pos.y; const a = proj(L.pos.clone()), b = proj(q), n = Math.hypot(a.x - b.x, a.y - b.y); if (n > 1) { way[0] += (a.x - b.x) / n; way[1] += (a.y - b.y) / n; } });
+      const n = Math.hypot(way[0], way[1]); if (n < 0.1) return; let best = null, cost = 1e9, step = 0;
+      for (const s of [0, 12, 18, 24, 32, 40, 50, -14, -24, -36, -50, -66]) { const d = [way[0] / n * s, way[1] / n * s], c = set.reduce((k, L) => { const r = at(L, d); return k + touch(r, signs, 7) * 10 + (under(r) || r.l < 4 || r.t < 4 || r.r > this.W - 4 || r.b > this.H - 4 ? 30 : 0) + touch(r, doors.concat(rest), 5) * 5; }, 0) + (s < 0 ? 4 : 0) + Math.abs(s) / 1000; if (c < cost) { cost = c; best = d; step = s; } if (c < 1) break; }
+      set.forEach((L) => { L.sx += best[0]; L.sy += best[1]; });
+      // (no step is free for all of them: the one a sign still lies on goes on by itself, no further than the row may, or it would be left out)
+      if (set.length > 1) set.filter((L) => touch(rectOf(L), signs, 7)).forEach((L) => { const no = doors.concat(ls.filter((q) => q !== L).map(rectOf)), s = [0, 12, 24, 36, 50, -14, -24, -36, -50, -66].sort((a, b) => Math.abs(a - step) - Math.abs(b - step)).find((s) => { const r = at(L, [way[0] / n * (s - step), way[1] / n * (s - step)]); return !touch(r, signs, 7) && !touch(r, no, 5) && !under(r) && r.l > 4 && r.t > 4 && r.r < this.W - 4 && r.b < this.H - 4; }); if (s != null) { L.sx += way[0] / n * (s - step); L.sy += way[1] / n * (s - step); } });
+    });
+  },
+  // Farm view, a room is open: the name of a room beside it stands on the part of it that is seen when its middle is out of the picture, under a card or under a bar.
+  // Gives a function that puts one label there and says whether it has a place; null while a pen or a task is open: that is about one place
+  vwBeside(u) {
+    const O = this.ovOn(u) ? this.ovS() : {}; if ((u.psel || []).length === 1 || (this.gpS && this.gpS()) || (O.focus && O.panel)) return null; const T = this.T, I = this.insets(u), W = this.W, H = this.H, F = { l: 8, t: I.t - 8, r: W - Math.max(8, I.r - 20), b: H - I.b + 8 }, ground = (id) => { const f = ((this.Dv().room[id] || {}).fp) || {}, P = f.p || [f]; return (x, z) => P.some((q) => x * 100 >= q.x0 && x * 100 <= q.x1 && z * 100 >= q.z0 && z * 100 <= q.z1); }, own = ground(u.roomId); if ( F.r - F.l < 80 || F.b - F.t < 80) return null;
+    const flat = new T.Plane(new T.Vector3(0, 1, 0), -this.Y.YS), v = new T.Vector2(), p = new T.Vector3(), at = (x, y) => { this.ray.setFromCamera(v.set(x / W * 2 - 1, 1 - y / H * 2), this.camera); return this.ray.ray.intersectPlane(flat, p) ? { x: x, y: y, gx: p.x - this.off.x, gz: p.z - this.off.z } : null; }; let grid = null;
+    return (L, want) => {
+      const w = (L.ws && L.ws[0] && L.ws[0][0]) || 130, h = (L.ws && L.ws[0] && L.ws[0][1]) || 36, fits = (x, y) => x - w / 2 >= F.l && x + w / 2 <= F.r && y - h / 2 >= F.t && y + h / 2 <= F.b; if (want && fits(L.sx, L.sy)) return true;
+      if (!grid) { grid = []; for (let y = F.t + 10; y <= F.b; y += 20) for (let x = F.l + 10; x <= F.r; x += 20) { const q = at(x, y); if (q) grid.push(q); } }
+      const f = ground(L.roomId), seen = grid.filter((q) => f(q.gx, q.gz)); if (seen.length < 12) return want;
+      const mx = seen.reduce((a, q) => a + q.x, 0) / seen.length, my = seen.reduce((a, q) => a + q.y, 0) / seen.length, clear = (x, y) => fits(x, y) && [-1, 0, 1].every((i) => [-1, 1].every((j) => { const q = at(x + i * (w / 2 + 6), y + j * (h / 2 + 6)); return !q || !own(q.gx, q.gz); }));
+      const m = at(mx, my), q = m && f(m.gx, m.gz) && clear(mx, my) ? m : seen.sort((a, b) => Math.hypot(a.x - mx, a.y - my) - Math.hypot(b.x - mx, b.y - my)).find((a) => clear(a.x, a.y)); if (!q) return want;
+      L.sx = q.x; L.sy = q.y; return true;
+    };
   },
   // while a walkway across is being placed the two pens it goes between always show their numbers, one on either side of the line
   vwXw(L) { const F = this.FL; if (!F || !F.xw || F.xw.lane !== L.pen.lane) return false; const n = F.xw.hv != null ? F.xw.hv : F.xw.n; return L.pen.j === n - 1 || L.pen.j === n; },
@@ -73,20 +115,22 @@ Object.assign(Component.prototype, {
   },
   vwRank(L, u, roomView) {
     const k = L.kind, own = roomView && L.roomId === u.roomId;
-    if (k === 'pen' && own && L.pen && this.vwXw(L)) return 0;
+    if (k === 'pen' && own && L.pen && (this.vwXw(L) || L.fcUp)) return 0;
+    if (k === 'pen' && own && L.pen && this.tkLabel && this.tkLabel(L, roomView, u) === true) return 0;
     if (k === 'lane' && own && this.vwLaneKept(u) === L.lane) return 0;
+    if (k === 'door' && own && this.FL && this.FL.pk && this.FL.pk.k === 'door' && this.FL.pk.i === L.door) return 0;
     // (a pen code's "on" is only its larger look: it is pinned when it is hovered or picked)
     if ((L.on && k !== 'pen') || L.hot || k === 'ghost' || k === 'ground' || k === 'gm' || k === 'flag' || k === 'cam' || k === 'tick' || k === 'pend' || k === 'corner' || k === 'mid' || k === 'plus') return 0;
     if (k === 'zone' || k === 'sec') return 1;
-    if (k === 'room') return roomView ? 6 : 1;
+    if (k === 'room') return roomView ? 6 : this.IP && L.roomId === this.hoverRoom ? 0 : 1; // (one without a place shows its name while it is pointed at)
     if (k === 'lane') return own ? 2 : 5;
     if (k === 'door') return own ? 3 : 5;
     if (k === 'device' || k === 'odev') return own ? 4 : 5;
     if (k === 'space') return own ? 4 : 6;
     if (k === 'nopens' || k === 'drop') return 6;
     // (a pen with a warning always says which one it is)
-    if (k === 'pen' && L.pen && this.IP && ((this.IP.cell[L.roomId] || {})[L.pen.code] || {}).flag) return 2;
-    if (k === 'pen') return L.pen && (L.pen.jr === 0 || L.vwEnd) ? 7 : 8;
+    if (k === 'pen' && this.vwSigned(L)) return 2;
+    if (k === 'pen') return this.IP && this.vwFew(L) ? 6.5 : L.pen && (L.pen.jr === 0 || L.vwEnd) ? 7 : 8;
     return 6;
   },
   // the last pass of placeLabels: hides what does not fit, never shows what the earlier passes hid
@@ -95,9 +139,8 @@ Object.assign(Component.prototype, {
     const W = this.W, H = this.H, items = [], byKey = new Map();
     // a room's lane letters are read as a set: when two of them touch, none of them shows
     const lanes = {};
-    // (in the room that is edited they have stepped apart already: vwLetters)
-    const ed = roomView && this.flowOn && this.flowOn(u);
-    cands.forEach((L) => { if (L.vis && L.kind === 'lane' && !L.on && !(ed && L.roomId === u.roomId)) (lanes[L.roomId] = lanes[L.roomId] || []).push(L); });
+    // (in the open room they have stepped apart already: vwLetters)
+    cands.forEach((L) => { if (L.vis && L.kind === 'lane' && !L.on && !(roomView && L.roomId === u.roomId)) (lanes[L.roomId] = lanes[L.roomId] || []).push(L); });
     Object.keys(lanes).forEach((rid) => {
       const ls = lanes[rid], rs = ls.map(rectOf), m = ls.some((L) => L.vwWas) ? 0 : 4;
       const touch = rs.some((a, i) => rs.some((b, j) => j > i && a.l < b.r + m && a.r > b.l - m && a.t < b.b + m && a.b > b.t - m));
@@ -116,13 +159,13 @@ Object.assign(Component.prototype, {
       if (L.kind === 'door' && this.FL && this.FL.add === 'lane' && this.FL.dots) { const b = rectOf(L); if (this.FL.dots.some((d) => d.x > b.l - 34 && d.x < b.r + 34 && d.y > b.t - 24 && d.y < b.b + 24)) { L.vis = false; return; } }
       if (L.kind === 'lane' && this.FL && this.FL.add === 'lane' && this.FL.dots) { const b = rectOf(L); if (this.FL.dots.some((d) => d.x > b.l - 20 && d.x < b.r + 20 && d.y > b.t - 20 && d.y < b.b + 20)) { L.vis = false; return; } }
       if (L.kind === 'pen' && L.pen) { const n = this.vwRunN ? this.vwRunN(L) : 0; L.vwEnd = n > 0 && L.pen.jr === n - 1; }
-      const rank = L.kind === 'room' && L.nm ? 0 : this.vwRank(L, u, roomView), pin = rank === 0 || !!L.dvPin || (L.kind === 'device' && !!this.ovDevWant && this.ovDevWant(L)); // (the names on the farm have found their places already)
+      const rank = L.kind === 'room' && L.nm ? 0 : this.vwRank(L, u, roomView), pin = rank === 0 || !!L.dvPin || (roomView && L.kind === 'lane' && L.roomId === u.roomId && !!L.ltOk && this.flowOn(u)) || (L.kind === 'device' && !!this.ovDevWant && this.ovDevWant(L)); // (the names on the farm have found their places already)
       // pen codes of a run whose pens are only a few pixels apart say nothing: none of them shows (in the room that is edited only the first, the last and every fifth are there)
       if (!pin && L.kind === 'pen' && L.pen && this.vwStr && !(roomView && L.roomId === u.roomId && this.flowOn && this.flowOn(u))) { const px = this.vwStr[L.roomId + ':' + L.pen.lane + ':' + L.pen.run + '|p']; if (px != null && px < (L.vwWas ? 5.5 : 6.5)) { L.vis = false; return; } }
       // what you hover or picked, names (they slide in) and the ghost stay even at the edge; the rest show whole or not at all
       const edge = !(L.kind === 'zone' || L.kind === 'sec' || L.kind === 'ghost' || L.kind === 'ground' || L.kind === 'gm' || L.hot || (L.on && L.kind !== 'pen'));
       let r0 = rectOf(L); if ((L.kind === 'door' || L.dvPin) && this.FLOWMODE && this.flowOn && this.flowOn(u) && L.h >= 44) r0 = { l: r0.l + 9, r: r0.r - 9, t: r0.t + 9, b: r0.b - 9 }; // (its touch edge is not seen: the name makes way only where the name itself would lie on another)
-      items.push({ key: L.key, rank: rank, r: r0, pin: pin, was: !!L.vwWas, edge: edge, i: i });
+      items.push({ key: L.key, rank: rank, r: r0, pin: pin, was: !!L.vwWas || (roomView && L.kind === 'lane' && L.roomId === u.roomId), /* (the letters of the open room have stepped apart: vwLetters) */ edge: edge, i: i });
       byKey.set(L.key, L);
     });
     const keep = this.vwPick(items, W, H);
@@ -134,6 +177,23 @@ Object.assign(Component.prototype, {
     });
     this.labels.forEach((L) => { L.vwWas = !!L.vis; });
   },
+  vwSigned(L) { return !!L.pen && !!this.IP && !!((this.IP.cell[L.roomId] || {})[L.pen.code] || {}).flag; },
+  // how many px a point of the screen is from a pen there (its corners), 0 on it
+  vwFar(c, x, y) { return this.inPoly(c, x, y) ? 0 : Math.min(...c.map((a, i) => { const b = c[(i + 1) % c.length], dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * k - x, a[1] + dy * k - y); })); },
+  // the number of a pen with a warning steps aside from the sign, which stood on it, to beside it, and stays there under the pointer
+  vwSignNo(cands, rectOf, under, ctrl) {
+    const got = ctrl.concat(cands.filter((L) => L.vis && L.kind === 'flag').map(rectOf)), at = [[0, 0]]; [8, 14, 20, 26, 32, 38].forEach((d) => [[0, d], [-d, 0], [d, 0], [0, -d], [-d, d], [d, d], [-d, -d], [d, -d]].forEach((q) => at.push(q))); at.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+    // (a place on the pen of another number is taken last: C4 beside D4 reads as that pen. Nearer to a pen of another lane it never stands: B17 at lane C was not true. No place at all: the number waits for the pointer)
+    const mine = (L) => { const p = L.pen; if (!p || p.shape != null || !L.rm) return () => true; const S = (x, z) => { const s = this.wpos(L.rm, x, this.Y.YF, z).clone().project(this.camera); return [(s.x + 1) * this.W / 2, (1 - s.y) * this.H / 2]; }, box = (q) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((k) => S(q.x + k[0] * q.sx / 2, q.z + k[1] * q.sz / 2)), near = L.rm.pens.filter((q) => q !== p && Math.abs(q.x - p.x) < (q.sx + p.sx) / 2 + 4 && Math.abs(q.z - p.z) < (q.sz + p.sz) / 2 + 4).map(box), own = box(p); const his = p.lane == null ? [] : L.rm.pens.filter((q) => q.lane !== p.lane && Math.abs(q.x - p.x) < 12 && Math.abs(q.z - p.z) < 12).map(box); return (far) => { const d = this.vwFar(own, L.sx, L.sy); return !d || !(far ? his : near).some((q) => this.vwFar(q, L.sx, L.sy) < d); }; };
+    cands.filter((L) => L.vis && L.kind === 'pen' && this.vwSigned(L)).forEach((L) => { const ox = L.sx, oy = L.sy, was = L.hot && L.aside, on = mine(L); if (was) { L.sx += was[0]; L.sy += was[1]; } else if (![true, false].some((own) => at.some((d) => { L.sx = ox + d[0]; L.sy = oy + d[1]; const q = rectOf(L); return !under(q) && !got.some((b) => q.l < b.r + 6 && q.r > b.l - 6 && q.t < b.b + 5 && q.b > b.t - 5) && on(!own); }))) { L.sx = ox; L.sy = oy; if (!L.hot) { L.vis = false; return; } } L.aside = [L.sx - ox, L.sy - oy]; got.push(rectOf(L)); });
+  },
+  // the first and the last number of a row step a little aside from the name of a space, beside their own pen: a space narrower than its name took the number of the pen beside it away.
+  // Returns whether such a name lies there (one that goes itself, under a mark, does not count)
+  vwSpaceNo(cands, rectOf, under, ctrl, u) {
+    const hit = (q, l) => l.some((b) => q.l < b.r + 6 && q.r > b.l - 6 && q.t < b.b + 3 && q.b > b.t - 3), own = (k) => cands.filter((L) => L.vis && L.kind === k && L.roomId === u.roomId), sp = own('space').map(rectOf).filter((q) => !hit(q, ctrl)), on = (q) => hit(q, sp); if (!sp.length) return on;
+    own('pen').filter((L) => L.pen && L.pen.shape == null && (L.pen.jr === 0 || L.pen.jr === this.vwRunN(L) - 1) && on(rectOf(L)) && !hit(rectOf(L), ctrl)).forEach((L) => { const ox = L.sx, oy = L.sy, p = L.pen, C = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((k) => { const s = this.flS(this.wpos(L.rm, p.x + k[0] * p.sx / 2, this.Y.YF, p.z + k[1] * p.sz / 2).clone()); return [s.x, s.y]; }); if (!(this.flPenAside(L) || []).some((d) => { L.sx = ox + d[0]; L.sy = oy + d[1]; const q = rectOf(L); return this.vwFar(C, L.sx, L.sy) < 12 && !this.flPenLost(L, L.sx, L.sy) && !on(q) && !under(q) && !hit(q, ctrl); })) { L.sx = ox; L.sy = oy; } }); return on;
+  },
+  vwFew(L) { return !!L.pen && (L.pen.shape != null || this.vwRunN(L) < 3); },
   vwRunN(L) {
     const rm = L.rm; if (!rm || !L.pen) return 0;
     const key = L.pen.lane + ':' + L.pen.run + ':' + L.pen.end;
@@ -147,7 +207,8 @@ Object.assign(Component.prototype, {
     const ks = [1, 2, 5, 10, 25, 50], fresh = ks.find((k) => k * pitch >= need) || 100;
     const S = this.vwStr || (this.vwStr = {}), prev = S[key];
     let s = fresh;
-    if (prev && prev !== fresh) {
+    // (while the camera flies by itself there is nothing to flicker: where it comes to rest the numbers are the same, wherever it came from)
+    if (prev && prev !== fresh && !this.tw) {
       if (prev < fresh && prev * pitch >= need * 0.88) s = prev;
       else if (prev > fresh && fresh * pitch < need * 1.12) s = prev;
     }
@@ -345,7 +406,7 @@ Object.assign(Component.prototype, {
     d.k = k; d.e = e; d.group.visible = k > 0.002; d.group.scale.y = Math.max(0.001, e); if (d.rm.quiet) d.rm.quiet.visible = e < 0.5;
     // frames round a hovered or picked pen sit on the models' walls while they are up
     const fy = (this.vwBase() + d.top - this.Y.YF - 0.03) * e;
-    if (Math.abs(fy - (this.vwFy || 0)) > 0.004 || k === 0 || k === 1) { this.vwFy = fy; if (rm && rm.hlH && this.pkRoom === rm.id) { rm.hlKey = ''; this.syncHl(); } }
+    if (Math.abs(fy - (this.vwFy || 0)) > 0.004 || k === 0 || k === 1) { this.vwFy = fy; this.camLay(rm); if (rm && rm.hlH && this.pkRoom === rm.id) { rm.hlKey = ''; this.syncHl(); } }
     this.dirty = true;
   },
 
@@ -358,9 +419,20 @@ Object.assign(Component.prototype, {
       [[x, z, sx, 0.05, sz, 'f'], [x - sx / 2 + t / 2, z, t, hw, sz, 'w'], [x + sx / 2 - t / 2, z, t, hw, sz, 'w'], [x, z - sz / 2 + t / 2, sx, hw, t, 'w'], [x, z + sz / 2 - t / 2, sx, hw, t, 'w']].forEach((b) => {
         const m = new T.Mesh(this.unitBox, this.vwSpM[b[5]]); m.position.set(b[0], Y.YF, b[1]); m.scale.set(b[2], b[3], b[4]); m.receiveShadow = true; m.raycast = () => {}; g.add(m);
       });
-      if (!(this.FLOWMODE && this.flOnlySpace && s.end == null && this.flOnlySpace(r.lanes[s.lane]))) this.label('space:' + r.id + ':' + k, 'space', s.name, x, Y.YF + 0.3, z, loc);
+      if (!this.rowSpace(r, s.lane)) this.label('space:' + r.id + ':' + k, 'space', s.name, x, Y.YF + 0.3, z, Object.assign({ gx: sx, gz: sz }, loc));
     });
   },
+  // a name wider than its space goes on in a second row, and what is still too long ends in dots: beside the name of the next space it was left out
+  vwSpaceNames(cands, proj) {
+    cands.forEach((L) => {
+      if (L.kind !== 'space' || !L.gx) return; const c = L.local, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((k) => proj(this.wpos(L.rm, c.x + k[0] * L.gx / 2, c.y, c.z + k[1] * L.gz / 2).clone())), o = proj(L.pos.clone()); if (!o.ok || q.some((p) => !p.ok)) return;
+      const cut = (a, b) => { const l = []; q.forEach((p, i) => { const n = q[(i + 1) % 4]; if ((p[a] > o[a]) !== (n[a] > o[a])) l.push(p[b] + (n[b] - p[b]) * (o[a] - p[a]) / (n[a] - p[a])); }); return l.length > 1 ? Math.max(...l) - Math.min(...l) : 0; }, wide = Math.floor((cut('y', 'x') - 2) / 4) * 4, high = cut('x', 'y');
+      const lay = (s) => { L.nmS = s; L.el.style.cssText = this.labelCss('space', false, L); L.w = 0; L.shown = false; return L.el; }, hide = () => { L.el.style.display = 'none'; }; if (!L.w1) { L.w1 = lay('').offsetWidth; L.vwW = ''; hide(); } const k = L.w1 > wide && wide >= 24 ? wide + (high > 38 ? 'b' : 'a') : ''; if (k === L.vwW) return;
+      const w = 'max-width:' + wide + 'px; overflow:hidden; text-overflow:ellipsis;', one = wide >= 40 ? w : '', e = lay(!k ? '' : high > 38 ? w + 'white-space:normal; height:auto; line-height:15px; text-align:center;' : one); if (k && high > 38 && (e.scrollHeight > 32 || e.scrollWidth > e.clientWidth)) lay(one); L.vwW = L.w1 && e.offsetWidth ? k : null; hide();
+    });
+  },
+  // Farm view: the lane of the space under a floor point, when the space has a lane to itself. Its name on the map is a button, and its floor does the same. -1: none
+  vwSpaceLane(u, g) { const rm = g && this.IP && u.view === 'room' && this.ovOn(u) && this.rooms.find((x) => x.id === u.roomId), s = rm ? this.vwSpaceAt(rm, g.x, g.z) : null; return s && this.rowSpace(rm.r, s.lane) ? s.lane : -1; },
   // the space under a floor point (metres, in the room), as a pen a click can pick
   vwSpaceAt(rm, gx, gz) {
     const dv = this.Dv().room[rm.id], v = new this.T.Vector3(gx + this.off.x, 0, gz + this.off.z); if (!dv || !(dv.spaces || []).length) return null; rm.g.worldToLocal(v);

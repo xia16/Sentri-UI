@@ -280,7 +280,7 @@ Object.assign(Component.prototype, {
       r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.setSize(FL_HOV_W, FL_HOV_H, false); r.setClearColor(0xffffff, 0);
       r.outputColorSpace = mr.outputColorSpace; r.toneMapping = mr.toneMapping; r.toneMappingExposure = mr.toneMappingExposure;
       const sc = new T.Scene(); sc.add(new T.HemisphereLight(0xffffff, 0xd8dccb, 1.7)); const dl = new T.DirectionalLight(0xfff3e2, 1.6); dl.position.set(-3, 6, 4); sc.add(dl);
-      const card = document.createElement('div'); card.setAttribute('data-hovcard', '1'); card.setAttribute('aria-hidden', 'true');
+      const card = document.createElement('div'); card.setAttribute('data-hovcard', '1'); card.setAttribute('data-noreserve', '1'); card.setAttribute('aria-hidden', 'true');
       card.style.cssText = 'position:absolute; left:0; top:0; width:' + FL_HOV_W + 'px; height:' + FL_HOV_H + 'px; z-index:34; pointer-events:none; background:#fff; border-radius:16px; box-shadow:0 12px 32px rgba(17,21,17,.22); overflow:hidden; opacity:0; transition:opacity .14s';
       r.domElement.style.cssText = 'display:block; width:' + FL_HOV_W + 'px; height:' + FL_HOV_H + 'px';
       card.appendChild(r.domElement);

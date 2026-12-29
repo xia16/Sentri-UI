@@ -1,6 +1,6 @@
 // harness: const H = require('./h.cjs'); const {page, shot, close} = await H.open('W_lay_empty', 'tag');
 const http = require('http'), fs = require('fs'), path = require('path');
-const PW = process.env.PW || 'C:/Users/ying_/Documents/Codex/2026-09-08/clo/Sentri-UI/node_modules/playwright';
+const PW = process.env.PW || 'playwright';
 const { chromium } = require(PW);
 const ROOT = process.env.ROOT || path.resolve(__dirname, '../next');
 const OUT = process.env.OUT || path.resolve(__dirname, '../shots/b');

@@ -33,8 +33,9 @@ async function build(U, c) {
       for (const nm of same) if (!hit) { const l = U.A.getByRole('button', { name: new RegExp('^Same as lane ' + nm + '(\\b|$)') }).first(); if (await l.isVisible().catch(() => false)) hit = nm; }
       if (!hit) throw new Error('no Same as lane ' + same.join('/')); await U.press('Same as lane ' + hit, 800); }
     for (const q of (L.runs || [])) {
+      // (a space is no pen: from the bar, at the end of the lane that is open)
+      if (q.type === 'Space') { const at = (await U.state()).sel.lane; await U.press('Add space', 900); await U.tap('[data-fl="stat:' + at + '"]', 900); await U.type(q.name || 'Store', 60); await U.key('Enter', 450); const k = (await U.state()).sel.run; if (q.w) await set('pz:w:' + k, q.w); if (q.l) await set('pz:l:' + k, q.l); if (q.gap != null) await set('gw:' + k, q.gap); continue; }
       if (!(await U.has('[data-pre]')) && (await U.find('Add pens'))) await U.press('Add pens', 500);
-      if (q.type === 'Space') { await U.press('Store, wash area, office', 700); await U.type(q.name || 'Store', 60); await U.key('Enter', 450); const k = (await U.state()).sel.run; if (q.w) await set('pz:w:' + k, q.w); if (q.l) await set('pz:l:' + k, q.l); if (q.gap != null) await set('gw:' + k, q.gap); continue; }
       // the row in the picker with this name and size when there is one, or the stock pen with this name
       // (the list is folded by stage: the group that has this pen is opened first)
       { const h = U.A.locator('[data-has][aria-expanded="false"]'); for (let i = 0; i < await h.count(); i++) if (((await h.nth(i).getAttribute('data-has')) || '').split('|').includes(q.type)) { const gb = await U.locBox(h.nth(i)); await U.at(gb.x + gb.width / 2, gb.y + gb.height / 2, 350); break; } }

@@ -358,7 +358,7 @@ export function penFloor(w, l, st, blocked, r, up) {
   for (let k = 0; k < d.length; k++) d[k] = d[k] * st;
   const id = new Int32Array(d.length), sz = [0]; let n = 0;
   for (let k = 0; k < d.length; k++) { if (id[k] || d[k] < r) continue; n++; sz[n] = 0; const q = [k]; id[k] = n; while (q.length) { const c = q.pop(), i = c % nx, j = (c - i) / nx; sz[n]++; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const x = i + a, z = j + b; if (x < 0 || z < 0 || x >= nx || z >= nz) return; const m = x + nx * z; if (!id[m] && d[m] >= r) { id[m] = n; q.push(m); } }); } }
-  const top = Math.max(0, ...sz), wd = sz.map(() => 0), _w = id.forEach((q, k) => { if (q && d[k] > wd[q]) wd[q] = d[k]; }), ok = sz.map((s, i) => i > 0 && (s >= top * 0.2 || (s >= top * 0.1 && wd[i] > r * 5))), G = { w: w, l: l, st: st, nx: nx, nz: nz, d: d, up: up || null, area: 0 };
+  const top = Math.max(0, ...sz), wd = sz.map(() => 0), _w = id.forEach((q, k) => { if (q && d[k] > wd[q]) wd[q] = d[k]; }), ok = sz.map((s, i) => i > 0 && (s >= top * 0.2 || (s >= top * 0.1 && wd[i] > r * 5))), G = { w: w, l: l, st: st, nx: nx, nz: nz, d: d, up: up || null, area: 0, packs: {} };
   // (a spot nearer to a wall than half a pig still belongs to the floor beside it)
   const near = Math.ceil(r / st) + 1, keep = new Uint8Array(d.length); for (let k = 0; k < d.length; k++) if (ok[id[k]]) { const i = k % nx, j = (k - i) / nx; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => ok[id[Math.min(nx - 1, Math.max(0, i + a)) + nx * Math.min(nz - 1, Math.max(0, j + b))]])) { keep[k] = 1; continue; } for (let b = -near; b <= near; b++) for (let a = -near; a <= near; a++) { const x = i + a, z = j + b; if (x >= 0 && z >= 0 && x < nx && z < nz && a * a + b * b <= near * near) keep[x + nx * z] = 1; } }
   for (let k = 0; k < d.length; k++) { if (!keep[k]) d[k] = 0; else if (d[k] > 0) G.area += st * st; }
@@ -442,20 +442,21 @@ export function hold(G, pigs, len) {
   return Object.assign({}, G, { d: d });
 }
 // everyone in her place for a look: in the stalls of the pen when it has one for each, else in rows on the floor, else (a small pen full of things)
-// one by one along the walls, square to them. slots: [{ x, z, yaw }]. Gives { pigs: [{ x, z, yaw, row, slot }], box }; always n pigs
+// one by one along the walls, square to them. slots: [{ x, z, yaw }]. Gives { pigs: [{ x, z, yaw, row, slot }], box }: n pigs, or as many as stand without going through one another
 export function lineAll(rng, G, n, o) {
   const L = o.len, W = L * WIDE, k = L / 1.65, slots = o.slots || [], S = (q) => ({ x: q.x, z: q.z, yaw: q.yaw, k: q.k || 1, row: 0, slot: true });
   const box = (l) => { const e = [1e9, 1e9, -1e9, -1e9]; l.forEach((q) => [-1, 1].forEach((s) => { const x = q.x + Math.cos(q.yaw) * L * 0.5 * s, z = q.z - Math.sin(q.yaw) * L * 0.5 * s; e[0] = Math.min(e[0], x - W * 0.6); e[1] = Math.min(e[1], z - W * 0.6); e[2] = Math.max(e[2], x + W * 0.6); e[3] = Math.max(e[3], z + W * 0.6); })); return { x0: e[0], z0: e[1], x1: e[2], z1: e[3] }; };
   // (a long bank of stalls is a thin strip on the screen: then rows on the floor, when they come out clearly larger)
   const big = (b) => Math.max((b.x1 - b.x0) / (o.wide || 1.15), b.z1 - b.z0);
   if (slots.length >= n) { const l = near(slots, n).map(S), b = box(l); const F = n > 16 && big(b) > L * 7 ? lineUp(G, n, { len: L, look: o.look, wide: o.wide }) : null; return F && big(F.box) < big(b) * 0.72 ? F : { pigs: l, box: b }; }
-  const few = slots.length < n * 0.6; let R = null; for (const f of few ? [1, 0.94, 0.88] : []) { R = lineUp(G, n, { len: L * f, look: o.look, wide: o.wide }); if (R) return R; }
+  const few = slots.length < n * 0.6; let R = null; for (const f of few ? [1, 0.94] : []) { R = lineUp(G, n, { len: L * f, look: o.look, wide: o.wide }); if (R) return R; }
   const inn = slots.map(S), rest = n - inn.length; // (some in the stalls, the others behind them)
-  if (inn.length) { G = hold(G, inn, L); R = lineUp(G, rest, { len: L, look: o.look, wide: o.wide }) || lineUp(G, rest, { len: L * 0.9, look: o.look, wide: o.wide }); if (R) { const l = inn.concat(R.pigs.map((q) => Object.assign(q, { row: q.row + 1 }))); return { pigs: l, box: box(l) }; } }
+  if (inn.length) { G = hold(G, inn, L); R = lineUp(G, rest, { len: L, look: o.look, wide: o.wide }) || lineUp(G, rest, { len: L * 0.94, look: o.look, wide: o.wide }); if (R) { const l = inn.concat(R.pigs.map((q) => Object.assign(q, { row: q.row + 1 }))); return { pigs: l, box: box(l) }; } }
   // one by one: every free spot, square to the walls, the next one as close to the others as it goes
-  const H = herd(L * 1.02), st = Math.max(0.08, Math.sqrt(G.w * G.l) / 50), soft = [1, 0.92, 0.84]; const l = [];
+  const H = herd(L * 1.02), st = Math.max(0.08, Math.sqrt(G.w * G.l) / 50), soft = [1, 0.92]; const l = [];
   for (const m of soft) for (const yaw of [Math.PI / 2, 0]) for (let z = -G.l / 2 + st / 2; z < G.l / 2; z += st) for (let x = -G.w / 2 + st / 2; x < G.w / 2 && l.length < rest; x += st) { const p = setPig({ pose: 'stand', x: x, z: z, yaw: yaw }, k); if (freeOf(G, H, p, m, m * 0.94)) { H.add(p); l.push({ x: x, z: z, yaw: yaw, row: 1 }); } }
-  if (l.length < rest) scatter(rng, G, rest, o).slice(l.length).forEach((q) => l.push({ x: q.x, z: q.z, yaw: q.yaw, row: 2 }));
+  // (they do not all stand in line: as they lie in the pen, when more of them fit that way)
+  if (l.length < rest) { const S = scatter(rng, G, rest, o); if (S.length > l.length) l.splice(0, l.length, ...S.map((q) => ({ x: q.x, z: q.z, yaw: q.yaw, row: 2, k: q.k }))); }
   const all = inn.concat(l); return { pigs: all, box: box(all) };
 }
 // n stalls that lie together, from the front
@@ -464,16 +465,28 @@ function near(slots, n) { if (slots.length === n) return slots; const c = slots.
 export function inStalls(G, n, slots, len) { return Math.min(slots.length, n, Math.max(Math.round(n * 0.65), n - Math.floor(G.area / (len * len * WIDE * 2.8)))); }
 
 // a full pen, not all one way: the floor in squares as long as a pig, four abreast in each, some this way and some that. null when n do not fit so
-function weave(rng, G, n, L, bed) {
-  const W = L * WIDE, k = L / 1.65; for (const gap of [1.1, 1.05, 1.01]) { const a = L * (gap > 1.06 ? 1.07 : 1.02), m = Math.max(1, Math.floor(a / (W * gap)));
+// (most: then as many as do, in the best of the ways that are tried)
+function weave(rng, G, n, L, bed, most) {
+  let top = []; const W = L * WIDE, k = L / 1.65; for (const gap of [1.1, 1.05, 1.01]) { const a = L * (gap > 1.06 ? 1.07 : 1.02), m = Math.max(1, Math.floor(a / (W * gap)));
     for (let o = 0; o < 4; o++) { const out = [], x0 = -G.w / 2 + (o & 1 ? (G.w % a) / 2 : 0.02), z0 = -G.l / 2 + (o & 2 ? (G.l % a) / 2 : 0.02), H = herd(L * 1.02); for (let z = z0; z + a * 0.6 < G.l / 2; z += a) for (let x = x0; x + a * 0.6 < G.w / 2; x += a) { let best = []; for (const lie of rng() < 0.5 ? [0, 1] : [1, 0]) { const l = []; for (let i = 0; i < m; i++) { const b = (i + 0.5) * a / m, p = setPig({ pose: 'stand', x: x + (lie ? b : a / 2), z: z + (lie ? a / 2 : b), yaw: lie ? Math.PI / 2 : 0 }, k); if (freeOf(G, H, p, 0.97)) l.push(p); } if (l.length > best.length) best = l; } best.forEach((p) => { H.add(p); out.push(p); }); }
-      if (out.length >= n) { while (out.length > n) { const off = out.filter((p) => !bed(p.x, p.z)), l = off.length ? off : out; out.splice(out.indexOf(l[Math.floor(rng() * l.length)]), 1); } return out; } } }
-  return null;
+      if (out.length >= n) { while (out.length > n) { const off = out.filter((p) => !bed(p.x, p.z)), l = off.length ? off : out; out.splice(out.indexOf(l[Math.floor(rng() * l.length)]), 1); } return out; } if (out.length > top.length) top = out; } }
+  return most ? top : null;
+}
+// a pen with more pigs than its floor holds: as many as stand on it side by side, n at the most. The same ones every time: what is drawn of a pen does not change by itself.
+// (kept with the floor: a room of fifty equal pens works it out once)
+function packed(G, n, L, bed) {
+  const sum = G.d.reduce((a, v) => a + v, 0), key = [n, L, G.st, Math.round(sum * 100)].join(), K = G.packs || (G.packs = {}); if (K[key]) return K[key].map((q) => Object.assign({}, q));
+  let list = weave(makeRng(11), G, n, L, bed, true);
+  // (rows shoulder to shoulder over the whole pen, in the direction and from the corner that hold most)
+  for (const f of [1, 0.93]) { if (list.length >= n) break; const l = L * f, k = l / 1.65, pa = l * WIDE * 1.02, ph = l * 0.99, body = BODY.stand; for (const yaw of [0, Math.PI / 2]) { const A = yaw ? G.w : G.l, B = yaw ? G.l : G.w, cs = Math.cos(yaw), sn = Math.sin(yaw);
+    for (let ob = 0; ob < 4; ob++) for (let oa = 0; oa < 3; oa++) { const ok = []; for (let b = l * 0.5 + 0.04 + ob * ph / 4; b < B; b += ph) for (let a = ((A / pa) % 1) * pa / 2 + (oa - 1) * pa / 3 + pa / 2; a < A; a += pa) { const x = yaw ? a - G.w / 2 : G.w / 2 - b, z = yaw ? G.l / 2 - b : a - G.l / 2, C = []; if (body.every((q) => { const X = x + (q[0] * cs + q[1] * sn) * k, Z = z + (-q[0] * sn + q[1] * cs) * k; C.push([X, Z]); return clearAt(G, X, Z) >= q[2] * k * 0.94; }) && levelOf(G, C)) ok.push({ x: x, z: z, yaw: yaw }); } if (ok.length > list.length) list = ok; } } }
+  if (list.length > n) list = list.slice(0, n);
+  K[key] = list.map((q) => ({ x: q.x, z: q.z, yaw: q.yaw })); return list;
 }
 // how a class spends the day: shares lying flat, on the belly, on their feet; the rest eats (studies of pigs by day, a little livelier)
 const DAY = { sow: [0.44, 0.32, 0.17], gilt: [0.4, 0.3, 0.2], boar: [0.3, 0.4, 0.3], finisher: [0.44, 0.27, 0.17], weaner: [0.34, 0.27, 0.24] };
 // n pigs about their pen as they live in it: a few at the feed and the water, most lying together along the walls and away from the feed, some about.
-// o: { cls, len, quick (a hall with very many pigs: less time for each pen), feeds: [{ x, z }], drinks, soft: [{ x0, z0, x1, z1 }] (bedding, mats, solid lying floor) }. Always gives n pigs, none on another
+// o: { cls, len, quick (a hall with very many pigs: less time for each pen), feeds: [{ x, z }], drinks, soft: [{ x0, z0, x1, z1 }] (bedding, mats, solid lying floor) }. Gives n pigs, none on another; as many as the floor holds when there are more
 // (from which side she comes to a place at the feed; f.a: the way it is open to, in degrees)
 const from = (f, rng) => (f.a == null ? rng() * Math.PI * 2 : f.a * Math.PI / 180 + (rng() - 0.5) * 0.6);
 export function scatter(rng, G, n, o) {
@@ -515,18 +528,18 @@ export function scatter(rng, G, n, o) {
     // (the last few: any free spot, on bedding first, with her side to a wall or to a neighbour)
     for (let c = 0; c < 6000 && H.all.length < n; c++) { const late = c > 3600, pal = c % 4 && !late && lying.length ? lying[Math.floor(rng() * lying.length)] : null, off = pal && W * (1.1 + rng() * 0.2) * (rng() < 0.5 ? 1 : -1), [x, z] = pal ? [pal.x + Math.sin(pal.yaw) * off, pal.z + Math.cos(pal.yaw) * off] : spot(c % 3 > 0 && !late); if (clearAt(G, x, z) < W * 0.42 || H.near(x, z, (b) => (b.x - x) * (b.x - x) + (b.z - z) * (b.z - z) < W * W * 0.8)) continue; const gx = clearAt(G, x + 0.15, z) - clearAt(G, x - 0.15, z), gz = clearAt(G, x, z + 0.15) - clearAt(G, x, z - 0.15), by = pal ? pal.yaw : H.all.length ? H.all[Math.floor(rng() * H.all.length)].yaw : 0; const p = put(late && c % 2 ? 'stand' : mir('belly'), x, z, (pal || c % 2 ? by : Math.atan2(-gx, -gz)) + (rng() < 0.5 ? Math.PI : 0) + rng.n(-0.2, 0.2), late ? 0.93 : 0.97, !late); if (p && (late || !hidden(G, p.c))) { H.add(p); if (p.pose[0] === 'b') lying.push(p); } }
     if (H.all.length === n) { apart(H, H.all.slice()); return H.all.map(clean); }
-    if (go < (o.quick ? 1 : 3)) return scatter(rng, G, n, Object.assign({}, o, { go: go + 1 }));
+    let best = o.best && o.best.length >= H.all.length ? o.best : H.all.map(clean); if (o.once) return best; if (go < (o.quick ? 1 : 3)) return scatter(rng, G, n, Object.assign({}, o, { go: go + 1, best: best }));
+    // (a small pen: a few pigs find a place one by one that rows do not have)
+    const P0 = packed(G, n, L, bed); if (P0.length < n) { for (let s = 1; n <= 12 && s < 13 && best.length < n; s++) { const l = scatter(makeRng(s * 97), G, n, Object.assign({}, o, { go: 2, once: true })); if (l.length > best.length) best = l; } if (best.length > P0.length) return best; }
   }
   // full pens: rows first, then everyone shifts, turns and lies down as far as the others let her
-  const D = herd(L * 1.02), ate = []; let list = null, K = 1;
+  const D = herd(L * 1.02), ate = []; let list = null;
   // (who eats comes first, and the rows leave her place out; without her when they do not fit then)
-  if (feeds.length) { const F = feeds.map((f) => [rng(), f]).sort((a, b) => a[0] - b[0]), most = Math.max(1, Math.round(n * 0.07)); for (const [, f] of F) for (let q = 0; q < 160 && ate.length < most; q++) { const a = from(f, rng), r = 0.74 * k + 0.03 + Math.floor(q / 20) * 0.05, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; if (clearAt(G, x, z) < W * 0.45) continue; const p = setPig({ pose: 'eat', x: x, z: z, yaw: Math.atan2(Math.sin(a), -Math.cos(a)) + rng.n(-0.1, 0.1) }, k); if (freeOf(G, D, p, 1.1)) { D.add(p); ate.push(p); break; } }
+  const over = n * L * W * 0.8 > G.area; // (no use to try: more than any way of standing holds)
+  if (feeds.length && !over) { const F = feeds.map((f) => [rng(), f]).sort((a, b) => a[0] - b[0]), most = Math.max(1, Math.round(n * 0.07)); for (const [, f] of F) for (let q = 0; q < 160 && ate.length < most; q++) { const a = from(f, rng), r = 0.74 * k + 0.03 + Math.floor(q / 20) * 0.05, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; if (clearAt(G, x, z) < W * 0.45) continue; const p = setPig({ pose: 'eat', x: x, z: z, yaw: Math.atan2(Math.sin(a), -Math.cos(a)) + rng.n(-0.1, 0.1) }, k); if (freeOf(G, D, p, 1.1)) { D.add(p); ate.push(p); break; } }
     while (ate.length && !list) { list = weave(rng, hold(G, ate, L), n - ate.length, L, bed); if (!list) D.del(ate.pop()); } }
-  if (!list) list = weave(rng, G, n, L, bed); if (!list) { const R = lineUp(G, n, { len: L, dense: true, seen: false }) || lineUp(G, n, { len: L * 0.93, dense: true, seen: false }); list = R ? R.pigs : null; }
-  if (!list) { // more pigs than the floor holds: rows over the whole pen, closer than they could stand
-    list = []; K = Math.sqrt(G.area * 0.86 / (n * L * W)); const pa = Math.max(0.05, W * Math.min(1, K * 0.98)), ph = L * Math.min(1, K); for (let tries = 0; tries < 12 && list.length < n; tries++) { list = []; const f = 1 - tries * 0.05; for (let z = -G.l / 2 + ph * f / 2; z < G.l / 2 && list.length < n; z += ph * f) for (let x = -G.w / 2 + pa * f / 2; x < G.w / 2 && list.length < n; x += pa * f) if (clearAt(G, x, z) > W * 0.3) list.push({ x: x, z: z, yaw: Math.PI / 2 }); }
-    return list.map((q) => ({ pose: rng() < 0.7 ? 'belly' : 'stand', x: q.x, z: q.z, yaw: q.yaw + (rng() < 0.4 ? Math.PI : 0), squeezed: true }));
-  }
+  if (!list && !over) list = weave(rng, G, n, L, bed); if (!list && !over) { const R = lineUp(G, n, { len: L, dense: true, seen: false }) || lineUp(G, n, { len: L * 0.93, dense: true, seen: false }); list = R ? R.pigs : null; }
+  if (!list) list = packed(G, n, L, bed); // (they used to stand closer than bodies can, one through the other)
   list.forEach((q) => D.add(setPig({ pose: 'stand', x: q.x, z: q.z, yaw: q.yaw + (rng() < 0.4 ? Math.PI : 0) }, k)));
   const all = D.all.filter((p) => p.pose !== 'eat'); const its = o.quick || n > 80 ? 26 : 160; for (let it = 0; it < its; it++) all.forEach((p) => { const o0 = [p.x, p.z, p.yaw, p.pose], big = it < its * 0.7 ? 1 : 0.4; D.del(p); p.x += rng.n(-0.2, 0.2) * L * big; p.z += rng.n(-0.2, 0.2) * L * big; p.yaw += rng.n(-0.7, 0.7) * big; if (it > 6 && p.pose === 'stand' && rng() < 0.3) p.pose = mir(rng() < 0.55 ? 'side' : 'belly'); setPig(p, k); if (!freeOf(G, D, p, 0.97)) { [p.x, p.z, p.yaw, p.pose] = o0; setPig(p, k); } D.add(p); });
   all.forEach((p) => { if (p.pose === 'stand' && rng() < 0.75) { const was = p.pose; D.del(p); p.pose = 'belly'; setPig(p, k); if (!freeOf(G, D, p, 0.93, 0.89)) { p.pose = 'bellyB'; setPig(p, k); if (!freeOf(G, D, p, 0.93, 0.89)) { p.pose = was; setPig(p, k); } } D.add(p); } });

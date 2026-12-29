@@ -29,11 +29,16 @@ function rooms() {
   return d;
 }
 
-test('M2: a push that moves a room away from its neighbour takes their doorway apart (both sides)', () => {
+// (round 44: a room that is pushed along the wall of its neighbour keeps the doorway, as one that is dragged along it does; only rooms that no longer stand wall to wall there lose it)
+test('M2: a push along the wall of a neighbour keeps their doorway whole, a push away from it takes it apart (both sides)', () => {
   const d = rooms();
   assert.equal(E.doorSites(d, ['r2'])[0].to.id, 'r3', 'Room 2 and Room 3 share a doorway');
   const res = run(d, { op: 'place_lane', room: 'r1', beside: 'B', side: 'right', push: true });
   assert.ok(res.changes.some((c) => / moved over to make room$/.test(c)), 'Room 2 was pushed');
+  const two = E.doorSites(d, ['r2'])[0], three = E.doorSites(d, ['r3']).pop(); assert.equal(two.to.id, 'r3'); assert.equal(three.to.id, 'r2');
+  assert.ok(Math.abs(two.x - three.x) < 2 && Math.abs(two.z - three.z) < 2, 'the two sides are one opening');
+  const far = run(d, { op: 'set_room_size', room: 'r1', w: E.roomGeom(d.rooms.find((r) => r.id === 'r1'), E.typesMap(d)).W + 900, l: 2400, side: 'x1', clear: true, push: true });
+  assert.ok(far.changes.some((c) => / moved over to make room$/.test(c)), 'Room 2 was pushed on, past the end of Room 3');
   assert.equal(E.doorSites(d, ['r2'])[0].to, null, 'Room 2 no longer says it leads to Room 3');
   assert.equal(E.doorSites(d, ['r3']).pop().to, null, 'nor Room 3 to Room 2');
   assert.deepEqual(E.doorOptions(d, 'r2', 0), [{ kind: 'out' }]);
@@ -57,7 +62,7 @@ test('M1: runs of a plain type carry no pair flag (old documents derive as befor
   ['acres', 'groupgest', 'sketch', 'weaner'].forEach((n) => {
     const doc = JSON.parse(fs.readFileSync(new URL('../farms/' + n + '.json', import.meta.url), 'utf8'));
     const der = E.derive(doc); Object.values(der.room).forEach((r) => (r.doors || []).forEach((x) => { assert.equal(x.w, 160); delete x.w; })); // (a door says how wide it is: 160 cm, as it always was)
-    assert.equal(JSON.stringify(der, (k, v) => (k === 'hold' ? undefined : v)), JSON.stringify(BASE.derive(doc)), n); // (a lane also says which side its shallower pens keep to)
+    assert.equal(JSON.stringify(der, (k, v) => (k === 'hold' || k === 'wide' ? undefined : v)), JSON.stringify(BASE.derive(doc)), n); // (a lane also says which side its shallower pens keep to, a row across how wide the room is there when that is less than all)
   });
   const d = rooms();
   run(d, { op: 'add_pen_type', id: 'pr', name: 'Pair pen', uses: ['Farrowing'], per: 1, w: 200, l: 270, pair: true });

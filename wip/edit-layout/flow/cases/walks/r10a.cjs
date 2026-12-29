@@ -10,6 +10,6 @@ walk('r10a', async (U) => {
   await U.tap('[data-fl="spot:0:right"]', 1200); await U.shot('laneB'); U.say(await U.panel());
   await U.press('Same as lane A', 1200); await U.shot('two'); const s = await U.state(); U.say(s.room, U.cost());
   U.ok(s.room.lanes.length === 2 && s.room.pens === 24, '2 x 12 crates'); U.ok(!s.msg, 'no message: ' + s.msg);
-  await U.press('Room details'); await U.press('Duplicate room'); await U.type('3'); await U.key('Enter', 400); await U.shot('dup'); await U.press('Add 3 rooms', 1800); await U.shot('dupdone'); const e = await U.state(); U.say(e.rooms, U.cost());
+  await U.press('Room details'); await U.press('Duplicate room'); await U.type('3'); await U.shot('dup'); await U.key('Enter', 1800); await U.shot('dupdone'); const e = await U.state(); U.say(e.rooms, U.cost());
   U.ok(e.rooms.filter((x) => /^Farrow \d+$/.test(x)).length === 4, 'four rooms');
 });

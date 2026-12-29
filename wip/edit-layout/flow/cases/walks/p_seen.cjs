@@ -1,0 +1,11 @@
+// 28 Dec, seen beside points 05 to 08: the line at the bottom after Undo took the only path away, the note after Done when a path is new, and Enter after a path was finished by a click on a room's name
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('p_seen', async (U) => {
+  const H = require('../../tools/farmat.cjs')(U), spot = (n) => U.peek((n) => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === n), d = f.pathDoorSpots().find((q) => q.rid === r.id && q.main); return [d.sx, d.sz]; }, n), view = () => U.peek(() => window.__flow.ui().view), toast = () => U.peek(() => { const f = window.__flow; return ((f.ui() || {}).toast || {}).text || [...document.querySelectorAll('[role=status],[data-toast]')].map((e) => e.innerText).join(' ') || document.body.innerText.split('\n').filter((l) => /saved/i.test(l)).join(' '); });
+  await U.farm(); await U.edit();
+  // a click on the name of the room the path goes to, then Enter
+  await U.press('Add path', 800); await H.click(await H.scr(...(await spot('Nursery 1'))), 600); const t = (await U.tags('room')).find((q) => /Nursery 2/.test(q.text)); await H.click(t, 1000); if (!(await H.paths()).length) await U.key('Enter', 900); U.ok((await H.paths()).length === 1, 'a path to the room whose name was clicked'); await U.key('Enter', 1500); U.ok((await view()) === 'farm', 'Enter after it does not open that room: ' + (await view())); await H.home();
+  // the pointer rests on the path, Undo takes it away
+  const p = (await H.paths())[0]; await U.press('Fit to the screen', 900); const i = p.pts.length > 3 ? 1 : 0, m = [(p.pts[i][0] + p.pts[i + 1][0]) / 2, (p.pts[i][1] + p.pts[i + 1][1]) / 2]; await U.hover(await H.scr(...m), 600); U.say(await H.text()); for (let k = 0; k < 4 && (await H.paths()).length; k++) await U.key('ControlOrMeta+z', 900); const l = await H.text(); U.ok(!(await H.paths()).length && !/Drag the path/.test(l), 'Undo took it away, and the line does not speak of it any more: ' + l); await U.shot('undone');
+  await U.key('ControlOrMeta+Shift+z', 900); U.ok((await H.paths()).length === 1, 'Redo'); await U.press('Done', 900); const s = await toast(); await U.shot('done'); U.ok(/1 path added/.test(s), 'the note after Done: ' + s);
+});

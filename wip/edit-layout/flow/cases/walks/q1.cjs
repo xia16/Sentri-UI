@@ -1,0 +1,9 @@
+// Suggest paths, then a room is turned: no two paths lie on top of one another side by side (in front of the Sick room and Farrowing Room 1), also after Undo, Redo and a second turn
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('q1', async (U) => {
+  const H = require('../../tools/farmat.cjs')(U); await U.farm(); await U.edit();
+  const twice = () => U.peek(() => { const L = [], out = []; window.__flow.pathDoc().forEach((p) => p.pts.slice(1).forEach((b, i) => { const a = p.pts[i], ax = Math.abs(a[1] - b[1]) < 3 ? 0 : Math.abs(a[0] - b[0]) < 3 ? 1 : -1; if (ax >= 0) L.push({ id: p.id, ax, c: (a[1 - ax] + b[1 - ax]) / 2, s0: Math.min(a[ax], b[ax]), s1: Math.max(a[ax], b[ax]), w: p.w || 120 }); })); L.forEach((p, i) => L.slice(i + 1).forEach((q) => { const n = Math.min(p.s1, q.s1) - Math.max(p.s0, q.s0), g = Math.abs(p.c - q.c); if (p.ax === q.ax && p.id !== q.id && g < (p.w + q.w) / 2 - 6 && n > 110) out.push(p.id + ' and ' + q.id + ' lie ' + Math.round(g) + ' cm apart for ' + Math.round(n) / 100 + ' m'); })); return out; });
+  const see = async (say) => { const t = await twice(), n = await U.peek(() => window.__flow.pathDoc().length); await U.shot(say.replace(/\W+/g, '_')); U.ok(n > 0 && !t.length, say + ': ' + n + ' paths, ' + (t.length ? t.join(', ') : 'none beside another')); };
+  const turn = async (n) => { const b = await H.box(n); await H.click(await H.scr((b.x0 + b.x1) / 2, b.z0 * 0.75 + b.z1 * 0.25), 1500); await U.press('Room details', 800); await U.press('Turn the room', 1200); await H.home(); await U.press('Fit to the screen', 1200); };
+  await U.press('Add path', 800); await U.press('Suggest paths', 1500); await see('Suggest paths'); await turn('Nursery 2'); await see('Nursery 2 turned'); await U.key('ControlOrMeta+z', 1200); await see('Undo'); await U.key('ControlOrMeta+Shift+z', 1200); await see('Redo'); await turn('Farrowing Room 1'); await see('Farrowing Room 1 turned too');
+});

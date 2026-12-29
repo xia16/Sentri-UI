@@ -51,7 +51,7 @@ Object.assign(Component.prototype, {
   flShapeAct(v) {
     const F = this.FL, r = this.flRoom();
     if (v === 'open') F.pk = { k: 'room', shape: true, c: null }; else if (v === 'close') F.pk = { k: 'room' };
-    else if (v === 'del') { const c = F.pk && F.pk.c; if (c == null) return true; const res = this.flop({ op: 'remove', room: r.id, corner: c }, 'Delete a corner'); if (!res.problems.length && F.pk) F.pk.c = null; }
+    else if (v === 'del') { const c = F.pk && F.pk.c; if (c == null) return true; const res = this.flop({ op: 'remove', room: r.id, corner: c, push: true }, 'Delete a corner'); if (!res.problems.length && F.pk) F.pk.c = null; }
     else if (v === 'rect') { const s = this.flSize(r), o = r.outline, u = Math.min(...o.map((p) => p[0])), w = Math.min(...o.map((p) => p[1])); this.flop({ op: 'set_outline', room: r.id, outline: [[u, w], [u + s.W, w], [u + s.W, w + s.L], [u, w + s.L]], clear: true, push: true }, 'Make the room a rectangle'); F.pk.c = null; }
     this.flBump(); return true;
   },
@@ -62,6 +62,8 @@ Object.assign(Component.prototype, {
     const F = this.FL, r = this.flRoom(), g = this.flGeom(), o = this.E.cornersOf(r, g), bb = this.flEl.getBoundingClientRect(), T = g.TW / 2, C = [], see = (p) => p.x >= 16 && p.x <= WB - 8 && p.y >= 84 && p.y <= this.H - 16;
     if (F.pk.c != null && F.pk.c >= o.length) F.pk.c = null;
     o.forEach((_, i) => { const e = this.E.edgeOf(o, i), h = this.E.edgeOf(o, (i + o.length - 1) % o.length), n = [e.nu + h.nu, e.nv + h.nv], f = this.flFarm(o[i][0] + n[0] * T, o[i][1] + n[1] * T), q = this.flFarm(o[i][0] + n[0] * 100, o[i][1] + n[1] * 100), a = this.flWallScr(f[0], f[1]), b = this.flWallScr(q[0], q[1]); C.push({ x: a.x - bb.left, y: a.y - bb.top, d: { x: b.x - a.x, y: b.y - a.y } }); });
+    // (the corners of a small step lie on each other on the screen: their dots stand 30 px apart, so that each can be taken)
+    if (!F.pull) for (let k = 0, on = true; on && k < 60; k++) { on = false; C.forEach((a, i) => C.slice(i + 1).forEach((c) => { let x = c.x - a.x, y = c.y - a.y, d = Math.hypot(x, y); if (d >= 29.5) return; if (d < 1) { x = 1; y = 0.5; d = 1.1; } const m = (30 - d) / 2 / d; a.x -= x * m; a.y -= y * m; c.x += x * m; c.y += y * m; on = true; })); }
     if (!F.pull) o.forEach((_, i) => { const a = C[i], b = C[(i + 1) % C.length], p = Math.hypot(a.x - b.x, a.y - b.y) < 110 ? null : this.flWallGrip('e' + i); if (p && see(p) && !C.some((c) => Math.hypot(c.x - p.x, c.y - p.y) < 46)) out.push(dot(p.x, p.y, 'data-pull="mid:' + i + ':' + p.t + '"', 'Move a part of this wall')); });
     C.forEach((c, i) => { const live = F.pull === 'corner' ? F.pk.c === i : !F.pull && F.pk.c === i; if (see(c) && (!F.pull || live)) out.push(this.flGripH('data-pull="' + (this.E.stepCorner(o, i) ? 'step' : 'corner') + ':' + i + '"', c, c.d, live, 'Corner ' + (i + 1) + ' of the room')); });
   },
@@ -69,11 +71,11 @@ Object.assign(Component.prototype, {
   // the room before the drag is put back every time, so a drag is one step back and the walls never remember where the pointer went
   flShapePull(ev, i, set, done) {
     const F = this.FL, r = this.flRoom(); if (!r || !r.at) return; const letGo = this.flHoldBase(r), g = this.flGeom(), o0 = this.E.cornersOf(r, g).map((p) => p.slice()), M = this.M(), all = M.rooms.concat(M.zones, M.sections), snap = all.map((q) => JSON.stringify(q)), key = 'fl:shape:' + r.id + ':' + Date.now();
-    const P = this.flFarm(o0[i][0], o0[i][1]), A = this.flFarm(o0[i][0] + 100, o0[i][1]), B = this.flFarm(o0[i][0], o0[i][1] + 100), U = [A[0] - P[0], A[1] - P[1]], V = [B[0] - P[0], B[1] - P[1]], last = { s: JSON.stringify(o0), t: o0 }; let did = false, off = false;
+    const P = this.flFarm(o0[i][0], o0[i][1]), A = this.flFarm(o0[i][0] + 100, o0[i][1]), B = this.flFarm(o0[i][0], o0[i][1] + 100), U = [A[0] - P[0], A[1] - P[1]], V = [B[0] - P[0], B[1] - P[1]], last = { s: JSON.stringify(o0), t: o0 }; let did = false, off = false, grew = '';
     const put = () => { const ch = []; all.forEach((q, k) => { if (JSON.stringify(q) === snap[k]) return; ch.push(q.id); Object.keys(q).forEach((x) => delete q[x]); Object.assign(q, JSON.parse(snap[k])); }); return ch; };
-    const go = (t) => (JSON.stringify(t) === JSON.stringify(o0) ? (this.bump(), true) : !this.flRaw({ op: 'set_outline', room: r.id, outline: t, clear: true, push: true }).problems.length);
+    const go = (t) => { grew = ''; if (JSON.stringify(t) === JSON.stringify(o0)) { this.bump(); return true; } const res = this.flRaw({ op: 'set_outline', room: r.id, outline: t, clear: true, push: true }); grew = this.flTold(res); return !res.problems.length; };
     const use = (t) => {
-      const s = t && JSON.stringify(t); if (!t || s === last.s) return false; did = true; this.say('Reshape the walls', key); const ids = new Set(put()); let ok = go(t); if (ok) { last.s = s; last.t = t; } else { put(); go(last.t); }
+      const s = t && JSON.stringify(t); if (!t || s === last.s) return false; did = true; this.flMsgOld(); this.say('Reshape the walls', key); const ids = new Set(put()); let ok = go(t); if (ok) { last.s = s; last.t = t; } else { put(); go(last.t); }
       M.rooms.forEach((q, k) => { if (JSON.stringify(q) !== snap[k]) ids.add(q.id); }); ids.add(r.id); this.sync([...ids]); this.dirty = true; return ok;
     };
     const at = (d) => this.flWallScr(P[0] + (d.x || 0), P[1] + (d.z || 0));
@@ -81,19 +83,21 @@ Object.assign(Component.prototype, {
     const esc = (e) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopImmediatePropagation(); off = true; if (!did) return; const h = this.hist, top = h && h.past[h.past.length - 1]; use(o0); letGo(); did = false; F.pk.c = null; this.hlbl = ''; if (top && top.key === key && top.json === this.hjson()) { h.past.pop(); h.cur = top.json; } this.flBump(); };
     document.addEventListener('keydown', esc, true);
     this.flEdgePull(ev, (x) => at({ x: x || 0, z: x || 0 }), (d) => { if (off) return; F.pull = 'corner'; const t = set(o0, (d.x * U[0] + d.z * U[1]) * 100, (d.x * V[0] + d.z * V[1]) * 100); use(t); F.pk.c = this.flShapeCorner(o0, t || last.t); this.flBump(); }, (moved) => {
-      document.removeEventListener('keydown', esc, true); F.pull = ''; if (!moved) done(o0, use); if (!did) letGo(); else if (this.pathDoc && this.pathDoc().some((p) => p.auto)) this.pathSuggest(true); this.flBump(); if (did && !this.flAllIn()) this.reframe(450, 'fit');
+      document.removeEventListener('keydown', esc, true); F.pull = ''; if (!moved) done(o0, use); if (!did) letGo(); else if (this.pathDoc && this.pathDoc().some((p) => p.auto)) this.pathSuggest(true); if (did && grew) this.flMsg(grew, true); this.flBump(); if (did && this.flIn0 && !this.flAllIn()) this.reframe(450, 'fit');
     }, (x, y) => { const d = { x: 0, z: 0 }; for (let k = 0; k < 8; k++) { const p = at(d), a = at({ x: d.x + 0.5, z: d.z }), b = at({ x: d.x, z: d.z + 0.5 }), m = [(a.x - p.x) * 2, (b.x - p.x) * 2, (a.y - p.y) * 2, (b.y - p.y) * 2], q = m[0] * m[3] - m[1] * m[2] || 1, ex = x - p.x, ey = y - p.y, lim = (v) => Math.max(-15, Math.min(15, v)); d.x += lim((ex * m[3] - ey * m[1]) / q); d.z += lim((ey * m[0] - ex * m[2]) / q); } return d; });
   },
+  // a step of 10 cm, or a line near it: kept until the hand is a third of a step past the edge
+  flStepOn(v, was, L) { return was != null && Math.abs(v - was) <= 8 ? was : this.E.catchOn(v, L, 15); },
   // the corner under the pointer after a drag: the one that is new, the inner one of a step first
   flShapeCorner(o0, t) { const o = this.E.cornersOf(this.flRoom(), this.flGeom()), is = (p) => !o0.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1); if (!t || t.length !== o.length || t.length < 5) return null; const k = t.map((p, i) => i).filter((i) => is(t[i])), c = k.find((i) => this.E.innerCorner(t, i)); return c != null ? c : k.length ? k[0] : null; },
   flCornerStart(ev, i) {
     const F = this.FL, on = F.pk && F.pk.c; F.pk = { k: 'room', shape: true, c: i };
-    this.flShapePull(ev, i, (o, du, dv) => { const c = o[i], L = (k) => o.map((p) => p[k]); return this.E.dragCorner(o, i, [this.E.catchOn(c[0] + du, L(0), 15), this.E.catchOn(c[1] + dv, L(1), 15)]); }, () => { F.pk.c = on === i ? null : i; });
+    let u0, v0; this.flShapePull(ev, i, (o, du, dv) => { const c = o[i], L = (k) => o.map((p) => p[k]); return this.E.dragCorner(o, i, [u0 = this.flStepOn(c[0] + du, u0, L(0)), v0 = this.flStepOn(c[1] + dv, v0, L(1))]); }, () => { F.pk.c = on === i ? null : i; });
   },
   flMidStart(ev, i, t0) {
     const F = this.FL; F.pk = { k: 'room', shape: true, c: null }; const E = this.E;
     const cut = (o, by, cm) => { const e = E.edgeOf(o, i), w = Math.round(Math.max(60, e.len / 2) / 10) * 10; let a = Math.max(0, Math.min(e.len - w, Math.round((e.len * t0 - w / 2 + by) / 10) * 10)); if (a < 40) a = 0; if (e.len - w - a < 40) a = e.len - w; return E.cutWall(o, i, a, a + w, cm); };
-    this.flShapePull(ev, i, (o, du, dv) => { const e = E.edgeOf(o, i); return cut(o, du * e.tu + dv * e.tv, E.catchOn(du * e.nu + dv * e.nv, this.flEdgeLines(o, i).concat(0), 15)); }, (o, use) => {
+    let b0, c0; this.flShapePull(ev, i, (o, du, dv) => { const e = E.edgeOf(o, i); return cut(o, b0 = this.stepAt(du * e.tu + dv * e.tv, b0, 10), c0 = this.flStepOn(du * e.nu + dv * e.nv, c0, this.flEdgeLines(o, i).concat(0))); }, (o, use) => {
       // (only clicked: a notch of a metre, where no pens stand if there is such a place on this wall)
       const r = this.flRoom(), past = () => ((this.Dv().room[r.id] || {}).pens || []).filter((p) => p.outside).length, n = past(), l = E.edgeOf(o, i).len; [0, -l, l, 0].some((by) => use(cut(o, by, -100)) && past() <= n); F.pk.c = null;
     });

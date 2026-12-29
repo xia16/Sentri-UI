@@ -41,7 +41,7 @@ test('a yard shut in by rooms: no way round, and it says which room is in the wa
   const R = [B(0, 0, 20, 5), B(0, 5, 5, 12), B(15, 5, 20, 12), B(0, 12, 20, 17)], g = farmLeg([P(-4, 8), P(10, 8)], null, null, 1.2, R); assert.equal(g.no, 1); assert.equal(g.pts, undefined);
 });
 test('a gap that is narrower than the way is still a way, one of half a metre is not', () => {
-  const at = (g) => farmLeg([P(5, -3), P(10 + g / 2, 10)], null, null, 1.2, [B(0, 0, 10, 20), B(10 + g, 0, 20 + g, 20)]); assert.ok(at(1).pts); assert.ok(at(1.5).pts); const s = farmLeg([P(5, 25), P(10.05, 10)], null, { nx: 1, nz: 0 }, 1.2, [B(0, 0, 10, 20), B(10.5, 0, 20.5, 20)]); assert.equal(s.no, 0);
+  const at = (g) => farmLeg([P(5, -3), P(10 + g / 2, 10)], null, null, 1.2, [B(0, 0, 10, 20), B(10 + g, 0, 20 + g, 20)]); assert.ok(at(1).pts); assert.ok(at(1.5).pts); const s = farmLeg([P(5, 25), P(10.05, 10)], null, { nx: 1, nz: 0 }, 1.2, [B(0, 0, 10, 20), B(10.5, 0, 20.5, 20)]); assert.equal(s.no, 1, 'the room right in front of the door is the one in the way, not the door\'s own');
 });
 test('straight out of the door before it turns; what goes straight out stays', () => {
   const d = { nx: 0, nz: 1 }, R = [B(0, 0, 10, 20)]; assert.deepEqual(farmStub([P(5, 20.05), P(-4, 22)], d, R)[1], P(5, 20.05 + 0.85)); assert.equal(farmStub([P(5, 20.05), P(5.5, 26)], d, R).length, 2);

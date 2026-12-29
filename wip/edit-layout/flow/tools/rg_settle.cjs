@@ -1,6 +1,6 @@
 // node rg_settle.cjs <root> <outdir> <board> <click|-> t1,t2,t3   -> screenshots at several times after the click
 const http = require('http'), fs = require('fs'), path = require('path');
-const { chromium } = require(process.env.PW || 'C:/Users/ying_/Documents/Codex/2026-09-08/clo/Sentri-UI/node_modules/playwright');
+const { chromium } = require(process.env.PW || 'playwright');
 const [root, out, board, click, ts] = process.argv.slice(2);
 fs.mkdirSync(out, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.mjs': 'text/javascript' };

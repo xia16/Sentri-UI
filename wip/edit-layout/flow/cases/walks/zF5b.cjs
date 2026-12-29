@@ -1,0 +1,15 @@
+// round 42, F5 and its neighbours: Turn after an Undo turns, a square has no Turn, and in a pen of two crates every row of the list is a part one sees
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+const P = require(process.env.FLOW + '/tools/pened.cjs');
+walk('zF5b', async (U) => {
+  const part = () => U.peek(() => { const e = window.__flow.FL.ed, p = e.parts[e.sel]; return p ? { k: p.kind, at: p.at, w: p.opt && p.opt.w, l: p.opt && p.opt.l, steps: e.hist.length } : null; });
+  const seen = () => U.peek(() => { const f = window.__flow, o = []; f.flE.group.updateMatrixWorld(true); f.flE.group.traverse((m) => { if (!m.isMesh) return; const b = new f.T.Box3().setFromObject(m); o.push([b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map((v) => Math.round(v * 200)).join()); }); return o.sort().join('|'); });
+  await U.farm(); await U.edit(); await U.tag('Room 1', 'room', 2200); await U.tag('A', 'lane', 1200); await U.press('Add pens', 900); await U.press('Custom pen', 1500); await P.start(U, 'custom');
+  await P.add(U, 'thing', 0, 0); await U.tap('[data-fl="ed:turn"]', 700); let s = await part(); U.ok(s.w === 60 && s.l === 100, 'Turn: ' + s.w + ' x ' + s.l); await U.tap('[data-fl="ed:undo"]', 700);
+  await U.drag(await P.pt(U, 0, 0, 0.6), await P.pt(U, 20, 60, 0.6), { hold: 200 }); if (!(await part())) await U.tap('[data-fl^="ed:part:"]:has-text("Something")', 700); s = await part(); await U.shot('moved'); U.ok(s.w === 100, 'moved after Undo: ' + JSON.stringify(s)); await U.tap('[data-fl="ed:turn"]', 700); s = await part(); await U.shot('turned'); U.ok(s.w === 60 && s.l === 100, 'Turn after Undo and a move: ' + s.w + ' x ' + s.l);
+  await P.set(U, 'edp-w', 100); s = await part(); await U.shot('square'); U.ok(s.w === s.l && !(await U.has('[data-fl="ed:turn"]')), 'a square has no Turn: ' + s.w + ' x ' + s.l); await U.tap('[data-fl="ed:tshape:slope"],[data-fl="ed:shape:slope"]', 700).catch(() => 0); await U.shot('slope'); U.say('as a slope, Turn is there:', await U.has('[data-fl="ed:turn"]')); await U.tap('[data-fl="ed:keep"]', 600); await U.tap('[data-fl="ed:cancel"]', 1200); if (await U.has('[data-fl="ed:lose"]')) await U.tap('[data-fl="ed:lose"]', 900);
+  await U.press('Add pens', 900).catch(() => 0); await U.press('Custom pen', 1500); await P.start(U, 'twin'); await U.shot('twin'); const list = await U.peek(() => window.__flow.FL.ed.parts.map((p) => p.kind).join()); U.ok(list === 'feeder,drinker,crate', 'two crates, what is in the pen: ' + list);
+  for (const k of ['lamp', 'mat']) { const a = await seen(); await P.add(U, k, -170, -95); const b = await seen(); s = await part(); await U.shot('twin_' + k); U.ok(!!s && s.k === k && a !== b, 'a ' + k + ' near the corner is drawn: ' + JSON.stringify(s)); await U.tap('[data-fl="ed:keep"]', 600); }
+  await U.tap('[data-fl="ed:part:2"]', 800); const a = await seen(); await U.tap('[data-fl="ed:nest"]', 800); U.ok((await seen()) !== a, 'the switch for the creep box shows'); U.ok(!(await U.has('[data-fl="ed:turn"]')), 'two crates have no Turn'); await U.shot('twin_nest');
+  U.ok(!U.errs.length, 'no page error ' + U.errs[0]);
+});

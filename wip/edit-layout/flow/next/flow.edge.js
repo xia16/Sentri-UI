@@ -13,6 +13,8 @@ Object.assign(Component.prototype, {
     if (x > I.l + Z) P.past.l = true; if (x < c.width - I.r - Z) P.past.r = true; if (y > I.t + Z) P.past.t = true; if (y < c.height - I.b - Z) P.past.b = true;
     P.e = { clientX: e.clientX, clientY: e.clientY, target: e.target, button: e.button, buttons: e.buttons, shiftKey: e.shiftKey, altKey: e.altKey, preventDefault() {}, stopPropagation() {} };
     if (P.on || !edgeRun(x, y, c.width, c.height, I, P.past)) return; P.on = true; let t0 = performance.now();
+    // (Undo goes back to the view from before the map went along)
+    if (!P.ran) { P.ran = true; this.egCam = this.histCam ? this.histCam() : null; }
     const step = () => {
       const q = now() === d && this.alive && P.e, v = q && edgeRun(q.clientX - c.left, q.clientY - c.top, c.width, c.height, I, P.past); if (!v) { P.on = false; return; }
       const t = performance.now(), k = Math.min(2, (t - t0) / 16.7); t0 = t; this.panBy(v[0] * k, v[1] * k); this.applyCam(); this.camera.updateMatrixWorld(); move(q); P.on = true; requestAnimationFrame(step);

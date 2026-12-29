@@ -1,0 +1,12 @@
+// C4 and D2: the first room of 'Section 5' is no 'Section 5 1'; a section gets its name after its first rooms: the rooms that still have their first name follow, a copy too; one named by hand, and rooms of an older section, do not
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('uC4', async (U) => {
+  const H = require(process.env.FLOW + '/tools/u_rooms.cjs')(U), name = async (t) => { if (!(await U.has('[data-pa-in="plc:name"]'))) await U.press('Section details: name, code, rooms, delete', 900); await H.set('[data-pa-in="plc:name"]', t, 1500); }, mine = async (re) => (await H.names()).filter((n) => re.test(n)).join(', ');
+  await U.farm(); await U.edit(); await U.press('Add zone', 900); await H.click(await H.farm(40, -85), 2600); await U.key('Enter', 700); await U.press('Add section', 900); await H.click(await H.farm(40, -85), 2000); await U.key('Enter', 900); await U.press('Add the first room', 2600);
+  await U.press('Duplicate room', 1200); await U.tap('[data-fl="dup:go"]', 2500); U.say(await H.at(), await mine(/Section|Room \d/)); if (!/Section 5$/.test(await H.at())) await H.back();
+  await name('Weaners'); const a = await mine(/^Section|^Room|Weaners/); await U.shot('1named'); U.ok(a === 'Weaners 1, Weaners 2', 'both rooms follow: ' + a);
+  await U.key('Escape', 500); await U.key('Meta+z', 1500); const b = await mine(/^Section|^Room|Weaners/); U.ok(b === 'Room 5, Room 6', 'Undo: ' + b); await U.key('Meta+Shift+z', 1500); U.ok((await mine(/^Section|^Room|Weaners/)) === 'Weaners 1, Weaners 2', 'Redo');
+  await U.tag('Weaners 1', 'room', 2300); await U.tap('[data-fl="rsz:open"]', 1000); await H.set('[data-fl-in="rmname"]', 'Blue barn'); await H.back(); if (!/Weaners$/.test(await H.at())) await U.tag('Weaners', 'sec', 1800); await name('Growers'); const c = await mine(/^Section|^Room|Weaners|Growers|Blue/); await U.shot('2again'); U.ok(/Blue barn/.test(c) && /Growers 2/.test(c), 'the name typed by hand stays: ' + c);
+  // a section that has had its rooms for long: a new room in it, then another name for the section
+  await H.up(); await U.tag('Gestation', 'sec', 1800); await U.press('Add room', 900); await H.click(await H.farm(8, -48), 2500); await H.back(); if (!/Gestation$/.test(await H.at())) await U.tag('Gestation', 'sec', 1800); await name('Dry sows'); const d = await mine(/Gestation|Dry/); await U.shot('3old'); U.ok(/^Gestation 1, Gestation 2, Gestation 3, Gestation 4$/.test(d), 'an older section: its rooms keep their names: ' + d);
+});

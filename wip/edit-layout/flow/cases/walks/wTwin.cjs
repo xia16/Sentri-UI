@@ -1,0 +1,10 @@
+// The twin crate: its two crates and the box between them are one part. A click on any of it picks that part, a drag leaves it where it is, and Undo with nothing to undo changes nothing
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('wTwin', async (U) => { await U.farm(); await U.edit(); const g = (f, a) => U.peek(f, a);
+  await g(() => window.__flow.goRoom('fr4')); await U.page.waitForTimeout(1500); await U.tag('B', 'lane', 1200); await U.tap('[data-fl="pick:open"]', 900); await U.tap('[data-fl="np:open"]', 900); await U.tap('[data-fl="np:pick:twin"]', 1200);
+  const st = () => g(() => { const ed = window.__flow.FL.ed; return ed && ed.sel != null ? ed.parts[ed.sel].kind : ''; }), parts = () => g(() => JSON.stringify(window.__flow.FL.ed.parts)), p0 = await parts();
+  // places on the pen, in cm from its middle, a little above the floor
+  const on = async (x, z, h) => { const p = await g((a) => { const f = window.__flow, w = new f.T.Vector3(a[0] / 100, a[2] / 100, a[1] / 100).add(f.flE.group.position).project(f.camera), b = f.renderer.domElement.getBoundingClientRect(); return { x: b.left + (w.x + 1) / 2 * b.width, y: b.top + (1 - w.y) / 2 * b.height }; }, [x, z, h]), fr = await (await U.A.frameElement()).boundingBox(), k = fr.width / (await g(() => innerWidth)); return { x: fr.x + p.x * k, y: fr.y + p.y * k }; };
+  for (const [n, x, z, h] of [['the left crate', -105, 20, 40], ['the right crate', 105, 0, 40], ['the box between them', 0, -48, 80]]) { const p = await on(x, z, h); await U.at(p.x, p.y, 700); const k = await st(); U.ok(k === 'crate', n + ' picks: ' + (k || 'nothing')); if (n === 'the left crate') await U.shot('picked'); await U.key('Escape', 500); }
+  const p = await on(105, 0, 40); await U.at(p.x, p.y, 600); await U.drag(p, { x: p.x - 120, y: p.y - 30 }); await U.page.waitForTimeout(500); U.ok((await parts()) === p0, 'a drag leaves it where it is'); await U.key('Meta+z', 700); U.ok((await parts()) === p0, 'and Undo does too'); await U.shot('end');
+});

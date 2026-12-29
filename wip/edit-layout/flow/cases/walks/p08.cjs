@@ -1,0 +1,24 @@
+// point 08 of 28 Dec: a path that is dragged stays joined where it is on a door or on another path, only the part between moves; a drag begins on the drawn path itself, a click still finds it from 14 px
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('p08', async (U) => {
+  const H = require('../../tools/farmat.cjs')(U), spot = (n) => U.peek((n) => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === n), d = f.pathDoorSpots().find((q) => q.rid === r.id && q.main); return [d.sx, d.sz]; }, n), sel = () => U.peek(() => window.__flow.pathSel || ''), get = async (id) => (await H.paths()).find((p) => p.id === id), J = (p) => JSON.stringify(p && p.pts);
+  const cam = async () => { const p = await H.scr(60, 5); return Math.round(p.x) + ',' + Math.round(p.y); }, pull = async (a, d, q) => { const p = await H.scr(...a), t = await H.scr(a[0] + d[0], a[1] + d[1]); await U.drag(p, t, q); await U.wait(700); };
+  const near = (e, q) => Math.hypot(e[0] - q[0], e[1] - q[1]) < 0.01, square = (p) => p.pts.slice(1).every((q, i) => Math.min(Math.abs(q[0] - p.pts[i][0]), Math.abs(q[1] - p.pts[i][1])) < 0.05), on = (e, p) => p.pts.slice(1).some((b, i) => { const a = p.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((e[0] - a[0]) * dx + (e[1] - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(a[0] + dx * u - e[0], a[1] + dz * u - e[1]) < 0.02; });
+  await U.farm(); await U.edit(); const a = await spot('Gestation 1'), b = await spot('Nursery 1'), c = await spot('Farrowing Room 2');
+  for (const [nm, pre] of [['3D', null], ['Plan', 'Plan']]) {
+    if (pre) { await U.press(pre, 1500); }
+    await H.draw([a, [a[0], 7], [b[0], 7], b]); const p1 = (await H.paths()).pop(); await H.draw([c, [c[0], 7]]); const p2 = (await H.paths()).pop(); await U.key('Escape', 400); U.say(nm, J(p1), J(p2)); U.ok(on(p2.pts[p2.pts.length - 1], p1), nm + ': the second path ends on the first');
+    // the long piece is pulled 3 m nearer to the doors and a little aside
+    await pull([95, 7], [0.5, -3]); let q = await get(p1.id), r = await get(p2.id); U.say(J(q), J(r)); await U.shot(nm + '_moved'); U.ok(J(q) !== J(p1) && near(q.pts[0], p1.pts[0]) && near(q.pts[q.pts.length - 1], p1.pts[p1.pts.length - 1]), nm + ': dragged, and still at both doors'); U.ok(square(q) && Math.abs(q.pts[1][0] - a[0]) < 0.05, 'square, and straight out of the doors'); U.ok(on(r.pts[r.pts.length - 1], q) && near(r.pts[0], p2.pts[0]), 'the path that ended on it goes along');
+    const one = J(q) + J(r); await U.key('ControlOrMeta+z', 900); U.ok(J(await get(p1.id)) + J(await get(p2.id)) === J(p1) + J(p2), 'one Undo puts both back'); await U.key('ControlOrMeta+Shift+z', 900); U.ok(J(await get(p1.id)) + J(await get(p2.id)) === one, 'Redo moves both again');
+    // the path that hangs between a door and the first one, pulled aside: its end slides along
+    q = await get(p1.id); await U.key('Escape', 300); const z = (q.pts[1][1] + c[1]) / 2; await pull([c[0], z + 0.6], [6, 0]); r = await get(p2.id); U.say(J(r)); await U.shot(nm + '_aside'); U.ok(near(r.pts[0], p2.pts[0]) && on(r.pts[r.pts.length - 1], q) && square(r) && r.pts.some((v) => Math.abs(v[0] - c[0] - 6) < 1), nm + ': pulled aside between its door and the other path, joined at both');
+    // Esc in the middle of a drag
+    const w = J(await get(p1.id)), P = await H.scr(110, q.pts[1][1]), T = await H.scr(110, q.pts[1][1] + 4); await U.page.mouse.move(P.x, P.y); await U.page.mouse.down(); await U.page.mouse.move((P.x + T.x) / 2, (P.y + T.y) / 2, { steps: 5 }); await U.page.mouse.move(T.x, T.y, { steps: 5 }); await U.wait(200); await U.key('Escape', 300); await U.page.mouse.up(); await U.wait(400); U.ok(J(await get(p1.id)) === w, 'Esc in the middle of a drag: as it was');
+    // beside it: a click picks it, also one that is held 0.2 s, a drag does not take it
+    const beside = async () => { const m = await H.scr(108, q.pts[1][1]), n = await H.scr(108, q.pts[1][1] + 1), k = Math.abs(n.y - m.y) * 0.6; return { x: m.x, y: m.y + k + 7 }; }; await U.key('Escape', 400);
+    const B = await beside(); await U.page.mouse.move(B.x, B.y); await U.wait(150); await U.page.mouse.down(); await U.wait(200); await U.page.mouse.up(); await U.wait(600); U.ok((await sel()) === p1.id, nm + ': a click 7 px beside it, held 0.2 s, picks it'); await U.key('Escape', 400);
+    const k0 = await cam(), w1 = J(await get(p1.id)), B2 = await beside(); await U.drag(B2, { x: B2.x - 90, y: B2.y + 40 }); await U.wait(700); U.ok(J(await get(p1.id)) === w1 && (await cam()) !== k0, nm + ': a drag from there slides the map, not the path ' + k0 + ' -> ' + (await cam())); await H.home(); await U.press('Fit to the screen', 900);
+    for (let i = 0; i < 12 && (await H.paths()).length; i++) await U.key('ControlOrMeta+z', 500);
+  }
+});

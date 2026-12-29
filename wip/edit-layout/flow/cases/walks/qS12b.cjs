@@ -1,0 +1,12 @@
+// S12 on a farm with enough sows in groups that numbers fall on each other (the farm of the prototype has too few for that): the same number whichever pen is opened first, and after Edit layout
+process.env.DBG = '1'; const { walk, hands } = require(process.env.FLOW + '/tools/farmer.cjs');
+const T = { id: 'grp', name: 'Group pen', uses: ['Gestation'], perPen: { Gestation: 12 }, w: 300, l: 500, color: 0 };
+const DOC = { schema: 'layout/1', version: 1, types: [T], sections: [], zones: [], rooms: [1, 2, 3].map((k) => ({ id: 'room-' + k, name: 'Barn ' + k, section: '', num: k, at: { x: k * 2500, z: -1140 }, rot: 0, aLeft: true, lanes: ['A', 'B'].map((n) => ({ name: n, runs: [{ type: 'grp', n: 30 }] })) })) };
+const load = async (Q) => { await Q.farm(); await Q.edit(); await Q.peek((d) => { const f = window.__flow, M = f.M(); Object.keys(M).forEach((k) => delete M[k]); Object.assign(M, d); f.roomsIn = JSON.parse(JSON.stringify(M.rooms)); f.sample = false; f.sync('all'); f.histReset(); f.reframe(300); f.put({}); }, DOC); await Q.wait(1200); await Q.press('Done', 1800); };
+const read = (Q, back) => Q.peek((back) => { const f = window.__l3 || window.__flow, P = f.IPfull || f.IP, ks = [], out = {}; Object.keys(P.cell).forEach((r) => Object.keys(P.cell[r]).forEach((k) => { const c = P.cell[r][k]; if (c && c.kind && f.gpGroupCell(r, k)) ks.push([r, k]); })); if (back) ks.reverse(); ks.forEach(([r, k]) => { out[r + ':' + k] = f.gpPeople(r, k).map((p) => p.id).join(); }); return out; }, back);
+walk('qS12b', async (U) => {
+  const same = (a, b, t) => { const d = Object.keys(a).filter((k) => b[k] !== a[k]); U.ok(d.length === 0, t + ': ' + d.length + ' of ' + Object.keys(a).length + ' pens with another number' + (d[0] ? ', ' + d[0] : '')); };
+  await load(U); const a = await read(U, false), ids = Object.values(a).join().split(',').filter(Boolean); U.ok(ids.length > 1000 && new Set(ids).size === ids.length, ids.length + ' numbers, each once'); await U.shot('farm');
+  const V = await hands('qS12b_again'); try { await load(V); same(a, await read(V, true), 'the page opened anew, the last pen first'); } finally { await V.close(); }
+  await U.edit(); await U.tag('Barn 1', 'room', 2400); await U.tag('A', 'lane', 1000); await U.press('Delete lane', 1200); await U.key('Meta+z', 1000); await U.press('Done', 1800); same(a, await read(U, true), 'a lane deleted and brought back, the last pen first');
+});

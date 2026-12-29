@@ -30,7 +30,7 @@ function vdRead(d, cells, room) {
   }
   if (d.kind === 'temp') { const t = step(21.2, 17, 0.1), hum = 56 + h % 9; return Object.assign(R, { t: t, hum: hum, text: t + ' °C, ' + hum + ' %' }); }
   if (d.kind === 'nh3') { const p = bad.ppm || step(5.2, 19, 0.1); return Object.assign(R, { ppm: p, high: p > 8, text: p + ' ppm' }); }
-  if (d.kind === 'scale') { const n = live.reduce((a, c) => a + pigsIn(cells[c]), 0), kg = n ? live.reduce((a, c) => a + pigsIn(cells[c]) * ((d.kg && d.kg(c)) || VD_KG[cells[c].kind] || 200), 0) / n : 0; return Object.assign(R, { pigs: n, n: kg, text: (kg < 100 ? Math.round(kg * 10) / 10 : vdNum(kg)) + ' kg' }); }
+  if (d.kind === 'scale') { const n = live.reduce((a, c) => a + pigsIn(cells[c]), 0), kg = n ? live.reduce((a, c) => a + pigsIn(cells[c]) * ((d.kg && d.kg(c)) || VD_KG[cells[c].kind] || 200), 0) / n : 0; return Object.assign(R, { pigs: n, n: kg, text: n ? (kg < 100 ? Math.round(kg * 10) / 10 : vdNum(kg)) + ' kg' : 'No pigs' }); }
   return Object.assign(R, { text: { climate: 'Auto, 22 °C', fan: set.mode === 'auto' ? 'Auto' : (set.fan == null ? 60 : set.fan) + ' %', camera: 'Live', floor: set.ran ? 'Running' : 'Ran 10:00' }[d.kind] || 'On' });
 }
 // what a device says about one lane. pens: the codes of the lane, laneOf: a code's lane. One lamp or one camera is for its own pens; a line has one meter for all.
@@ -40,15 +40,14 @@ function vdLane(d, pens, laneOf) {
   const others = []; d.pens.forEach((c) => { const l = laneOf(c); if (pens.indexOf(c) < 0 && others.indexOf(l) < 0) others.push(l); });
   return { pens: mine, others: others, metered: /^(water|feeder|scale)$/.test(d.kind) };
 }
-// 'lane B', 'lanes B, C and D', 'lane B and row C'. rows: the names that are rows across the room. Pure.
-function vdPlaces(names, rows) {
-  const and = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]), g = (l, w) => (l.length ? [w + (l.length > 1 ? 's ' : ' ') + and(l)] : []);
-  return g(names.filter((x) => rows.indexOf(x) < 0), 'lane').concat(g(names.filter((x) => rows.indexOf(x) >= 0), 'row')).join(' and ');
+// 'lane B', 'lanes B, C and D' (a row across the room is a lane too, as in Edit layout). Pure.
+function vdPlaces(names) {
+  const n = names.length; return !n ? '' : n < 2 ? 'lane ' + names[0] : 'lanes ' + names.slice(0, -1).join(', ') + ' and ' + names[n - 1];
 }
 // the same for a tile, which is narrow: 'Lane B', 'Lanes A, B', 'Lanes C–E'. all: every name of the room, in its order. Pure.
-function vdShort(names, rows, all) {
-  const k = names.map((x) => all.indexOf(x)), run = names.length > 2 && k.every((x, i) => !i || x === k[i - 1] + 1), w = names.length && names.every((x) => rows.indexOf(x) >= 0) ? 'Row' : 'Lane';
-  return !names.length ? '' : w + (names.length > 1 ? 's ' : ' ') + (run ? names[0] + '–' + names[names.length - 1] : names.join(', '));
+function vdShort(names, all) {
+  const k = names.map((x) => all.indexOf(x)), run = names.length > 2 && k.every((x, i) => !i || x === k[i - 1] + 1);
+  return !names.length ? '' : 'Lane' + (names.length > 1 ? 's ' : ' ') + (run ? names[0] + '–' + names[names.length - 1] : names.join(', '));
 }
 // the order of a list of devices: the room's air, the cameras, then what serves pens, and of one kind by lane
 const VD_ORDER = ['climate', 'fan', 'temp', 'nh3', 'camera', 'feeder', 'water', 'heat', 'floor', 'scale'];
@@ -66,7 +65,36 @@ function vdKindSay(g, all) {
 }
 // 'both rooms', 'all 11 rooms', '8 of 11 rooms'. Pure.
 const vdOfRooms = (m, all) => (all === 1 ? '1 room' : m < all ? m + ' of ' + all + ' rooms' : all === 2 ? 'both rooms' : 'all ' + all + ' rooms');
+// where the mark of a line stands on the piece that joins its branches: t from 0 to 1 along it. The free place nearest its middle; where there is none (a small room seen from far away), nearest its middle
+// among the places that lie on nothing but letters, for those can step aside. at(t): its rectangle on the screen, null where it can not be seen; letters, rest: the rectangles of the lane letters and of the
+// other signs; was: where it stood a moment ago, it stays there while that is about as good, so that it does not go to and fro while the map is turned. Gives { t, free } or null. Pure.
+function vdBarAt(at, letters, rest, was) {
+  const hits = (r, l) => l.filter((q) => r.l < q.r + 7 && r.r > q.l - 7 && r.t < q.b + 4 && r.b > q.t - 4).length, cost = (t) => { const r = at(t); return r && { t: t, free: !hits(r, letters) && !hits(r, rest), c: hits(r, rest) * 100 + (hits(r, letters) ? 10 : 0) + Math.abs(t - 0.5) }; }; let b = null;
+  for (let i = 0; i <= 40; i++) { const q = cost(i / 40); if (q && (!b || q.c < b.c - 1e-9)) b = q; }
+  const w = b && was != null && cost(was); if (w && w.c < b.c + 0.12) b = w; return b && { t: b.t, free: b.free };
+}
 Object.assign(Component.prototype, {
+  // ---------- the mark of a line on the map ----------
+  // It stands on the line: with one branch beside the middle of its pens, with several on the piece that joins them (in one of the branches it read as the line of that lane, with the others hung on).
+  // Edit layout draws no line and has places of its own (flow.devs.js)
+  vdLines(u, fn) {
+    if (u.view !== 'room' || !this.IP || !this.ovOn(u)) return; const D = this.Dv().room[u.roomId], by = {}; if (!D) return; D.devices.forEach((d) => { if (d.route) by[d.id] = d; });
+    this.labels.forEach((L) => { if (L.kind === 'device' && L.roomId === u.roomId && L.rm && !L.rm.dead && by[L.devId]) fn(L, by[L.devId]); });
+  },
+  vdPos(L, u, v) { return L.pos.set(L.rm.X0 + u * 0.01, this.Y.YF + 0.05, L.rm.Z0 - v * 0.01).applyMatrix4(L.rm.g.matrixWorld); },
+  vdStand(u) { this.vdLines(u, (L, d) => { const b = d.route.bar; if (b) this.vdPos(L, (b[0] + b[1]) / 2, b[2]); else this.vdPos(L, d.u, d.v); }); },
+  // (after the letters have their places on the screen. No part of the joining piece in sight: it stands in the branch with the most pens)
+  vdLineMark(cands, rectOf, under, proj, W, H, u) {
+    this.vdLines(u, (L, d) => {
+      const b = d.route.bar; if (!b || !L.want) return; if (cands.indexOf(L) < 0) cands.push(L); if (!L.w) L.w = L.h = 30; const seen = (r) => r.l > 2 && r.t > 2 && r.r < W - 2 && r.b < H - 2 && !under(r);
+      const at = (t) => { const q = proj(this.vdPos(L, b[0] + (b[1] - b[0]) * t, b[2])); L.sx = q.x; L.sy = q.y; const r = rectOf(L); return q.ok && seen(r) ? r : null; };
+      const of = (k) => cands.filter((x) => x !== L && x.vis && k.indexOf(x.kind) >= 0), ls = of(['lane']), q = vdBarAt(at, ls.map(rectOf), of(['door', 'flag', 'device']).map(rectOf), L.vdT); L.vdT = q ? q.t : null; L.vis = true;
+      if (!q) { const p = proj(this.vdPos(L, d.u, d.v)); L.sx = p.x; L.sy = p.y; L.vis = p.ok && seen(rectOf(L)); return; } const me = at(q.t); if (q.free) return;
+      // (no free place on it: a letter that lies there goes a little nearer to the wall)
+      const m = b[0] + (b[1] - b[0]) * q.t, p0 = proj(this.vdPos(L, m, b[2])), p1 = proj(this.vdPos(L, m, b[2] + b[3] * 100)), n = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1, hit = (r) => r.l < me.r + 7 && r.r > me.l - 7 && r.t < me.b + 4 && r.b > me.t - 4;
+      ls.forEach((x) => { for (let i = 0; i < 12 && hit(rectOf(x)); i++) { x.sx += (p1.x - p0.x) / n * 4; x.sy += (p1.y - p0.y) / n * 4; } }); this.vdPos(L, m, b[2]);
+    });
+  },
   // ---------- the devices ----------
   // each with those of its pens that are there, and its number among the room's own of that kind
   vdAll(rid) {
@@ -82,27 +110,32 @@ Object.assign(Component.prototype, {
   vdDark(rid) { const on = new Set(), all = new Set(), cells = this.vdCells(rid); this.vdAll(rid).filter((d) => d.kind === 'heat').forEach((d) => d.pens.forEach((c) => { all.add(c); if (vdLamp((d.set || {}).pens || {}, cells, c) > 0) on.add(c); })); on.forEach((c) => all.delete(c)); return all; },
   vdCells(rid) { return (this.IP && this.IP.cell[rid]) || {}; },
   vdIcon(kind) { const I = OVH.I; return { climate: I.chip, fan: I.fan, temp: I.temp, nh3: I.air, feeder: I.feeder, water: I.water, heat: I.lamp, camera: I.cam, floor: I.floor }[kind] || this.devPaths()[kind] || I.chip; },
-  vdName(d) { return (d.serves === 'pens' ? this.flDevName(d.kind) : d.short) + (d.kind === 'camera' && d.of > 1 ? ' ' + (d.nth + 1) : ''); },
   // where it is, in the words of Edit layout, and the code on its label
   vdWhere(d) { const w = d.kind === 'camera' ? d.where.replace(/^Serves/, 'Watches') : d.where.replace(/^Serves the room · /, ''); return w.charAt(0).toLowerCase() + w.slice(1) + (d.code ? ' · ' + d.code : ''); },
-  // the lanes of some pens, by name and in the room's order; those that are rows across the room
+  // the lanes of some pens, by name
   vdLaneOf(r) { const D = this.Dv().room[r.id], nm = this.E.rowNames(r), by = {}; D.pens.concat(D.drawn || []).forEach((p) => { const i = p.end == null ? p.lane : r.lanes.length + p.end; by[p.code] = i == null ? '' : nm[i]; }); return (c) => by[c] || ''; },
-  vdRows(r) { return this.E.rowNames(r).slice(r.lanes.length); },
-  vdLanes(r, codes, short) { const of = this.vdLaneOf(r), on = new Set(codes.map(of)), all = this.E.rowNames(r).filter((x, i, a) => a.indexOf(x) === i), l = all.filter((x) => on.has(x)); return short ? vdShort(l, this.vdRows(r), all) : vdPlaces(l, this.vdRows(r)); },
+  vdLanes(r, codes, short) { const of = this.vdLaneOf(r), on = new Set(codes.map(of)), all = this.E.rowNames(r).filter((x, i, a) => a.indexOf(x) === i).sort(this.E.byLetter), l = all.filter((x) => on.has(x)); return short ? vdShort(l, all) : vdPlaces(l); },
+  // these pens are only a part of their lanes; and their name then: C1–C12, or how many they are when that is long
+  vdPart(r, codes) { const of = this.vdLaneOf(r), on = new Set(codes.map(of)); return !!codes.length && this.Dv().room[r.id].pens.some((p) => on.has(of(p.code)) && codes.indexOf(p.code) < 0); },
+  vdOf(r, codes, short) { if (!this.vdPart(r, codes)) return this.vdLanes(r, codes, short); const s = this.penRanges(codes); return s.length > (short ? 14 : 24) ? codes.length + ' pens' : s; },
   // the tiles of the Devices card; for one pen, only what serves it
   vdTiles(r, pen) {
-    const cells = this.vdCells(r.id), l = [], of = this.vdLaneOf(r), nm = this.E.rowNames(r), at = (d) => (d.kind === 'camera' || !d.pens.length ? d.nth : nm.indexOf(of(d.pens[0])) * 1e4 + +(/\d+$/.exec(d.pens[0]) || [0])[0]);
-    this.vdAll(r.id).filter((d) => !pen || d.pens.indexOf(pen) >= 0).sort((a, b) => VD_ORDER.indexOf(a.kind) - VD_ORDER.indexOf(b.kind) || at(a) - at(b)).forEach((d) => {
-      const R = vdRead(d, cells, r.id), x = { a: 'dv:' + d.id, k: d.kind, kn: this.vdName(Object.assign({}, d, { of: 1 })), ic: this.vdIcon(d.kind), name: this.vdName(d), state: R.text, fault: R.stopped, pens: d.serves === 'pens' && d.kind !== 'camera' };
-      if (d.kind === 'temp') { l.push(Object.assign({}, x, { name: 'Temp', kn: 'Temp', state: R.t + ' °C' }), Object.assign({}, x, { k: 'hum', name: 'Humidity', kn: 'Humidity', ic: OVH.I.drop, state: R.hum + ' %' })); return; }
+    const cells = this.vdCells(r.id), l = [];
+    this.vdAll(r.id).filter((d) => !pen || d.pens.indexOf(pen) >= 0).sort((a, b) => VD_ORDER.indexOf(a.kind) - VD_ORDER.indexOf(b.kind) || a.nth - b.nth).forEach((d) => {
+      const R = vdRead(d, cells, r.id), x = { a: 'dv:' + d.id, k: d.kind, kn: this.flDevName(d.kind), ic: this.vdIcon(d.kind), name: d.name, state: R.text, fault: R.stopped, pens: d.serves === 'pens' && d.kind !== 'camera' };
+      if (d.kind === 'temp') { const no = d.name.slice(x.kn.length); l.push(Object.assign({}, x, { name: 'Temp' + no, kn: 'Temp', state: R.t + ' °C' }), Object.assign({}, x, { k: 'hum', name: 'Humidity' + no, kn: 'Humidity', ic: OVH.I.drop, state: R.hum + ' %' })); return; }
+      if (d.kind === 'climate' && d.of > 1 && d.name.indexOf(x.kn) === 0) x.name = 'Climate' + d.name.slice(x.kn.length); // (Climate controller 2 takes three lines of a tile)
       if (R.high) { x.warn = true; x.at = 'High'; }
-      if (x.pens) x.at = this.vdLanes(r, d.pens, true) || 'No pens yet';
+      if (x.pens) x.at = this.vdOf(r, d.pens, true) || 'No pens yet';
       if (d.kind === 'camera' && d.of > 1) x.at = this.vdEnd(r, d);
       l.push(x);
     }); return l;
   },
-  // which end of the room a camera watches: the pens are counted from the door
-  vdEnd(r, d) { const n = (l) => l.map((c) => +(/\d+$/.exec(c) || [0])[0]), all = n(this.Dv().room[r.id].pens.map((p) => p.code)), mid = n(d.pens).reduce((a, b) => a + b, 0) / (d.pens.length || 1) / Math.max(1, ...all); return !d.pens.length ? '' : mid < 0.4 ? 'Door end' : mid > 0.62 ? 'Far end' : 'Middle'; },
+  // which end of the room a camera watches: the pens are counted from the door. One that watches whole lanes is told by their letters, like a feed line
+  vdEnd(r, d) {
+    if (d.pens.length && !this.vdPart(r, d.pens)) return this.vdLanes(r, d.pens, true);
+    const n = (l) => l.map((c) => +(/\d+$/.exec(c) || [0])[0]), all = n(this.Dv().room[r.id].pens.map((p) => p.code)), mid = n(d.pens).reduce((a, b) => a + b, 0) / (d.pens.length || 1) / Math.max(1, ...all); return !d.pens.length ? '' : mid < 0.4 ? 'Door end' : mid > 0.62 ? 'Far end' : 'Middle';
+  },
   // ---------- the devices of the farm, a zone or a section ----------
   // (asked for several times in one redraw, and a farm can have 150 rooms: the answer is kept until the layout changes)
   vdKindsIn(rooms) { const d = this.Dv(), k = rooms.map((r) => r.id).join('|'), c = this.vdKc; if (c && c.d === d && c.k === k) return c.v; this.vdKc = { d: d, k: k, v: vdKindsOf(rooms.map((r) => ({ id: r.id, name: r.name, tiles: this.vdTiles(r) }))) }; return this.vdKc.v; },
@@ -128,7 +161,7 @@ Object.assign(Component.prototype, {
   vdPage(O, E) {
     const id = /^dv:(.*)$/.exec(O.dev || ''), r = E.roomId && this.roomById(E.roomId), d = id && r && this.vdAll(r.id).find((x) => x.id === id[1]); if (!d) return null;
     const H = OVH, K = H.K, R = vdRead(d, this.vdCells(r.id), r.id), sub = r.name + ' · ' + this.vdWhere(d), n = (k) => k + (k === 1 ? ' pen' : ' pens');
-    const page = (body) => H.head(this.vdName(d), sub, 'devback', { close: 'popclose' }).replace('white-space: nowrap', 'white-space: normal') + body, gap = '<div style="height: 8px;"></div>', first = (h) => '<div style="margin-top: 16px;">' + h + '</div>';
+    const page = (body) => H.head(d.name, sub, 'devback', { close: 'popclose' }).replace('white-space: nowrap', 'white-space: normal') + body, gap = '<div style="height: 8px;"></div>', first = (h) => '<div style="margin-top: 16px;">' + h + '</div>';
     const trend = (kind, now) => H.card(this.ovTrend(kind, now).replace('padding: 6px 14px 10px;', 'padding: 0;'), { pad: '14px 16px' });
     const facts = (rows) => H.card(rows.map((q, i) => H.row(H.mu(q[0], { fontSize: '14px' }), H.t(q[1], Object.assign({ fontWeight: 600 }, q[2] || {})), !i)).join(''), { pad: '0 16px' });
     const big = (v, s) => first(H.card('<div style="' + H.st({ display: 'flex', alignItems: 'baseline', gap: '8px' }) + '">' + H.t(v, { fontSize: '22px', fontWeight: 600 }) + H.mu(s) + '</div>', { pad: '14px 16px' }));
@@ -137,14 +170,16 @@ Object.assign(Component.prototype, {
     // (the room's own sensor says how warm it is, so that no two cards of a room disagree)
     const air = d.kind === 'climate' && vdRead(this.vdAll(r.id).find((x) => x.kind === 'temp') || Object.assign({}, d, { kind: 'temp' }), {}, r.id);
     if (d.kind === 'climate') return page(H.sec('Now', '', 18) + '<div style="' + H.st({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }) + '">' + H.kpi('Set to', '22', '°C', '', 'Auto') + H.kpi('Room', String(air.t), '°C', '', 'in range') + '</div>' + gap + trend('temp', air.t) + gap + trend('hum', air.hum));
-    if (d.kind === 'fan') { const q = this.vdFan(); return OVP2.fan(Object.assign({}, E, { where: this.vdWhere(d), fan: q.fan, fanMode: q.mode, fanSaved: q.saved, fanMine: q.mine })); }
-    if (d.kind === 'heat') return OVP2.lamps(Object.assign({}, E, { of: R.pens, on: R.on, most: R.most, where: this.vdWhere(d) }));
-    if (d.id === 'g2-floor') return OVP2.floor(Object.assign({}, E, { ranNow: !!(d.set && d.set.ran), where: this.vdWhere(d), at: this.vdLanes(r, d.pens) }));
-    if (d.kind === 'floor') return page(big('Auto', 'ran at 10:00') + H.sec('Today') + facts([['Last run', '10:00'], ['Pens served', String(R.pens)]]));
+    if (d.kind === 'fan') { const q = this.vdFan(); return OVP2.fan(Object.assign({}, E, { name: d.name, where: this.vdWhere(d), fan: q.fan, fanMode: q.mode, fanSaved: q.saved, fanMine: q.mine })); }
+    if (d.kind === 'heat') return OVP2.lamps(Object.assign({}, E, { name: d.name, of: R.pens, on: R.on, most: R.most, where: this.vdWhere(d) }));
+    const set = d.set || {};
+    if (d.id === 'g2-floor') return OVP2.floor(Object.assign({}, E, { name: d.name, fmode: set.fmode || E.fmode, ranNow: !!set.ran, where: this.vdWhere(d), part: this.vdPart(r, d.pens) && n(R.pens) }));
+    if (d.kind === 'floor') { const hand = set.fmode === 'manual', run = set.ran ? 'Running' : hand ? 'Idle' : 'Auto', btn = (l, a, o) => H.wbtn('', l, a, o); return page(first(H.seg(['Auto', 'Manual'], hand ? 1 : 0, 'fmode')) + big(run, set.ran ? '12 min' : 'ran at 10:00') +
+      (R.pens && (hand || !set.ran) ? '<div style="' + H.st({ display: 'flex', gap: '8px', marginTop: '12px' }) + '">' + (hand ? btn('Pick pens', 'pick:floor') + btn(this.vdPart(r, d.pens) ? 'Run ' + n(R.pens) : 'Run the lane', 'floorrun', { dark: true, flex: 1.3 }) : btn('Run once now', 'floorrun')) + '</div>' : '') + H.sec('Today') + facts([['Last run', set.ran ? 'Now' : '10:00'], ['Pens served', String(R.pens)]])); }
     if (d.kind === 'feeder') return page((R.stopped ? first(H.card('<div style="' + H.st({ display: 'flex', alignItems: 'center', gap: '10px' }) + '">' + H.dot(K.red, 10) + H.t('Stopped', { fontSize: '17px', fontWeight: 600, color: K.red }) + '<span style="margin-left: auto;">' + H.mu('since 09:40') + '</span></div><div style="margin-top: 6px;">' + H.mu('Motor fault · the 10:00 feed did not run', { whiteSpace: 'normal' }) + '</div>', { pad: '14px 16px' })) : big(R.amount, 'fed today')) +
       H.sec('Feeds today', R.stopped ? H.mu(R.amount) : '') + facts(R.live ? [['06:00', 'Ran · ' + n(R.live)], R.stopped ? ['10:00', 'Missed', { color: K.red }] : ['10:00', 'Ran · ' + n(R.live)], ['14:00', 'Next']] : [['Pens with pigs', '0']]));
     if (d.kind === 'water') return page(big(R.text, 'used today') + H.sec('This line') + facts([['Pens served', String(R.pens)], ['Pens with pigs', String(R.live)], ['Flow', '1.6 l/min a pen']]));
-    if (d.kind === 'scale') return page(big(R.text, 'a pig on average') + H.sec('Today') + facts([['Pigs weighed', String(R.pigs)], ['Pens served', String(R.pens)]]));
+    if (d.kind === 'scale') return page(big(R.text, R.pigs ? 'a pig on average' : '') + H.sec('Today') + facts((R.pigs ? [['Pigs weighed', String(R.pigs)]] : []).concat([['Pens served', String(R.pens)]])));
     if (d.kind === 'camera') return page('<div data-camslot="1" style="' + H.st({ marginTop: '16px', aspectRatio: '16 / 9', borderRadius: '14px', background: '#0E1411' }) + '"></div>' + H.sec('This camera') + facts([['Recording', 'Always'], ['Kept for', '14 days']]));
     return page(big(R.text, ''));
   },
@@ -164,18 +199,18 @@ Object.assign(Component.prototype, {
     return this.vdAll(rm.id).filter((d) => d.kind === 'camera').map((d) => {
       const ps = rm.pens.concat(rm.spens || []).filter((p) => d.pens.indexOf(p.code) >= 0), b = ps.length ? { x0: Math.min(...ps.map((p) => p.x - p.sx / 2)), x1: Math.max(...ps.map((p) => p.x + p.sx / 2)), z0: Math.min(...ps.map((p) => p.z - p.sz / 2)), z1: Math.max(...ps.map((p) => p.z + p.sz / 2)) } : { x0: X0, x1: X0 + W, z0: Z0 - L, z1: Z0 };
       const x = (b.x0 + b.x1) / 2, door = (b.z0 + b.z1) / 2 > Z0 - L / 2, z = door ? Math.min(Z0 - 0.4, b.z1 + 0.9) : Math.max(Z0 - L + 0.4, b.z0 - 0.9), reach = Math.min(14, Math.max(2.5, (b.z1 - b.z0) * 0.7 + 0.9));
-      return { key: 'cam:' + d.id, i: d.nth, kind: 'room', code: '', name: rm.r.name + ', ' + this.vdName(d).toLowerCase(), pos: [x, YF + 2.5, z], tgt: [x, YF + 0.2, z + (door ? -reach : reach)], fov: 78 };
+      return { key: 'cam:' + d.id, i: d.nth, kind: 'room', code: '', name: rm.r.name + ', ' + d.name.toLowerCase(), pos: [x, YF + 2.5, z], tgt: [x, YF + 0.2, z + (door ? -reach : reach)], fov: 78 };
     });
   },
   // ---------- one lane ----------
   // the pens of a lane; one that goes on behind a walkway under the same letter is one lane
   vlPens(r, i) { const nm = this.E.rowNames(r)[i], of = this.vdLaneOf(r), D = this.Dv().room[r.id]; return D.pens.concat(D.drawn || []).map((p) => p.code).filter((c) => of(c) === nm); },
-  vlName(r, i) { const t = this.ltr(r, i); return this.isEndRow(r, i) ? 'Row ' + t : (/^[A-Z]{1,3}$/.test(t) ? 'Lane ' : '') + t; },
+  vlName(r, i) { const t = this.ltr(r, i); return this.rowSpace(r, i) || (/^[A-Z]{1,3}$/.test(t) ? 'Lane ' : '') + t; },
   // the lane's card is open, or lies under what was opened from it
   vlOn() { const O = this.ovS(); return !!O.lane && (O.panel === 'lane' || (O.hist || []).some((h) => h.panel === 'lane')); },
   vlPick(rid, i) {
-    const O = this.ovS(), r = this.roomById(rid); if (!r || !this.rowAt(r, i) || (this.tkLive && this.tkLive())) return;
-    if (O.selecting || O.picking) { this.vlToggle(this.vlPens(r, i)); return; } this.vlOpen(rid, i);
+    const O = this.ovS(), r = this.roomById(rid); if (!r || !this.rowAt(r, i)) return;
+    if (O.selecting || O.picking) { this.vlToggle(this.vlPens(r, i)); return; } if (this.tkLive && this.tkLive()) return; this.vlOpen(rid, i);
   },
   // picked for Select, or for a device: these pens come in; when all of them were in, they go out
   vlToggle(codes) {
@@ -193,9 +228,9 @@ Object.assign(Component.prototype, {
     rm.pens.forEach((p) => { [-1, 1].forEach((s) => { v.set(p.x + s * p.sx / 2, this.Y.YF, p.z).applyMatrix4(rm.g.matrixWorld).project(this.camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, inn = v.z < 1 && x > 0 && x < W && y > 0 && y < H; if (!inn) whole = false; else if (!codes || codes.has(p.code)) far = Math.max(far, x); }); });
     if (far <= edge) return; if (whole) { this.reframe(500); this.vdKeep(); return; } const k = (far - edge) / this.ppm(), a = this.cam.yaw; this.tweenTo(Object.assign({}, this.cam, { tx: this.cam.tx + Math.cos(a) * k, tz: this.cam.tz - Math.sin(a) * k }), 400);
   },
-  // Pigs opens over the farm: the farm moves into what the card leaves free. A kind is ticked: when none of its pens is in sight (they lay under the card, or the map was moved) the whole farm is shown
+  // Pigs or Devices opens over the farm: the farm moves into what the card leaves free, and so does a room. A kind is ticked: when none of its pens is in sight (they lay under the card, or the map was moved) the whole farm is shown
   vkShow(ticked) {
-    const u = this.ui(); if (u.view !== 'farm' || !this.camera) return; const W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
+    const u = this.ui(); if (u.view === 'room' && !ticked) { this.vlShow(u.roomId, null); return; } if (u.view !== 'farm' || !this.camera) return; const W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
     if (!ticked) { const q = this.scopeFit(u).pts.map(at); go = q.every((s) => seen(s, W)) && q.some((s) => s.x > edge); }
     else if (u.vf) { const ps = []; this.rooms.forEach((rm) => { const c = this.vdCells(rm.id); if (this.inScope(rm.r, u)) rm.pens.concat(rm.spens || []).forEach((p) => { if (this.locationMatches(c[p.code], u.vf)) ps.push(at(this.wpos(rm, p.x, this.Y.YF, p.z))); }); }); go = ps.length > 0 && !ps.some((q) => seen(q, edge)); }
     if (go) { this.reframe(500); this.vdKeep(); }
@@ -225,6 +260,8 @@ Object.assign(Component.prototype, {
     if (L && (!O.panel || !r || !this.rowAt(r, L.i) || (O.panel === 'lane' && ((u.psel || []).length || !(on && u.sel.i === L.i))))) { if (O.panel === 'lane') O.panel = ''; if (this.vlOn()) O.hist = []; O.lane = null; }
     if (on && !(this.vlOn() && !(u.psel || []).length)) setTimeout(() => { const q = this.ui(); if (this.ovOn(q) && q.sel && q.sel.kind === 'lane' && !(this.vlOn() && !(q.psel || []).length)) this.updateSel(this.put({ sel: null })); }, 0);
     if (!O.panel && !O.selecting && !O.picking) this.vdHome();
+    // (a camera is open as long as its card is)
+    if (u.icam && O.panel !== 'devices') setTimeout(() => { const q = this.ui(); if (this.ovOn(q) && q.icam && this.ovS().panel !== 'devices') this.closeCam(); }, 0);
   },
   // the clicks: k is what was clicked, v the rest of its name. true: done here
   vdAct(k, v) {
@@ -239,12 +276,14 @@ Object.assign(Component.prototype, {
     if (up && (k === 'back' || k === 'devback') && O.hist.length <= 1) return this.vlUp();
     if (up && k === 'close' && O.panel === 'lane') return this.vlUp();
     if (up && ['popclose', 'select', 'pick', 'devices', 'close'].indexOf(k) >= 0) { if (O.panel === 'lane') O.panel = ''; O.hist = []; O.lane = null; }
+    // (picking begins anew: the line about the pens that are no longer picked goes, it stood on the letters of the lanes)
+    if ((k === 'select' && !O.selecting) || k === 'pick') { const t = this.ui().toast; if (t && t.pick) this.dropToast(); }
     // (the bar for picking pens is as wide as the map: the card it was opened from goes)
     if (k === 'pick' && O.panel === 'devices') O.panel = '';
     return false;
   },
   vlCardHtml() {
-    const H = OVH, K = H.K, L = this.ovS().lane, r = L && this.roomById(L.rid); if (!r) return ''; const pens = this.vlPens(r, L.i), cells = this.vdCells(r.id), of = this.vdLaneOf(r), n = {}, word = this.isEndRow(r, L.i) ? 'row' : 'lane'; let young = 0;
+    const H = OVH, K = H.K, L = this.ovS().lane, r = L && this.roomById(L.rid); if (!r) return ''; const pens = this.vlPens(r, L.i), cells = this.vdCells(r.id), of = this.vdLaneOf(r), n = {}, sp = this.rowSpace(r, L.i), bare = !!sp || !!(this.rowAt(r, L.i) || { runs: [] }).runs.length && this.rowAt(r, L.i).runs.every((q) => this.flIsSpace(q.type)); let young = 0;
     pens.forEach((c) => { const x = cells[c]; if (!x || !x.kind) return; const w = pigKind(x); n[w.many] = n[w.many] || { n: 0, one: w.one }; n[w.many].n += pigsIn(x); young += x.kind === 'litter' ? x.litter || 0 : 0; });
     const pigs = Object.keys(n).sort((a, b) => n[b].n - n[a].n).map((w) => [n[w].n, n[w].n === 1 ? n[w].one : w]).concat(young ? [[young, 'piglets']] : []), need = pens.filter((c) => cells[c] && cells[c].flag).sort((a, b) => (cells[b].flag.lvl === 'urgent') - (cells[a].flag.lvl === 'urgent')), many = need.reduce((a, c) => a + (cells[c].flag.n || 1), 0);
     const line = 'width: 100%; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 0; border: 0; border-top: 1px solid #EEF0EA; background: transparent; font: inherit; font-size: 13.5px; color: ' + K.ink + '; cursor: pointer; text-align: left;', quiet = (t) => '<span style="font-size: 12.5px; line-height: 17px; color: ' + K.muted + ';">' + H.esc(t).replace(/ (\S{1,3})$/, '&nbsp;$1') + '</span>'; // (no letter alone on a line)
@@ -255,11 +294,11 @@ Object.assign(Component.prototype, {
     const devs = this.vdAll(r.id).map((d) => ({ d: d, s: d.serves === 'pens' ? vdLane(d, pens, of) : d.serves === 'spot' && over(d) ? { pens: [], others: [] } : null })).filter((x) => x.s).sort((a, b) => rank.indexOf(a.d.kind) - rank.indexOf(b.d.kind)), no = [['water', 'water'], ['feeder', 'feed']].filter((k) => !devs.some((x) => x.d.kind === k[0])).map((k) => k[1]);
     const rows = devs.map((x, i) => {
       const d = x.d, s = x.s, shared = s.metered && s.others.length, R = vdRead(shared || !s.pens.length || s.metered ? d : Object.assign({}, d, { pens: s.pens }), cells, r.id), part = s.pens.length && s.pens.length < pens.length, hot = R.stopped ? K.red : R.high ? K.amber : '';
-      const sub = [part ? this.penRanges(s.pens) : '', shared ? 'No reading for this ' + word + ', shared with ' + vdPlaces(s.others, this.vdRows(r)) : '', shared && !R.stopped ? 'Whole line: ' + R.text : ''].filter(Boolean);
-      return '<button type="button"' + H.A('vldev:' + d.id) + ' style="' + line + (i ? '' : ' border-top: 0;') + '"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;"><span>' + H.esc(this.vdName(d)) + '</span>' + sub.map(quiet).join('') + '</span>' + (shared && !R.stopped ? '' : '<span style="font-weight: 600; white-space: nowrap;' + (hot ? ' color: ' + hot + ';' : '') + '">' + H.esc(R.text) + (R.high ? ', high' : '') + '</span>') + H.icon(H.I.chev, 15) + '</button>';
+      const sub = [part ? this.penRanges(s.pens) : '', shared ? 'No reading for this lane, shared with ' + vdPlaces(s.others.sort(this.E.byLetter)) : '', shared && !R.stopped ? 'Whole line: ' + R.text : ''].filter(Boolean);
+      return '<button type="button"' + H.A('vldev:' + d.id) + ' style="' + line + (i ? '' : ' border-top: 0;') + '"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;"><span>' + H.esc(d.name) + '</span>' + sub.map(quiet).join('') + '</span>' + (shared && !R.stopped ? '' : '<span style="font-weight: 600; white-space: nowrap;' + (hot ? ' color: ' + hot + ';' : '') + '">' + H.esc(R.text) + (R.high ? ', high' : '') + '</span>') + H.icon(H.I.chev, 15) + '</button>';
     }).join('');
-    return '<div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px;"><span style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 18px; font-weight: 600; letter-spacing: -.01em;">' + H.esc(this.vlName(r, L.i)) + '</span><span style="font-size: 12.5px; color: ' + K.muted + ';">' + pens.length + (pens.length === 1 ? ' pen' : ' pens') + '</span></span><button type="button"' + H.A('close') + ' aria-label="Close the ' + word + '" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; background: transparent; color: ' + K.muted + '; cursor: pointer;">' + H.icon('m18 6-12 12M6 6l12 12', 16) + '</button></div>' +
+    return '<div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px;"><span style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 18px; font-weight: 600; letter-spacing: -.01em;">' + H.esc(this.vlName(r, L.i)) + '</span><span style="font-size: 12.5px; color: ' + K.muted + ';">' + (sp ? 'Space, no pens' : bare ? 'Spaces, no pens' : pens.length + (pens.length === 1 ? ' pen' : ' pens')) + '</span></span><button type="button"' + H.A('close') + ' aria-label="Close the ' + (sp ? 'space' : 'lane') + '" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; background: transparent; color: ' + K.muted + '; cursor: pointer;">' + H.icon('m18 6-12 12M6 6l12 12', 16) + '</button></div>' + (bare ? '' :
       this.tkBox('<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px;">' + (pigs.length ? pigs.map((p) => '<span style="font-size: 22px; line-height: 26px; font-weight: 600;">' + p[0].toLocaleString('en-GB') + '</span><span style="font-size: 13px; color: ' + K.muted + '; margin-right: 8px;">' + p[1] + '</span>').join('') : '<span style="font-size: 13.5px;">No pigs here</span>') + '</div>' + look) +
-      '<div style="height: 12px;"></div>' + this.tkBox((devs.length ? '<div style="font-size: 12.5px; color: ' + K.muted + ';">Today</div>' + rows : '') + (no.length ? '<div style="' + (devs.length ? 'border-top: 1px solid #EEF0EA; padding-top: 10px; margin-top: 4px;' : '') + '">' + quiet('No ' + no.join(' or ') + ' line on this ' + word) + '</div>' : ''));
+      '<div style="height: 12px;"></div>' + this.tkBox((devs.length ? '<div style="font-size: 12.5px; color: ' + K.muted + ';">Today</div>' + rows : '') + (no.length ? '<div style="' + (devs.length ? 'border-top: 1px solid #EEF0EA; padding-top: 10px; margin-top: 4px;' : '') + '">' + quiet('No ' + no.join(' or ') + ' line on this lane') + '</div>' : '')));
   }
 });

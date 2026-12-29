@@ -37,7 +37,7 @@ test('E2-1: an old document without doors or to loads and derives exactly as bef
     const doc = JSON.parse(fs.readFileSync(new URL('../farms/' + n + '.json', import.meta.url), 'utf8'));
     // (a door also says how wide it is: 160 cm, as it always was)
     const der = E.derive(JSON.parse(JSON.stringify(doc))); Object.values(der.room).forEach((r) => (r.doors || []).forEach((x) => { assert.equal(x.w, 160); delete x.w; }));
-    const a = JSON.stringify(der, (k, v) => (k === 'hold' ? undefined : v)), b = JSON.stringify(BASE.derive(JSON.parse(JSON.stringify(doc))));
+    const a = JSON.stringify(der, (k, v) => (k === 'hold' || k === 'wide' ? undefined : v)), b = JSON.stringify(BASE.derive(JSON.parse(JSON.stringify(doc))));
     assert.equal(a, b, n + ' derives the same');
     // an op that works the links out changes nothing when no two doors face each other
     const d2 = JSON.parse(JSON.stringify(doc)), res = E.applyOps(d2, [{ op: 'link_doors' }], { mutate: true });

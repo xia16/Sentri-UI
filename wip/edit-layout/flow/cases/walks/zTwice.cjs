@@ -1,0 +1,18 @@
+// Farm view, inside a room: the second click of a slow double click does nothing (the map has moved, something else lies there), and a drag that begins on any sign slides the map
+process.env.DBG = '1';
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+const room = async (U, id) => { const t = (await U.tags('room')).find((q) => q.room === id); if (!t) throw new Error('no name for ' + id); await U.at(t.x, t.y, 2400); };
+const st = (U) => U.peek(() => { const f = window.__l3, u = f.ui(), O = f.ovS(); return { room: u.roomId || '', psel: (u.psel || []).join(','), panel: O.panel || '', lane: O.lane ? O.lane.i : '', gp: f.gpS() ? f.gpS().code : '', doc: JSON.stringify(f.M()) }; });
+walk('zTwice', async (U) => {
+  const m = U.page.mouse, twice = async (t, gap) => { await m.move(t.x, t.y); await U.wait(200); for (const k of [0, 1]) { await m.down(); await U.page.waitForTimeout(50); await m.up(); await U.page.waitForTimeout(gap); } await U.wait(1700); };
+  await U.farm(); await room(U, 'g2'); const doc0 = (await st(U)).doc;
+  const cam = () => U.peek(() => { const f = window.__l3, r = f.rooms.find((x) => x.id === f.ui().roomId), v = new f.T.Vector3(0, 0, 0).applyMatrix4(r.g.matrixWorld).project(f.camera); return [v.x * 700, v.y * 400]; });
+  const home = async () => { await U.press('Up one level', 1500); await U.press('Up one level', 1500).catch(() => 0); await room(U, 'g2'); }; await home();
+  for (const kind of ['door', 'lane', 'pen', 'flag']) { const t = (await U.tags(kind))[0]; if (!t) { U.ok(false, 'no ' + kind + ' to drag'); continue; } const a = await cam(); await m.move(t.x, t.y); await m.down(); for (let i = 1; i <= 8; i++) { await m.move(t.x + i * 10, t.y + i * 5); await U.page.waitForTimeout(16); } await m.up(); await U.wait(700); const b = await cam(), s = await st(U); U.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 15 && !s.panel && !s.psel, 'a drag that begins on "' + t.text.slice(0, 12) + '" slides the map: ' + Math.round(Math.hypot(a[0] - b[0], a[1] - b[1])) + ' px, nothing opens'); }
+  await U.shot('slid'); await home();
+  for (const gap of [90, 320]) { const c = (await U.tags('lane')).find((t) => /^C/.test(t.text)); await twice(c, gap); const s = await st(U); U.ok(s.panel === 'lane' && s.lane === 2 && !s.psel, 'letter C twice, ' + gap + ' ms apart: lane C stays open (' + s.panel + ' ' + s.lane + ' ' + s.psel + ')'); await U.shot('laneC' + gap); await U.key('Escape', 1200); await U.key('Escape', 1200); if ((await st(U)).room !== 'g2') await room(U, 'g2'); }
+  for (const gap of [90, 320]) { const t = (await U.tags('room')).find((q) => q.room === 'g3'); await twice(t, gap); const s = await st(U); U.ok(s.room === 'g3' && !s.gp && !s.psel, 'Gestation 3 twice, ' + gap + ' ms apart: the room is open and nothing in it (' + s.room + ' ' + s.gp + s.psel + ')'); await U.press('Up one level', 1500); await room(U, 'g2'); }
+  const p = (await U.tags('pen')).filter((t) => /^A/.test(t.text)); await U.at(p[1].x, p[1].y, 1500); const one = (await st(U)).psel; const q = (await U.tags('pen')).filter((t) => /^A/.test(t.text) && t.text !== one)[2]; await U.at(q.x, q.y, 1500); const two = await st(U); U.ok(two.psel === q.text.trim(), 'the next pen, a moment later, opens as ever: ' + one + ', ' + two.psel);
+  await U.key('Escape', 1200); await U.press('Select', 1000); const r = (await U.tags('pen')).filter((t) => /^D/.test(t.text))[1]; await twice(r, 200); const s = await U.peek(() => (window.__l3.ovS().picked || []).join(',')); U.ok(s === '', 'while picking, every click counts: in and out again (' + s + ')'); await U.shot('picking');
+  U.ok((await st(U)).doc === doc0, 'the layout is as before');
+});

@@ -106,10 +106,11 @@ test('pens deeper than a new room keep a way along their front', () => {
   const room = { id: 'r', name: 'R', at: { x: 0, z: 0 }, base: { w: 900, l: 2400 }, aisle: { wall: 0, left: 0, right: 0, front: 0, back: 0 }, lanes: [{ runs: [{ type: 't', n: 1 }] }] }, tm = (l) => ({ t: { id: 't', name: 'T', w: 800, l, uses: ['Gestation'] } });
   const W = (l, r) => E.roomGeom(Object.assign({}, room, r), tm(l)).W; assert.equal(W(600), 900); assert.equal(W(1010), 1110); assert.equal(W(1010, { outline: [[0, 0], [1010, 0], [1010, 2400], [0, 2400]] }), 1010, 'a size that was set stays');
 });
-test('one can go out as far as Fit does: a farm of 450 m, and as much ground around it', () => {
-  const m = HTML.match(/\n  maxDist\(\) \{ (.*) \}\n/); assert.ok(m, 'maxDist is in the page'); const f = new Function(m[1]), box = (x, z) => ({ siteAll: () => ({ box: { min: { x: 0, z: 0 }, max: { x, z } } }) });
-  assert.ok(f.call(box(240, 435)) > 745 * 1.42, 'one click on Zoom out from Fit goes out'); assert.ok(f.call(box(20, 12)) >= 700); assert.ok(f.call({ siteAll: () => ({}) }) >= 700); assert.ok(f.call(box(3000, 3000)) <= 6000, 'not past what the camera draws');
-  assert.ok(!/Math\.min\(700, /.test(HTML), 'no fixed limit is left');
+test('one can go out one step further than Fit, on every farm: a big one from further off, and never to where a farm is a patch in the grass', () => {
+  const m = HTML.match(/\n  maxDist\(\) \{\n([\s\S]*?)\n  \}\n/), g = HTML.match(/\n  groundDist\(c\) \{ (.*) \}\n/); assert.ok(m && g, 'maxDist and groundDist are in the page'); const f = new Function(m[1]), ground = new Function('c', g[1]);
+  const page = (dist, FL) => { let asked = 0; const p = { W: 1200, H: 800, dv: 1, siteBox: {}, FL, flE: FL && FL.ed ? {} : null, Y: { YS: 0 }, ui: () => ({ view: 'room', roomId: 'g1', zoneId: 'z' }), insets: () => ({}), groundDist: ground, presetFor: (u) => { asked++; p.asked = asked; p.u = u; return { dist, ty: 0, pitch: 0.7 }; } }; return p; };
+  const p = page(200), d = f.call(p); assert.ok(d >= 200 * 1.4 - 1 && d < 200 * 1.5, 'one step after Fit: ' + d); assert.equal(p.u.view, 'farm', 'measured on the farm, also with a room open'); assert.equal(p.u.zoneId, ''); f.call(p); assert.equal(p.asked, 1, 'counted once for a farm and a size of the map'); p.siteBox = {}; f.call(p); assert.equal(p.asked, 2, 'and again when the farm has changed');
+  assert.ok(f.call(page(745)) > 745 * 1.4, 'a farm of 450 m: past its own Fit as well'); assert.ok(f.call(page(40)) >= 150, 'an empty farm: ground to put a room on'); assert.ok(f.call(page(8, { ed: { w: 240, l: 60 } })) < 15, 'the pen editor: of the pen'); assert.ok(!/Math\.min\(700, /.test(HTML), 'no fixed limit is left');
 });
 test('Fit shows a road drawn past the last building, and the one being drawn; a suggested way does not move the view', () => {
   const m = HTML.match(/\n  siteAll\(\) \{\n([\s\S]*?)\n  \}\n/); assert.ok(m, 'siteAll is in the page'); const f = new Function(m[1]);

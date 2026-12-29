@@ -6,8 +6,9 @@ walk('f08', async (U) => { const pg = U.page; await U.farm(); await U.edit();
   const along = async (m) => { const a = await U.pt(100, 500), b = await U.pt(200, 500); return { x: (b.x - a.x) * m, y: (b.y - a.y) * m }; }, tag = async (k, t) => (await U.tags(k)).find((x) => x.text === t), grip = async (k) => (await K.grips(U)).find((q) => q.k === k);
   await U.tag('Sick room', 'room', 1500); const b0 = (await K.st(U)).lanes[1].x0; await drag('lane B', await tag('lane', 'B'), await along(1.8), 45, { moves: 1 }); U.ok((await K.st(U)).lanes[1].x0 > b0 + 100, 'and the lane stands where it was let go'); await U.key('Meta+z', 900);
   await drag('door', (await U.tags('door'))[0], await along(1.5), 40); await U.key('Meta+z', 900);
+  if (!(await U.tags('lane')).length) await U.key('Escape', 600); // (the door's card is open: no letters)
   await U.tag('B', 'lane', 1100); { const d = await K.dir(U, 'along', 1), g = await grip('pens'); await drag('more pens', g, { x: d.x * 5, y: d.y * 5 }, 40, { faint: 12 }); await U.key('Meta+z', 900); }
   await U.tag('B', 'lane', 1100); { const g = await grip('deep'), d = await K.dir(U, 'across', 1); if (g) { await drag('deeper pens', g, { x: -d.x, y: -d.y }, 30, { faint: 12 }); await U.key('Meta+z', 900); } }
   await U.tag('B', 'lane', 1100); { const g = await grip('wide'), d = await K.dir(U, 'along', 1); U.ok(!!g, 'there is a ring for the width'); if (g) { await drag('wider pens', g, { x: d.x * 1.5, y: d.y * 1.5 }, 30, { faint: 12 }); await U.key('Meta+z', 900); } }
-  await U.key('Escape', 700); await U.tap('[data-fl="rsz:open"]', 1200); { const g = await grip('wall:x1') || (await K.grips(U)).find((q) => /^wall/.test(q.k)); U.say(g && g.k); if (g) await drag('wall', g, await along(1.5), 30); }
+  await U.key('Escape', 700); await U.tap('[data-fl="rsz:open"]', 1200); { const g = await grip('wall:x1') || (await K.grips(U)).find((q) => /^wall/.test(q.k)); U.say(g && g.k); if (g) await drag('wall', g, await along(1.53), 30); /* (1.5 m lies on the edge between two steps of 10 cm: the hand that trembles there gives another size each time) */ }
 });

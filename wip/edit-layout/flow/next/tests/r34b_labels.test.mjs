@@ -35,9 +35,9 @@ test('marks on pens: held, each stays on the pen it stood on although another co
 });
 test('the line at the bottom: between the zoom buttons and the card, beside the buttons, or above them', () => {
   const g = G.guideBox;
-  assert.deepEqual(g(1360, 300, 312, 376, true), { l: 312, r: 376, b: 24 }, 'enough space: in the middle, as before');
-  assert.deepEqual(g(950, 470, 312, 312, false), { l: 338, r: null, b: 24 }, 'the chat is open, no card: beside the buttons');
+  assert.deepEqual(g(1360, 300, 312, 376, true), { l: 312, r: 376, b: 12 }, 'enough space: in the middle, as before');
+  assert.deepEqual(g(950, 470, 312, 312, false), { l: 338, r: null, b: 12 }, 'the chat is open, no card: beside the buttons');
   const up = g(950, 470, 312, 376, true); assert.equal(up.b, 80); assert.ok(up.l >= 12 && up.l + 470 <= 950 - 376, 'a card: above the buttons, and it ends before the card');
   assert.equal(g(950, 700, 312, 376, true).wrap, true, 'too long for that as well: two rows');
-  assert.deepEqual(g(950, 400, 12, 376, true, false, true), { l: 12, r: 376, b: 24 }, 'the pen editor has no such buttons');
+  assert.deepEqual(g(950, 400, 12, 376, true, false, true), { l: 12, r: 376, b: 12 }, 'the pen editor has no such buttons');
 });

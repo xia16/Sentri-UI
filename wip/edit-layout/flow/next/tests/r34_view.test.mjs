@@ -41,11 +41,11 @@ test('a line with one meter has no reading for one of its lanes', () => {
   assert.equal(V.lane({ kind: 'water', pens: B }, A, of), null); assert.equal(V.lane({ kind: 'heat', pens: A.concat(B) }, A, of).metered, false, 'lamps are counted one by one');
 });
 test('lanes in words', () => {
-  assert.equal(V.places(['B'], []), 'lane B'); assert.equal(V.places(['B', 'C', 'D'], []), 'lanes B, C and D'); assert.equal(V.places(['A', 'B', 'C'], ['C']), 'lanes A and B and row C'); assert.equal(V.places(['C'], ['C']), 'row C');
-  const all = ['A', 'B', 'C', 'D', 'E']; assert.equal(V.short(['A'], [], all), 'Lane A'); assert.equal(V.short(['A', 'B'], [], all), 'Lanes A, B'); assert.equal(V.short(['C', 'D', 'E'], [], all), 'Lanes C–E'); assert.equal(V.short(['A', 'C', 'D'], [], all), 'Lanes A, C, D'); assert.equal(V.short(['E'], ['E'], all), 'Row E');
+  assert.equal(V.places(['B']), 'lane B'); assert.equal(V.places(['B', 'C', 'D']), 'lanes B, C and D'); assert.equal(V.places([]), '');
+  const all = ['A', 'B', 'C', 'D', 'E']; assert.equal(V.short(['A'], all), 'Lane A'); assert.equal(V.short(['A', 'B'], all), 'Lanes A, B'); assert.equal(V.short(['C', 'D', 'E'], all), 'Lanes C–E'); assert.equal(V.short(['A', 'C', 'D'], all), 'Lanes A, C, D');
 });
 test('the pens of a lane, of a row across the room, and of a lane that goes on behind a walkway', () => {
-  const c = app(), r = (id) => M.rooms.find((x) => x.id === id); assert.equal(c.vlPens(r('g1'), 4).length, 6); assert.deepEqual(c.vlPens(r('sick'), 0), ['A1', 'A2']); assert.deepEqual(c.vlPens(r('sick'), 2), ['C1']); assert.equal(c.vdLanes(r('sick'), ['A1', 'C1']), 'lane A and row C');
+  const c = app(), r = (id) => M.rooms.find((x) => x.id === id); assert.equal(c.vlPens(r('g1'), 4).length, 6); assert.deepEqual(c.vlPens(r('sick'), 0), ['A1', 'A2']); assert.deepEqual(c.vlPens(r('sick'), 2), ['C1']); assert.equal(c.vdLanes(r('sick'), ['A1', 'C1']), 'lanes A and C');
   assert.deepEqual(c.vdLanes(r('g1'), dev('g1-water-cde').pens, true), 'Lanes C–E');
   // each lane of a room says who shares its line
   const s = V.lane(dev('g1-water-cde'), c.vlPens(r('g1'), 2), c.vdLaneOf(r('g1'))); assert.deepEqual(s.others, ['D', 'E']);

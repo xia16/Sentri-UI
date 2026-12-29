@@ -6,7 +6,7 @@ walk('g7', async (U) => {
   await U.farm(); await U.edit(); const q1 = await H.box('Quarantine 1'), x = (q1.x0 + q1.x1) / 2, b = await H.box('Gestation 1');
   const p = await H.draw([[x, q1.z1 + 3], [x, q1.z0 - 3]]); await U.wait(900); let s = await under(); await U.shot('drawn'); U.say(s);
   U.ok(s && s.hid === 0, 'the path just drawn stands beside its card: ' + JSON.stringify(s && s.at)); U.ok(s && s.dots >= 2, 'its dots can be taken: ' + (s && s.dots));
-  await U.key('Escape', 700); await U.press('Plan', 1500); await U.key('f', 900); const e = p.pts, i = e.findIndex((q, k) => k < e.length - 1 && Math.abs(q[0] - e[k + 1][0]) < 0.05 && Math.abs(q[1] - e[k + 1][1]) > 8);
+  await U.key('Escape', 700); await U.press('Plan', 1500); await U.press('Fit to the screen', 900); /* (Plan keeps the part of the farm that was in view) */ const e = p.pts, i = e.findIndex((q, k) => k < e.length - 1 && Math.abs(q[0] - e[k + 1][0]) < 0.05 && Math.abs(q[1] - e[k + 1][1]) > 8);
   await H.click(await H.scr(e[i][0], e[i][1] * 0.75 + e[i + 1][1] * 0.25), 1600); s = await under(); await U.shot('plan'); U.say(s); U.ok(s && s.hid === 0, 'picked in Plan too: ' + JSON.stringify(s && s.at));
   await U.key('Escape', 700); await H.draw([[b.x0 + 4, b.z1 + 5], [b.x0 + 34, b.z1 + 5]]); await U.key('Escape', 700); const c0 = await cam(); await H.click(await H.scr(b.x0 + 27, b.z1 + 5), 1600); const c1 = await cam(); s = await under(); await U.shot('elsewhere'); U.say(s, c0, c1);
   U.ok(s && s.hid === 0 && c0.every((v, k) => Math.abs(v - c1[k]) < 0.01), 'a path that is not under the card moves nothing');

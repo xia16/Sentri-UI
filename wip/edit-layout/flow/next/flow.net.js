@@ -16,12 +16,12 @@
 const farmNet = (() => {
   const W = 1.2, OFF = 0.9, ROW = 0.62, BARN = 25, PASF = 0.3, ROWF = 0.35, TURN = 3, R2 = (v) => Math.round(v * 100) / 100;
   // the corridors: the clear strip between rooms that face each other, rooms of one row taken together
-  function corridors(rooms) {
+  function corridors(rooms, max) {
     const out = [];
     [['x', 'z'], ['z', 'x']].forEach(([s, c]) => {
       const S0 = s + '0', S1 = s + '1', C0 = c + '0', C1 = c + '1', list = [];
       rooms.forEach((a) => rooms.forEach((b) => {
-        const g = b[C0] - a[C1]; if (a === b || g < 0.6 || g > 6) return;
+        const g = b[C0] - a[C1]; if (a === b || g < (max ? 0.5 : 0.6) || g > (max || 6)) return;
         const o0 = Math.max(a[S0], b[S0]), o1 = Math.min(a[S1], b[S1]); if (o1 - o0 < 1) return;
         if (rooms.some((r) => r !== a && r !== b && r[S0] < o1 - 0.05 && r[S1] > o0 + 0.05 && r[C0] < b[C0] - 0.05 && r[C1] > a[C1] + 0.05)) return;
         list.push({ ax: s, lo: a[C1], hi: b[C0], s0: o0, s1: o1 });
@@ -31,13 +31,15 @@ const farmNet = (() => {
         const q = out.find((t) => t.ax === s && Math.min(t.hi, p.hi) - Math.max(t.lo, p.lo) >= 0.6 && p.s0 - t.s1 <= 4 && t.s0 - p.s1 <= 4 && Math.abs((t.hi - t.lo) - (p.hi - p.lo)) < 1.5);
         if (q) { q.lo = Math.max(q.lo, p.lo); q.hi = Math.min(q.hi, p.hi); q.s0 = Math.min(q.s0, p.s0); q.s1 = Math.max(q.s1, p.s1); } else out.push(Object.assign({}, p));
       });
+      // (b0 to b1: as far as rooms stand on both sides)
+      out.filter((t) => t.ax === s).forEach((t) => { t.b0 = t.s0; t.b1 = t.s1; });
       // it runs on past the rooms of either row that stand on its line
       // (up to a room that stands in the gap itself: there it ends)
       const open = (t, a, b) => !rooms.some((r) => r[S0] < b - 0.05 && r[S1] > a + 0.05 && r[C0] < t.hi - 0.3 && r[C1] > t.lo + 0.3);
       out.filter((t) => t.ax === s).forEach((t) => { for (let more = true; more;) { more = false; rooms.forEach((r) => { if (Math.abs(r[C1] - t.lo) > 0.6 && Math.abs(r[C0] - t.hi) > 0.6) return; if (r[S1] > t.s1 + 0.05 ? !open(t, t.s1, r[S1]) : r[S0] < t.s0 - 0.05 ? !open(t, r[S0], t.s0) : true) return; if (r[S0] <= t.s1 + 2 && r[S1] > t.s1 + 0.05 && r[S0] >= t.s0 - 0.1) { t.s1 = r[S1]; more = true; } if (r[S1] >= t.s0 - 2 && r[S0] < t.s0 - 0.05 && r[S1] <= t.s1 + 0.1) { t.s0 = r[S0]; more = true; } }); } });
     });
     // two of them that lie on each other (a gap between two rows, seen both ways, or a yard): the longer one is the corridor
-    const G = out.map((t) => Object.assign(t, { mid: (t.lo + t.hi) / 2, w: t.hi - t.lo })).filter((t) => t.s1 - t.s0 > t.w * 1.2 || t.w <= 3);
+    const G = out.map((t) => Object.assign(t, { mid: (t.lo + t.hi) / 2, w: t.hi - t.lo })).filter((t) => t.s1 - t.s0 > t.w * 1.2 || t.w <= 3 || max > 6);
     // two that follow on from each other, where one row stands a step further out: the second begins where the first, the longer one, ends
     G.slice().sort((a, b) => b.s1 - b.s0 - a.s1 + a.s0).forEach((a, i, S) => S.slice(i + 1).forEach((b) => { if (a.ax !== b.ax || Math.abs(a.mid - b.mid) > 0.8 || b.s0 >= a.s1 - 0.05 || b.s1 <= a.s0 + 0.05) return; if (b.s1 > a.s1 + 1.5 && b.s0 >= a.s0 - 0.1) b.s0 = a.s1; else if (b.s0 < a.s0 - 1.5 && b.s1 <= a.s1 + 0.1) b.s1 = a.s0; }));
     return G;
@@ -54,17 +56,33 @@ const farmNet = (() => {
       const a = p.pts[i], b = p.pts[i + 1], ax = Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? 'x' : 'z', cc = ax === 'x' ? 'z' : 'x', up = b[ax] > a[ax], lo = Math.min(a[ax], b[ax]), hi = Math.max(a[ax], b[ax]);
       pas.filter((t) => t.ax === ax && Math.abs(t.mid - a[cc]) < 0.03 && Math.min(t.s1, hi) - Math.max(t.s0, lo) > Math.min(1.5, (t.s1 - t.s0) * 0.5)).sort((s, t) => (up ? s.s0 - t.s0 : t.s0 - s.s0)).forEach((t) => {
         const u0 = Math.max(t.s0, lo), u1 = Math.min(t.s1, hi), p0 = {}, p1 = {}; p0[cc] = p1[cc] = a[cc]; p0[ax] = up ? u0 : u1; p1[ax] = up ? u1 : u0;
-        const all = u1 - u0 > (t.s1 - t.s0) * 0.4, e0 = Object.assign({}, p0), e1 = Object.assign({}, p1); if (all) { e0[ax] = up ? t.s0 : t.s1; e1[ax] = up ? t.s1 : t.s0; } // (walked for a good part of it, it is a hall from end to end)
+        const c0 = Math.max(t.b0, t.s0), c1 = Math.min(t.b1, t.s1), all = u1 - u0 > (t.s1 - t.s0) * 0.4 && Math.min(u1, c1) - Math.max(u0, c0) > (c1 - c0) * 0.4, e0 = Object.assign({}, p0), e1 = Object.assign({}, p1); if (all) { e0[ax] = up ? Math.min(u0, c0) : Math.max(u1, c1); e1[ax] = up ? Math.max(u1, c1) : Math.min(u0, c0); } // (walked for a good part of where rooms stand on both sides, it is a hall from end to end)
         cur.push(p0); flush(); out.push({ pts: [e0, e1].map((q) => ({ x: R2(q.x), z: R2(q.z) })), w: Math.floor(t.w * 100 + 0.05) / 100, passage: true }); cur = [p1];
       });
       cur.push(b);
     }
     flush(); return out;
   }
+  // where a way runs on past the end of a narrow passage with a room still at its side, it stays as narrow until that room ends: it would lie on the wall
+  function squeeze(ways, rooms) {
+    const out = [];
+    ways.forEach((p) => { if (p.passage || p.corridor) { out.push(p); return; } let cur = [p.pts[0]]; const flush = () => { const q = simplify(cur); if (q.length > 1) out.push(Object.assign({}, p, { pts: q })); };
+      p.pts.slice(1).forEach((b, i) => { const a = p.pts[i], k = Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? 'x' : 'z', c = k === 'x' ? 'z' : 'x', up = b[k] > a[k], lo = Math.min(a[k], b[k]), hi = Math.max(a[k], b[k]);
+        const at = (v) => { const d = Math.min(...rooms.filter((r) => v > r[k + '0'] && v < r[k + '1']).map((r) => Math.max(r[c + '0'] - a[c], a[c] - r[c + '1']))); return d < p.w / 2 - 0.05 && d >= 0.28 ? Math.floor(d * 200 + 0.05) / 100 : 0; };
+        const end = (q) => ways.some((t) => t.passage && t.pts.length === 2 && Math.abs(t.pts[0][c] - t.pts[1][c]) < 0.03 && t.pts.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < 0.03)), pt = (v) => Object.assign({}, a, { [k]: R2(v) });
+        if (Math.abs(a[c] - b[c]) < 0.03) { const S = [lo, hi].concat(...rooms.map((r) => [r[k + '0'], r[k + '1']])).filter((v) => v >= lo && v <= hi).sort((x, y) => (up ? x - y : y - x)), L = S.slice(1).map((e, j) => { const s = S[j], w = Math.abs(e - s) > 0.1 ? at((s + e) / 2) : 0; return { s: pt(s), e: pt(e), w: w, on: w > 0 && (end(pt(s)) || end(pt(e))) }; });
+          for (let n = 1; n < L.length; n++) if (L[n].w && L[n - 1].on) L[n].on = true; for (let n = L.length - 2; n >= 0; n--) if (L[n].w && L[n + 1].on) L[n].on = true;
+          L.forEach((q) => { if (!q.on) return; cur.push(q.s); flush(); out.push({ pts: [q.s, q.e], w: q.w, passage: true }); cur = [Object.assign({}, q.e)]; }); }
+        cur.push(b); });
+      flush(); });
+    // (on from the passage it belongs to, it is one piece with it)
+    for (let i = out.length - 1; i >= 0; i--) { const p = out[i]; if (!p.passage || p.pts.length !== 2) continue; const [a, b] = p.pts, k = Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? 'x' : 'z', c = k === 'x' ? 'z' : 'x'; const t = out.find((q) => q !== p && q.passage && q.pts.length === 2 && Math.abs(q.w - p.w) < 0.02 && Math.abs(q.pts[0][c] - a[c]) < 0.03 && Math.abs(q.pts[1][c] - a[c]) < 0.03 && Math.min(...[0, 1].map((n) => Math.min(Math.abs(q.pts[n][k] - a[k]), Math.abs(q.pts[n][k] - b[k])))) < 0.03); if (!t) continue; const v = [a[k], b[k], t.pts[0][k], t.pts[1][k]], f = t.pts[1][k] > t.pts[0][k]; t.pts[0][k] = f ? Math.min(...v) : Math.max(...v); t.pts[1][k] = f ? Math.max(...v) : Math.min(...v); out.splice(i, 1); }
+    return out;
+  }
   // a way that steps aside by less than a metre on its way from one thing to the next runs straight: a door still opens on it, and
   // where it meets another way it slides along that one. The ways that join the part that moves follow it
+  const near = (q, p) => { let d = 1e9; for (let i = 1; i < p.pts.length; i++) { const a = p.pts[i - 1], b = p.pts[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(a.x + dx * t - q.x, a.z + dz * t - q.z)); } return d; };
   function unkink(ways, solid, doors) {
-    const near = (q, p) => { let d = 1e9; for (let i = 1; i < p.pts.length; i++) { const a = p.pts[i - 1], b = p.pts[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(a.x + dx * t - q.x, a.z + dz * t - q.z)); } return d; };
     const clear = (a, b) => !solid.some((r) => Math.min(a.x, b.x) < r.x1 + 0.28 && Math.max(a.x, b.x) > r.x0 - 0.28 && Math.min(a.z, b.z) < r.z1 + 0.28 && Math.max(a.z, b.z) > r.z0 - 0.28 && !(doors || []).some((d) => (Math.hypot(d.x - a.x, d.z - a.z) < 1 || Math.hypot(d.x - b.x, d.z - b.z) < 1) && r.id === d.room));
     ways.forEach((p) => { if (p.corridor || p.passage) return;
       for (let i = p.pts.length - 3; i >= 1; i--) {
@@ -85,6 +103,27 @@ const farmNet = (() => {
         p.pts = simplify(P); i = Math.min(i, p.pts.length - 2);
       }
     });
+  }
+  // ways that go on from each other end to end with a step of less than a metre between them lie on one line, clear of every wall along them. Only when no door loses its way by it, no end hangs
+  // free, and no two ways come to lie beside one another. have: the ways that are there already, they stay
+  function level(ways, solid, doors, have) {
+    const legs = (l) => [].concat(...l.map((p) => p.pts.slice(1).map((b, i) => { const a = p.pts[i], k = Math.abs(a.z - b.z) < 0.02 ? 'x' : Math.abs(a.x - b.x) < 0.02 ? 'z' : '', c = k === 'x' ? 'z' : 'x'; return { p: p, i: i, k: k, c: c, at: a[c], w: p.w || W, s0: Math.min(a[k], b[k]), s1: Math.max(a[k], b[k]) }; }).filter((l) => l.k))), all = () => ways.concat(have);
+    // what is wrong with the ways as they lie: doors no way runs past (each needs steps of its own), ends that hang free, ways beside one another
+    const faults = () => {
+      const A = all(), L = legs(A), free = ways.reduce((n, p) => n + [p.pts[0], p.pts[p.pts.length - 1]].filter((e) => !doors.some((d) => Math.hypot(d.x - e.x, d.z - e.z) < 0.4) && !A.some((q) => q !== p && near(e, q) < 0.05)).length, 0);
+      return [doors.filter((d) => !L.some((l) => l.s1 - l.s0 >= 2 && Math.abs(d[l.c] - l.at) <= l.w / 2 + 0.1 && d[l.k] > l.s0 - 0.5 && d[l.k] < l.s1 + 0.5)).length, free, L.reduce((n, a, i) => n + L.slice(i + 1).filter((b) => a.k === b.k && a.p !== b.p && Math.abs(a.at - b.at) < (a.w + b.w) / 2 - 0.05 && Math.min(a.s1, b.s1) - Math.max(a.s0, b.s0) > 0.3).length, 0)];
+    };
+    const L = legs(ways.filter((p) => !p.corridor && !p.passage)).filter((l) => l.s1 - l.s0 >= 2), up = L.map((_, i) => i), g = (i) => { while (up[i] !== i) i = up[i]; return i; }, by = {};
+    L.forEach((a, i) => L.forEach((b, j) => { if (j > i && a.k === b.k && Math.abs(a.at - b.at) < 1 && Math.abs(Math.max(a.s0, b.s0) - Math.min(a.s1, b.s1)) < 0.1) up[g(j)] = g(i); })); L.forEach((l, i) => { (by[g(i)] = by[g(i)] || []).push(l); });
+    Object.keys(by).forEach((n) => {
+      const G = by[n], k = G[0].k, c = G[0].c, ats = G.map((l) => l.at); if (Math.max(...ats) - Math.min(...ats) < 0.02) return;
+      const cost = (v) => G.reduce((m, l) => m + Math.abs(l.at - v) * (l.s1 - l.s0), 0), was = JSON.stringify(ways.map((p) => p.pts)), f0 = faults(), back = () => JSON.parse(was).forEach((pts, i) => { ways[i].pts = pts; });
+      ats.concat(...solid.map((q) => [R2(q[c + '1'] + 0.3), R2(q[c + '0'] - 0.3)].filter((t) => ats.some((e) => Math.abs(e - t) < 1)))).filter((v, i, A) => A.indexOf(v) === i && G.every((l) => !solid.some((q) => l.s0 < q[k + '1'] + 0.28 && l.s1 > q[k + '0'] - 0.28 && v < q[c + '1'] + 0.28 && v > q[c + '0'] - 0.28))).sort((p, q) => cost(p) - cost(q)).slice(0, 4).some((v) => {
+        G.forEach((l) => { const o = l.at; ways.forEach((q) => { const P = q.pts; if (q === l.p) { P[l.i][c] = P[l.i + 1][c] = v; return; } [[0, 1], [P.length - 1, P.length - 2]].forEach(([m, n]) => { const t = P[m], u = P[n]; if (Math.abs(t[c] - o) < 0.03 && t[k] > l.s0 - 0.03 && t[k] < l.s1 + 0.03 && Math.abs(t[k] - u[k]) < 0.03) t[c] = v; }); }); });
+        if (faults().every((x, i) => x <= f0[i])) return true; back(); return false;
+      });
+    });
+    ways.forEach((p) => { p.pts = simplify(p.pts); });
   }
   function run(o) {
     // a gap is walked as a corridor when the doors of two rooms at least open on it;
@@ -269,6 +308,9 @@ const farmNet = (() => {
     // a corridor that came in through a room (in by one door, out by the other) and that lies a few steps from the rest is joined to it as well
     if (!have.length) { const up = new Map(), root = (n) => { while (up.has(n)) n = up.get(n); return n; }; edges.forEach(([a, b]) => { a = root(a); b = root(b); if (a !== b) up.set(a, b); });
       stubs.slice().forEach((s) => { if (!onMid(s.n)) return; const me = root(s.n), r = reach([{ n: s.n }], (n) => inTree.has(n) && root(n) !== me, HALLWAY); if (!r) return; lay(r.nodes); r.nodes.forEach((n) => { const p = root(n), q = root(s.n); if (p !== q) up.set(p, q); }); }); }
+    // (a door that nothing else could be joined to, no other door, no road and no way that is there: the steps out of it would end in the grass, so it gets none)
+    { const up = new Map(), root = (n) => { while (up.has(n)) n = up.get(n); return n; }, of = new Map(); edges.forEach(([a, b]) => { a = root(a); b = root(b); if (a !== b) up.set(a, b); }); stubs.forEach((s) => { const r = root(s.n); of.set(r, (of.get(r) || 0) + 1); });
+      const ends = new Set(); [...inTree].forEach((n) => { if (onRoad.has(n) || (have.length && haveAt(n))) ends.add(root(n)); }); for (let i = stubs.length - 1; i >= 0; i--) { const r = root(stubs[i].n); if (of.get(r) > 1 || ends.has(r)) continue; stubs.splice(i, 1); edges.forEach((e, k) => { if (root(e[0]) === r) edges.delete(k); }); } }
     // the tree as ways: straight on through a crossing, round a bend where nothing else joins
     const P = new Map(), nb = new Map(), link = (a, b) => { if (!nb.has(a)) nb.set(a, new Set()); if (!nb.has(b)) nb.set(b, new Set()); nb.get(a).add(b); nb.get(b).add(a); };
     edges.forEach(([a, b]) => { P.set('n' + a, at(a)); P.set('n' + b, at(b)); link('n' + a, 'n' + b); });
@@ -327,15 +369,27 @@ const farmNet = (() => {
         if (!best || (e - best[k]) * dir < 0.05 || Math.abs(e - best[k]) > BARN) return;
         // (up to the wall of a room that stands across its end)
         let to = e; solid.forEach((r) => { if (r[c + '0'] < t.at + 0.25 && r[c + '1'] > t.at - 0.25 && r[k + '1'] > Math.min(best[k], e) + 0.05 && r[k + '0'] < Math.max(best[k], e) - 0.05) to = dir > 0 ? Math.min(to, r[k + '0']) : Math.max(to, r[k + '1']); });
+        // (and not beside another way that runs there already with less than 30 cm between them, or on it: the walkway begins where that one ends)
+        wide.forEach((p) => { if (p.pts.indexOf(best) < 0) p.pts.slice(1).forEach((b, i) => { const a = p.pts[i], l0 = Math.min(a[k], b[k]), l1 = Math.max(a[k], b[k]); if (Math.abs(a[c] - b[c]) > 0.03 || Math.abs(a[c] - t.at) > (p.w + W) / 2 + 0.3 || l1 < Math.min(best[k], to) + 0.05 || l0 > Math.max(best[k], to) - 0.05) return; to = dir > 0 ? Math.max(best[k], Math.min(to, l0)) : Math.min(best[k], Math.max(to, l1)); }); });
         if ((to - best[k]) * dir > 0.05) best[k] = R2(to);
       });
     });
-    unkink(wide, solid, doors);
-    wide.moved = moved; return wide;
+    unkink(wide, solid, doors); level(wide, solid, doors, o.have || []);
+    const thin = squeeze(wide, o.rooms); thin.moved = moved; return thin;
   }
   run.corridors = corridors; run.unkink = unkink;
   return run;
 })();
+// what is left of a path P where it would run through rooms: the parts outside them, each ending half its width before the wall. Parts under a metre go
+const pathParts = (P, w, rooms) => {
+  const S = [], h = Math.ceil(w * 10), out = []; let l = null;
+  P.forEach((b, i) => { const a = P[i - 1] || b, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) * 20) || 1; for (let k = 1; k <= n; k++) S.push({ x: a.x + (b.x - a.x) * k / n, z: a.z + (b.z - a.z) * k / n, c: k === n }); });
+  const R = S.map((q) => rooms.some((f) => q.x > f.x0 + 0.05 && q.x < f.x1 - 0.05 && q.z > f.z0 + 0.05 && q.z < f.z1 - 0.05));
+  S.forEach((q, i) => { if (R.slice(Math.max(0, i - h), i + h + 1).some(Boolean)) l = null; else { if (!l) out.push(l = []); l.push(q); } });
+  return out.filter((o) => o.length > 20).map((o) => o.filter((q, i) => !i || i === o.length - 1 || q.c).map((q) => ({ x: q.x, z: q.z })));
+};
+// which door is which after a change: a map from room:k, as the doors were (doorSites), to the site as it is now. A door that was taken out of its room has none
+const pathDoorsNow = (old, now) => { const by = (l) => { const m = {}; l.forEach((s) => { (m[s.room] = m[s.room] || []).push(s); }); return m; }, A = by(old), B = by(now), out = new Map(); Object.keys(A).forEach((r) => A[r].forEach((s) => { const L = B[r] || [], t = L.length >= A[r].length ? L[s.k] : L.find((q) => (s.id ? q.id === s.id : q.wall === s.wall && Math.abs(q.offset - s.offset) < 5)); if (t) out.set(r + ':' + s.k, t); })); return out; };
 // a point that lies on the straight line between its neighbours is no bend: it goes (within 8 cm)
 const farmPlain = (pts) => { const P = pts.slice(); for (let i = P.length - 2; i > 0; i--) { const a = P[i - 1], b = P[i], c = P[i + 1], dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz), t = l ? ((b.x - a.x) * dx + (b.z - a.z) * dz) / l : -1; if (t > 0 && t < l && Math.abs((b.x - a.x) * dz - (b.z - a.z) * dx) / l < 0.08) P.splice(i, 1); } return P; };
 // a point where a way turns straight back on itself is a dead end: it goes, and the way takes its corner where it leaves that line (within 8 cm).
@@ -448,7 +502,7 @@ const farmRound = (a, b, w, rooms) => {
   }
   if (end < 0) return null; const P = []; for (let k = end; k >= 0; k = from[k]) { const n = k >> 1, i = n % nx; P.unshift({ x: X[i], z: Z[(n - i) / nx] }); }
   const T = [{ x: a.x, z: a.z }].concat(P, [{ x: b.x, z: b.z }]).filter((p, i, l) => !i || Math.hypot(p.x - l[i - 1].x, p.z - l[i - 1].z) > 0.02);
-  return T.filter((p, i) => { if (!i || i === T.length - 1) return false; const m = T[i - 1], n = T[i + 1]; return Math.abs((p.x - m.x) * (n.z - p.z) - (p.z - m.z) * (n.x - p.x)) > 0.005; });
+  return T.filter((p, i) => { if (!i || i === T.length - 1) return false; const m = T[i - 1], n = T[i + 1]; return Math.abs((p.x - m.x) * (n.z - p.z) - (p.z - m.z) * (n.x - p.x)) > 1e-6; }); // (doors stand 5 cm off their walls, so two real corners can be 5 cm apart)
 };
 // a way straight out of its door before it turns: 0.85 m, or to the middle of the gap when the next wall is nearer than that. P: its points from the door on,
 // d: { nx, nz } out of the door. Gives the points, with that first one put in when the way does not go straight out as it is (up to 10 degrees aslant is straight)
@@ -475,7 +529,14 @@ const farmLeg = (L, da, db, w, rooms) => {
     const o = [[r.x0 - q.x, -1, 0], [q.x - r.x1, 1, 0], [r.z0 - q.z, 0, -1], [q.z - r.z1, 0, 1]].sort((s, t) => t[0] - s[0])[0]; return { x: q.x, z: q.z, nx: o[1], nz: o[2] };
   };
   for (const v of [w, 0.9, 0.6]) { if (v > w) continue; const r = farmRound(site(a, da, v), site(b, db, v), v, rooms), Q = r && ends([a].concat(r, [b])); if (Q && thru(Q) < 0) return { pts: Q.slice(1, -1) }; }
-  return no < 0 ? { pts: P.slice(1, -1) } : { no: no };
+  return no < 0 ? { pts: P.slice(1, -1) } : { no: farmWall(site(a, da, 0.6), site(b, db, 0.6), rooms, no) };
+};
+// the number of the room that is really in the way when there is no way round: the one right in front of a door, or else the one without which
+// there would be a way. no: the one to name when it is not one room alone
+const farmWall = (a, b, rooms, no) => {
+  const front = (d) => { let k = -1, m = 1; if (d.nx || d.nz) rooms.forEach((r, i) => { const v = d.nx ? 'z' : 'x', c = d.nx ? 'x' : 'z', s = d.nx + d.nz; if (d[v] <= r[v + '0'] - 0.3 || d[v] >= r[v + '1'] + 0.3) return; const g = s > 0 ? r[c + '0'] - d[c] : d[c] - r[c + '1']; if (g > -0.02 && g < m) { m = g; k = i; } }); return k; };
+  const F = [front(b), front(a)].filter((k) => k >= 0); if (F.length) return F[0];
+  const k = rooms.map((r, i) => ({ i: i, d: Math.min(...[a, b].map((p) => Math.hypot(Math.max(r.x0 - p.x, 0, p.x - r.x1), Math.max(r.z0 - p.z, 0, p.z - r.z1)))) })).sort((p, q) => (q.i === no) - (p.i === no) || p.d - q.d).slice(0, 12).find((q) => farmRound(a, b, 0.6, rooms.filter((r, i) => i !== q.i))); return k ? k.i : no;
 };
 // a way that is there already, and a room that now stands on it (the room grew or was moved, or the way was): its legs through a room go round the
 // rooms. Its ends stay where they are, only one that is under a room now comes out by the nearest wall. da, db: { nx, nz } out of the door at either end, or null;

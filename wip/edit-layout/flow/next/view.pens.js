@@ -1,6 +1,7 @@
 // view.pens.js: who lives in a pen, how they stand in it, and what happens when it is opened (View). Pasted after view.r9.js by tools/r9_view_patch.cjs.
 //  - Every kind of pig, any number in a pen, any pen: PIG_KINDS says what a kind is called, how large it is and whether it carries an ID.
-//  - In a room the pigs live in their pens: they lie along the walls, eat, walk about (scatter in pigs.module.js). As many as there are, none on another.
+//  - In a room the pigs live in their pens: they lie along the walls, eat, walk about (scatter in pigs.module.js). As many as there are, none on another:
+//    a pen with more pigs than its floor holds shows as many as fit, the ones that need a look first, and its card says how many that are.
 //  - A click on a pen with a group opens it: its pigs get up and line up, side by side and all one way, so that each can be read and clicked.
 //    The ones that need a look stand first. A click on a pig opens it; the next ones are an arrow away; closed, they go back to where they lay.
 const PIG_KINDS = {
@@ -9,34 +10,46 @@ const PIG_KINDS = {
   weaners: { one: 'weaner', many: 'weaners', cls: 'weaner', id: 0.55, group: true }, growers: { one: 'grower', many: 'growers', cls: 'grower', id: 0.1, group: true }, finishers: { one: 'finisher', many: 'finishers', cls: 'finisher', id: 0.1, group: true }
 };
 const pigKind = (c) => PIG_KINDS[(c && c.kind) || 'sow'] || PIG_KINDS.sow, pigsIn = (c) => (c && c.kind ? Math.max(1, c.n || 1) : 0);
-// A lane that got another letter keeps its pigs: they are kept by the pen's code, and A1 is called N1 now. The letters that are gone and the new ones are paired in the order of the lanes.
+// A lane that got another letter keeps its pigs: they are kept by the pen's code, and A1 is called N1 now. The lane remembers its first letter (pensMoved). For a layout made before it did,
+// the letters that are gone and the new ones are paired in the order of the lanes.
 function pensRenamed(cell, codes) {
   const lt = (k) => k.replace(/\d+$/, ''), of = (ks) => [...new Set(ks.map(lt))], had = of(Object.keys(cell).filter((k) => k !== 'note' && /\d$/.test(k))), now = of(codes.filter((k) => /\d$/.test(k))), gone = had.filter((l) => now.indexOf(l) < 0), fresh = now.filter((l) => had.indexOf(l) < 0), n = Math.min(gone.length, fresh.length);
   for (let i = 0; i < n; i++) Object.keys(cell).forEach((k) => { if (lt(k) !== gone[i] || k === 'note') return; const c = cell[k]; if (c && !c.was) c.was = k; cell[fresh[i] + k.slice(gone[i].length)] = c; delete cell[k]; });
   return n > 0;
 }
-// A pen that got another number in its lane, because one before it is gone or new, keeps its pigs too. rows: the lanes' names and what they remember (pigsFrom, see keepPigs in the engine).
-// was: the pen a pig had at first. What the cards say about it is made from that, so that it stays the same animal.
+// The pigs live in the pen they had at first, whatever that is called today: rows: the lanes' names and what they remember of it, their first letter (pigsLane) and the first numbers of
+// their pens (pigsFrom, see keepPigs in the engine). was: the pen a pig had at first. What the cards say about it is made from that, so that it stays the same animal.
 function pensMoved(cell, rows) {
-  let any = false;
+  if (!rows.some((q) => q.from || q.lane)) return false; const lt = (k) => k.replace(/\d+$/, ''), ours = new Set([].concat(...rows.map((q) => [q.name, q.lane]))), old = {};
+  Object.keys(cell).forEach((k) => { if (k === 'note' || !ours.has(lt(k))) return; (old[lt(k)] = old[lt(k)] || {})[k.slice(lt(k).length)] = cell[k]; delete cell[k]; });
   rows.forEach((q) => {
-    if (!q.from) return; any = true; const old = {}; Object.keys(cell).forEach((k) => { if (k !== 'note' && k.replace(/\d+$/, '') === q.name) { old[k.slice(q.name.length)] = cell[k]; delete cell[k]; } });
-    q.from.forEach((k, i) => { const c = k && old[k]; if (!c) return; if (k !== i + 1 && !c.was) c.was = q.name + k; cell[q.name + (i + 1)] = c; });
+    const l = q.lane || q.name, had = old[l] || {}, put = (k, i) => { const c = k && had[k]; if (!c) return; if (l + k !== q.name + i && !c.was) c.was = l + k; cell[q.name + i] = c; };
+    if (q.from) q.from.forEach((k, i) => put(k, i + 1)); else Object.keys(had).forEach((k) => put(k, k));
   });
-  return any;
+  return true;
 }
 Object.assign(Component.prototype, {
   // ---------- who lives where ----------
+  // the pen a sow stood in first, and where she of such a pen stands today ('' when her pen is gone)
+  penWas(rid, code) { const c = ((this.IP && this.IP.cell[rid]) || {})[code]; return (c && c.was) || code; },
+  pensNow(rid, l) { const C = (this.IP && this.IP.cell[rid]) || {}, at = {}; Object.keys(C).forEach((k) => { if (C[k]) at[C[k].was || k] = k; }); return this.IP ? l.map((w) => at[w]).filter(Boolean) : l.slice(); },
+  // which pen each pen of a room was at first, the empty ones too: { code of today: its first code }, a new pen has a name of its own
+  penFirst(rid) { const D = this.Dv().room[rid], f = (this.pkAt || {})[rid] || {}, o = {}; (D ? D.pens.concat(D.drawn || []) : []).forEach((p) => { o[p.code] = f[p.code] || p.code; }); return o; },
+  rxStraw(before) { const l = this.pensNow('g2', ['D40', 'D41']); return l.length ? before + 'Keep ' + l.join(' and ') + ' on straw' : ''; },
   // the example herd, for pens the fixed plan does not know: a new or a changed room gets the pigs its pens are made for. Pens that are gone take theirs along.
   pkPlan(plan, blank) {
-    this.bvShare = null;
+    this.bvShare = null; this.bvAll = [];
     const use = { Gestation: ['sow', 'sows'], Farrowing: ['litter', 'litter'], Nursery: ['weaners', 'weaners'], Finishing: ['finishers', 'finishers'], Gilts: ['gilts', 'gilts'], Boars: ['boar', 'boar'], Sick: ['sick', 'sick'] }, stock = this.M().stock;
     this.M().rooms.forEach((r) => {
       const cell = plan.cell[r.id] || (plan.cell[r.id] = {}), R = plan.room[r.id], dv = this.Dv().room[r.id], pens = dv ? dv.pens.concat(dv.drawn || []) : [], own = stock && stock[r.id], known = Object.keys(cell).some((k) => cell[k] && cell[k].kind) || cell.note; let changed = false;
       if (own) { Object.keys(cell).forEach((k) => { if (k !== 'note') delete cell[k]; }); Object.assign(cell, JSON.parse(JSON.stringify(own))); changed = true; }
-      const there = new Set(pens.map((p) => p.code)); if (pensRenamed(cell, pens.map((p) => p.code))) changed = true; const rows = (r.lanes || []).concat(r.ends || []), first = {}; if (rows.some((l) => l.pigsFrom)) { const nm = this.E.rowNames(r); pensMoved(cell, rows.map((l, i) => ({ name: nm[i], from: l.pigsFrom }))); changed = true; rows.forEach((l, i) => (l.pigsFrom || []).forEach((k, j) => { if (k && k !== j + 1) first[nm[i] + (j + 1)] = nm[i] + k; })); } Object.keys(cell).forEach((k) => { if (k !== 'note' && !there.has(k)) { delete cell[k]; changed = true; } });
+      // (who has a batch, by the pens they had at first: what is still to do for whom is dealt out over these, so that it stays with the pig whatever is done to the pens)
+      Object.keys(cell).forEach((k) => { if (cell[k] && cell[k].batch != null) this.bvAll.push([String(cell[k].batch), r.id + ':' + (cell[k].was || k), this.hs(r.id + (cell[k].was || k))]); });
+      const there = new Set(pens.map((p) => p.code)), rows = (r.lanes || []).concat(r.ends || []), nm = rows.some((l) => l.pigsFrom || l.pigsLane) ? this.E.rowNames(r) : [], first = {}, fresh = {}; if (pensMoved(cell, rows.map((l, i) => ({ name: nm[i], from: l.pigsFrom, lane: l.pigsLane })))) changed = true; else if (!r.pigsGone && pensRenamed(cell, pens.map((p) => p.code))) changed = true;
+      pens.forEach((p) => { const i = p.shape != null ? -1 : p.end != null ? (r.lanes || []).length + p.end : p.lane, l = rows[i]; if (!l || !(l.pigsFrom || l.pigsLane)) return; const n = +p.code.slice(nm[i].length), k = l.pigsFrom ? l.pigsFrom[n - 1] : n, f = (l.pigsLane || nm[i]) + k; if (k && f !== p.code) first[p.code] = f; if (!k) fresh[p.code] = p.code + '+'; }); (this.pkAt = this.pkAt || {})[r.id] = Object.assign({}, first, fresh);
+      Object.keys(cell).forEach((k) => { if (k !== 'note' && !there.has(k)) { delete cell[k]; changed = true; } });
       if (!blank && !own) pens.forEach((p) => {
-        const t = this.M().types.find((x) => x.id === p.type); if (!t || t.space) return; const u = (t.uses || [])[0] || 'Gestation', per = (t.perPen || {})[u] || t.per || this.E.typicalPer(u), c = cell[p.code], h = this.hs(r.id + (first[p.code] || p.code)), want = (use[u] || use.Gestation)[per > 1 ? 1 : 0];
+        const t = this.M().types.find((x) => x.id === p.type); if (!t || t.space) return; /* (a pen made for several kinds is there for the kind that lives in it) */ const c = cell[p.code], u = (c && c.kind && (t.uses || []).find((x) => (use[x] || []).indexOf(c.kind) >= 0)) || (t.uses || [])[0] || 'Gestation', per = (t.perPen || {})[u] || t.per || this.E.typicalPer(u), h = this.hs(r.id + (first[p.code] || p.code)), want = (use[u] || use.Gestation)[per > 1 ? 1 : 0];
         // (the fixed plan's pig stays where it fits: one sow in a stall is no group of twelve)
         if (c && c.kind) { const g = pigKind(c).group || pigsIn(c) > 1; if (g === per > 1 || c.kind === 'sick' || c.kind === 'boar') return; } else if (known) return;
         const few = h % 23 === 0 ? 0 : per > 1 ? Math.max(1, Math.round(per * (0.88 + (h % 13) / 100))) : h % 11 ? 1 : 0; changed = true; if (!few) { delete cell[p.code]; return; }
@@ -45,11 +58,16 @@ Object.assign(Component.prototype, {
       });
       if (!changed) return;
       // what the map says under the room's name
-      const by = {}; let urg = 0, wat = 0; Object.keys(cell).forEach((k) => { const c = cell[k]; if (!c || !c.kind) return; const w = pigKind(c); by[w.many] = by[w.many] || { n: 0, one: w.one }; by[w.many].n += pigsIn(c); if (c.flag) { if (c.flag.lvl === 'urgent') urg++; else wat++; } });
-      const L = Object.keys(by).sort((a, b) => by[b].n - by[a].n).map((w) => by[w].n.toLocaleString('en-GB') + ' ' + (by[w].n === 1 ? by[w].one : w)); Object.assign(R, { detail: L.join(', ') || (blank ? 'No pigs yet' : 'Empty'), short: L[0] || 'Empty', urgent: urg, need: urg + wat, pigs: Object.keys(by).reduce((a, w) => a + by[w].n, 0), arr: false });
+      const by = {}; let urg = 0, wat = 0, young = 0; Object.keys(cell).forEach((k) => { const c = cell[k]; if (!c || !c.kind) return; const w = pigKind(c); by[w.many] = by[w.many] || { n: 0, one: w.one }; by[w.many].n += pigsIn(c); young += c.kind === 'litter' ? c.litter || 0 : 0; if (c.flag) { if (c.flag.lvl === 'urgent') urg++; else wat++; } });
+      const L = Object.keys(by).sort((a, b) => by[b].n - by[a].n).map((w) => by[w].n.toLocaleString('en-GB') + ' ' + (by[w].n === 1 ? by[w].one : w)); Object.assign(R, { detail: L.concat(young ? [young.toLocaleString('en-GB') + ' piglets'] : []).join(', ') || (blank ? 'No pigs yet' : 'Empty'), short: L[0] || 'Empty', urgent: urg, need: urg + wat, pigs: Object.keys(by).reduce((a, w) => a + by[w].n, 0), arr: false });
     });
-    // an ID is given once on the whole farm
-    const had = new Set(); Object.keys(plan.cell).forEach((r) => Object.keys(plan.cell[r]).forEach((k) => { const c = plan.cell[r][k]; if (c && c.tag) { while (had.has(c.tag)) c.tag = String(200000 + (+String(c.tag).replace(/\D/g, '') * 7 + 13) % 99999); had.add(c.tag); } })); this.pkIds = had;
+    // an ID is given once on the whole farm, and a pig keeps hers: what was given is remembered by the pen she had at first (pkNo), also while that pen is away, so that Undo brings
+    // her back with it. All of them are given here, in one order, and not when a pen is opened: else the number of a few hung on which pen was opened first, and on what was edited
+    const no = this.pkNo || (this.pkNo = new Map()), had = this.pkIds = new Set(no.values()), all = []; Object.keys(plan.cell).forEach((r) => Object.keys(plan.cell[r]).forEach((k) => { const c = plan.cell[r][k]; if (c && c.kind) all.push([r, k, c]); }));
+    // (a pig that moved up a pen is asked for before the new one that stands in her old pen: the old number is hers)
+    const seen = new Set(); all.sort((a, b) => (b[2].was ? 1 : 0) - (a[2].was ? 1 : 0)).forEach(([r, k, c]) => { let key = r + ':' + (c.was || k) + ':' + c.kind; while (seen.has(key)) key += '+'; seen.add(key); c.no = key; });
+    all.forEach(([r, k, c]) => { if (!c.tag) return; const key = c.no; if (no.has(key)) { c.tag = no.get(key); return; } while (had.has(c.tag)) c.tag = String(200000 + (+String(c.tag).replace(/\D/g, '') * 7 + 13) % 99999); had.add(c.tag); no.set(key, c.tag); });
+    all.forEach(([r, k, c]) => { if (pigKind(c).group || pigsIn(c) > 1) this.gpWho(r, k, c); });
     return plan;
   },
   // ---------- the pigs in their pens ----------
@@ -57,7 +75,7 @@ Object.assign(Component.prototype, {
     const P = PIGS_MODULE, gm = o.gm, X0 = o.X0, cell = o.cell, base = this.vwBase(), y0 = o.y0, rng = o.rng;
     // pen codes: one column of codes in each aisle
     gm.lanes.forEach((ln) => { const xA = X0 + ln.x0, xB = X0 + ln.x1; rm.pens.forEach((p) => { if (p.lane === ln.i) p.lx = o.labLeft[ln.i] ? Math.max(xA, p.x - p.sx / 2) + 0.32 : Math.min(xB, p.x + p.sx / 2) - 0.32; /* (at the pen's own edge: a lane can have pens of several depths) */ }); });
-    rm.pens.forEach((p) => { if (p.end != null) p.lz = p.z + p.sz / 2 + 0.5; });
+    rm.pens.forEach((p) => { if (p.end != null) p.lz = Math.max(p.z, p.z + p.sz / 2 - 0.6); }); // (across the room: at the front of the pen, in it. In front of it the number stood on the last stall of the lane that ends there)
     rm.pkLen = 0; rm.pkAll = null; const mir = (s) => (/B$/.test(s) ? s.slice(0, -1) : /^(belly|side|sideT|look|sit)$/.test(s) ? s + 'B' : s);
     rm.pens.concat(rm.spens || []).forEach((p) => {
       const c = cell[p.code]; o.setCur(p.code); if (!c || !c.kind) return;
@@ -72,13 +90,15 @@ Object.assign(Component.prototype, {
       });
       else {
       const G = this.pkFloor(tp, p, k.cls, rm), near = (l) => l.map((f) => ({ x: f.x / 100, z: f.z / 100, a: f.a })), use = k.cls === 'sow' || k.cls === 'gilt' ? slots : [], inn = P.inStalls(G, n, use, len);
-      let list = use.map((s, i) => [rng(), i]).sort((a, b) => a[0] - b[0]).slice(0, inn).map((q) => Object.assign({ pose: use[q[1]].slim || rng() < 0.38 ? 'stand' : rng() < 0.3 ? 'eat' : rng() < 0.5 ? 'belly' : 'bellyB' }, use[q[1]]));
+      let full = false, list = use.map((s, i) => [rng(), i]).sort((a, b) => a[0] - b[0]).slice(0, inn).map((q) => Object.assign({ pose: use[q[1]].slim || rng() < 0.38 ? 'stand' : rng() < 0.3 ? 'eat' : rng() < 0.5 ? 'belly' : 'bellyB' }, use[q[1]]));
       if (use === slots) (lay.race || []).slice(0, Math.ceil((n - inn) / 15)).forEach((f) => { const r = 0.3 + 0.8 * len / 1.65; list.push({ x: f.x / 100 - f.dx * r, z: f.z / 100 - f.dz * r, yaw: P.yawTo(f.dx, f.dz), pose: 'eat', k: 1 }); });
       P.scatter(rng, P.hold(G, list, len), n - list.length, { cls: k.cls === 'grower' ? 'finisher' : k.cls, len: len, quick: n * rm.pens.length > 900, feeds: near(lay.feeds), drinks: near(lay.drinks), soft: lay.soft.map((r) => ({ x0: r.x0 / 100, x1: r.x1 / 100, z0: r.z0 / 100, z1: r.z1 / 100 })) }).forEach((q) => list.push(q));
-      if (c.flag) list = P.foremost(G, list, len, Math.min(n, c.flag.n || 1));
+      // (more pigs than the pen holds: as many as also stand in line when it is opened, so that both show the same ones, counted once for equal pens. A pen too small for a single one still shows that somebody lives there)
+      if (!list.length) list = [{ x: 0, z: 0, yaw: G.w >= G.l ? 0 : Math.PI / 2, pose: 'belly', k: Math.max(0.4, Math.min(1, Math.max(G.w, G.l) / (len * 1.1))) }];
+      full = list.length < n; if (full) { const kept = ['line', k.cls, list.length, use.length].join(), most = G.packs[kept] || (G.packs[kept] = P.lineAll(P.makeRng(n), G, list.length, { cls: k.cls, len: len, slots: use }).pigs.length); if (c.flag) list = P.foremost(G, list, len, Math.min(n, c.flag.n || 1)); list = list.slice(0, Math.max(1, most)); } else if (c.flag) list = P.foremost(G, list, len, Math.min(n, c.flag.n || 1));
       const up = (q) => y + (tp ? this.pkUp(tp, q.x, q.z) : 0);
       list.forEach((q) => { const a = at(q); o.field.add(k.cls + '-' + (p.mirror ? mir(q.pose) : q.pose), { x: a.x, y: up(q), z: a.z, yaw: a.yaw, s: (q.k || 1) * (1 + (q.k ? rng.n(-0.03, 0) : rng.n(-0.045, 0.045))), tone: 1 + rng.n(-0.05, 0.04) }); });
-      if (k.group || n > 1) bk.pen = { p: p, G: G, at: at, up: up, slots: use, cls: k.cls, len: len, n: n };
+      if (k.group || n > 1) bk.pen = { p: p, G: G, at: at, up: up, slots: use, cls: k.cls, len: len, n: list.length };
       }
     });
     return true;
@@ -95,11 +115,18 @@ Object.assign(Component.prototype, {
   // the pen of the pig one points at: a sow standing in a stall is seen in front of the next stalls (this.ray is set)
   vwPigAt(rm) {
     if (!rm.penRec) return null; if (!rm.pkAll) { rm.pkAll = []; rm.pens.concat(rm.spens || []).forEach((p) => { const r = rm.penRec[p.code]; if (r) r.adds.forEach((a) => { const len = PIGS_MODULE.CLASSES[a[0].split('-')[0]] * (a[1].s || 1); if (len > 0.5) rm.pkAll.push({ x: a[1].x, y: a[1].y, z: a[1].z, yaw: a[1].yaw, len: len, low: /-(belly|side)/.test(a[0]), p: p }); }); }); }
-    const g = this.gpS(), k = this.gpRayAt(rm, this.ray, rm.pkAll, true), q = k >= 0 ? rm.pkAll[k] : null; return q && !(g && g.code === q.p.code) ? q.p : null;
+    const g = this.gpS(), all = this.ui().vf ? rm.pkAll.filter((q) => !this.vfOut(rm.id, q.p.code)) : rm.pkAll, k = this.gpRayAt(rm, this.ray, all, true), q = k >= 0 ? all[k] : null; return q && !(g && g.code === q.p.code) ? q.p : null;
   },
   vwFlagAt(e, rm) {
-    if (this.gpS()) return null; const c = this.renderer.domElement.getBoundingClientRect(), x = (e.clientX - c.left) * this.W / c.width, y = (e.clientY - c.top) * this.H / c.height; let hit = null;
-    this.labels.forEach((L) => { if (L.kind === 'flag' && L.vis && L.roomId === rm.id && L.pen && Math.abs(x - L.sx) < L.w / 2 + 4 && y > L.sy - L.h - 11 && y < L.sy + 3) { hit = L.pen; this.vwSign = L.sign == null ? null : L.sign; } }); return hit;
+    if (this.gpS()) return null; const c = this.renderer.domElement.getBoundingClientRect(), x = (e.clientX - c.left) * this.W / c.width, y = (e.clientY - c.top) * this.H / c.height; let hit = null, top = 0;
+    // (of signs that lie on each other the one that is seen: an urgent one before the others, then the last)
+    this.labels.forEach((L) => { if (L.kind !== 'flag' || !L.vis || L.roomId !== rm.id || !L.pen || Math.abs(x - L.sx) >= L.w / 2 + 4 || y <= L.sy - L.h - 11 || y >= L.sy + 3) return; const n = (Math.abs(x - L.sx) <= L.w / 2 && y >= L.sy - L.h - 7 && y <= L.sy - 7 ? 2 : 0) + (L.lvl === 'urgent' ? 1 : 0); if (n >= top) { top = n; hit = L.pen; this.vwSign = L.sign == null ? null : L.sign; } }); return hit && top < 2 && this.vwNoAt(e, rm) ? null : hit; // (beside a sign, on a number: the number)
+  },
+  // the pen whose number is under the pointer: it lies over the pigs of the pens beside it, or in the walkway in front of its own. The number of the pointed pen rises, so the place where it stood counts as well.
+  // One that is only there while its pen is pointed at does not count, or the pointer would stick to that pen on its way along the row
+  vwNoAt(e, rm) {
+    const c = this.renderer.domElement.getBoundingClientRect(), x = (e.clientX - c.left) * this.W / c.width, y = (e.clientY - c.top) * this.H / c.height, on = (L, sx, sy) => Math.abs(x - sx) <= L.w / 2 && Math.abs(y - sy) <= L.h / 2; let hit = null;
+    this.labels.forEach((L) => { if (L.kind !== 'pen' || !L.vis || !L.pen || L.hvN || L.roomId !== rm.id || (hit && !L.hot)) return; if (on(L, L.sx, L.sy)) { hit = L.pen; return; } if (hit || !L.rise) return; const q = L.pos.clone(); q.y -= L.rise; q.project(this.camera); if (on(L, (q.x + 1) * this.W / 2, (1 - q.y) * this.H / 2)) hit = L.pen; }); return hit;
   },
   // the floor of a pen for one size of pig (kept with the pen's model: a room of fifty equal pens measures it once), and how high it lies at a spot
   pkFloor(tp, p, cls, rm) {
@@ -123,9 +150,12 @@ Object.assign(Component.prototype, {
   gpWord(g) { const k = pigKind(this.gpGroupCell(g.roomId, g.code)); return [k.one, k.many]; },
   // who is in the pen, in the order they were put there: an ID or none, and what is the matter with the ones that need a look
   gpPeople(rid, code) {
-    const c = this.gpGroupCell(rid, code); if (!c) return []; if (c.who) return c.who;
-    const k = pigKind(c), n = pigsIn(c), h = this.hs(rid + (c.was || code)), rng = PIGS_MODULE.makeRng(h), bad = c.flag ? Math.min(n, c.flag.n || 1) : 0, sow = k.cls === 'sow' || k.cls === 'gilt'; c.who = []; const had = this.pkIds || (this.pkIds = new Set()), give = (a, h0, m) => { let k = h0 % m, id = String(a + k); for (let i = 0; i < 400 && had.has(id); i++) { k = (k + 7919) % m; id = String(a + k); } while (had.has(id)) id = String(+id + 1); had.add(id); return id; };
-    for (let i = 0; i < n; i++) { const id = i < bad || rng() < k.id ? (sow ? give(201000, h + i * 7919, 8999) : give(300000, h + i * 7919, 699999)) : ''; c.who.push({ i: i, id: id, st: i < bad ? (c.flag.lvl === 'urgent' ? 'urgent' : 'look') : '', why: i < bad ? c.flag.pig || c.flag.why : 'Fine', r: i < bad ? (c.flag.lvl === 'urgent' ? 0 : 1) : id ? 2 : 3 }); }
+    const c = this.gpGroupCell(rid, code); return c ? c.who || this.gpWho(rid, code, c) : [];
+  },
+  gpWho(rid, code, c) {
+    const no = this.pkNo || (this.pkNo = new Map()), key = (c.no || rid + ':' + (c.was || code) + ':' + c.kind) + ':';
+    const k = pigKind(c), n = pigsIn(c), h = this.hs(rid + (c.was || code)), rng = PIGS_MODULE.makeRng(h), bad = c.flag ? Math.min(n, c.flag.n || 1) : 0, sow = k.cls === 'sow' || k.cls === 'gilt'; c.who = []; const had = this.pkIds || (this.pkIds = new Set()), give = (a, h0, m, i) => { if (no.has(key + i)) return no.get(key + i); let k = h0 % m, id = String(a + k); for (let i = 0; i < 40 && had.has(id); i++) { k = (k + 7919) % m; id = String(a + k); } /* (a farm with more pigs than numbers of that kind goes on above them) */ while (had.has(id)) id = String(this.pkTop = Math.max(this.pkTop || 0, a + m) + 1); had.add(id); no.set(key + i, id); return id; };
+    for (let i = 0; i < n; i++) { const id = i < bad || rng() < k.id ? (sow ? give(201000, h + i * 7919, 8999, i) : give(300000, h + i * 7919, 699999, i)) : ''; c.who.push({ i: i, id: id, st: i < bad ? (c.flag.lvl === 'urgent' ? 'urgent' : 'look') : '', why: i < bad ? c.flag.pig || c.flag.why : 'Fine', r: i < bad ? (c.flag.lvl === 'urgent' ? 0 : 1) : id ? 2 : 3 }); }
     return c.who;
   },
   gpMeshes(rm) { const out = []; if (rm.pg) rm.pg.traverse((o) => { if (o.isInstancedMesh && o.userData.items && o.userData.place) out.push(o); }); return out; },
@@ -133,6 +163,13 @@ Object.assign(Component.prototype, {
   gpHide(rm, code, off) {
     const rec = rm.penRec && rm.penRec[code]; if (!rec) return; const set = new Set(rec.adds.map((a) => a[1]));
     this.gpMeshes(rm).forEach((m) => m.userData.items.forEach((o, i) => { if (set.has(o)) m.userData.place(i, off ? Object.assign({}, o, { s: 0 }) : o); })); this.dirty = true;
+  },
+  // a kind is picked in the Pigs card: in the open room the pigs of the other kinds go out of sight, as the floors of their pens turn pale (the pen that is open keeps its own)
+  vfOut(rid, code) { const u = this.ui(); return !!(u.vf && u.vm === 'view' && this.IP) && !this.locationMatches(this.vdCells(rid)[code], u.vf); },
+  vfPigs() {
+    const rm = this.pkRoom && this.rooms.find((r) => r.id === this.pkRoom), pg = rm && rm.pg, vf = this.ui().vf, key = vf ? vf.kind + vf.id : ''; if (!pg || !rm.penRec || key === (pg.userData.vf || '')) return; pg.userData.vf = key;
+    const g = this.gpS() || (this.gpA && this.gpA.g), off = new Set(); Object.keys(rm.penRec).forEach((c) => { if (this.vfOut(rm.id, c) || (g && g.roomId === rm.id && g.code === c)) rm.penRec[c].adds.forEach((a) => off.add(a[1])); });
+    this.gpMeshes(rm).forEach((m) => m.userData.items.forEach((o, i) => m.userData.place(i, off.has(o) ? Object.assign({}, o, { s: 0 }) : o))); this.dirty = true;
   },
   // everyone's place in the line: bodies level on the screen when the pen allows it, so that an ID fits on each. The ones that need a look first, then by ID
   gpLine(rm, code) {
@@ -147,7 +184,7 @@ Object.assign(Component.prototype, {
     // along: the way the bodies lie, counted from the left (or the top); across: from the top (or the left)
     const sa = (level ? a0[0] : a0[1]) < 0 ? -1 : 1, sb = (level ? b0[1] : b0[0]) < 0 ? -1 : 1, st = q.len * 0.8; spots.forEach((s) => { s.al = (s.x * h[0] + s.z * h[1]) * sa; s.ac = (s.x * h[1] + s.z * h[0]) * sb; });
     const e0 = Math.min(...spots.map((s) => s.al)); spots.sort((a, b) => Math.round((a.al - e0) / st) - Math.round((b.al - e0) / st) || a.ac - b.ac);
-    return who.map((p, i) => { const o = rec.adds[p.i], s = spots[i]; return { o: o[1], key: o[0], p: p, x: s.x, y: s.y, z: s.z, yaw: s.yaw, len: q.len * s.k, s: s.k < 1 ? s.k : o[1].s, tone: o[1].tone, free: !s.slot && R.tight < 0.4 }; });
+    return who.slice(0, spots.length).map((p, i) => { const o = rec.adds[p.i], s = spots[i]; return { o: o[1], key: o[0], p: p, x: s.x, y: s.y, z: s.z, yaw: s.yaw, len: q.len * s.k, s: s.k < 1 ? s.k : o[1].s, tone: o[1].tone, free: !s.slot && R.tight < 0.4 }; });
   },
   // the pigs of the open pen, on their feet, drawn as a set of their own; they go from where they were to their place in the line, and back
   gpDraw(rm, g) {
@@ -167,14 +204,16 @@ Object.assign(Component.prototype, {
     });
     g.bodies.concat(g.shade).forEach((q) => { if (!q) return; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }); this.dirty = true;
   },
-  gpGone(g) { if (this.pigKit && !(this.gpS() && this.gpS() !== g)) this.pigKit.dim.value = 0; const rm = this.rooms && this.rooms.find((r) => r.id === g.roomId); if (g.grp) { g.bodies.concat(g.shade).forEach((q) => { if (q) q.dispose(); }); if (g.grp.parent) g.grp.parent.remove(g.grp); g.grp = null; } if (rm && rm.pg) this.gpHide(rm, g.code, false); if (this.gpA && this.gpA.g === g) this.gpA = null; },
+  gpGone(g) { if (this.pigKit && !(this.gpS() && this.gpS() !== g)) this.pigKit.dim.value = 0; const rm = this.rooms && this.rooms.find((r) => r.id === g.roomId); if (g.grp) { g.bodies.concat(g.shade).forEach((q) => { if (q) q.dispose(); }); if (g.grp.parent) g.grp.parent.remove(g.grp); g.grp = null; } if (rm && rm.pg) this.gpHide(rm, g.code, this.vfOut(rm.id, g.code)); if (this.gpA && this.gpA.g === g) this.gpA = null; },
   gpGo(g, back) { const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (this.gpA && this.gpA.g !== g) { const o = this.gpA; if (o.back) this.gpGone(o.g); else this.gpPose(o.g, 1); } this.gpA = { g: g, back: back, k0: this.gpA && this.gpA.g === g ? this.gpA.k : back ? 1 : 0, k: back ? 1 : 0, t: performance.now(), ms: still ? 1 : back ? 380 : 560 }; this.gpStep(); },
   gpStep() { const A = this.gpA; if (!A) return; const t = Math.min(1, (performance.now() - A.t) / A.ms); A.k = A.back ? A.k0 * (1 - t) : A.k0 + (1 - A.k0) * t; if (A.g.grp) this.gpPose(A.g, A.k); this.pigKit.dim.value = 0.42 * A.k; if (t >= 1) { this.gpA = null; if (A.back) this.gpGone(A.g); else this.gpTagKey = ''; } this.dirty = true; },
   gpOpen(rid, code) {
     const rm = this.rooms.find((r) => r.id === rid); if (!rm || !rm.pg || !rm.penRec || !rm.penRec[code] || !rm.penRec[code].pen) return false;
     if (this.gpS()) this.gpClose(true); if (this.gpA) this.gpGone(this.gpA.g);
-    const O = this.ovS(), g = O.gp = { roomId: rid, code: code, sel: -1, hov: -1, lane: this.vlOn && this.vlOn() ? O.lane : null }; O.panel = 'gp'; O.hist = [];
-    g.pigs = this.gpLine(rm, code); g.people = g.pigs.map((q) => q.p); { const c = this.gpFrame(rm, this.ui()); if (c) g.dist = c.dist; } this.gpDraw(rm, g); this.gpGo(g, false);
+    const O = this.ovS(), g = O.gp = { roomId: rid, code: code, sel: -1, hov: -1, lane: this.vlOn && this.vlOn() ? O.lane : null };
+    // (opened over a batch: its card is there again when the pen closes, as it is with a sow)
+    if (this.ovHer(O.panel)) this.ovUnder(); g.under = this.ui().bv && O.panel ? { panel: O.panel, hist: O.hist } : null; O.her = ''; O.panel = 'gp'; O.hist = [];
+    g.pigs = this.gpLine(rm, code); { const on = g.pigs.map((q) => q.p); g.people = on.concat(this.gpPeople(rid, code).filter((p) => on.indexOf(p) < 0)); } /* (the ones that are drawn, then the others) */ { const c = this.gpFrame(rm, this.ui()); if (c) g.dist = c.dist; } this.gpDraw(rm, g); this.gpGo(g, false);
     // who was clicked in the crowd keeps a line round her on the way, and until another one is pointed at
     const f = this.gpFrom; g.mark = -1; if (f && performance.now() - f.t < 400) { const T = this.T, c = this.renderer.domElement.getBoundingClientRect(), rc = this.gpRay || (this.gpRay = new T.Raycaster()); rc.setFromCamera(new T.Vector2(((f.x - c.left) / c.width) * 2 - 1, -((f.y - c.top) / c.height) * 2 + 1), this.camera); g.mark = this.gpRayAt(rm, rc, g.pigs.map((q) => Object.assign({}, q.o, { len: q.len, low: /-(belly|side)/.test(q.key) })), true); if (f.sign != null) g.mark = g.pigs.findIndex((q) => q.p.i === f.sign); if (g.mark >= 0) { this.gpRingAt(rm, 'sel', g.pigs[g.mark]); this.gpPose(g, 0); } }
     const many = f && f.sign != null && g.people.filter((p) => p.st).length > 1, near = g.mark >= 0 && !many && ((f && f.sign != null) || this.ppm() * rm.penRec[code].pen.len > 120); // (a click on her sign, or so near that it means this one pig. A sign for several: the pen, with those first in line)
@@ -183,7 +222,7 @@ Object.assign(Component.prototype, {
   gpClose(quiet) {
     const O = this.ovS(), g = O.gp; if (!g) return; const rm = this.rooms.find((r) => r.id === g.roomId);
     if (rm) { this.gpRingAt(rm, 'hov', null); this.gpRingAt(rm, 'sel', null); if (g.grp && rm.pg && rm.pg.parent) this.gpGo(g, true); else this.gpGone(g); }
-    O.gp = null; if (['gp', 'gppig'].indexOf(O.panel) >= 0) { O.panel = ''; O.hist = []; } if (this.gpTagEl) this.gpTagEl.innerHTML = ''; this.gpTagKey = '';
+    O.gp = null; if (['gp', 'gppig'].indexOf(O.panel) >= 0) { O.panel = ''; O.hist = []; if (this.ui().bv) Object.assign(O, g.under); } if (this.gpTagEl) this.gpTagEl.innerHTML = ''; this.gpTagKey = '';
     if (!quiet) { this.tipHide(); this.setSel([]); this.repaintBv(); this.reframe(560); this.ovPaint(); if (g.lane) this.vlOpen(g.lane.rid, g.lane.i); /* (opened from a lane: back to it) */ }
     this.dirty = true;
   },
@@ -251,7 +290,7 @@ Object.assign(Component.prototype, {
     const O = this.ovS(), g = O.gp; if (!g) return false;
     if (k === 'back' || k === 'close' || k === 'esc') { const now = performance.now(); if (now - (this.gpEscT || 0) < 80) return true; this.gpEscT = now; if (k === 'esc') k = 'back'; }
     if ((k === 'back' || k === 'close') && ['gp', 'gppig'].indexOf(O.panel) < 0) { if (!O.panel) { this.gpClose(); return true; } this.ovSet({ panel: g.sel >= 0 ? 'gppig' : 'gp', hist: [], pop: '' }); return true; } // (another panel lies over the pen: it goes, the pen stays)
-    if (k === 'gpx') { g.lane = null; this.gpClose(); return true; }
+    if (k === 'gpx') { g.lane = null; this.gpClose(); if (this.ui().bv) this.ovAct('close'); return true; }
     if (k === 'gpneed') { this.gpPick(0); return true; }
     if (k === 'gpnext' || k === 'gpprev') { const n = g.pigs.length; this.gpPick((g.sel < 0 ? (k === 'gpnext' ? 0 : n - 1) : (g.sel + (k === 'gpnext' ? 1 : n - 1)) % n)); return true; }
     if (k === 'gpback') { const rm = this.rooms.find((r) => r.id === g.roomId); g.sel = -1; O.panel = 'gp'; if (rm) this.gpRingAt(rm, 'sel', null); g.mark = -1; this.gpTagKey = ''; this.ovPaint(); return true; }
@@ -264,11 +303,12 @@ Object.assign(Component.prototype, {
     g.pigs.forEach((q, k) => { if (k === g.sel) return; const b = at(q), x = b[0] - a[0], y = b[1] - a[1], on = x * d[0] + y * d[1], off = Math.abs(x * d[1]) + Math.abs(y * d[0]); if (on < 6 || off > on * 1.7) return; const w = on + off * 1.6; if (w < bd) { bd = w; best = k; } }); if (best >= 0) this.gpPick(best); else this.gpAct(d[0] + d[1] > 0 ? 'gpnext' : 'gpprev');
   },
   // type an ID, or its last digits: the pig that has it is picked as soon as there is only one
-  gpFind(t) { const g = this.gpS(), q = String(t || '').replace(/\D/g, ''); if (!g || q.length < 3) return 0; const hit = g.pigs.map((p, k) => [p.p.id, k]).filter((x) => x[0] && (x[0].endsWith(q) || x[0].startsWith(q) || x[0].slice(-4).startsWith(q))); if (hit.length === 1) this.gpPick(hit[0][1]); return hit.length; },
+  // (one that is not drawn, in a pen that holds fewer than live there, takes the place of one that is fine)
+  gpFind(t) { const g = this.gpS(), q = String(t || '').replace(/\D/g, ''); if (!g || q.length < 3) return 0; const hit = g.people.map((p, k) => [p.id, k]).filter((x) => x[0] && (x[0].endsWith(q) || x[0].startsWith(q) || x[0].slice(-4).startsWith(q))); if (hit.length === 1) { let k = hit[0][1]; const n = g.pigs.length; if (k >= n) { const p = g.people[k]; let j = n - 1; while (j > 0 && g.people[j].st) j--; g.people[k] = g.people[j]; g.people[j] = g.pigs[j].p = p; k = j; } this.gpPick(k); } return hit.length; },
   // the find field, and the arrow keys from pig to pig
   gpKeys(body) {
     if (this.renderer && !this.tipWh) { this.tipWh = true; this.renderer.domElement.addEventListener('wheel', () => this.tipHide(), { passive: true }); }
-    body.addEventListener('input', (e) => { if (e.target && e.target.getAttribute && e.target.getAttribute('data-gpfind')) this.gpFind(e.target.value); });
+    body.addEventListener('input', (e) => { if (!(e.target && e.target.getAttribute && e.target.getAttribute('data-gpfind'))) return; const v = e.target.value, n = this.gpFind(v), m = body.querySelector('[data-gpfound]'); if (m) { m.textContent = v.replace(/\D/g, '').length < 3 || n === 1 ? '' : n ? n + ' have it' : 'Nothing found'; m.style.paddingTop = m.textContent ? '6px' : 0; } });
     if (this.gpKeyOn) return; this.gpKeyOn = (e) => { const g = this.alive === false ? null : this.ovOn() && this.gpS(), t = e.target; if (!g || ['gp', 'gppig'].indexOf(this.ovS().panel) < 0 || (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) || e.metaKey || e.ctrlKey || e.altKey) return; const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key]; if (d) { e.preventDefault(); this.gpToward(d); } }; window.addEventListener('keydown', this.gpKeyOn);
   },
   // the IDs on the backs. All of them when nearly all have room; else those that need a look, the one pointed at and the one picked
@@ -311,16 +351,16 @@ Object.assign(Component.prototype, {
     const H = OVH, K = H.K, g = this.gpS(); if (!g) return ''; const D = this.ovPenData(g.roomId, g.code), ppl = g.people || [], wd = this.gpWord(g), need = ppl.filter((p) => p.st), ids = ppl.filter((p) => p.id).length, urgent = need.some((p) => p.st === 'urgent');
     const row = (a, b) => '<div style="display: flex; align-items: center; gap: 8px; padding: 5px 0;"><span style="flex: 1; font-size: 13px;">' + a + '</span><span style="font-size: 13px; font-weight: 600;">' + b + '</span></div>';
     return '<div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px;"><span style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 18px; font-weight: 600; letter-spacing: -.01em;">Pen ' + H.esc(g.code) + '</span><span style="font-size: 12.5px; color: ' + K.muted + ';">' + H.esc(D.meta) + '</span></span><button type="button"' + H.A('gpx') + ' aria-label="Close the pen" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; background: transparent; color: ' + K.muted + '; cursor: pointer;">' + H.icon('m18 6-12 12M6 6l12 12', 16) + '</button></div>' +
-      this.tkBox('<div style="display: flex; align-items: baseline; gap: 6px;"><span style="font-size: 22px; line-height: 26px; font-weight: 600;">' + ppl.length + '</span><span style="font-size: 13px; color: ' + K.muted + ';">' + (ppl.length === 1 ? wd[0] : wd[1]) + '</span></div>' + (need.length ? '<button type="button"' + H.A('gpneed') + ' style="width: 100%; display: flex; align-items: center; height: 44px; margin-top: 8px; padding: 0; border: 0; border-top: 1px solid #EEF0EA; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: ' + K.ink + '; cursor: pointer; text-align: left;">' + this.gpDot(urgent ? 'urgent' : 'look') + '<span style="flex: 1;">' + need.length + (need.length === 1 ? ' needs' : ' need') + ' a look<span style="font-weight: 400; color: ' + K.muted + ';"> · ' + H.esc(need[0].why) + '</span></span>' + H.icon(H.I.chev, 15) + '</button>' : '') + (ids && ids < ppl.length ? '<div style="border-top: 1px solid #EEF0EA; padding-top: 4px; margin-top: ' + (need.length ? 0 : 8) + 'px;">' + (ppl.length - ids < ids ? row('Without an ID', ppl.length - ids) : row('With an ID', ids)) + '</div>' : '')) +
-      (ids > 12 ? '<label style="display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 12px; padding: 0 12px; border-radius: 12px; background: #fff; border: 1px solid ' + K.line + ';">' + '<span style="display: inline-flex; color: ' + K.muted + ';">' + H.icon('M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14Zm5 12 4 4', 16) + '</span><input data-gpfind="1" inputmode="numeric" autocomplete="off" aria-label="Find an ID in this pen" placeholder="Last digits of an ID" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: ' + K.ink + ';"></label>' : '') +
+      this.tkBox('<div style="display: flex; align-items: baseline; gap: 6px;"><span style="font-size: 22px; line-height: 26px; font-weight: 600;">' + ppl.length + '</span><span style="font-size: 13px; color: ' + K.muted + ';">' + (ppl.length === 1 ? wd[0] : wd[1]) + '</span>' + (g.pigs.length < ppl.length ? '<span style="flex: 1; text-align: right; font-size: 13px; color: ' + K.muted + ';">' + g.pigs.length + ' of ' + ppl.length + ' shown</span>' : '') + '</div>' + (need.length ? '<button type="button"' + H.A('gpneed') + ' style="width: 100%; display: flex; align-items: center; height: 44px; margin-top: 8px; padding: 0; border: 0; border-top: 1px solid #EEF0EA; background: transparent; font: inherit; font-size: 13.5px; font-weight: 600; color: ' + K.ink + '; cursor: pointer; text-align: left;">' + this.gpDot(urgent ? 'urgent' : 'look') + '<span style="flex: 1;">' + need.length + (need.length === 1 ? ' needs' : ' need') + ' a look<span style="font-weight: 400; color: ' + K.muted + ';"> · ' + H.esc(need[0].why) + '</span></span>' + H.icon(H.I.chev, 15) + '</button>' : '') + (ids && ids < ppl.length ? '<div style="border-top: 1px solid #EEF0EA; padding-top: 4px; margin-top: ' + (need.length ? 0 : 8) + 'px;">' + (ppl.length - ids < ids ? row('Without an ID', ppl.length - ids) : row('With an ID', ids)) + '</div>' : '')) +
+      (ids > 12 ? '<label style="display: flex; align-items: center; gap: 8px; height: 44px; margin-top: 12px; padding: 0 12px; border-radius: 12px; background: #fff; border: 1px solid ' + K.line + ';">' + '<span style="display: inline-flex; color: ' + K.muted + ';">' + H.icon('M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14Zm5 12 4 4', 16) + '</span><input data-gpfind="1" inputmode="numeric" autocomplete="off" aria-label="Find an ID in this pen" placeholder="Last digits of an ID" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; color: ' + K.ink + ';"></label><div data-gpfound="1" role="status" style="margin: 0 4px; font-size: 13px; line-height: 18px; color: ' + K.muted + ';"></div>' : '') +
       '<div style="height: 12px;"></div>' + this.tkBox(this.gpFacts(this.gpAbout(g).pen)) + '<div style="font-size: 12.5px; color: ' + K.muted + '; margin: 12px 2px 0;">' + (this.gpFar(g, g.dist) ? 'Click a spot to come closer, then a pig to open it.' : 'Click a pig to open it.') + '</div>';
   },
   gpPigHtml() {
     const H = OVH, K = H.K, g = this.gpS(); if (!g || g.sel < 0 || !g.pigs[g.sel]) return this.gpCardHtml();
     const p = g.pigs[g.sel].p, D = this.ovPenData(g.roomId, g.code), wd = this.gpWord(g), W = wd[0].charAt(0).toUpperCase() + wd[0].slice(1), r = this.roomById(g.roomId), A = this.gpAbout(g), sow = wd[0] === 'sow' || wd[0] === 'gilt', kg = (v) => (v < 20 ? v.toFixed(1) : Math.round(v)) + ' kg', w = A.w * (p.st ? 0.93 : 0.94 + (this.hs(p.id || String(p.i)) % 131) / 1000);
-    const chip = (t, bg, ink) => '<span style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; background: ' + bg + '; color: ' + ink + '; font-size: 12.5px; font-weight: 500; white-space: nowrap;">' + H.esc(t) + '</span>', sq = (a, l, d) => '<button type="button"' + H.A(a) + ' aria-label="' + l + '" title="' + l + '" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 10px; background: #FFFFFF; box-shadow: inset 0 0 0 1px ' + K.line + '; color: ' + K.ink + '; cursor: pointer; padding: 0;">' + H.icon(d, 16) + '</button>';
+    const chip = (t, bg, ink) => '<span style="display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 7px; background: ' + bg + '; color: ' + ink + '; font-size: 12.5px; font-weight: 500; white-space: nowrap;">' + H.esc(t) + '</span>', sq = (a, l, d) => '<button type="button"' + H.A(a) + ' aria-label="' + l + '" title="' + l + '" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -2px; border: 2px solid transparent; box-sizing: border-box; background-clip: padding-box; border-radius: 12px; background-color: #FFFFFF; box-shadow: inset 0 0 0 1px ' + K.line + '; color: ' + K.ink + '; cursor: pointer; padding: 0;">' + H.icon(d, 16) + '</button>'; // (44 px to touch, 40 of them drawn)
     const task = (a, b, c, top) => '<div style="display: flex; align-items: center; gap: 8px; padding: ' + (top ? '8px 0 2px' : '0 0 8px') + '; border-top: ' + (top ? '1px solid #EEF0EA' : '0') + ';"><span style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 13.5px;">' + H.esc(a) + '</span><span style="font-size: 12px; color: ' + K.muted + ';">' + H.esc(b) + '</span></span>' + c + '</div>';
-    const head = '<div style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px;"><button type="button"' + H.A('gpback') + ' style="display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 12px 0 8px; border-radius: 10px; border: 0; background: #FFFFFF; box-shadow: inset 0 0 0 1px ' + K.line + '; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;">' + H.icon(H.I.back, 14) + 'Pen ' + H.esc(g.code) + '</button><span style="flex: 1; text-align: right; font-size: 12.5px; color: ' + K.muted + ';">' + (g.sel + 1) + ' of ' + g.pigs.length + '</span>' + sq('gpprev', 'The pig before', H.I.back) + sq('gpnext', 'The next pig', H.I.chev) + '</div>' +
+    const head = '<div style="display: flex; align-items: center; gap: 6px; margin-bottom: 12px;"><button type="button"' + H.A('gpback') + ' style="display: inline-flex; align-items: center; gap: 4px; height: 44px; margin: -2px; padding: 0 12px 0 8px; border: 2px solid transparent; box-sizing: border-box; background-clip: padding-box; border-radius: 12px; background-color: #FFFFFF; box-shadow: inset 0 0 0 1px ' + K.line + '; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;">' + H.icon(H.I.back, 14) + 'Pen ' + H.esc(g.code) + '</button><span style="flex: 1; text-align: right; font-size: 12.5px; color: ' + K.muted + ';">' + (g.sel + 1) + ' of ' + g.pigs.length + '</span>' + sq('gpprev', 'The pig before', H.I.back) + sq('gpnext', 'The next pig', H.I.chev) + '</div>' +
       '<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;"><span style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: ' + K.press + ';">' + H.icon(H.I.pig, 18) + '</span><span style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 16px; font-weight: 600;' + (p.id ? " font-family: 'Geist Mono', ui-monospace, monospace;" : '') + '">' + (p.id ? H.esc(p.id) : W + ' without an ID') + '</span><span style="font-size: 12.5px; color: ' + K.muted + ';">' + W + ' · Pen ' + H.esc(g.code) + ' · ' + H.esc(r ? r.name : '') + '</span></span></div>' +
       '<div style="display: flex; gap: 6px; margin-bottom: 12px;">' + (p.st === 'urgent' ? chip(p.why, '#f9d7d3', '#7a1712') : p.st ? chip(p.why, '#fede82', '#5c3f00') : chip('Fine', '#F1F2EE', K.ink)) + '</div>';
     if (!p.id) return head + this.tkBox(this.gpFacts([].concat(D.batch ? [['Batch', D.batch]] : [], [['Age', A.age], ['Pen average', kg(A.w)], ['Last seen', 'Today 07:40']])));

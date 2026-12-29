@@ -1,0 +1,17 @@
+// S9 and S10: every new name typed and Enter: it is one step, the cursor leaves the field, Undo and Redo take the name back and forth. Farm, zone, section, room, lane, space, device code
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs'), K = require(process.env.FLOW + '/tools/lanes_lib.cjs');
+walk('qS9', async (U) => {
+  const h = () => U.peek(() => { const f = window.__flow, M = f.M(), a = document.activeElement, r = f.flRoom && f.ui().view === 'room' ? f.flRoom() : null; return { n: f.hist.past.length, doc: JSON.stringify([M.name || '', M.zones.map((x) => x.name), M.sections.map((x) => x.name), M.rooms.map((x) => x.name), r ? f.flGeom().lanes.map((l) => l.name) : 0, r ? (r.devices || []).map((d) => d.code || '') : 0, M.types.map((t) => t.name), r ? r.lanes.map((l) => l.runs.map((q) => q.name || '')) : 0]), at: a.getAttribute('data-fl-in') || a.getAttribute('data-pa-in') || a.tagName }; });
+  const one = async (nm, sel, t) => { if (!(await U.has(sel))) { U.ok(false, nm + ': no field'); await U.shot('no_' + nm); return; } const a = await h(), b0 = await U.locBox(U.A.locator(sel).first()); await U.page.mouse.click(b0.x + 14, b0.y + b0.height / 2); await U.wait(250); await U.key('Meta+a', 80); await U.type(t); await U.key('Enter', 900); const b = await h(); await U.shot(nm);
+    U.ok(b.n === a.n + 1 && b.doc !== a.doc, nm + ': one step, ' + a.n + ' -> ' + b.n); U.ok(b.at === 'BODY', nm + ': the cursor left the field, it is in ' + b.at); const und = await U.peek(() => { const e = [...document.querySelectorAll('button')].find((x) => /^Undo|^Nothing to undo/.test(x.getAttribute('aria-label') || '')); return e ? e.getAttribute('aria-label') : ''; }); await U.key('Meta+z', 900); const c = await h(); U.ok(c.doc === a.doc && c.n === a.n, nm + ': Undo takes it back (' + und + ')'); await U.key('Meta+Shift+z', 900); const d = await h(); U.ok(d.doc === b.doc, nm + ': Redo'); await U.key('Meta+z', 800); };
+  const P = '[data-pa-in="plc:name"]';
+  await U.farm(); await U.edit();
+  await U.press('Farm details: name', 900); await one('farm', P, 'Oak Farm'); await U.key('Escape', 400);
+  await U.press('Select Isolation Zone', 1600); await U.press('Zone details: name, rooms, delete', 900); await one('zone', P, 'East'); await U.key('Escape', 400); await U.key('Escape', 400); await U.press('Back', 1500).catch(() => 0);
+  await U.tag('Gestation', 'sec', 1600).catch(() => 0); await U.press('Section details: name, code, rooms, delete', 900); await one('section', P, 'Dry sows'); await U.key('Escape', 400); await U.press('Back', 1500).catch(() => 0);
+  await U.tag('Gestation 2', 'room', 2600); await U.tap('[data-fl="rsz:open"]', 900); await one('room', '[data-fl-in="rmname"]', 'South barn'); await U.key('Escape', 500);
+  await U.tag('B', 'lane', 1000); if (!(await U.has('[data-fl-in="name"]'))) { const e = '[aria-label^="Rename"]'; if (await U.has(e)) await U.tap(e, 600); } await one('lane', '[data-fl-in="name"]', 'K'); await U.key('Escape', 500);
+  await U.press('Add space', 900); await U.tap('[data-fl^="spot:"],[data-fl^="stat:"]', 1300); await U.key('Enter', 700); await one('space', '[data-fl-in^="sp:"]', 'Feed store');
+  await U.key('Escape', 500); await U.key('Escape', 500); if (!(await U.peek(() => window.__flow.ui().roomId))) await U.tag('Gestation 2', 'room', 2600);
+  await U.press('Add device', 700); await U.tap('[data-fl="devk:water"]', 600); await U.tap('[data-fl="devlane:0"]', 800); await one('device', '[data-fl-in="dvcode"]', 'WL-7');
+});

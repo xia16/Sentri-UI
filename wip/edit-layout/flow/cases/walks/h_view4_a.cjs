@@ -6,7 +6,7 @@ walk('h_view4_a', async (U) => {
   const box = (q) => U.peek((q) => [...document.querySelectorAll(q)].map((e) => { const b = e.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: e.innerText.trim(), a: e.getAttribute('data-a') }; }).filter((b) => b.r > b.l), q);
   await U.farm(); await V.room('g2'); await U.press('Select', 1000); await U.tag('A', 'lane', 900); await U.press('Devices', 1000);
   const bar = async (w) => { const c = (await box('[data-a="selcancel"]'))[0], acts = await box('[data-a^="act:"]'), arr = await box('[data-a^="actstep:"]'), p = (await box('[data-zone="panel"]'))[0], end = Math.max(...acts.concat(arr).map((x) => x.r)); U.ok(acts.length > 0 && end <= c.l && (!p || c.r <= p.l), w + ': the actions end before Cancel, Cancel before the card (' + acts.map((x) => x.t).join(', ') + '; ' + end + ' <= ' + c.l + (p ? ', ' + c.r + ' <= ' + p.l : '') + ')'); return acts; };
-  await bar('Devices open'); await U.shot('bar_dev'); await U.press('Fan', 900); const acts = await bar('Fan open'); await U.shot('bar_fan');
+  await bar('Devices open'); await U.shot('bar_dev'); await U.press('Ventilation fan', 900); const acts = await bar('Fan open'); await U.shot('bar_fan');
   const last = await V.scr(await U.peek((a) => { const b = document.querySelector('[data-a="' + a + '"]').getBoundingClientRect(); return { x: b.right - 6, y: b.top + b.height / 2 }; }, acts[acts.length - 1].a)); await U.at(last.x, last.y, 700); { const say = await U.peek(() => (document.body.innerText.match(/[^\n]*preview: nothing[^\n]*/) || [''])[0]); U.ok(/for 48 sows/.test(say), 'a click on the end of the last action does that: ' + say); }
   await U.key('Escape', 700); await U.key('Escape', 700); await V.back('g2'); await V.up();
   // 24
@@ -23,5 +23,5 @@ walk('h_view4_a', async (U) => {
   await V.back('fr2'); await V.up();
   // 31
   const pill = async (k) => { const p = await V.scr(await U.peek((k) => { const r = document.querySelector('[data-fanpill]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * k }; }, k)); await U.at(p.x, p.y, 700); };
-  await V.room('n2'); await U.press('Devices', 900); await U.press('Fan', 900); U.ok(/G. Hansen/.test(await V.txt()), 'the fan before'); await pill(0.7); U.ok(/G. Hansen/.test(await V.txt()), 'not applied yet: still the last one'); await U.press('Apply 30 %', 900); U.ok(/You · just now/.test(await V.txt()), 'applied: mine'); await pill(0.5); const f = await V.txt(); await U.shot('fan'); U.ok(/You · just now/.test(f) && /Apply/.test(f), 'moved on: still mine, ' + f);
+  await V.room('n2'); await U.press('Devices', 900); await U.press('Ventilation fan', 900); U.ok(/G. Hansen/.test(await V.txt()), 'the fan before'); await pill(0.7); U.ok(/G. Hansen/.test(await V.txt()), 'not applied yet: still the last one'); await U.press('Apply 30 %', 900); U.ok(/You · just now/.test(await V.txt()), 'applied: mine'); await pill(0.5); const f = await V.txt(); await U.shot('fan'); U.ok(/You · just now/.test(f) && /Apply/.test(f), 'moved on: still mine, ' + f);
 });

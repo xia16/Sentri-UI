@@ -2,8 +2,8 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import * as E from '../layout.engine.js';
 const read = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), OBJ = {};
-const NET = new Function(read('flow.net.js') + '\nreturn { farmNet, farmTidy, farmKeep, farmOnce, farmReach, farmRound, farmLeg, farmStub };')();
-new Function('Component', 'farmNet', 'farmTidy', 'farmKeep', 'farmOnce', 'farmReach', 'farmRound', 'farmLeg', 'farmStub', 'OVH', read('flow.paths.js'))({ prototype: OBJ }, NET.farmNet, NET.farmTidy, NET.farmKeep, NET.farmOnce, NET.farmReach, NET.farmRound, NET.farmLeg, NET.farmStub, {});
+const NET = new Function(read('flow.net.js') + '\nreturn { farmNet, farmTidy, farmKeep, farmOnce, farmReach, farmRound, farmLeg, farmStub, farmCut, farmBack };')();
+new Function('Component', 'farmNet', 'farmTidy', 'farmKeep', 'farmOnce', 'farmReach', 'farmRound', 'farmLeg', 'farmStub', 'farmCut', 'farmBack', 'OVH', read('flow.paths.js'))({ prototype: OBJ }, NET.farmNet, NET.farmTidy, NET.farmKeep, NET.farmOnce, NET.farmReach, NET.farmRound, NET.farmLeg, NET.farmStub, NET.farmCut, NET.farmBack, {});
 const page = (ops) => {
   const P = Object.create(OBJ); let doc = E.applyOps({ types: [], zones: [], sections: [], rooms: [], paths: [] }, ops).doc;
   Object.assign(P, { E, M: () => doc, op: (o) => { const r = E.applyOps(doc, [].concat(o)); assert.deepEqual(r.problems, []); doc = r.doc; return r; }, say() {}, flMsg() {}, showToast() {}, Dv: () => E.derive(doc), rectOf: (k, id) => { const z = E.derive(doc).zone[id]; return z && { x0: z.hull.x0 / 100, x1: z.hull.x1 / 100, z0: z.hull.z0 / 100, z1: z.hull.z1 / 100, empty: z.empty }; }, fp: (r) => { const f = E.derive(doc).room[r.id].fp; return { x0: f.x0 / 100, x1: f.x1 / 100, z0: f.z0 / 100, z1: f.z1 / 100 }; }, roomById: (id) => doc.rooms.find((r) => r.id === id) });
@@ -22,9 +22,10 @@ test('two wings on one corridor, each a zone: one corridor between them and one 
 });
 test('two wings end to end, each a zone, are joined; quarantine 60 m off is not', () => {
   const P = page([{ op: 'add_zone', name: 'East' }, { op: 'add_zone', name: 'West' }, { op: 'add_zone', name: 'Quarantine' }, ...row('Farrowing', 'West', 4, 0, 0, 8, 14, 'south'), ...row('Nursery', 'East', 4, 36, 0, 8, 14, 'south'), room('Quarantine 1', 'Quarantine', 130, 0, 12, 10, 'south')]);
-  P.pathSuggest(false); const ps = P.M().paths; assert.ok(reached(P));
+  P.pathSuggest(false); const ps = P.M().paths; assert.deepEqual(P.pathNone(), ['Quarantine 1']); // (round 37: with no road there is nothing for it to go to, and no steps out into the grass are laid)
   const over = ps.filter((p) => p.pts.some((q) => q[0] < 3200) && p.pts.some((q) => q[0] > 3600)); assert.equal(over.length, 1, 'one way from wing to wing');
-  assert.ok(!ps.some((p) => p.pts.some((q) => q[0] < 6000 && q[1] < 2600) && p.pts.some((q) => q[0] > 13000)), 'quarantine is reached from the road, not from the wings');
+  assert.ok(!ps.some((p) => p.pts.some((q) => q[0] > 13000)), 'quarantine has no way to the wings');
+  P.sample = true; P.pathSuggest(false); assert.deepEqual(P.pathNone(), []); assert.ok(reached(P)); assert.ok(!P.M().paths.some((p) => p.pts.some((q) => q[0] < 6000 && q[1] < 2600) && p.pts.some((q) => q[0] > 13000)), 'quarantine is reached from the road, not from the wings');
 });
 test('a barn door nobody placed comes to the way, and stays free to follow; a placed one stays put', () => {
   const ops = [...row('Farrowing', undefined, 4, 0, 0, 8, 14, 'south').map((o) => { delete o.zone; return o; }), Object.assign(room('Sows', undefined, -6, 28, 60, 16, 'north'), { zone: undefined })];
@@ -55,7 +56,7 @@ test('a line drawn straight across a gap runs from wall to wall; along the gap i
 });
 test('quarantine reaches the road without passing the doors of a barn that is not its own', () => {
   const P = page([{ op: 'add_zone', name: 'Sow wing' }, { op: 'add_zone', name: 'Quarantine' }, ...row('Farrowing', 'Sow wing', 5, 0, 0, 7.6, 14, 'south'), ...row('Finishing', undefined, 4, 70, 0, 8, 14, 'south').map((o) => { delete o.zone; return o; }), room('Quarantine 1', 'Quarantine', 126, -30, 12, 9, 'south')]);
-  P.pathSuggest(false); assert.ok(reached(P)); const q = P.M().paths.filter((p) => p.pts.some((t) => t[0] > 11000)); assert.ok(q.length);
+  P.sample = true; P.pathSuggest(false); assert.ok(reached(P)); const q = P.M().paths.filter((p) => p.pts.some((t) => t[0] > 11000)); assert.ok(q.length);
   const fin = E.doorSites(P.M()).filter((d) => /finishing/i.test(P.M().rooms.find((r) => r.id === d.room).name)); q.forEach((p) => fin.forEach((d) => assert.ok(!near(p, d.x, d.z), 'not past ' + d.room)));
 });
 test('a line that starts on another path and ends at a door comes out straight: the start slides along its path', () => {

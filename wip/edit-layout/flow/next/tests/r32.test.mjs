@@ -30,7 +30,7 @@ test('the devices of a room in few words', () => {
 test('a number of pigs given by hand is asked about once the floor under it is a quarter larger or smaller', () => {
   const { pigsAsk } = pure('flow.ui.js', 'pigsAsk'); assert.equal(pigsAsk(10, 36000, 78000), 22); assert.equal(pigsAsk(10, 36000, 40000), 0, 'a little more floor changes nothing'); assert.equal(pigsAsk(12, 90000, 45000), 6); assert.equal(pigsAsk(1, 100, 40), 0);
 });
-test('Add store: the store takes the whole gap when that is a small one', () => {
+test('Add space: the space takes the whole gap when that is a small one', () => {
   const { storeLen } = pure('flow.ui.js', 'storeLen'); assert.equal(storeLen(540), 540); assert.equal(storeLen(1800), 240); assert.equal(storeLen(60), 240);
 });
 test('another kind of pen: as many as stand on the same floor', () => {

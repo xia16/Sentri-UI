@@ -47,5 +47,5 @@ test('a walkway across all lanes: each lane is cut where splitCuts says, also be
 });
 test('the direction names the two pens a walkway goes between, and says what the rings and the + do', () => {
   const guide = new Function('Component', src('flow.guide.js') + '\nreturn guideText;')(class {}), t = (s) => guide(Object.assign({ at: 'room', lanes: 2 }, s))[1];
-  assert.equal(t({ pick: 'across', two: ['C17', 'C18'] }), 'Click to put it between C17 and C18'); assert.equal(t({ pick: 'lane', dots: true, ring: true }), 'Drag a ring to change the size, the + for more pens'); assert.equal(t({ pick: 'lane', dots: true, ring: true, far: true }), 'Drag a ring to change the size', 'the + is out of sight'); assert.ok(!/dot/.test(t({ pick: 'lane', dots: true }) + t({ pick: 'lane', dots: true, many: true })));
+  assert.equal(t({ pick: 'across', two: ['C17', 'C18'] }), 'Click to put it between C17 and C18'); assert.equal(t({ pick: 'lane', dots: true, ring: true }), 'Drag a dot to change the size, the + for more pens'); assert.equal(t({ pick: 'lane', dots: true, ring: true, far: true }), 'Drag a dot to change the size', 'the + is out of sight'); assert.ok(!/dot/.test(t({ pick: 'lane', dots: true }) + t({ pick: 'lane', dots: true, many: true })));
 });

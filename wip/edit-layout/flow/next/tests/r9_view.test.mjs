@@ -74,11 +74,11 @@ test('the page carries the pig module as it is in pigs.module.js', () => {
   assert.ok(page.slice(a, b).indexOf(body) > 0, 'PIGS_MODULE differs from pigs.module.js: run tools/r9_view_patch.cjs');
   assert.ok(/return \{[^}]*scatter[^}]*\}/.test(page.slice(b - 600, b + 10)));
 });
-test('the page carries view.r9.js, view.pens.js, view.devs.js and their hooks', () => {
-  const body = lean(fs.readFileSync(path.join(DIR, 'view.r9.js'), 'utf8') + '\n' + fs.readFileSync(path.join(DIR, 'view.pens.js'), 'utf8') + '\n' + fs.readFileSync(path.join(DIR, 'view.devs.js'), 'utf8'));
+test('the page carries view.r9.js, view.pens.js, view.devs.js, view.find.js and their hooks', () => {
+  const body = lean(fs.readFileSync(path.join(DIR, 'view.r9.js'), 'utf8') + '\n' + fs.readFileSync(path.join(DIR, 'view.pens.js'), 'utf8') + '\n' + fs.readFileSync(path.join(DIR, 'view.devs.js'), 'utf8') + '\n' + fs.readFileSync(path.join(DIR, 'view.find.js'), 'utf8'));
   assert.ok(page.indexOf('// VIEW-R9-BEGIN\n' + body + '\n// VIEW-R9-END\n') > 0, 'run tools/r9_view_patch.cjs');
   assert.ok(page.indexOf('// FLOW-UI-END\n// VIEW-R9-BEGIN') > 0);
-  ['this.vwDeclutter(cands, rectOf, u, roomView)', 'this.vwStrideOf(rm.id', 'this.vwFill(rm, { field: field', 'return this.pkPlan(plan, blank);', 'if (this.gpA) { this.gpStep()', 'this.gpKeys(body);', 'if (this.vwKitPaint) this.vwKitPaint(rm)', 'this.vwTick(u, dt)']
+  ['this.vwDeclutter(cands, rectOf, u, roomView)', 'this.vwStrideOf(rm.id', 'this.vwFill(rm, { field: field', 'return this.pkPlan(plan, blank);', 'if (this.gpA) { this.gpStep()', 'this.gpKeys(body);', 'this.fdKeys(body);', 'this.fdKeep(true);', 'this.fdSync(u);', 'if (this.vwKitPaint) this.vwKitPaint(rm)', 'this.vwTick(u, dt)']
     .forEach((h) => assert.equal(page.split(h).length - 1, 1, 'hook ' + h));
 });
 test('the patch never applies twice', { skip: !findTools() && 'tools/r9_view_patch.cjs not found' }, () => {

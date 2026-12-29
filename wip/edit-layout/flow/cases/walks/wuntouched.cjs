@@ -1,0 +1,15 @@
+// round 44: Enter in a number nobody changed says nothing; the button that makes pens narrower names them; a group that joins its neighbour is the picked one
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('wuntouched', async (U) => {
+  const field = async (f, v) => { const b = await U.locBox(U.A.locator('[data-fl-in="' + f + '"]').first()); await U.at(b.x + b.width / 2, b.y + b.height / 2, 300); if (v != null) { await U.key('Meta+a', 200); await U.type(v); } await U.key('Enter', 900); }, msg = async () => (await U.state()).msg || '';
+  await U.farm(); await U.edit(); await U.tag('Sick room', 'room');
+  const p = await U.peek(() => { const f = window.__flow, w = f.flWalks(f.flGeom(), 2).find((x) => x.side === 'lanes'); return [(w.q[0] + w.q[1]) / 2, (w.q[2] + w.q[3]) / 2]; }), s = await U.pt(p[0], p[1]); await U.at(s.x, s.y, 1200); await U.shot('strip');
+  if (await U.has('[data-fl-in="ww"]') || await U.has('[data-fl^="exact"]')) { if (!(await U.has('[data-fl-in="ww"]'))) await U.tap('[data-fl^="exact"]', 900); await field('ww'); await U.shot('enter'); U.ok(!(await msg()), 'Enter in the untouched width: ' + (await msg())); } else U.ok(false, 'no card for the strip');
+  await U.key('Escape'); await U.key('Escape'); await U.tag('Quarantine 1', 'room'); await U.tap('[data-fl="rsz:open"]', 900); await U.tap('[data-fl="exact"]', 900); await field('rml', '18.8'); await U.tap('[data-fl="selback"]', 900);
+  const a3 = async () => { const t = (await U.tags()).find((x) => x.text === 'A3'); await U.at(t.x, t.y, 900); }; await a3(); if (!(await U.has('[data-fl="onedel"]'))) await a3(); await U.press('Edit only pen A3', 1800); await U.tap('[data-fl="ed:exact"]'); await field('edw', '4'); await U.tap('[data-fl="ed:save"]', 1500);
+  const b1 = (await U.buttons()).filter((x) => /^Make .* wide/.test(x)).join(); await U.shot('one'); U.ok(/^Make pen A3 [\d.]+ m wide/.test(b1), 'A3 is picked: ' + b1); await U.tap('[data-fl="selback"]', 900); const b2 = (await U.buttons()).filter((x) => /^Make .* wide/.test(x)).join(); await U.shot('rest'); U.ok(/^Make A4.A6 [\d.]+ m wide/.test(b2), 'nothing is picked: ' + b2);
+  // lane B of Gestation 1: 10 stalls, boar pens, group pens. The boar pens become stalls and join the ten: those are open now, not the group pens
+  await U.key('Escape'); await U.key('Escape'); await U.press('Farm', 1800).catch(() => {}); await U.tag('Gestation 1', 'room'); await U.tag('B', 'lane', 1200); await U.tap('[data-fl-in^="rn:0"]', 300); await U.key('Meta+a', 100); await U.type('10'); await U.key('Enter', 1000);
+  for (const n of ['Boar pen', 'Group pen']) { if (!(await U.has('[data-fl^="pickt:"]'))) await U.press('Add pens', 1000); await U.press(n, 1300); } await U.press('Boar pen', 1200); await U.tap('[data-fl="swap:1"]', 1200); await U.tap('[data-fl="pickt:gest"]', 1600); await U.shot('joined');
+  const q = await U.peek(() => { const f = window.__flow, L = f.flLane(f.flGeom(), 1); return [L.runs.map((x) => x.type).join('+'), f.FL.sel && f.FL.sel.run]; }); U.ok(/^gest\+group/.test(q[0]) && q[1] === 0, 'the stalls are open: ' + q);
+});

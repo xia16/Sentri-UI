@@ -1,6 +1,6 @@
 // node rg_labels.cjs <root> <board> <clickText|-> <wait>  -> prints bounding boxes of pen-code labels
 const http = require('http'), fs = require('fs'), path = require('path');
-const { chromium } = require(process.env.PW || 'C:/Users/ying_/Documents/Codex/2026-09-08/clo/Sentri-UI/node_modules/playwright');
+const { chromium } = require(process.env.PW || 'playwright');
 const [root, board, click, wait] = process.argv.slice(2);
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.mjs': 'text/javascript' };
 const srv = http.createServer((req, res) => { const f = path.join(root, decodeURIComponent(req.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); res.end(b); }); }).listen(0, async () => {

@@ -63,13 +63,15 @@ Object.assign(Component.prototype, {
     const n = nearRoom(F, this.M().rooms.filter((q) => q.at && (but || []).indexOf(q.id) < 0).map((q) => { const f = this.fp(q); return { id: q.id, f: { x0: f.x0 * 100, z0: f.z0 * 100, x1: f.x1 * 100, z1: f.z1 * 100 } }; })); if (!n) return null;
     const nm = this.roomById(n.id).name; return { t: n.d < 5 ? 'against ' + nm : Math.round(n.d / 10) / 10 + ' m from ' + nm, d: n.d, p: n.p };
   },
-  // the room a held room lies on by more than a snap or a squeeze puts right (60 cm): it can not be put down there. null when there is none
-  seatOn(r) {
+  // the room a held room lies on by more than a snap or a squeeze puts right (60 cm): it can not be put down there. null when there is none. held: the rooms that are held with it
+  seatOn(r, held) {
     const P = this.flParts(r), by = (q) => this.flParts(q).reduce((a, s) => a + P.reduce((b, p) => { const x = Math.min(p.x1, s.x1) - Math.max(p.x0, s.x0), z = Math.min(p.z1, s.z1) - Math.max(p.z0, s.z0); return b + (x > 0.6 && z > 0.6 ? x * z : 0); }, 0), 0);
-    return this.M().rooms.filter((q) => q !== r && q.at).map((q) => ({ q: q, by: by(q) })).filter((e) => e.by > 0).sort((a, b) => b.by - a.by).map((e) => e.q)[0] || null;
+    return this.M().rooms.filter((q) => q !== r && q.at && !(held && held.indexOf(q.id) >= 0)).map((q) => ({ q: q, by: by(q) })).filter((e) => e.by > 0).sort((a, b) => b.by - a.by).map((e) => e.q)[0] || null;
   },
   // a room dragged over open ground: how far it stands from the room next to it, on the map and in the line
   seatNear(d) {
+    // (several rooms: the same line, for all of them)
+    const ids = d.drag ? d.drag.ids : []; if (this.FLOWMODE && ids.length > 1 && (d.drag.dx || d.drag.dz)) { let on = null; ids.some((q) => { const r = this.roomById(q); on = r && this.seatOn(r, ids); return on; }); this.seatS = { near: true, k: 'many:' + (on ? on.id : ''), no: true, say: on ? on.name + ' is in the way' : 'Let go to put them here' }; this.upL = null; this.dirty = true; return; }
     const id = d.drag && d.drag.ids.length === 1 ? d.drag.ids[0] : '', r = id && this.roomById(id); if (!this.FLOWMODE || !r || !(d.drag.dx || d.drag.dz)) return;
     const on = this.seatOn(r); if (on) { this.seatS = { near: true, k: 'on:' + on.id, no: true, say: on.name + ' is in the way' }; this.upL = null; this.dirty = true; return; }
     const f = this.fp(r), n = this.nearSay({ x0: f.x0 * 100, z0: f.z0 * 100, x1: f.x1 * 100, z1: f.z1 * 100 }, [id]); this.seatS = { near: true, k: 'near:' + (n ? n.p.map(Math.round).join() : ''), no: true, way: n && n.d >= 30 ? n.p.map((v) => v / 100) : null, say: 'Let go to put it here' + (n ? ', ' + n.t : '') }; this.lineUp(f, id); this.dirty = true;
@@ -102,13 +104,13 @@ Object.assign(Component.prototype, {
   // let go: true when the room took a place (or went back, where it does not fit)
   seatDrop(d) {
     const S = this.seatS, r = S && !S.near && this.roomById(S.id); this.seatOff(); if (!r) return false; r.at = { x: d.seat.at.x, z: d.seat.at.z }; if (S.same) { this.sync([r.id]); return true; }
-    const o = this.roomById(S.op.with || S.op.by), sec = (q) => (this.secById(q.section) || {}).name || (this.M().zones.find((z) => z.id === q.zone) || {}).name || '', was = sec(r), res = this.op(S.op); if (res.problems.length) { this.sync([r.id]); this.showToast(res.problems[0]); return true; }
-    this.sync(); const now = sec(r);
-    if (S.op.with) this.showToast(twinNames([r.name, o.name].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }))) + ' have changed places', true); else if (now && now !== was) this.showToast(r.name + ' is in ' + now + ' now', true); return true;
+    const o = this.roomById(S.op.with || S.op.by), sec = (q) => (this.secById(q.section) || {}).name || (this.M().zones.find((z) => z.id === q.zone) || {}).name || '', was = sec(r); if (d.drag.hull) this.hull = d.drag.hull; /* (a zone or section whose last room leaves stays where it was) */ const res = this.op(S.op); if (res.problems.length) { this.sync([r.id]); return true; }
+    this.refit(); const t = this.plcTake(d.drag.hull), now = sec(r), over = [this.plcSays(t.got.filter((x) => x.r !== r)), this.flTold(res) || t.say].filter(Boolean).map((c) => ' · ' + c).join(''); this.sync();
+    if (S.op.with) this.showToast(twinNames([r.name, o.name].sort((x, y) => x.localeCompare(y, undefined, { numeric: true }))) + ' have changed places' + over, true); else if (now !== was || over) this.showToast((now !== was ? r.name + ' is in ' + (now || 'no zone') + ' now' : r.name + ' stands beside ' + o.name + ' now') + over, true); return true;
   },
   seatTick() {
     const S = this.seatS, U = this.upL; if (!S && !U && !this.seatSig) return; if (!this.ovEl || !this.labelsEl) return;
-    if (!this.seatEl || !this.seatEl.isConnected) { const el = document.createElement('div'); el.setAttribute('data-seat', '1'); el.style.cssText = 'position:absolute; inset:0; z-index:32; pointer-events:none; font-family:\'Geist\', system-ui, sans-serif; color:#20291F'; el.innerHTML = '<svg style="position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible" aria-hidden="true"></svg><div data-seatline role="status" style="position:absolute; left:312px; right:312px; bottom:24px; display:flex; justify-content:center"></div>'; this.ovEl.parentNode.appendChild(el); this.seatEl = el; }
+    if (!this.seatEl || !this.seatEl.isConnected) { const el = document.createElement('div'); el.setAttribute('data-seat', '1'); el.style.cssText = 'position:absolute; inset:0; z-index:32; pointer-events:none; font-family:\'Geist\', system-ui, sans-serif; color:#20291F'; el.innerHTML = '<svg style="position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible" aria-hidden="true"></svg><div data-seatline role="status" style="position:absolute; left:312px; right:312px; bottom:12px; display:flex; justify-content:center"></div>'; this.ovEl.parentNode.appendChild(el); this.seatEl = el; }
     const sig = S || U ? (S ? S.k : '') + (U ? 'l' + U.k : '') + this.pathCamSig() : ''; if (sig === this.seatSig) return; this.seatSig = sig; const el = this.seatEl, b0 = el.getBoundingClientRect();
     const poly = (f) => [[f.x0, f.z0], [f.x1, f.z0], [f.x1, f.z1], [f.x0, f.z1]].map((q) => { const s = this.pathScr(q[0], q[1]); return Math.round(s.x - b0.left) + ',' + Math.round(s.y - b0.top); }).join(' ');
     const way = S && S.way && [[S.way[0], S.way[1]], [S.way[2], S.way[3]]].map((q) => { const s = this.pathScr(q[0], q[1]); return [s.x - b0.left, s.y - b0.top]; }), wn = way && (Math.hypot(way[1][0] - way[0][0], way[1][1] - way[0][1]) || 1), wx = way && (way[0][1] - way[1][1]) / wn * 7, wy = way && (way[1][0] - way[0][0]) / wn * 7, ln = (a, b, w) => '<path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="#fff" stroke-width="' + (w + 3) + '" stroke-linecap="round"/><path d="M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'L' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + '" stroke="#121815" stroke-width="' + w + '" stroke-linecap="round"/>';
@@ -119,6 +121,6 @@ Object.assign(Component.prototype, {
       this.upEl.innerHTML = U ? '<svg width="' + this.W + '" height="' + this.H + '" style="position:absolute; left:0; top:0; overflow:visible" aria-hidden="true">' + U.l.map((q) => ln(at(q[0], q[1]), at(q[2], q[3]), 1)).join('') + '</svg>' : '';
     }
     el.querySelector('svg').innerHTML = way ? way.map((q) => ln([q[0] - wx, q[1] - wy], [q[0] + wx, q[1] + wy], 2)).join('') + ln(way[0], way[1], 2) : !S || S.no ? '' : S.more.map((f) => '<polygon points="' + poly(f) + '" fill="none" stroke="#2E7D57" stroke-width="2" stroke-dasharray="7 6" stroke-linejoin="round"/>').join('') + '<polygon points="' + poly(S.me) + '" fill="rgba(46,125,87,.24)" stroke="#2E7D57" stroke-width="3" stroke-linejoin="round"/>';
-    const at = this.gdSpot(S ? '<div style="height:44px; padding:0 18px 0 14px; border-radius:16px; background:#fff; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); display:flex; align-items:center; white-space:nowrap">' + this.gdLine('drag', S.say.replace(/&/g, '&amp;').replace(/</g, '&lt;')) + '</div>' : '', 312, 312, false), sl = el.querySelector('[data-seatline]'); sl.style.cssText = 'position:absolute; display:flex; justify-content:center; ' + at.css; sl.innerHTML = at.html;
+    const cd = this.gdCard(), at = this.gdSpot(S ? '<div style="min-height:56px; box-sizing:border-box; padding:6px 18px 6px 14px; border-radius:16px; background:#fff; box-shadow:0 1px 2px rgba(17,21,17,.06), 0 10px 26px rgba(17,21,17,.14); display:flex; align-items:center; white-space:nowrap">' + this.gdLine('drag', S.say.replace(/&/g, '&amp;').replace(/</g, '&lt;')) + '</div>' : '', 312, cd || 312, !!cd), sl = el.querySelector('[data-seatline]'); sl.style.cssText = 'position:absolute; display:flex; justify-content:center; ' + at.css; sl.innerHTML = at.html;
   }
 });

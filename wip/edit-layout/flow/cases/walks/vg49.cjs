@@ -9,7 +9,7 @@ walk('vg49', async (U) => {
   U.ok(sow.perf.includes((/Parity (\d)/.exec(sow.card) || [])[1] + ' litters'), 'as many litters as her parity');
   const slow = await look('fr2', 'A7'), n = +(/Piglets (\d+)/.exec(slow.card) || [])[1], q = /Alive now (\d+) Died after birth (\d+) Born dead (\d+)/.exec(slow.perf).slice(1).map(Number), born = +(/(\d+) born alive/.exec(slow.log) || [])[1];
   U.ok(q[0] === n && born === n + q[1], 'the piglets on the card, in Performance and in the log are the same: ' + [n, q, born].join(' / ')); U.ok(/Watch at the next feed/.test(slow.tips + slow.log), 'the note is hers');
-  const off = await look('fr2', 'B12'); U.ok(!/slow to suckle|Note/.test(off.card + off.tips + off.log), 'the sow beside her has no such note'); U.ok(!/Since/.test(off.tips), 'the reason names the day, nothing else does');
+  const off = await look('fr2', 'B12'); U.ok(!/slow to suckle|Note/.test(off.card + off.tips + off.log), 'the sow beside her has no such note'); U.ok(/Since Mon 2 Nov/.test(off.tips) && /Mon 2 Nov[^|]*?Sow off feed/.test(off.log) && !/day 9/.test(off.card + off.tips), 'off feed since the same day on her card and in the Log: ' + off.tips);
   const dry = await look('fr4', 'A2'); U.ok(!/Note/.test(dry.card) && !/iglet|Farrowing (started|finished)|This litter/.test(dry.log + dry.perf) && /2 Nov.*Moved in/.test(dry.log), 'a sow that has not farrowed has no piglets');
   const b1 = await look('sick', 'B1'); U.ok(/day 1 Treat/.test(b1.card) && !/day 2/i.test(b1.card + b1.tips) && /Since Tue 3 Nov.*Day 1 of 5/.test(b1.tips), 'one count of days: ' + b1.tips); const c1 = await look('sick', 'C1'); U.ok(/day 3/.test(c1.card) && !/day 2/i.test(c1.card + c1.tips) && /Since Sun 1 Nov/.test(c1.tips), 'one count of days: ' + c1.tips);
 });

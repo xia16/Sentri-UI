@@ -5,7 +5,7 @@
 //      view.r9.js: the same, for a dir with flow.ui.js (a "next" dir); other dirs get it pasted from flow/next's
 //   2. ActLayout3JS.dc.html: its PIGS_MODULE block is rewritten from that pigs.module.js; view.r9.js is pasted between
 //      "// VIEW-R9-BEGIN" and "// VIEW-R9-END" right after "// FLOW-UI-END" (flowui.cjs leaves it alone);
-//      view.pens.js and view.devs.js follow it in the same block; all three, and the pigs, without comment lines and indentation (the canvas's size limit);
+//      view.pens.js, view.devs.js and view.find.js follow it in the same block; all four, and the pigs, without comment lines and indentation (the canvas's size limit);
 //      and six one-line hooks call it. Each hook is an exact text that must occur once (or is already there), else it stops.
 // Run it after flowui.cjs / inline.cjs (they only rewrite their own blocks, so the order does not matter for them).
 const fs = require('fs'), path = require('path');
@@ -58,7 +58,7 @@ function patchDir(dir) {
   if (path.resolve(pigT) !== path.resolve(pigM) && (!(fs.existsSync(pigT) && /export function penFill\(/.test(fs.readFileSync(pigT, 'utf8'))) || older(pigT, pigM))) { fs.copyFileSync(pigM, pigT); console.log('  copied pigs.module.js'); }
   const vwT = path.join(dir, 'view.r9.js'), vwM = path.join(MINE, 'view.r9.js');
   if (fs.existsSync(path.join(dir, 'flow.ui.js')) && path.resolve(vwT) !== path.resolve(vwM) && older(vwT, vwM)) { fs.copyFileSync(vwM, vwT); console.log('  copied view.r9.js'); }
-  const vwSrc = lean(lf(fs.readFileSync(fs.existsSync(vwT) ? vwT : vwM, 'utf8')) + '\n' + ['view.pens.js', 'view.devs.js'].map((f) => lf(fs.readFileSync(path.join(MINE, f), 'utf8'))).join('\n'));
+  const vwSrc = lean(lf(fs.readFileSync(fs.existsSync(vwT) ? vwT : vwM, 'utf8')) + '\n' + ['view.pens.js', 'view.devs.js', 'view.find.js'].map((f) => lf(fs.readFileSync(path.join(MINE, f), 'utf8'))).join('\n'));
   let s = fs.readFileSync(page, 'utf8');
   const crlf = /\r\n/.test(s.slice(0, 4000));
   s = lf(s);

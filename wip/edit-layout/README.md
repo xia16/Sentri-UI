@@ -4,14 +4,16 @@ This folder holds the working version of **Edit layout**, the part of the Sentri
 
 ## Try it without installing anything
 
-Open the [design canvas](https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen) in a desktop browser. The board "Try it: one screen" is the same console as in this folder. No account is needed. The 3D view can take half a minute to appear the first time; press the play button above the board to use it full size.
+Open <https://xia16.github.io/Sentri-UI/wip/edit-layout/one/> in a desktop browser (Chrome, Edge or Safari). It is the console of this folder as it is on `main`, and no account is needed. The 3D view can take half a minute to appear the first time.
 
-## Run it from this branch
+The [design canvas](https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen) has the same console on the board "Try it: one screen", in an older state: the canvas shows round 34, this folder round 45.
+
+## Run it from this repository
 
 You need Node 18 or newer and nothing else: no `npm install`.
 
 ```bash
-git clone --depth 1 --branch claude/edit-layout-flow https://github.com/xia16/Sentri-UI.git
+git clone --depth 1 https://github.com/xia16/Sentri-UI.git
 cd Sentri-UI
 node scripts/serve-ux.cjs 4330
 ```
@@ -48,7 +50,7 @@ Click outside a room, or press Back, to go up one level: from a room to its sect
 
 ## Change something
 
-For the editor, edit `flow.*.js`, `layout.engine.js`, `pigs.module.js`, `view.r9.js`, `view.pens.js` or `view.devs.js` in `flow/next/`. The build pastes them into `ActLayout3JS.dc.html` and overwrites what was changed in those blocks by hand. The page in `one/` is the same one without comments and spare blanks: read the code in `flow/next/`. Then, from the top folder of the repository, build and test:
+For the editor, edit `flow.*.js`, `layout.engine.js`, `pigs.module.js`, `view.r9.js`, `view.pens.js`, `view.devs.js` or `view.find.js` in `flow/next/`. The build pastes them into `ActLayout3JS.dc.html` and overwrites what was changed in those blocks by hand. The page in `one/` is the same one without comments and spare blanks: read the code in `flow/next/`. Then, from the top folder of the repository, build and test:
 
 ```bash
 sh wip/edit-layout/flow/tools/build.sh
@@ -62,4 +64,4 @@ The build must end with "in sync". Reload the page to see the change.
 
 ## Status
 
-Rounds 10 to 34, up to 27 December 2026. Round 34 repairs what the developers reported on round 29: point by point in [notes/dev-feedback-2026-12-27.md](notes/dev-feedback-2026-12-27.md). What was tested and what was not is in [notes/edit-layout-round34-2026-12-27.md](notes/edit-layout-round34-2026-12-27.md) and the notes of the rounds before it. The copy at <https://xia16.github.io/Sentri-UI/demos/console/> is built from `main` and still shows an older version of the editor.
+Rounds 10 to 45, up to 29 December 2026. Rounds 36 to 45 repair the developers' report on round 34 and what four passes of testers found, and name what is still open: [notes/edit-layout-rounds36-45-2026-12-29.md](notes/edit-layout-rounds36-45-2026-12-29.md). Round 35 shows fewer marks at each step in a room: [notes/edit-layout-round35-2026-12-28.md](notes/edit-layout-round35-2026-12-28.md). Round 34 repairs what the developers reported on round 29: point by point in [notes/dev-feedback-2026-12-27.md](notes/dev-feedback-2026-12-27.md). What was tested and what was not is in [notes/edit-layout-round34-2026-12-27.md](notes/edit-layout-round34-2026-12-27.md) and the notes of the rounds before it. The copy at <https://xia16.github.io/Sentri-UI/demos/console/> is built from `main` and still shows an older version of the editor.

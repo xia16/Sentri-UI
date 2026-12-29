@@ -1,6 +1,7 @@
 // Writes the page that is shown, one/ActLayout3JS.dc.html, from the page that is edited, next/ActLayout3JS.dc.html: without comments, indentation and the spaces the language does not need.
 // usage: node lean.cjs <from> <to>
-// The canvas leaves a file over 2 MiB blank and says nothing. On 27 Dec 2026 the page was 1 KB under that. Line breaks stay, so an error still names a place that can be found.
+// The canvas leaves a file over 2 MiB blank and says nothing. On 27 Dec 2026 the page was 1 KB under that, on 29 Dec 31 KB. A line break goes where it can mean nothing: after ; , { ( [ (up to 400 signs in one line,
+// so an error still names a place that can be found). In the markup the blanks at the beginning of a line go: a break and blanks are one blank there. It stops when the markup has something in which they count.
 // The script has no template literals and no strings over two lines; it stops when one comes in. The words and signs before and after are compared, so nothing but blanks and comments can go.
 const fs = require('fs'), vm = require('vm'), [from, to] = process.argv.slice(2), s = fs.readFileSync(from, 'utf8');
 const i = s.indexOf('>', s.indexOf('data-dc-script')) + 1, j = s.indexOf('</script>', i), js = s.slice(i, j);
@@ -31,6 +32,7 @@ function tokens(x) {
 }
 const T = tokens(js); let code = '\n// Built by tools/lean.cjs from flow/next: edit the files there, a change in here is lost with the next build';
 T.forEach(([t, nl, sp], n) => {
+  if (nl && n && /^[;,{([]$/.test(T[n - 1][0]) && code.length - code.lastIndexOf('\n') < 400) { code += t; return; }
   if (nl || !n) { code += '\n' + t; return; }
   const p = T[n - 1][0], a = p[p.length - 1], b = t[0];
   // a blank stays between two words, and where two signs would become another one (+ +, - -, / /, a number and a dot)
@@ -38,7 +40,13 @@ T.forEach(([t, nl, sp], n) => {
   code += t;
 });
 code += '\n';
-const U = tokens(code); if (U.length !== T.length || U.some((u, n) => u[0] !== T[n][0] || (u[1] !== T[n][1] && n))) stop('the shorter page does not say the same');
+const U = tokens(code); if (U.length !== T.length || U.some((u, n) => u[0] !== T[n][0] || (u[1] !== T[n][1] && n && !(T[n][1] && /^[;,{([]$/.test(T[n - 1][0]))))) stop('the shorter page does not say the same');
 try { new vm.Script('(function(){' + code + '\n})'); } catch (e) { stop('the shorter page does not run: ' + e.message); }
-fs.writeFileSync(to, s.slice(0, i) + code + s.slice(j));
-console.log('lean: ' + s.length + ' -> ' + (s.length - js.length + code.length));
+const page = [s.slice(0, i), s.slice(j)].map((x) => { if (/<(pre|textarea)\b|white-space:\s*(pre|break-spaces)/i.test(x) || /="[^"]*\n[^"]*"/.test(x.replace(/>[^<]*</g, '><'))) stop('the markup has something in which blanks count'); return x.replace(/\n[ \t]+/g, '\n'); });
+// Names that live inside one function are made short, by terser (it comes with the packages of this repository; run npm install): 135 KB. Names of methods, fields, classes and what stands at the top stay, and nothing is
+// rewritten. Without terser the page is only longer, and the build says when it is over the limit.
+let terser = null; try { terser = require('terser'); } catch (e) { console.log('lean: terser is not installed, the names inside functions stay long'); }
+const done = (x) => { fs.writeFileSync(to, page[0] + x + page[1]); console.log('lean: ' + s.length + ' -> ' + (page[0].length + page[1].length + x.length)); };
+if (!terser) done(code);
+else terser.minify(code, { compress: false, mangle: true, keep_fnames: true, keep_classnames: true, ecma: 2020, parse: { bare_returns: true }, format: { max_line_len: 400, comments: false } })
+  .then((r) => { new vm.Script('(function(){' + r.code + '\n})'); done(code.slice(0, code.indexOf('\n', 1) + 1) + r.code + '\n'); }).catch((e) => stop('terser: ' + e.message));

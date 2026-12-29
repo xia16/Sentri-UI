@@ -1,0 +1,14 @@
+// point 07 of 28 Dec: from a front door to a side door the way goes round the rooms by itself, and where there is no way the line names the room that is really in the way
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('p07', async (U) => {
+  const H = require('../../tools/farmat.cjs')(U), line = async () => (await H.text()), spot = (n, k) => U.peek(([n, k]) => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === n), d = f.pathDoorSpots().filter((q) => q.rid === r.id)[k]; return [d.sx, d.sz]; }, [n, k]);
+  await U.farm(); await U.edit(); await U.tag('Nursery 2', 'room', 2300);
+  await U.press('Add door', 900); const s = await U.peek(() => { const f = window.__flow, q = f.flSize(); return [q.W, q.L]; }); await H.click(await U.pt(s[0], s[1] * 0.2), 1200); await H.home(); await U.press('Fit to the screen', 900);
+  const n = await U.peek(() => { const f = window.__flow, r = f.M().rooms.find((q) => q.name === 'Nursery 2'); return f.pathDoorSpots().filter((q) => q.rid === r.id).map((d) => [Math.round((d.sx - d.x) * 10), Math.round((d.sz - d.z) * 10)]); }); U.ok(n.length === 2, 'Nursery 2 has a front door and a side door: ' + JSON.stringify(n)); const side = await spot('Nursery 2', 1), own = await spot('Nursery 2', 0), n1 = await spot('Nursery 1', 0);
+  for (const [a, b, w] of [[n1, side, 'Nursery 1 to the side door'], [side, n1, 'and back'], [own, side, 'its own front door to its side door']]) {
+    await U.press('Add path', 800); await H.click(await H.scr(...a), 600); await U.hover(await H.scr(...b), 700); const t = await line(), pv = await U.peek(() => { const f = window.__flow, h = f.pathHv; return h && { no: h.no, n: (h.via || []).length }; }); U.ok(!/no way round/.test(t) && pv && !pv.no && pv.n > 1, w + ', the preview: ' + t + ' ' + JSON.stringify(pv)); await U.shot(w.replace(/\W+/g, '_'));
+    await H.click(await H.scr(...b), 1200); const p = (await H.paths()).pop(); U.ok(!!p, w + ': drawn with two clicks ' + JSON.stringify(p && p.pts)); if (!p) { await U.key('Escape', 500); continue; } U.ok((await H.inside(p)) === 0, 'clear of every room'); const P = p.pts, out = (e, q) => Math.min(Math.abs(e[0] - q[0]), Math.abs(e[1] - q[1])) < 0.05 && Math.hypot(e[0] - q[0], e[1] - q[1]) > 0.5; U.ok(out(P[0], P[1]) && out(P[P.length - 1], P[P.length - 2]), 'straight out of both doors'); await U.key('Escape', 400); await U.key('ControlOrMeta+z', 900);
+  }
+  // the door of Gestation 3 opens on a gap of 0.6 m: there is no way, and the Sick room, which stands right in front of it, is named
+  await U.press('Add path', 800); await H.click(await H.scr(...(await spot('Gestation 1', 0))), 600); await U.hover(await H.scr(...(await spot('Gestation 3', 0))), 800); const t = await line(); await U.shot('gap'); U.say(t); U.ok(/no way round/.test(t) === /Sick room/.test(t) && /Sick room/.test(t), 'the room that is in the way is named: ' + t); await U.key('Escape', 400);
+});

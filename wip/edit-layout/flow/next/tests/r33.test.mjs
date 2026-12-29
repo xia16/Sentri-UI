@@ -67,7 +67,7 @@ test('nobody on her feet stands in front of the head of one that lies, where the
 });
 test('the pig a sign is about is one that is seen well and does not eat', () => {
   PENS.forEach((q) => { const G = Object.assign({}, q.G, { view: [-Math.sin(0.36), -Math.cos(0.36)] }), l = P.scatter(P.makeRng(q.n * 31 + 7), G, q.n, { cls: q.cls, len: q.len, feeds: q.feeds, drinks: q.drinks, soft: q.soft }), f = P.foremost(G, l, q.len, 2);
-    assert.equal(new Set(f).size, q.n, q.id + ' keeps all its pigs'); if (l.filter((p) => p.pose !== 'eat').length > 3) assert.ok(f[0].pose !== 'eat', q.id + ': the marked pig eats');
+    assert.ok(new Set(f).size === l.length && (l.length === q.n || q.slots.length), q.id + ' keeps all its pigs'); /* (the floor alone does not hold the ones that stand in stalls) */ if (l.filter((p) => p.pose !== 'eat').length > 3) assert.ok(f[0].pose !== 'eat', q.id + ': the marked pig eats');
     const c = body(f[0], q.len), hid = f.slice(1).some((p) => { const b = body(p, q.len); return c.slice(1, 5).filter((x) => b.slice(0, 6).some((y) => { const on = (x[0] - y[0]) * G.view[0] + (x[1] - y[1]) * G.view[1], off = (x[0] - y[0]) * -G.view[1] + (x[1] - y[1]) * G.view[0]; return on > 0 && on * 0.72 < (x[2] + y[2]) * 0.8 && Math.abs(off) < y[2] * 0.7; })).length > 2; });
     assert.ok(!hid || q.full > 0.6, q.id + ': the marked pig is behind another one'); });
 });
@@ -84,7 +84,7 @@ test('a few pigs lie together and away from the feed; some eat', () => {
   const G = room(5, 6, 0.05), feeds = [{ x: 0, z: 2.8 }]; let eat = 0, lie = 0, near = 0, wall = 0; for (let s = 1; s < 12; s++) { const L = P.scatter(P.makeRng(s), G, 12, { cls: 'sow', len: 1.72, feeds }); assert.equal(L.length, 12); L.forEach((p) => { if (p.pose === 'eat') eat++; if (/belly|side/.test(p.pose)) { lie++; if (Math.hypot(p.x, p.z - 2.8) < 1.2) near++; if (P.clearAt(G, p.x, p.z) < 0.95) wall++; } }); }
   assert.ok(eat >= 8, eat + ' eat'); assert.ok(lie > 80 && lie < 125, lie + ' lie'); assert.ok(near < lie * 0.08, near + ' of ' + lie + ' lie at the feed'); assert.ok(wall > lie * 0.4, wall + ' of ' + lie + ' lie at a wall');
 });
-test('more pigs than a pen can hold are still all shown', () => { const G = room(2, 2, 0.05); assert.equal(P.scatter(P.makeRng(1), G, 30, { cls: 'finisher', len: 1.3 }).length, 30); assert.equal(P.lineAll(P.makeRng(1), G, 30, { cls: 'finisher', len: 1.3 }).pigs.length, 30); });
+test('more pigs than a pen can hold: as many as stand there side by side, lying and in line', () => { const G = room(2, 2, 0.05), a = P.scatter(P.makeRng(1), G, 30, { cls: 'finisher', len: 1.3 }).length; assert.ok(a > 4 && a < 11, a + ' of 30'); assert.equal(P.lineAll(P.makeRng(1), G, a, { cls: 'finisher', len: 1.3 }).pigs.length, a); });
 // ---------- a litter ----------
 test('a litter lies at her belly between her legs, or asleep in the warm', () => {
   const field = () => { const a = []; return { a, add: (k, o) => a.push([k, o]) }; }, f = field(); P.litterAt(f, P.makeRng(7), { x: 0, z: 0, y: 0, yaw: 0, belly: 1, litter: 12, mode: 'suck' }); assert.equal(f.a.length, 13); assert.match(f.a[0][0], /^sow-side/); f.a.slice(1).forEach(([k, o]) => { assert.match(k, /^piglet/); assert.ok(o.z > 0.3 && o.z < 0.6 && Math.abs(o.x) < 0.75, 'at ' + o.x + ', ' + o.z); });
