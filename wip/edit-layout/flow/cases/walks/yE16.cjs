@@ -1,0 +1,10 @@
+// E16: Suggest paths beside a path that was made wide: no two paths lie along each other
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('yE16', async (U) => { const H = require(process.env.FLOW + '/tools/farmat.cjs')(U);
+  const twin = () => U.peek(() => { const f = window.__flow, L = []; f.pathDoc().forEach((p) => f.pathPts(p).slice(1).forEach((b, i) => { const a = f.pathPts(p)[i], x = Math.abs(a.z - b.z) < 0.05, v = x ? 'x' : 'z', c = x ? 'z' : 'x'; if (Math.abs(a[c] - b[c]) < 0.05) L.push({ id: p.id, x: x, c: a[c], lo: Math.min(a[v], b[v]), hi: Math.max(a[v], b[v]), w: f.pathWm(p) }); })); const out = []; L.forEach((a, i) => L.slice(i + 1).forEach((b) => { const l = Math.min(a.hi, b.hi) - Math.max(a.lo, b.lo); if (a.id !== b.id && a.x === b.x && l > 1.5 && Math.abs(a.c - b.c) < (a.w + b.w) / 2 + 0.3) out.push([a.id, b.id, +l.toFixed(1) + ' m', +Math.abs(a.c - b.c).toFixed(2)]); })); return out; });
+  await U.farm(); await U.edit(); await U.press('Plan', 1500); await U.press('Add path', 900); await U.press('Suggest paths', 1500); const no0 = await U.peek(() => window.__flow.pathNone().join());
+  for (let k = 0; k < 3 && !(await U.peek(() => window.__flow.pathSel)); k++) await H.click(await H.scr(20, 0.75), 1500); await U.press('Exact sizes', 800); await U.A.locator('[data-pa-in="w"]').click(); await U.key('ControlOrMeta+a'); await U.type('3'); await U.key('Enter', 900); await U.shot('1wide');
+  await U.key('Escape', 900); await H.home(); await U.press('Add path', 900); await U.press('Suggest paths', 1500); await U.shot('2again'); const t = await twin(); U.ok(!t.length, 'no path along another one: ' + JSON.stringify(t)); U.say(await H.text());
+  const no = await U.peek(() => window.__flow.pathNone()); U.ok(no.join() === no0, 'no room lost its path: ' + JSON.stringify(no));
+  const q = await H.scr(62, 1); await U.page.mouse.move(q.x, q.y); for (let i = 0; i < 6; i++) { await U.page.mouse.wheel(0, -240); await U.wait(150); } await U.wait(900); await U.shot('3near');
+});

@@ -1,0 +1,11 @@
+// The bar for setting heat lamps with Search or a card beside it: Cancel and Apply stay in the bar, on a second line when there is no room. (round 38)
+process.env.DBG = '1';
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('tBlamp', async (U) => {
+  const { V } = require('../view_see.cjs')(U), bar = () => U.peek(() => { const c = document.querySelector('[data-a="pickcancel"]'); if (!c) return null; let b = c; while (b.parentElement && getComputedStyle(b).position !== 'absolute') b = b.parentElement; const r = b.getBoundingClientRect(), all = [...b.querySelectorAll('button')].map((e) => [e.innerText.trim(), e.getBoundingClientRect()]), p = document.querySelector('[data-zone="panel"]'), q = p && p.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), out: all.filter((x) => x[1].left < r.left - 0.5 || x[1].right > r.right + 0.5 || x[1].top < r.top - 0.5 || x[1].bottom > r.bottom + 0.5).map((x) => x[0]), card: !!(q && q.left < r.right && q.right > r.left && q.bottom > r.top && q.top < r.bottom) }; });
+  await U.farm(); await V.room('fr2'); await U.press('Devices', 900); await U.press('Heat lamps', 900); await U.press('Pick pens', 1500); await V.pen('A3', 700); await V.pen('B5', 700); let b = await bar(); U.say('alone', b); await U.shot('1'); U.ok(b.h === 60 && !b.out.length, 'alone: one line');
+  await U.tap('[data-a="find"]', 1200); b = await bar(); U.say('with Search', b); await U.shot('2find'); U.ok(!b.out.length, 'with Search open everything is in the bar: ' + b.out.join(', ')); U.ok(!b.card, 'and the card does not lie on it');
+  await U.key('Escape', 1200); b = await bar(); U.ok(b && b.h === 60 && (await U.peek(() => (window.__l3.ovS().picked || []).join(' '))) === 'A3 B5', 'Esc closes the search, the pens stay: ' + JSON.stringify(b));
+  await U.tap('[data-a="pigspanel"]', 1200); b = await bar(); U.say('with Pigs', b); await U.shot('3pigs'); U.ok(b && !b.out.length, 'with the Pigs card too'); await U.press('Off', 500); await U.press('Apply to 2 pens', 1500); await U.shot('4applied'); U.ok(/of 52 on/.test(await V.txt()), 'Apply works from the second line: ' + (await V.txt()).slice(0, 90));
+  U.ok(!U.errs.length, 'no errors');
+});

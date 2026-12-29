@@ -1,0 +1,13 @@
+// Esc while the dot on a zone's edge, pens along their lane, the dot of a walkway or a group in the lane's card is held: all as it was, nothing to undo. Without Esc each of them moves
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('g34', async (U) => {
+  const K = require('../hold_hand.cjs')(U); await U.farm(); await U.edit();
+  const both = async (n, from, by) => { const d0 = await K.doc(), n0 = await K.past(), a = await from(); if (!a) { U.ok(false, 'nothing to hold: ' + n); return; } await K.hold(a, { x: a.x + by[0], y: a.y + by[1] }, { esc: true, shot: n }); U.ok((await K.doc()) === d0, n + ', Esc: as it was'); U.ok((await K.past()) === n0, n + ': nothing to undo'); await U.shot(n + '_up'); const b = await from(); if (!b) { U.ok(false, 'it can be held again: ' + n); return; } await K.hold(b, { x: b.x + by[0], y: b.y + by[1] }); U.ok((await K.doc()) !== d0, n + ', without Esc it moves'); await U.key('Meta+z', 900); U.ok((await K.doc()) === d0, n + ': and one undo brings it back'); };
+  const zone = async () => { if (!(await K.all('[data-py]')).length) { const b = await U.find('Zone details'); if (b) await U.at(b.x + b.width / 2, b.y + b.height / 2, 900); } return (await K.all('[data-py]', 'data-py'))[0]; };
+  await U.tag('Isolation Zone', 'zone', 1900); await both('zone_edge', zone, [-60, -34]); await K.home();
+  await U.tag('Gestation 3', 'room', 1900); const pens = async () => { const q = await U.peek(() => { const f = window.__flow, g = f.flGeom(), l = f.flLane(g, 0), r = l.runs[0], v = (r.v0 + r.v1) / 2 + 60; return [l.um, g.vflip ? g.dL - v : v]; }); return U.pt(q[0], q[1]); }; await both('pens', pens, [60, -170]); await U.key('Escape', 700);
+  if ((await U.peek(() => window.__flow.ui().view)) !== 'room') await U.tag('Gestation 3', 'room', 1900); await U.tag('A', 'lane', 1000); const grip = async () => { if (!(await U.has('[data-grip]'))) await U.tag('A', 'lane', 900); return (await K.all('[data-grip]', 'data-grip'))[0]; }, h = (await K.all('[data-grow]', 'data-grow'))[0]; U.say(await K.all('[data-grip]', 'data-grip'), await K.all('[data-gap]')); await both('card', grip, [0, (h ? h.h : 60) * 1.4]);
+  await K.home();
+  await U.tag('Gestation 2', 'room', 1900); await U.tag('B', 'lane', 1200); await U.press('Add a walkway across', 1200); const f = await U.peek(() => { const f = window.__flow, l = f.flLane(f.flGeom(), 1), a = l.runs[0]; return [(l.u0 + l.u1) / 2, a.v0 + 9 * a.w]; }), p = await U.pt(f[0], f[1]); await U.at(p.x, p.y, 1500);
+  const p0 = await U.pt(0, 0), p1 = await U.pt(0, 170); await both('walkway', async () => (await K.all('[data-gap]'))[0], [p1.x - p0.x, p1.y - p0.y]); U.ok(!U.errs.length, 'no page error');
+});

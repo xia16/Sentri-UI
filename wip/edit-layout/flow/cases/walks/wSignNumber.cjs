@@ -1,0 +1,3 @@
+// wSignNumber: Farm view in Plan: the number of a pen with a warning sign steps aside on its own pen, not onto the pen of another number (C4 stood on D4)
+process.env.AUDIT = '1'; const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('wSignNumber', async (U) => { const H = require(process.env.FLOW + '/cases/eyes_hand.cjs')(U); for (const [f, id] of [[4, 'r44'], [5, 'r50']]) { await H.load(f); await U.press('Done', 2500); await H.open(id); await H.none(id + ': every number on its own pen', ['num-off', 'num-click']); await U.press('Plan', 1500); await H.none(id + ' in Plan', ['num-off', 'num-click']); await U.shot(id); await U.press('3D', 1200); } });

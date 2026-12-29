@@ -1,0 +1,15 @@
+// yE12: a room among rooms of another kind keeps its whole name on the map. PART: swap (Farrowing Room 3 comes into Nursery: Plan, 3D, Farm view, Undo), name (the section Farrowing is called Maternity, and Farrowing again), mix (two farrowing rooms and one nursery room under Nursery, seen from further off)
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+(async () => { for (const part of (process.env.PART || 'swap,name').split(',')) await walk('yE12_' + part, async (U) => {
+  const H = require(process.env.FLOW + '/cases/zone_hand.cjs')(U); await U.farm(); await U.edit(); await U.press('Plan', 1800); const T = async () => (await U.tags('room')).map((t) => t.text.trim()), tg = async (n) => (await U.tags('room')).find((t) => t.text.trim() === n);
+  if (part === 'name') {
+    const call = async (from, to) => { await U.tag(from, 'sec', 1800); if (!(await U.has('[data-pa-in="plc:name"]'))) await U.press('Section details: name, code, rooms, delete', 1000); await U.tap('[data-pa-in="plc:name"]', 300); await U.key('Meta+a', 100); await U.type(to); await U.key('Enter', 1200); for (let i = 0; i < 3 && (await U.find('Back')); i++) await U.press('Back', 1600); await U.press('Fit to the screen', 1500); return T(); };
+    let l = await call('Farrowing', 'Maternity'); await U.shot('1maternity'); U.ok([1, 2, 3, 4].every((i) => l.includes('Farrowing Room ' + i)), 'whole names under Maternity: ' + l); await U.press('Undo', 1500); l = await T(); U.ok(l.includes('Room 1') && !l.includes('Farrowing Room 1'), 'Undo: short again: ' + l); await U.press('Redo', 1500); l = await T(); U.ok(l.includes('Farrowing Room 1'), 'Redo: whole: ' + l);
+    l = await call('Maternity', 'Farrowing'); U.ok(l.includes('Room 1') && !l.includes('Farrowing Room 1'), 'Farrowing again: ' + l); return;
+  }
+  const swap = async (a, b) => { const p = await tg(a), q = await tg(b); await U.drag(p, q, { hold: 200, ms: 1800 }); };
+  await swap('Nursery 2', 'Room 3'); let s = await H.st(); U.ok(H.by(s, 'Farrowing Room 3').sec === 'Nursery', 'Farrowing Room 3 is in Nursery: ' + s.toast); if (part === 'mix') { await U.press('Add room', 0).catch(() => 0); await U.key('Escape', 500); await U.key('Escape', 500); }
+  let l = await T(); await U.shot('1swapped'); U.ok(l.includes('Farrowing Room 3') && l.includes('Nursery 1') && l.includes('Nursery 2'), 'Plan: ' + l); await U.press('3D', 1800); l = await T(); await U.shot('2in3d'); U.ok(l.includes('Farrowing Room 3'), '3D: ' + l);
+  await U.press('Undo', 1500); l = await T(); U.ok(l.includes('Room 3') && !l.includes('Farrowing Room 3'), 'Undo: ' + l); await U.press('Redo', 1500); l = await T(); U.ok(l.includes('Farrowing Room 3'), 'Redo: ' + l);
+  await U.press('Zoom out', 1200); await U.press('Done', 2600); for (const n of ['3done', '4out', '5out']) { l = (await U.tags('room')).map((t) => t.text.trim()); await U.shot(n); U.ok(!l.includes('3') || l.filter((x) => x === '3').length < 1, n + ': no bare 3 under Nursery: ' + l); U.ok(l.some((x) => /Farrowing Room 3/.test(x)), n + ': its whole name'); await U.press('Zoom out', 1200); }
+}); })();

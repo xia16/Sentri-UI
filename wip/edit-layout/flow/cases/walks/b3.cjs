@@ -1,0 +1,7 @@
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('b3', async (U) => { await U.farm(); await U.edit();
+  const st = () => U.peek(() => { const f = window.__flow, g = f.flGeom(), r = f.flRoom(), d = f.Dv().room[r.id].pens; return [g.lanes.map((l) => l.name + '@' + Math.round(l.x0)).join(' '), g.dW, g.dL, 'bad ' + d.filter((p) => p.overlap || p.outside).length, f.FL.msg || '', (document.querySelector('[data-toast]') || {}).innerText || '']; });
+  const set = async (k, v) => { await U.tap('[data-fl-in="' + k + '"]', 200); await U.type(String(v), 60); await U.key('Enter', 700); };
+  await U.tag('Room 2', 'room', 1300); await U.tag('B', 'lane', 900); U.say(await st()); await U.tap('[data-fl="duplane"]', 1100); U.say('dup', await st()); await U.shot('dup'); await U.tap('[data-fl="undo"]', 900); U.say('undo', await st());
+  await U.tap('[data-fl="rsz:open"]', 700); await U.tap('[data-fl="rside:R"]', 900); U.say('A on the right', await st()); await U.key('Escape', 800); await U.tag('A', 'lane', 900); await U.tap('[data-fl="duplane"]', 1100); U.say('dup of A', await st()); await U.shot('right'); await U.tap('[data-fl="undo"]', 900);
+  await U.tap('[data-fl="rsz:open"]', 700); await set('rmw', 9.3); U.say('sized', await st()); await U.key('Escape', 800); await U.tag('B', 'lane', 900); await U.tap('[data-fl="duplane"]', 1300); U.say('full', await st()); await U.shot('full'); });

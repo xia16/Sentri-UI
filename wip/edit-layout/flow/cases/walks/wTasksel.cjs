@@ -1,0 +1,12 @@
+// Farm view: a task is open, then Select. The whole room is there to pick from, with its lane letters and its pen names; the pens of the task keep their tags. Cancel goes back to the task
+process.env.DBG = '1';
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('wTasksel', async (U) => {
+  const V = require(process.env.FLOW + '/tools/viewhands.cjs')(U), see = async () => { const t = await U.tags(); return { lanes: t.filter((q) => q.kind === 'lane').map((q) => q.text).join(''), pens: t.filter((q) => q.kind === 'pen').map((q) => q.text) }; }, cam = () => U.peek(() => { const f = window.__l3, c = f.cam; return { d: c.dist, x: c.tx, z: c.tz, pitch: Math.round(c.pitch * 57.3), n: (f.ovS().picked || []).join(), panel: f.ovS().panel, on: !!f.ovS().selecting }; });
+  await U.farm(); await V.room('g2'); await U.page.evaluate(() => { [window, ...[...document.querySelectorAll('iframe')].map((f) => f.contentWindow)].forEach((w) => { try { w.dispatchEvent(new w.CustomEvent('sentri:task', { detail: { id: 'rx09' } })); } catch (e) { /* another place */ } }); }); await U.wait(1900);
+  let s = await see(); const c0 = await cam(); U.ok(s.pens.length === 4, 'the task shows its own pens: ' + s.pens);
+  const pick = async (w) => { await U.press('Select', 1600); s = await see(); await U.shot(w); U.ok(s.lanes === 'ABCD', w + ': the letters of the lanes: ' + s.lanes); U.ok(s.pens.length > 20 && ['B15', 'B20', 'D40', 'D41'].every((x) => s.pens.includes(x)), w + ': the pens have their names, those of the task too: ' + s.pens.length); await V.pen('C30', 600); await V.pen('A2', 600); let c = await cam(); U.ok(c.n === 'C30,A2', w + ': picked ' + c.n); await U.tag('B', 'lane', 700); c = await cam(); U.ok(c.n.split(',').length > 40, w + ': a whole lane by its letter: ' + c.n.split(',').length); await U.press('Cancel', 1600); s = await see(); c = await cam(); U.ok(!c.on && c.panel === 'tk' && s.pens.length === 4, w + ', Cancel: the task goes on ' + s.pens); return c; };
+  const c1 = await pick('3d'); U.ok(Math.abs(c1.d - c0.d) < 0.5 && c1.pitch === c0.pitch, 'the picture is that of the task again: ' + [c0.d, c1.d].map((v) => v.toFixed(1)));
+  await U.press('Plan', 1500); const p0 = await cam(), p1 = await pick('plan'); U.ok(Math.abs(p1.d - p0.d) < 0.5 && p1.pitch >= 89, 'in Plan as well: ' + [p0.d, p1.d].map((v) => v.toFixed(1)));
+  U.ok(!U.errs.length, 'no errors');
+});

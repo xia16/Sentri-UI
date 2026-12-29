@@ -1,0 +1,12 @@
+// D35: the lanes in the card of a device are in the order of their letters, wherever they lie, and each button works on its own lane; so does the tag while dragging over lanes
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('uD35', async (U) => {
+  const row = () => U.peek(() => [...document.querySelectorAll('[data-fl^="dvlane:"][aria-pressed]')].map((e) => e.innerText.trim() + (e.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' ')), pens = () => U.peek(() => { const f = window.__flow, d = f.dvOf(f.FL.pk.id); return [...new Set(d.pens.map((c) => c.replace(/\d+$/, '')))].sort().join(''); });
+  await U.farm(); await U.edit(); await U.tag('Quarantine 1', 'room', 1700);
+  // a lane across the back first, then one beside the first: made in the order A, B, C, lying as A, C and B across
+  await U.press('Add lane', 1300); await U.tap('[data-fl="endrow:far"]', 1300); { const t = await U.peek(() => { const l = [...document.querySelectorAll('[data-fl^="pickt:"]')].map((e) => e.getAttribute('data-fl')); return l[0]; }); if (t) await U.tap('[data-fl="' + t + '"]', 1600); } await U.key('Escape', 800);
+  await U.press('Add lane', 1300); const sp = (await U.peek(() => [...document.querySelectorAll('[data-fl^="spot:"]')].map((e) => e.getAttribute('data-fl')))); U.say(sp); await U.tap('[data-fl="' + (sp.find((x) => /right/.test(x)) || sp[0]) + '"]', 1300); { const t = await U.peek(() => (document.querySelector('[data-fl^="pickt:"]') || { getAttribute: () => '' }).getAttribute('data-fl')); if (t) await U.tap('[data-fl="' + t + '"]', 1600); } await U.key('Escape', 800);
+  const ls = (await U.tags('lane')).map((x) => x.text).sort(); U.say(ls); await U.shot('room'); U.ok(ls.length === 3, 'three lanes: ' + ls);
+  await U.press('Add device', 1000); await U.tap('[data-fl="devk:camera"]', 1000); await U.tag('A', 'lane', 1400); await U.shot('card'); let r = await row(); U.ok(r === 'A* B C', 'the buttons: ' + r);
+  await U.press('Lane C', 900); r = await row(); U.ok(r === 'A* B C*' && (await pens()) === 'AC', 'Lane C on: ' + r + ', it watches ' + (await pens())); await U.press('Lane B', 900); r = await row(); U.ok(r === 'A* B* C*' && (await pens()) === 'ABC', 'Lane B on: ' + r + ', it watches ' + (await pens())); await U.press('Lane C', 900); r = await row(); U.ok(r === 'A* B* C' && (await pens()) === 'AB', 'Lane C off: ' + r); await U.shot('AB'); await U.key('Meta+z', 900); r = await row(); U.ok(r === 'A* B* C*', 'Undo: ' + r);
+});

@@ -1,0 +1,10 @@
+// yE11: several rooms that are held say, like one room, what is in the way or that they can be put down. PART: 3d, plan
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+(async () => { for (const part of (process.env.PART || '3d').split(',')) await walk('yE11_' + part, async (U) => {
+  const H = require(process.env.FLOW + '/cases/zone_hand.cjs')(U); await U.farm(); await U.edit(); if (part === 'plan') await U.press('Plan', 1500); const N = ['Gestation 1', 'Gestation 2', 'Gestation 3'], tg = async (n) => (await U.tags('room')).find((t) => t.text.trim() === n), line = () => U.peek(() => { const e = document.querySelector('[data-seatline]'); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; });
+  await U.page.keyboard.down('Shift'); for (const n of N) { const q = await tg(n); await H.click(q, 700); } await U.page.keyboard.up('Shift'); const s0 = await H.st(); U.ok(s0.sel === 3, 'three are picked: ' + s0.sel);
+  const t = await tg('Gestation 2'), far = (await tg('Room 2')) || (await tg('Farrowing Room 2')), mv = async (x, y) => { await U.page.mouse.move(x, y, { steps: 14 }); await U.wait(600); };
+  await U.page.mouse.move(t.x, t.y); await U.page.mouse.down(); await U.wait(200); await mv(far.x, far.y); let l = await line(); await U.shot('1over'); U.ok(/^Farrowing Room \d is in the way$/.test(l), 'over other rooms: ' + l);
+  await mv(t.x, t.y - 230); l = await line(); await U.shot('2free'); U.ok(l === 'Let go to put them here', 'over free ground: ' + l); await mv(far.x, far.y); await U.key('Escape', 500); await U.page.mouse.up(); await U.wait(900); const e = await H.st(); U.ok(H.all(e) === H.all(s0) && !(await line()), 'Esc: as before, and no line: ' + (await line()));
+  const u = await tg('Gestation 2'); await U.page.mouse.move(u.x, u.y); await U.page.mouse.down(); await U.wait(200); await mv(far.x, far.y); await U.page.mouse.up(); await U.wait(1800); const s1 = await H.clear('let go'); await U.shot('3down'); U.ok(!(await line()), 'the line is gone'); if (H.all(s1) !== H.all(s0)) await H.undo(s0, s1);
+}); })();

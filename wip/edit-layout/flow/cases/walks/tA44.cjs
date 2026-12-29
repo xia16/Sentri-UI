@@ -1,0 +1,17 @@
+// tA44.cjs (A44, A45): a visit to Home, or to another page, and back: the chat is as it was, Undo and "Put it back as it was" are there and work
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('tA44', async (U) => {
+  const chat = async () => (await U.has('button[aria-label="Hide chat"]')) && !!(await U.find('Hide chat')), home = async () => { await U.press('Home', 1800); await U.press('Farm view', 4500); };
+  const undo = async () => ((await U.buttons()).filter((x) => /^Undo/.test(x))[0] || 'none').replace(' [undo]', ''), open = async (n) => { if (!(await U.has('[data-fl="rsz:open"]'))) await U.tag(n, 'room', 2200); await U.tap('[data-fl="rsz:open"]', 900); };
+  await U.farm(); if (!(await chat())) await U.press('Show chat', 1200).catch(() => U.press('Chat', 1200)); U.ok(await chat(), 'the chat is open in Farm view');
+  await U.edit(); U.ok(!(await chat()), 'it steps aside in Edit layout'); await home(); U.ok(await chat(), 'Edit layout, nothing changed, Home and back: the chat is open again'); await U.shot('1_back');
+  await U.edit(); U.ok(!(await chat()), 'it steps aside again'); await open('Gestation 1'); await U.tap('[data-fl^="rmturn:"]', 1500); const u1 = await undo(); U.ok(/Undo/.test(u1), 'the room is turned: ' + u1); const s1 = await U.peek(() => JSON.stringify(window.__flow.M().rooms.map((r) => [r.id, r.rot, r.at])));
+  await home(); U.ok(await chat(), 'straight from Edit layout to Home after a change: the chat is open again'); await U.edit(); U.ok((await undo()) === u1, 'Undo is still there: ' + (await undo())); await open('Gestation 1'); U.ok(/Put it back as it was/.test(await U.panel()), 'Put it back as it was is still there'); await U.shot('2_details');
+  await U.press('Done', 2300); await home(); await U.press('Artifacts', 900).catch(() => 0); await U.key('Escape', 500); await U.edit(); U.ok((await undo()) === u1, 'and after Done, Home, Farm view as well: ' + (await undo()));
+  await open('Gestation 1'); await U.press('Put it back as it was', 1300); const s2 = await U.peek(() => JSON.stringify(window.__flow.M().rooms.map((r) => [r.id, r.rot, r.at]))); U.ok(s1 !== s2, 'it puts the room back'); await U.shot('3_put_back');
+  await U.tap('[data-fl="undo"]', 1200); U.ok((await U.peek(() => JSON.stringify(window.__flow.M().rooms.map((r) => [r.id, r.rot, r.at])))) === s1, 'Undo: turned again'); await U.tap('[data-fl="undo"]', 1200); U.ok(!/^Undo .*[Tt]urn/.test(await undo()), 'and Undo once more: as at the start, ' + (await undo()));
+  await home(); await U.edit(); await U.tap('[aria-label^="Redo"]', 1200); U.ok((await U.peek(() => JSON.stringify(window.__flow.M().rooms.map((r) => [r.id, r.rot, r.at])))) === s1, 'Redo is kept over a visit too');
+  // another page than Home: the plan the chat offers, and another agent of the team
+  const u9 = await undo(); await U.press('Done', 2300); if (!(await chat())) await U.press('Show chat', 1300); await U.press('Open', 2500); await U.press('Farm view', 4500); U.ok(await chat(), 'back from a plan: the chat is open'); await U.edit(); U.ok((await undo()) === u9, 'back from a plan: ' + (await undo())); await U.shot('4_plan');
+  await U.press('Show chat', 1300); await U.press('Vet', 1500); await U.press('Hide chat', 1300); U.ok((await undo()) === u9, 'another agent, the chat opened and closed in Edit layout: ' + (await undo())); await U.press('Show chat', 1300); await home(); U.ok(await chat(), 'the chat was opened in Edit layout, Home and back: it is open'); await U.edit(); U.ok(!(await chat()), 'and steps aside again');
+});

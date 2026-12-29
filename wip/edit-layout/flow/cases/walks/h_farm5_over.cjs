@@ -1,0 +1,9 @@
+// fault 14: a room held over another room: the line says which one is in the way, and after the drop how far off it landed
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('h_farm5_over', async (U) => { const H = require('../../tools/zones_lib.cjs')(U), snap = () => U.peek(() => window.__flow.hjson()), P = U.page;
+  await U.farm(); await U.edit(); const j = await snap();
+  const go = async (name, n, cx, cz) => { const b = await H.box(n), t = (await U.tags('room')).find((q) => q.text === n), g = await H.ground(t), to = await H.screen([g[0] + cx - (b.x0 + b.x1) / 2, g[1] + cz - (b.z0 + b.z1) / 2]); await P.mouse.move(t.x, t.y); await U.wait(150); await P.mouse.down(); await U.wait(80); for (let i = 1; i <= 16; i++) { await P.mouse.move(t.x + (to.x - t.x) * i / 16, t.y + (to.y - t.y) * i / 16); await U.wait(20); } await U.wait(500); const held = await H.box(n), line = await H.text(); await U.shot(name + '_held'); await P.mouse.up(); await U.wait(800); await U.shot(name + '_up'); const up = await H.box(n); return { line, said: await H.text(), off: Math.hypot(up.x0 - held.x0, up.z0 - held.z0) }; };
+  const back = async () => { let k = 0; while ((await snap()) !== j && k < 3) { await H.undo(); k++; } U.ok(k === 1 && (await snap()) === j, 'one Undo puts it back'); await U.press('Fit to the screen', 900); };
+  let r = await go('over', 'Gestation 3', 112, -12); U.say(r); U.ok(/(Farrowing Room 4|Nursery 1) is in the way/.test(r.line) && !/Let go to put it here/.test(r.line), 'held: ' + r.line); U.ok(r.off > 5 && r.said.includes('landed') && Math.abs(parseFloat(/landed ([\d.]+) m/.exec(r.said)[1]) - r.off) < 0.2, 'let go, ' + r.off.toFixed(1) + ' m off: ' + r.said); await back();
+  r = await go('free', 'Gestation 3', 66, 22); U.say(r); U.ok(/Let go to put it here/.test(r.line) && r.off < 0.7 && !/landed/.test(r.said), 'over open ground: ' + r.line + ' | ' + r.said + ' | ' + r.off.toFixed(2) + ' m off'); await back();
+});

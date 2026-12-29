@@ -1,0 +1,10 @@
+// round 31: two rows of stalls taken out and group pens put in their place: the other lanes and the door stay where they are, the room keeps its size, and the note after Done says what was changed
+const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
+walk('e1', async (U) => { await U.farm(); await U.edit();
+  const st = () => U.peek(() => { const f = window.__flow, g = f.flGeom(), r = f.flRoom(), at = {}; g.lanes.forEach((l, i) => { at[f.flLane(g, i).ln.name] = Math.round(l.x0); }); return { at: at, W: Math.round(g.W), L: Math.round(g.L), door: Math.round(g.doors.find((d) => d.main).u), n: g.lanes.map((l) => l.runs.map((q) => q.n).join('+')).join(' ') }; });
+  await U.tag('Gestation 1', 'room', 1300); const s0 = await st(); U.say(s0);
+  for (const n of ['A', 'B']) { await U.tag(n, 'lane', 900); await U.shot('sel' + n); await U.tap('[data-fl="dellane"]', 900); await U.shot('del' + n); const s = await st(); U.say('without ' + n, s); U.ok(['C', 'D', 'E'].every((k) => s.at[k] === s0.at[k]) && s.W === s0.W && s.door === s0.door, 'without ' + n + ' the other lanes, the walls and the door stand where they stood'); }
+  await U.shot('hole'); await U.press('Add lane', 900); await U.shot('spots'); const spots = await U.peek(() => [...document.querySelectorAll('[data-fl^="spot:"]')].map((e) => { const b = e.getBoundingClientRect(); return { k: e.getAttribute('data-fl'), x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), t: e.getAttribute('aria-label') }; }).sort((a, b) => a.x - b.x)); U.say(spots);
+  await U.tap('[data-fl="' + spots[0].k + '"]', 900); await U.shot('list'); await U.press('Group pen', 1000); const s1 = await st(); U.say(s1); await U.shot('group');
+  U.ok(['C', 'D', 'E'].every((k) => Math.abs(s1.at[k] - s0.at[k]) < 2) && s1.W === s0.W && s1.L === s0.L && s1.door === s0.door, 'with group pens in their place everything else stands where it stood, and the room is as large as before');
+  await U.press('Done', 1500); await U.shot('done'); const t = await U.peek(() => document.body.innerText); U.ok(/Layout saved · Gestation 1 changed/.test(t), 'the note names the room'); });
