@@ -4,7 +4,7 @@ This is unfinished work, shared with the developers (their start page is [README
 
 ## Where it lives
 
-- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Rounds 30 to 34 (26 and 27 December) are version `1798426749-6e5f`, published on 28 December 2026 at the owner's request; this folder is eleven rounds ahead of it (rounds 35 to 45). The live version id can be newer than that without a change to the design, because the canvas app updates its own files after a publish. Earlier versions, to go back to: rounds 10 to 29 `1798186365-f743` (25 December), round 9 `1797609785-d8b6`.
+- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Rounds 35 to 45 (28 and 29 December) are version `1798598790-aec1`, published on 30 December 2026 at the owner's request; the canvas and this folder are the same round. The version before it, with rounds 30 to 34, is `1798528862-da02`. The live version id can be newer than that without a change to the design, because the canvas app updates its own files after a publish. Earlier versions, to go back to: rounds 10 to 29 `1798186365-f743` (25 December), round 9 `1797609785-d8b6`.
 - **Page "Try it: one screen"** (board `OneScreen.dc.html`): Home › Farm view › Edit layout in the top bar.
 - **This folder** has the same layout as the scratch folder it came from, so every tool runs unchanged:
   - `flow/next/` holds the working source.
@@ -57,10 +57,10 @@ PW=... ROOT=$PWD/../one OUT=/tmp/shots node tools/r9_merge_probe.cjs         # d
 
 ## Publish
 
-1. Put the changed files in a new staging folder. Copy `tools/stage10.cjs` if `canvas.json` notes need to change, and keep earlier boards and notes: add, never remove.
+1. Compare the files on the canvas with the last published round first (`list_files` gives their sha256): other sessions work on the same canvas, and only files that nobody else changed may be replaced. Put the changed files in a new staging folder, and open every board that uses `ActLayout3JS` from a local copy of the canvas. Copy `tools/stage10.cjs` if `canvas.json` notes need to change, and keep earlier boards and notes: add, never remove.
 2. Call `list_files` on the slug to get the live version.
 3. Call `publish_files` with `mode "patch"`, `base_version` set to the live version, `shared_live "public"`, `artifact_title "Sentri AI-first desktop"`, and each file `as: project/<file>`.
-4. Open the live page and look at a board that starts in the editor, such as `#play-W_lay_farm`. It takes up to half a minute. A match of the hashes is not enough: see the size limit under Build. If a board stays blank, publish the earlier file again first and look for the cause after that.
+4. Open the live page and look at a board that starts in the editor, such as `#play-W_lay_farm`. It takes up to half a minute. A match of the hashes is not enough: see the size limit under Build. If a board stays blank, publish the earlier file again first and look for the cause after that. An agent's browser may look at claude.ai but not click there, so also open boards that start further on: `#play-ShotTreatFarm` (Farm view with pigs) and `#play-W_lay_run` (a room with a lane open).
 
 ## Start here in a new session
 
@@ -87,8 +87,8 @@ When a round lands and the owner agrees, bring this folder to `main` with a pull
 
 ## Open owner calls
 
-- **Rounds 36 to 45 (28 and 29 December): the developers' second report, and four passes of 50 testers with their repairs.** In this folder, not yet on the canvas. What was found, what is open and where to go on: `notes/edit-layout-rounds36-45-2026-12-29.md`.
-- **Round 35 (28 December): each step in a room shows only the marks it needs.** In this folder, not yet on the canvas. Before and after, how it was tested and what is open: `notes/edit-layout-round35-2026-12-28.md`.
+- **Rounds 36 to 45 (28 and 29 December): the developers' second report, and four passes of 50 testers with their repairs.** On the canvas since 30 December. What was found, what is open and where to go on: `notes/edit-layout-rounds36-45-2026-12-29.md`.
+- **Round 35 (28 December): each step in a room shows only the marks it needs.** On the canvas since 30 December. Before and after, how it was tested and what is open: `notes/edit-layout-round35-2026-12-28.md`.
 - **Round 34 (27 December): what two developers found in round 29, repaired.** On the canvas since 28 December. What was done, how it was tested and what is open: `notes/edit-layout-round34-2026-12-27.md`.
 - **Round 33 (27 December): pigs in View.** On the canvas since 28 December. What it does, how it was judged and what is open: `notes/view-pigs-round33-2026-12-27.md`.
 - Three questions from rounds 30 to 32 (where Back leads and what a click on the room next door does, pigs in a room that gets smaller, the section of a room that changes its kind) stand at the end of `notes/edit-layout-rounds30-32-2026-12-26.md`.
