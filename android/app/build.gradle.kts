@@ -29,6 +29,7 @@ android {
 
 dependencies {
     implementation(project(":core:design"))
+    implementation(project(":features:home"))
     implementation(project(":features:heatcheck"))
     implementation(project(":features:heatcheck-examples"))
 }
