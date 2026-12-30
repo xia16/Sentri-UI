@@ -197,11 +197,11 @@ Object.assign(Component.prototype, {
     // (another room, or this one: Select goes on there, as with a click on its name)
     if (O.selecting && x.k === 'room') { if (here) this.reframe(650); else this.goRoom(x.rid); this.ovPaint(); return; }
     this.ovPickEnd();
-    if (this.gpS()) this.gpClose(true); this.vlDrop(); if (this.ui().bv) this.ovAct('close'); O.panel = this.tkLive() ? 'tk' : ''; O.hist = []; O.dev = ''; O.devShow = ''; O.ticks = []; O.pop = '';
+    const near = !!this.gpS(); if (near) this.gpClose(true); this.vlDrop(); if (this.ui().bv) this.ovAct('close'); O.panel = this.tkLive() ? 'tk' : ''; O.hist = []; O.dev = ''; O.devShow = ''; O.ticks = []; O.pop = '';
     if ((this.ui().psel || []).length) this.setSel([]); this.ovPsel = '';
     if (x.k === 'zone') this.goScope(x.id, ''); else if (x.k === 'sec') this.goScope(x.zone, x.id); else if (here) { if (x.k === 'room') this.reframe(650); } else this.goRoom(x.rid);
-    if (x.k === 'lane') this.vlPick(x.rid, x.i); if (x.k === 'dev') this.vdOpen(x.id);
-    if (x.code) { this.viewPick(x.code, false); this.ovPaint(); const g = this.gpS(), k = x.pig && g && g.code === x.code ? g.pigs.findIndex((q) => q.p.id === x.pig) : -1; if (k >= 0) this.gpPick(k); }
+    if (x.k === 'lane') this.vlPick(x.rid, x.i); if (x.k === 'dev') this.vdOpen(x.id); if (near && here && (x.k === 'lane' || x.k === 'dev')) { this.reframe(650); this.vdKeep(); } /* (the view stood on the pen that was open) */
+    if (x.code) { this.viewPick(x.code, false); this.ovPaint(); const g = this.gpS(); if (x.pig && g && g.code === x.code) this.gpPickId(x.pig); }
     this.ovPaint();
   }
 });

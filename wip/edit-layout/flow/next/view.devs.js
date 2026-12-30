@@ -223,23 +223,29 @@ Object.assign(Component.prototype, {
     this.updateSel(this.put({ sel: { kind: 'lane', i: i, run: null }, pen: '', corner: null, lnm: null })); this.ovPaint(); this.vlShow(rid, this.vlPens(this.roomById(rid), i));
   },
   // the card must not lie on the pens it is about (null: any pen of the room): a room that is seen whole is framed beside it, and when one is near, the map moves over by what is covered
-  vlShow(rid, pens) {
+  // (judged where the view comes to rest when it is on its way: stopped halfway it stood half turned, and the pens it was going to came to lie under the card)
+  vlShow(rid, pens) { this.vdRest(() => this.vlShow1(rid, pens)); },
+  vdRest(f) { if (this.rf || !this.camera) return; const now = this.cam, tw = this.tw; if (tw) this.viewLook(tw.to); f(tw ? tw.to : now); if (tw) { this.cam = now; this.applyCam(); } },
+  vlShow1(rid, pens) {
     const rm = this.rooms.find((x) => x.id === rid); if (!rm || !this.camera || !rm.pens.length) return; const W = this.W, H = this.H, edge = W - this.insets(this.ui()).r + 10, v = new this.T.Vector3(), codes = pens && new Set(pens); let far = 0, whole = true;
     rm.pens.forEach((p) => { [-1, 1].forEach((s) => { v.set(p.x + s * p.sx / 2, this.Y.YF, p.z).applyMatrix4(rm.g.matrixWorld).project(this.camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, inn = v.z < 1 && x > 0 && x < W && y > 0 && y < H; if (!inn) whole = false; else if (!codes || codes.has(p.code)) far = Math.max(far, x); }); });
-    if (far <= edge) return; if (whole) { this.reframe(500); this.vdKeep(); return; } const k = (far - edge) / this.ppm(), a = this.cam.yaw; this.tweenTo(Object.assign({}, this.cam, { tx: this.cam.tx + Math.cos(a) * k, tz: this.cam.tz - Math.sin(a) * k }), 400);
+    if (far <= edge) return; if (whole) { this.reframe(500, 'card'); this.vdKeep(); return; } const k = (far - edge) / this.ppm(), a = this.cam.yaw, to = Object.assign({}, this.cam, { tx: this.cam.tx + Math.cos(a) * k, tz: this.cam.tz - Math.sin(a) * k }); setTimeout(() => this.tweenTo(to, 400), 0);
   },
   // Pigs or Devices opens over the farm: the farm moves into what the card leaves free, and so does a room. A kind is ticked: when none of its pens is in sight (they lay under the card, or the map was moved) the whole farm is shown
-  vkShow(ticked) {
-    const u = this.ui(); if (u.view === 'room' && !ticked) { this.vlShow(u.roomId, null); return; } if (u.view !== 'farm' || !this.camera) return; const W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
+  vkShow(ticked) { const u = this.ui(); if (u.view === 'room' && !ticked) this.vlShow(u.roomId, null); else if (u.view === 'farm') this.vdRest(() => this.vkShow1(ticked)); },
+  vkShow1(ticked) {
+    const u = this.ui(), W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
     if (!ticked) { const q = this.scopeFit(u).pts.map(at); go = q.every((s) => seen(s, W)) && q.some((s) => s.x > edge); }
     else if (u.vf) { const ps = []; this.rooms.forEach((rm) => { const c = this.vdCells(rm.id); if (this.inScope(rm.r, u)) rm.pens.concat(rm.spens || []).forEach((p) => { if (this.locationMatches(c[p.code], u.vf)) ps.push(at(this.wpos(rm, p.x, this.Y.YF, p.z))); }); }); go = ps.length > 0 && !ps.some((q) => seen(q, edge)); }
-    if (go) { this.reframe(500); this.vdKeep(); }
+    if (go) { this.reframe(500, 'card'); this.vdKeep(); }
   },
   // when the last card is gone the room comes back to the middle, unless someone moved the map by hand since it made room
-  vdKeep() { setTimeout(() => { this.vdMoved = this.camTo; }, 120); },
+  // (a card that was closed again before that, by a double click: at once back)
+  vdKeep() { clearTimeout(this.vdT); this.vdT = setTimeout(() => { this.vdT = 0; if (!this.renderer) return; this.vdMoved = this.camTo; this.vdFit = this.fitOf; const O = this.ovS(); if (this.ovOn() && !O.panel && !O.selecting && !O.picking) this.vdHome(); }, 120); },
   vdHome() {
-    const c = this.vdMoved, u = this.ui(); if (!c || this.gpS() || (u.psel || []).length) return; this.vdMoved = null; const same = (q) => !!q && Object.keys(c).every((k) => typeof c[k] !== 'number' || Math.abs(c[k] - q[k]) < 0.01);
-    if (same(this.camTo) && (this.tw || same(this.cam))) setTimeout(() => this.reframe(500), 0);
+    const c = this.vdMoved, u = this.ui(); if (!c || this.gpS() || (u.psel || []).length) return; this.vdMoved = null;
+    // (only turned, or seen from above, is not moved)
+    const F = this.fitOf; this.fitOf = this.vdFit || F; const still = this.viewStill(this.tw ? this.tw.to : this.cam, c); this.fitOf = F; if (still) setTimeout(() => this.reframe(500, 'card'), 0);
   },
   // Esc arrives twice, at the overlay and at the map: what the overlay has open closes first, and the map stays where it is
   vdEsc() {

@@ -1619,7 +1619,7 @@ Object.assign(Component.prototype, {
     this.pathDoc().forEach((p) => { if (p.auto) return; const h = this.pathWm(p) / 2; m['path' + p.id] = this.pathPts(p).slice(1).map((b, i) => { const a = this.pathPts(p)[i]; return { x0: Math.min(a.x, b.x) - h, x1: Math.max(a.x, b.x) + h, z0: Math.min(a.z, b.z) - h, z1: Math.max(a.z, b.z) + h }; }); }); return m;
   },
   // how far off the picture is, against the one that frames this level as a whole: 1 as framed, under 1 zoomed in, over 1 zoomed out
-  flZoomK() { if (!this.cam || !this.siteBox) return 1; const f = this.fitOf, d = this.presetFor(this.ui()).dist; this.fitOf = f; return (this.tw ? this.tw.to : this.cam).dist / d; },
+  flZoomK() { if (!this.cam || !this.siteBox) return 1; const f = this.fitOf, u = this.ui(), c = this.tw ? this.tw.to : this.cam, p = this.presetFor(u), d = (u.view === 'room' ? this.viewTurn(p, c.yaw, p.pitch) : p).dist; this.fitOf = f; return c.dist / d; },
   // how much of the free part of the screen the open room fills, along the way it fills most
   flBig() { const rm = this.flRm(); if (this.ui().view !== 'room' || !rm || !rm.gm || !this.camera) return 1; const m = rm.gm, I = this.insets(this.ui()), p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((k) => this.flS(this.wpos(rm, k[0] * m.W / 2, this.Y.YF, k[1] * m.L / 2).clone())), s = (k) => Math.max(...p.map((q) => q[k])) - Math.min(...p.map((q) => q[k])); return Math.max(s('x') / Math.max(1, this.W - I.l - I.r), s('y') / Math.max(1, this.H - I.t - I.b)); },
   // the line that says what to do while a room or a zone is placed steps back when the pointer is on it, or draws near it: the ground under it is free to use

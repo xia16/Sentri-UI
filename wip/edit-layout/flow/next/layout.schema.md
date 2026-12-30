@@ -244,8 +244,9 @@ A room with a set size counts by its walls: pens that stand out past them make n
 
 ## Who lives in the pens (27 Dec, round 33)
 
-Optional, read by View only: `stock[roomId][penCode] = { kind, n?, tag?, batch?, litter?, mode?, flag?, who? }`. A room that has an entry here shows exactly these pigs; without one the example farm fills its pens with the pigs they are made for.
+Optional, read by View only: `stock[roomId][penCode] = { kind, n?, tag?, batch?, litter?, mode?, flag?, inStalls?, who? }`. A room that has an entry here shows exactly these pigs; without one the example farm fills its pens with the pigs they are made for.
 
 - `kind`: `sow` (one in her stall), `sows` (a group), `litter`, `dry`, `gilts`, `boar`, `sick`, `weaners`, `growers`, `finishers`. `n` is how many (1 when left out), `litter` the number of piglets, `mode` `suck`, `heap` or `mixed`.
 - `flag { lvl: 'urgent' | 'watch', why, pig?, n? }`: something is the matter; `n` pigs of the pen (1 when left out), `pig` what one of them has when `why` speaks of the pen.
-- `who [{ i, id, st, why, r }]`: the pigs one by one, in the order they stand in the pen; made up when left out.
+- `inStalls`: for a group in a pen with stalls, how many of them are in one now; the others are drawn loose. Made up when left out. Who is in a stall stays there when the pen is clicked; the loose ones line up on the open floor, never in a stall (30 Dec).
+- `who [{ i, id, st, why, r }]`: the pigs one by one: her ID, `st` `urgent`, `look` or empty, and `why`. What is left out is made up, for one pig or for all. `flag` still says it for the pen (its sign in the room, the count under the room's name).

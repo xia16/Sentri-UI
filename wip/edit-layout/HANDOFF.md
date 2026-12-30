@@ -4,7 +4,7 @@ This is unfinished work, shared with the developers (their start page is [README
 
 ## Where it lives
 
-- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Rounds 35 to 45 (28 and 29 December) are version `1798598790-aec1`, published on 30 December 2026 at the owner's request; the canvas and this folder are the same round. The version before it, with rounds 30 to 34, is `1798528862-da02`. The live version id can be newer than that without a change to the design, because the canvas app updates its own files after a publish. Earlier versions, to go back to: rounds 10 to 29 `1798186365-f743` (25 December), round 9 `1797609785-d8b6`.
+- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Rounds 35 to 45 (28 and 29 December) are version `1798598790-aec1`, published on 30 December 2026 at the owner's request; this folder is one round further (round 46, not on the canvas yet). The version before it, with rounds 30 to 34, is `1798528862-da02`. The live version id can be newer than that without a change to the design, because the canvas app updates its own files after a publish. Earlier versions, to go back to: rounds 10 to 29 `1798186365-f743` (25 December), round 9 `1797609785-d8b6`.
 - **Page "Try it: one screen"** (board `OneScreen.dc.html`): Home › Farm view › Edit layout in the top bar.
 - **This folder** has the same layout as the scratch folder it came from, so every tool runs unchanged:
   - `flow/next/` holds the working source.
@@ -15,7 +15,7 @@ This is unfinished work, shared with the developers (their start page is [README
     - `tests/` holds the tests.
   - `flow/tools/` holds the build, probe, scenario and staging scripts.
   - `one/` is the one-screen bundle: `index.html` › `Main.dc.html` › `ActLayout3JS.dc.html`.
-  - `notes/` holds the round 9 to-do list, the judgement calls, the joined-flow plan, rounds 10 to 14 (rooms), rounds 15 to 17 (pens and whole farms), rounds 19 to 29 (first-time users, dragging, directions), rounds 30 to 32 (whole jobs, from opening to leaving), round 33 (pigs in View), the developers' report on round 29 (`dev-feedback-2026-12-27.md`) round 34 that repairs it, round 35 (fewer marks at each step), the developers' report on round 34 (`dev-feedback-2026-12-28.md`), and rounds 36 to 45 (that report and four passes of testers), each with what is left for the owner to decide.
+  - `notes/` holds the round 9 to-do list, the judgement calls, the joined-flow plan, rounds 10 to 14 (rooms), rounds 15 to 17 (pens and whole farms), rounds 19 to 29 (first-time users, dragging, directions), rounds 30 to 32 (whole jobs, from opening to leaving), round 33 (pigs in View), the developers' report on round 29 (`dev-feedback-2026-12-27.md`) round 34 that repairs it, round 35 (fewer marks at each step), the developers' report on round 34 (`dev-feedback-2026-12-28.md`), rounds 36 to 45 (that report and four passes of testers) and round 46 (Farm view: loose pigs, the turned view), each with what is left for the owner to decide.
   - `flow/cases/` holds what the editor is tested against, each case with its source:
     - 159 real pig rooms and the build plans made from them (`flow/tools/case.cjs` builds them in the page);
     - `pens/`: 156 real pens and their plans (`flow/tools/pen.cjs`);
@@ -42,7 +42,7 @@ node tools/lean.cjs next/ActLayout3JS.dc.html ../one/ActLayout3JS.dc.html   # a 
 Keep it quick. The owner wants fast rounds and is the reviewer.
 
 ```
-cd next && node --test tests/*.test.mjs                 # all pass at round 45, 953 tests
+cd next && node --test tests/*.test.mjs                 # all pass at round 46, 973 tests
 ```
 
 Browser checks need Playwright. Set `PW` to its folder (`<repo>/node_modules/playwright`, after `npm i` and `npx playwright install chromium`):

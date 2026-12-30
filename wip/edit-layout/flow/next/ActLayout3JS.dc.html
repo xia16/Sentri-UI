@@ -4630,19 +4630,14 @@ pigs.forEach((p) => setPig({ x: p.x, z: p.z, yaw: p.yaw, pose: p.pose || 'stand'
 return Object.assign({}, G, { d: d });
 }
 function lineAll(rng, G, n, o) {
-const L = o.len, W = L * WIDE, k = L / 1.65, slots = o.slots || [], S = (q) => ({ x: q.x, z: q.z, yaw: q.yaw, k: q.k || 1, row: 0, slot: true });
+const L = o.len, W = L * WIDE, k = L / 1.65;
 const box = (l) => { const e = [1e9, 1e9, -1e9, -1e9]; l.forEach((q) => [-1, 1].forEach((s) => { const x = q.x + Math.cos(q.yaw) * L * 0.5 * s, z = q.z - Math.sin(q.yaw) * L * 0.5 * s; e[0] = Math.min(e[0], x - W * 0.6); e[1] = Math.min(e[1], z - W * 0.6); e[2] = Math.max(e[2], x + W * 0.6); e[3] = Math.max(e[3], z + W * 0.6); })); return { x0: e[0], z0: e[1], x1: e[2], z1: e[3] }; };
-const big = (b) => Math.max((b.x1 - b.x0) / (o.wide || 1.15), b.z1 - b.z0);
-if (slots.length >= n) { const l = near(slots, n).map(S), b = box(l); const F = n > 16 && big(b) > L * 7 ? lineUp(G, n, { len: L, look: o.look, wide: o.wide }) : null; return F && big(F.box) < big(b) * 0.72 ? F : { pigs: l, box: b }; }
-const few = slots.length < n * 0.6; let R = null; for (const f of few ? [1, 0.94] : []) { R = lineUp(G, n, { len: L * f, look: o.look, wide: o.wide }); if (R) return R; }
-const inn = slots.map(S), rest = n - inn.length; // (some in the stalls, the others behind them)
-if (inn.length) { G = hold(G, inn, L); R = lineUp(G, rest, { len: L, look: o.look, wide: o.wide }) || lineUp(G, rest, { len: L * 0.94, look: o.look, wide: o.wide }); if (R) { const l = inn.concat(R.pigs.map((q) => Object.assign(q, { row: q.row + 1 }))); return { pigs: l, box: box(l) }; } }
+for (const f of [1, 0.94]) { const R = lineUp(G, n, { len: L * f, look: o.look, wide: o.wide }); if (R) return R; }
 const H = herd(L * 1.02), st = Math.max(0.08, Math.sqrt(G.w * G.l) / 50), soft = [1, 0.92]; const l = [];
-for (const m of soft) for (const yaw of [Math.PI / 2, 0]) for (let z = -G.l / 2 + st / 2; z < G.l / 2; z += st) for (let x = -G.w / 2 + st / 2; x < G.w / 2 && l.length < rest; x += st) { const p = setPig({ pose: 'stand', x: x, z: z, yaw: yaw }, k); if (freeOf(G, H, p, m, m * 0.94)) { H.add(p); l.push({ x: x, z: z, yaw: yaw, row: 1 }); } }
-if (l.length < rest) { const S = scatter(rng, G, rest, o); if (S.length > l.length) l.splice(0, l.length, ...S.map((q) => ({ x: q.x, z: q.z, yaw: q.yaw, row: 2, k: q.k }))); }
-const all = inn.concat(l); return { pigs: all, box: box(all) };
+for (const m of soft) for (const yaw of [Math.PI / 2, 0]) for (let z = -G.l / 2 + st / 2; z < G.l / 2; z += st) for (let x = -G.w / 2 + st / 2; x < G.w / 2 && l.length < n; x += st) { const p = setPig({ pose: 'stand', x: x, z: z, yaw: yaw }, k); if (freeOf(G, H, p, m, m * 0.94)) { H.add(p); l.push({ x: x, z: z, yaw: yaw, row: 1 }); } }
+if (l.length < n) { const S = scatter(rng, G, n, o); if (S.length > l.length) l.splice(0, l.length, ...S.map((q) => ({ x: q.x, z: q.z, yaw: q.yaw, row: 2, k: q.k }))); }
+return { pigs: l, box: box(l) };
 }
-function near(slots, n) { if (slots.length === n) return slots; const c = slots.reduce((a, q) => [a[0] + q.x / slots.length, a[1] + q.z / slots.length], [0, 0]); return slots.map((q, i) => ({ q: q, i: i, d: Math.hypot(q.x - c[0], q.z - c[1]) })).sort((a, b) => a.d - b.d).slice(0, n).sort((a, b) => a.i - b.i).map((a) => a.q); }
 function inStalls(G, n, slots, len) { return Math.min(slots.length, n, Math.max(Math.round(n * 0.65), n - Math.floor(G.area / (len * len * WIDE * 2.8)))); }
 function weave(rng, G, n, L, bed, most) {
 let top = []; const W = L * WIDE, k = L / 1.65; for (const gap of [1.1, 1.05, 1.01]) { const a = L * (gap > 1.06 ? 1.07 : 1.02), m = Math.max(1, Math.floor(a / (W * gap)));
@@ -8232,9 +8227,11 @@ class Component extends DCLogic {
         let s = 1, pitchPx = 0;
         if (ps.length > 1) {
           const a = proj(this.wpos(rm, ps[0].x, this.Y.YF + ps[0].h, ps[0].z).clone()), b = proj(this.wpos(rm, ps[1].x, this.Y.YF + ps[1].h, ps[1].z).clone());
-          const pitch = Math.hypot(a.x - b.x, a.y - b.y);
+          let pitch = Math.hypot(a.x - b.x, a.y - b.y);
           pitchPx = pitch;
-          const need = 27;
+          let need = 27;
+          // (a row that runs across the screen: its numbers stand side by side and are wider than they are high, and at the far end they are nearer to each other)
+          if (this.IP && pitch > 0 && Math.abs(a.x - b.x) > pitch * 0.7) { const wide = 15 + 6.7 * Math.max(...ps.map((p) => String(p.code).length)); need = Math.max(27, Math.min(wide * pitch / Math.abs(a.x - b.x), 21 * pitch / Math.max(0.01, Math.abs(a.y - b.y)))); const n = ps.length, c = proj(this.wpos(rm, ps[n - 1].x, this.Y.YF + ps[n - 1].h, ps[n - 1].z).clone()), d = proj(this.wpos(rm, ps[n - 2].x, this.Y.YF + ps[n - 2].h, ps[n - 2].z).clone()); if (n > 6) pitch = Math.min(pitch, Math.hypot(c.x - d.x, c.y - d.y)); }
           s = this.vwStrideOf ? this.vwStrideOf(rm.id + ':' + ln.i + ':' + ru.k, pitch, need) : ([1, 2, 5, 10, 25, 50].find((k) => k * pitch >= need) || 100);
           if (pitch < 3) s = 0;
         }
@@ -8370,6 +8367,8 @@ class Component extends DCLogic {
       if ((runEnd(L) || (L.kind === 'lane' && L.ltOk && this.flowOn(u))) && !onSeen(rectOf(L))) return; // (a letter that found its place with the others, and the first and last number of a run, stay when only the edge one can touch of a dot reaches it, not the dot that is seen)
       L.vis = false;
     });
+    // (a lane's letter does not stand on the pigs of the pen that is open)
+    { const g = this.gpS && this.gpS(), rm = g && this.rooms.find((r) => r.id === g.roomId), p = rm && rm.penRec && rm.penRec[g.code] && rm.penRec[g.code].pen && rm.penRec[g.code].pen.p; if (p) { const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((s) => proj(this.wpos(rm, (p.bx == null ? p.x : p.bx) + s[0] * p.sx / 2, this.Y.YF, (p.bz == null ? p.z : p.bz) + s[1] * p.sz / 2).clone())), area = q.reduce((t, a, i) => t + a.x * q[(i + 1) % 4].y - q[(i + 1) % 4].x * a.y, 0) < 0 ? -1 : 1; cands.forEach((L) => { if (L.kind === 'lane' && L.vis && q.every((a, i) => { const b = q[(i + 1) % 4], n = Math.hypot(b.x - a.x, b.y - a.y) || 1; return area * ((b.x - a.x) * (L.sy - a.y) - (b.y - a.y) * (L.sx - a.x)) / n > -17; })) L.vis = false; }); } }
     if (this.vwLetters) this.vwLetters(cands, u, roomView); if (this.vwXwSides) this.vwXwSides(cands, u, roomView);
     // (in Edit layout the door's tag steps aside from a lane's letter: it is what the door is dragged by. Its frame is wider than what is seen of it)
     // (and from the tag of another door: the main door's comes first, each one after it keeps clear of those that are placed)
@@ -8772,8 +8771,39 @@ class Component extends DCLogic {
     this.cam = save; this.applyCam();
     return out;
   }
-  // a room opens the way it lies on the farm: whoever clicked it finds it again, and its door is where it was
-  rmYaw(rm, u) { return u.plan ? 0 : 0.36; }
+  // A room opens turned the way it comes out largest: a long one lies along a wide screen, and stands as on the farm on a narrow one. When there is little in it, it stays as it lies on
+  // the farm: whoever clicked it finds it again, and its door is where it was. In Edit layout always (but a view that was turned stays turned, see rfTo).
+  rmYaw(rm, u) {
+    const home = u.plan ? 0 : 0.36, h = this.yawC && this.yawC.at === rm.id ? this.yawC : null, k = u.plan ? 'plan' : 'deep'; if (!this.ovOn || !this.W || !rm.box) return home;
+    // (Edit layout, a room that was open in Farm view: as it was turned there, for Fit and from above too)
+    if (!this.ovOn(u)) return !h ? home : h[k] != null ? h[k] : u.plan ? (Math.abs(h.deep - 0.36) < 0.01 ? 0 : Math.sign(h.deep) * Math.PI / 2) : Math.abs(h.plan) < 0.01 ? 0.36 : Math.sign(h.plan) * (Math.PI / 2 - 0.2);
+    if (h && h.size === this.W + ',' + this.H && h[k] != null) return h[k];
+    const bx = this.rmBox(rm), I = this.insets(u), key = [this.W, this.H, I.l, I.t, I.r, I.b].concat(bx.min.toArray(), bx.max.toArray()).map((q) => Math.round(q * 10)).join(), M = rm.yawM && rm.yawM.key === key ? rm.yawM : (rm.yawM = { key: key });
+    if (M[k] == null) M[k] = this.yawFor(rm, bx, null, !!u.plan, 0.9, I, home, 0.92); /* (in the free part of the window: beside a card when one is open already) */ return M[k];
+  }
+  // the way a room is most often seen, from its shape alone: its pigs are placed for it (pkFloor), and stay where they are whatever the size of the window
+  rmLies(rm) {
+    if (!rm.box) return 0.36; const b = this.rmBox(rm), w = b.max.x - b.min.x, d = b.max.z - b.min.z, far = (y) => { const c = Math.abs(Math.cos(y)), s = Math.abs(Math.sin(y)); return Math.max((w * c + d * s) / 894, (w * s + d * c) * Math.sin(0.9) / 650); };
+    return this.yawFor(rm, null, null, false, 0.9, null, 0.36, 0.92, far);
+  }
+  // the room, or some of its pens (box, pts), beside the card that is open: the way it lies now, until the other way shows it more than a fifth larger. A card leaves a free part of another shape,
+  // and a long room that was turned to fill the width would end up smaller than before. What it was turned to is kept (yawC), so that it does not turn there and back with every card
+  rmTurn(rm, u, box, pts, pitch) {
+    const now = this.rmYaw(rm, u); if (!this.ovOn || !this.ovOn(u) || !this.W || !rm.box) return now; const I = this.insets(u), key = [rm.id, !!u.plan, now, this.W, this.H, I.l, I.t, I.r, I.b].concat(box.min.toArray(), box.max.toArray()).map((q) => (typeof q === 'number' ? Math.round(q * 100) : q)).join();
+    if (!this.turnM || this.turnM.key !== key) this.turnM = { key: key, yaw: this.yawFor(rm, box, pts || null, !!u.plan, pitch, I, now, 0.825) }; return this.turnM.yaw;
+  }
+  rmHold(u, to) {
+    if (u.view !== 'room' || !this.ovOn(u) || (this.gpS && this.gpS()) || (this.fdPane && this.ovS().pig && ['pig', 'pigperf', 'piglog', 'pen'].indexOf(this.fdPane()) >= 0)) return; /* (not the way a pen lies: the room turns back when it closes) */ const size = this.W + ',' + this.H, h = this.yawC && this.yawC.at === u.roomId && this.yawC.size === size ? this.yawC : (this.yawC = { at: u.roomId, size: size }); h[u.plan ? 'plan' : 'deep'] = to.yaw;
+  }
+  // the room with its doors: they and their names stand just outside the walls, and are framed too
+  rmBox(rm) { const bx = rm.box.clone(); (rm.DR || []).forEach((x) => bx.expandByPoint(this.wpos(rm, x.px + x.nx * (rm.gm.TW + 3.6), this.Y.YF, x.pz + x.nz * (rm.gm.TW + 3.6)))); return bx; }
+  // how far round the camera stands so that a box (pts: a pen in its room) is as large as it can be: as it is now (now), or about a quarter turn on. need: it turns only when it then is that much nearer.
+  // The front of the room, where its lanes begin, comes to the left or to the bottom, so that they are still read from there. A little askew, as the farm is; more so when that shows more
+  yawFor(rm, box, pts, plan, pitch, ins, now, need, by) {
+    const fo = this.fitOf, a = this.wpos(rm, 0, 0, 0).clone(), f = this.wpos(rm, 0, 0, 1).clone().sub(a), s = f.x * (Math.cos(0.36) + Math.sin(0.36)) + f.z * (Math.cos(0.36) - Math.sin(0.36)) < 0 ? -1 : 1, Q = Math.PI / 2, far = by || ((y) => this.fitCam(box, y, plan ? 1.5702 : pitch, ins, pts).dist);
+    let best = now, d = far(now) * need; (plan ? [0, s * Q] : [0.36].concat([0.2, 0.28, 0.36, 0.45, 0.55, 0.65].map((t) => s * (Q - t)))).forEach((y) => { if (Math.cos(y - now) > 0.9999) return; const w = far(y) * (plan || y === 0.36 ? 1 : 1 + (Q - Math.abs(y) - 0.2) * 0.1); if (w < d) { d = w; best = y; } });
+    this.fitOf = fo; return best;
+  }
   presetFor(u) {
     const TOP = 1.5702;
     if (this.flE && this.FL && this.FL.ed) return this.flEdCam();
@@ -8785,18 +8815,19 @@ class Component extends DCLogic {
     if (u.view === 'room') {
       const rm = this.rooms.find((x) => x.id === u.roomId);
       if (rm && this.gpFrame) { const fr = this.gpFrame(rm, u); if (fr) return fr; }
-      if (rm && this.ovOn && this.ovOn(u)) { const O = this.ovS(); if (O.pig && O.pig.roomId === rm.id && ['pig', 'pigperf', 'piglog', 'pen'].indexOf(this.fdPane()) >= 0) { const p = rm.pens.concat(rm.spens || []).find((q) => q.code === O.pig.code); if (p) { const T = this.T, bx = new T.Box3(), m = O.panel === 'pen' ? 3 : 1.9; /* (near enough to see her, with her neighbours) */ rm.g.updateMatrixWorld(true); [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach((q) => bx.expandByPoint(this.wpos(rm, p.x + q[0] * (p.sx / 2 + m), this.Y.YF, p.z + q[1] * (p.sz / 2 + m)).clone())); return this.fitCam(bx, this.rmYaw(rm, u), u.plan ? TOP : 1.0, this.insets(u)); } } if (O.focus && !O.selecting && !O.picking && O.focus.roomId === rm.id && (O.focus.codes || []).length && O.panel) { const T = this.T, th = (rm.r.rot || 0) * Math.PI / 180, bx = new T.Box3(), m = 3.5, all = rm.pens.concat(rm.spens || []); rm.g.updateMatrixWorld(true); O.focus.codes.forEach((c) => { const p = all.find((q) => q.code === c); if (!p) return; [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach((q) => bx.expandByPoint(this.wpos(rm, p.x + q[0] * (p.sx / 2 + m), this.Y.YF, p.z + q[1] * (p.sz / 2 + m)).clone())); }); if (!bx.isEmpty()) return this.fitCam(bx, this.rmYaw(rm, u), u.plan ? TOP : 0.95, this.insets(u)); } }
+      if (rm && this.ovOn && this.ovOn(u)) { const O = this.ovS(); if (O.pig && O.pig.roomId === rm.id && ['pig', 'pigperf', 'piglog', 'pen'].indexOf(this.fdPane()) >= 0) { const p = rm.pens.concat(rm.spens || []).find((q) => q.code === O.pig.code); if (p) { const T = this.T, bx = new T.Box3(), m = O.panel === 'pen' ? 3 : 1.9; /* (near enough to see her, with her neighbours) */ rm.g.updateMatrixWorld(true); [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach((q) => bx.expandByPoint(this.wpos(rm, p.x + q[0] * (p.sx / 2 + m), this.Y.YF, p.z + q[1] * (p.sz / 2 + m)).clone())); return this.fitCam(bx, this.rmTurn(rm, u, bx, null, 1.0), u.plan ? TOP : 1.0, this.insets(u)); } } if (O.focus && !O.selecting && !O.picking && O.focus.roomId === rm.id && (O.focus.codes || []).length && O.panel) { const T = this.T, th = (rm.r.rot || 0) * Math.PI / 180, bx = new T.Box3(), m = 3.5, all = rm.pens.concat(rm.spens || []); rm.g.updateMatrixWorld(true); O.focus.codes.forEach((c) => { const p = all.find((q) => q.code === c); if (!p) return; [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach((q) => bx.expandByPoint(this.wpos(rm, p.x + q[0] * (p.sx / 2 + m), this.Y.YF, p.z + q[1] * (p.sz / 2 + m)).clone())); }); if (!bx.isEmpty()) return this.fitCam(bx, this.rmTurn(rm, u, bx, null, 0.95), u.plan ? TOP : 0.95, this.insets(u)); } }
       if (rm && u.dp) { const f = this.devPensFit(rm, u); if (f) return f; }
       if (rm) {
         const th = (rm.r.rot || 0) * Math.PI / 180;
-        // the doors and their names stand just outside the walls: they are framed too
-        const bx = rm.box.clone();
-        (rm.DR || []).forEach((x) => { const q = this.wpos(rm, x.px + x.nx * (rm.gm.TW + 3.6), this.Y.YF, x.pz + x.nz * (rm.gm.TW + 3.6)); bx.expandByPoint(q); });
+        const bx = this.rmBox(rm);
         // pens that stand past a wall are in view, with what can be done about them
         let out = 0; if (this.flowOn(u)) ((this.Dv().room[rm.id] || {}).pens || []).concat((this.Dv().room[rm.id] || {}).spaces || []).forEach((p) => { if (p.outside && p.u != null) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach((q) => bx.expandByPoint(this.flPt(rm, p.u + q[0] * (p.su || 0) / 2, p.v + q[1] * (p.sv || 0) / 2, 0))), out++; });
         // Add lane in a room that grows: the spots past its walls are in view too
         if (this.FL && this.FL.add && this.FL.addQ && this.flowOn(u)) this.FL.addQ.forEach((q) => [[q[0], q[2]], [q[1], q[2]], [q[0], q[3]], [q[1], q[3]]].forEach((p) => bx.expandByPoint(this.flPt(rm, p[0], p[1], 0))));
-        const ins = this.insets(u), sd = this.flowOn(u) ? this.flEndSides(rm) : ''; return this.fitCam(bx, this.rmYaw(rm, u), u.plan ? TOP : 0.9, this.flowOn(u) ? Object.assign({}, ins, { t: ins.t + (out ? 60 : 24), l: ins.l + (/l/.test(sd) ? 40 : 0), r: ins.r + (/r/.test(sd) ? 64 : 0) }) : ins); // (24, 40: the + past the last pen of a lane that goes to the wall has its place there, below the bar, and beside the room where lanes end at its left or right)
+        const ins = this.insets(u), sd = this.flowOn(u) ? this.flEndSides(rm) : '', yaw = this.rmTurn(rm, u, bx, null, 0.9);
+        // (from above, its door at the left: a very long room leaves the door's sign no place beside the letters of the lanes)
+        if (u.plan && !this.flowOn(u) && Math.abs(Math.sin(yaw)) > 0.7) { const f = this.fitCam(bx, yaw, TOP, ins); return 3.6 * this.H / (2 * f.dist * Math.tan(this.camera.fov * Math.PI / 360)) >= 56 ? f : this.fitCam(bx, yaw, TOP, Object.assign({}, ins, { l: ins.l + 40 })); }
+        return this.fitCam(bx, yaw, u.plan ? TOP : 0.9, this.flowOn(u) ? Object.assign({}, ins, { t: ins.t + (out ? 60 : 24), l: ins.l + (/l/.test(sd) ? 40 : 0), r: ins.r + (/r/.test(sd) ? 64 : 0) }) : ins); // (24, 40: the + past the last pen of a lane that goes to the wall has its place there, below the bar, and beside the room where lanes end at its left or right)
       }
     }
     const sc = this.scopeFit(u);
@@ -8846,15 +8877,24 @@ class Component extends DCLogic {
   }
   // fly to what the level frames. The bar is measured first, so the framing leaves room for it.
   reframe(ms, why) { this.rf = { ms: ms || 700, t: performance.now(), why: why || '' }; this.dirty = true; }
-  // where that flight goes. A view that was turned stays turned, whatever is done (in Farm view: at this level): only Fit and the buttons for 3D and Plan ('home') put it straight
+  // where that flight goes. A view that somebody turned (turnAt: where) stays turned, whatever is done (in Farm view: at this level): only Fit and the buttons for 3D and Plan ('home') put it
+  // straight. One that turned by itself, to show a room or a pen larger, turns back by itself; Edit layout takes it over as it is and lets go of it with the room
   rfHere(u) { return [u.view, u.roomId, u.zoneId, u.secId].join(); }
   rfTo(u, why) {
-    const to = this.presetFor(u), at = this.rfHere(u), c = this.tw ? this.tw.to : this.cam, k = this.turn3 && this.turn3.at === at ? this.turn3 : null, ed = u.vm === 'edit' && this.FLOWMODE;
-    if (why === 'home' || (this.FL && this.FL.ed)) return to;
+    const at = this.rfHere(u), view = this.ovOn(u), g = this.gpS && this.gpS(); if (!(this.FL && this.FL.ed) && (why === 'home' || (view && at !== this.rfAt))) this.turnAt = this.tiltAt = ''; if (why === 'home' && g) g.yaws = null; if ((why === 'home' && view) || at !== this.rfAt) this.yawC = null;
+    if ((why === 'home' && !(this.FL && this.FL.ed)) || (at !== this.rfAt && (view || !(this.turn3 && this.turn3.hand)))) this.turn3 = null;
+    // (Edit layout keeps the way a room was open in Farm view. Where the chat takes so much of the window that the farm's own way shows it a fifth larger, Fit goes there)
+    if (why === 'home' && !view && this.yawC && this.yawC.at === u.roomId && !(this.FL && this.FL.ed)) { const h = this.yawC, a = this.presetFor(u).dist; this.yawC = null; if (this.presetFor(u).dist > a * 0.825) this.yawC = h; }
+    const to = this.presetFor(u), c = this.tw ? this.tw.to : this.cam, k = this.turn3 && this.turn3.at === at ? this.turn3 : null, ed = u.vm === 'edit' && this.FLOWMODE;
+    if (why === 'home' || (this.FL && this.FL.ed)) { this.rmHold(u, to); return to; }
+    if (!this.turnAt && (!ed || at !== this.rfAt)) { this.rmHold(u, to); return to; }
     if (ed) { const q = !u.plan && c.pitch > 1.5 && this.rfVm !== 'edit' ? k : c; return q ? this.viewTurn(to, q.yaw, at === this.rfAt ? q.pitch : to.pitch) : to; }
-    if (at !== this.rfAt || !this.ovOn(u)) return to;
-    return c.pitch > 1.5 === !!u.plan ? this.viewTurn(to, c.yaw, to.pitch) : !u.plan && k ? this.viewTurn(to, k.yaw, to.pitch) : to;
+    if (!view) { this.turnAt = ''; return to; }
+    // (a card that opens or closes leaves a view that was tilted by hand tilted, too)
+    return this.turnIs(u, c) ? this.viewTurn(to, c.yaw, why === 'card' && !u.plan && this.tiltAt === at ? c.pitch : to.pitch) : !u.plan && k ? this.viewTurn(to, k.yaw, to.pitch) : to;
   }
+  // c is a view of the kind that is on, Plan or 3D. (Plan can be dragged a little out of the vertical and is still Plan; 3D can be dragged to look straight down)
+  turnIs(u, c) { return u.plan ? c.pitch > 1.44 : c.pitch <= 1.5 || (!!this.tiltAt && this.tiltAt === this.rfHere(u) && Math.abs(c.pitch - this.tiltP) < 0.01); }
   // 3D, or from above. The place in the middle of what is seen stays there, as large as it was: whoever looks from above in the middle of a path does not have to find it again.
   // A picture that nobody has moved is framed anew, and what was in sight as a whole stays whole. Back in 3D the view is turned as it was.
   viewFrom(plan) {
@@ -8867,10 +8907,12 @@ class Component extends DCLogic {
     const whole = (c, l, t, r, b) => { look(c); return this.fitOf.pts.every((p) => { v.copy(p).project(this.camera); const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; return x > l && x < r && y > t && y < b; }); };
     const eye = (c) => new T.Vector3(c.tx + Math.sin(c.yaw) * Math.cos(c.pitch) * c.dist, c.ty + Math.sin(c.pitch) * c.dist, c.tz + Math.cos(c.yaw) * Math.cos(c.pitch) * c.dist);
     const still = (Math.abs(was.pitch - old.pitch) < 0.01 && Math.cos(was.yaw - old.yaw) > 0.9999 && eye(was).distanceTo(eye(old)) < 0.01 * old.dist) || this.viewStill(was, old), all = still || whole(was, -8, -8, W + 8, H + 8);
-    let to = this.presetFor(n); const F = this.fitOf, k = !plan && this.turn3 && this.turn3.at === at ? this.turn3 : null; const near = (a, b) => ['tx', 'ty', 'tz', 'dist'].every((q) => Math.abs(a[q] - b[q]) < 0.01) && Math.cos(a.yaw - b.yaw) > 0.99999 && Math.abs(a.pitch - b.pitch) < 0.001, size = [W, H, I.l, I.t, I.r, I.b].join();
+    let to = this.presetFor(n); const F = this.fitOf, k = !plan && this.turn3 && this.turn3.at === at && (this.turn3.hand || !this.ovOn(n)) ? this.turn3 : null; const near = (a, b) => ['tx', 'ty', 'tz', 'dist'].every((q) => Math.abs(a[q] - b[q]) < 0.01) && Math.cos(a.yaw - b.yaw) > 0.99999 && Math.abs(a.pitch - b.pitch) < 0.001, size = [W, H, I.l, I.t, I.r, I.b].join();
+    // (what somebody turned in Plan is straight again in 3D and the other way round: only what was turned in the view one goes to counts as turned by hand)
+    const hand = !!this.turnAt; this.turnAt = !plan && k && k.hand ? at : ''; this.tiltAt = '';
     // (nothing was moved in Plan: the very picture one came from)
     if (k && k.c && k.size === size && near(was, k.p)) { this.cam = save; this.applyCam(); this.tweenTo(k.c, 900); return; }
-    if (plan) this.turn3 = { at: at, yaw: was.yaw, pitch: was.pitch, c: was, size: size };
+    if (plan) this.turn3 = { hand: hand, at: at, yaw: was.yaw, pitch: was.pitch, c: was, size: size };
     if (k) to = this.viewTurn(to, k.yaw, k.pitch);
     if (!still) {
       look(was); const g = mid(), d = g ? deep(g) : 0;
@@ -8880,7 +8922,7 @@ class Component extends DCLogic {
         c.dist = Math.min(c.dist, Math.max(was.dist, this.maxDist())); if (!all || whole(c, I.l - 24, I.t - 16, W - I.r + 24, H - I.b + 24)) to = c;
       }
     }
-    this.cam = save; this.applyCam(); this.tweenTo(to, 900); if (plan) this.turn3.p = to;
+    this.cam = save; this.applyCam(); this.tweenTo(to, 900); if (!k) this.rmHold(n, to); if (plan) this.turn3.p = to;
   }
   // p, what the level frames, seen from another side: wholly in the free part of the window again
   viewTurn(p, yaw, pitch) { const F = this.fitOf; return Math.cos(p.yaw - yaw) > 0.9999 && Math.abs(p.pitch - pitch) < 0.01 ? p : this.fitCam(new this.T.Box3().setFromPoints(F.pts), yaw, pitch, { l: F.rect.l, t: F.rect.t, r: this.W - F.rect.r, b: this.H - F.rect.b }, F.pts); }
@@ -8888,7 +8930,7 @@ class Component extends DCLogic {
   viewStill(c, p) { const near = (a) => ['tx', 'ty', 'tz', 'dist'].every((q) => Math.abs(c[q] - a[q]) < 0.01 * p.dist), t = this.camTo; return near(p) || near(this.viewTurn(p, c.yaw, c.pitch)) || (!!t && near(t) && near(this.viewTurn(p, t.yaw, t.pitch))); }
   // Turn left, Turn right: what is seen whole stays whole at every turn; a picture that was moved or zoomed turns round the middle of its free part. Pressed again on the way, it goes on from where it was going
   viewSpin(d) {
-    this.stopOrbit(); const p = this.presetFor(this.ui()), R = this.fitOf.rect, was = Object.assign({}, this.rf ? this.rfTo(this.ui(), this.rf.why) : this.tw ? this.tw.to : this.cam), save = this.cam; this.rf = null;
+    this.stopOrbit(); this.turnAt = this.rfHere(this.ui()); const p = this.presetFor(this.ui()), R = this.fitOf.rect, was = Object.assign({}, this.rf ? this.rfTo(this.ui(), this.rf.why) : this.tw ? this.tw.to : this.cam), save = this.cam; this.rf = null;
     if (this.viewStill(was, p)) { this.tweenTo(this.viewTurn(p, was.yaw + d, was.pitch), 600); return; }
     this.viewLook(was); const m = this.viewMid({ l: R.l, t: R.t, r: this.W - R.r, b: this.H - R.b }), to = Object.assign({}, was, { yaw: was.yaw + d }); this.cam = save; this.applyCam();
     if (m && m.deep > 0 && m.deep < was.dist * 4) { const x = was.tx - m.p.x, z = was.tz - m.p.z; to.tx = m.p.x + x * Math.cos(d) + z * Math.sin(d); to.tz = m.p.z - x * Math.sin(d) + z * Math.cos(d); }
@@ -8896,7 +8938,8 @@ class Component extends DCLogic {
   }
   // turned by dragging: the same. d keeps for the length of the drag what it turns round
   viewOrbit(d, yaw, pitch) {
-    const c = this.cam, S = this.siteBox && this.W && this.ui().mode !== 'intro';
+    this.turnAt = this.rfHere(this.ui());
+    const c = this.cam, S = this.siteBox && this.W && this.ui().mode !== 'intro'; if (d.p0 == null) d.p0 = c.pitch; if (Math.abs(pitch - d.p0) > 0.02) { this.tiltAt = this.turnAt; this.tiltP = pitch; }
     if (S && !d.orb) { const p = this.presetFor(this.ui()), F = this.fitOf, R = F.rect; d.orb = { p: p, F: F, still: this.viewStill(c, p), I: { l: R.l, t: R.t, r: this.W - R.r, b: this.H - R.b } }; this.viewLook(c); d.orb.m = this.viewMid(d.orb.I); }
     const o = d.orb; if (o && o.still) { this.fitOf = o.F; this.cam = this.viewTurn(o.p, yaw, pitch); return; }
     c.yaw = yaw; c.pitch = pitch; if (!o || !o.m || !(o.m.deep > 0 && o.m.deep < c.dist * 4)) return;
@@ -8916,8 +8959,9 @@ class Component extends DCLogic {
     this.cam = save; this.applyCam(); return k;
   }
   viewStay(k, ms) {
-    const u = this.ui(), was = k.was, save = this.cam; let to;
-    if (k.still) to = this.viewTurn(this.presetFor(u), was.yaw, was.pitch); else {
+    const u = this.ui(), was = k.was, save = this.cam; let to; if (k.still && this.vdMoved) this.vdKeep();
+    // (the window has another shape now: a room that turned by itself may lie better the other way)
+    if (k.still && !this.turnAt && this.ovOn(u)) { to = this.presetFor(u); this.rmHold(u, to); if (Math.cos(to.yaw - was.yaw) < 0.999) ms = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : ms || 600; } else if (k.still) to = this.viewTurn(this.presetFor(u), was.yaw, was.pitch); else {
       this.viewLevel(u); const F = this.fitOf, I = this.insets(u); to = Object.assign({}, was);
       if (k.at) { to.tx = k.at.x; to.ty = this.Y.YS; to.tz = k.at.z; to.dist = this.H / k.px; for (let i = 0; i < 4; i++) { this.viewLook(to); const m = this.viewMid(I); if (!m) break; to.dist *= this.H / k.px / m.deep; to.tx += k.at.x - m.p.x; to.tz += k.at.z - m.p.z; } }
       this.viewLook(to); if (k.all && !this.viewWhole(F.pts, I.l - 24, I.t - 16, this.W - I.r + 24, this.H - I.b + 24)) to = this.fitCam(new this.T.Box3().setFromPoints(F.pts), was.yaw, was.pitch, { l: F.rect.l, t: F.rect.t, r: this.W - F.rect.r, b: this.H - F.rect.b }, F.pts);
@@ -11020,7 +11064,7 @@ class Component extends DCLogic {
     this.stopOrbit();
     this.tipHide();
     if (to === 'edit') {
-      if (this.gpS()) this.gpClose(true); this.fdClose(true); if (this.ovS) { const w = this.ovPicks(); this.ovPickEnd(); this.lostWas = w || (this.ui().toast || {}).pick; if (u.icam) this.ovSet({ dev: '', devShow: '' }); if (u.bv) { this.bvFrom = { stay: true }; this.ovAct('close'); } }
+      if (this.gpS()) { this.gpClose(true); this.reframe(700); } this.fdClose(true); if (this.ovS) { const w = this.ovPicks(); this.ovPickEnd(); this.lostWas = w || (this.ui().toast || {}).pick; if (u.icam) this.ovSet({ dev: '', devShow: '' }); if (u.bv) { this.bvFrom = { stay: true }; this.ovAct('close'); } }
       this.vlDrop();
       this.IP = null;
       this.pigsLeave(false);
@@ -11126,11 +11170,11 @@ class Component extends DCLogic {
     const tn = Math.tan(this.camera.fov * Math.PI / 360), th = (rm.r.rot || 0) * Math.PI / 180;
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     ps.forEach((p) => { x0 = Math.min(x0, p.x - p.sx / 2); x1 = Math.max(x1, p.x + p.sx / 2); z0 = Math.min(z0, p.z - p.sz / 2); z1 = Math.max(z1, p.z + p.sz / 2); });
-    let mg = 2.5, out = null;
+    let mg = 2.5, out = null, yaw = null;
     for (let it = 0; it < 6; it++) {
       const pts = [];
       [this.Y.YF, this.Y.YF + 1.3].forEach((y) => [[x0 - mg, z0 - mg], [x1 + mg, z0 - mg], [x0 - mg, z1 + mg], [x1 + mg, z1 + mg]].forEach((o) => pts.push(rm.g.localToWorld(new T.Vector3(o[0], y, o[1])))));
-      out = this.fitCam(new T.Box3().setFromPoints(pts), this.rmYaw(rm, u), u.plan ? 1.5702 : 0.9, this.insets(u), pts);
+      const b = new T.Box3().setFromPoints(pts); if (yaw == null) yaw = this.rmTurn(rm, u, b, pts, 0.9); out = this.fitCam(b, yaw, u.plan ? 1.5702 : 0.9, this.insets(u), pts);
       // each pen about 60 px across (a stall or a crate alike): easy to click, and the pens around stay in sight
       const k = this.H / (2 * out.dist * tn), pw = Math.min(...ps.map((p) => Math.min(p.sx, p.sz)));
       if (k * pw > 62 || k > 90) mg *= 1.6; else break;
@@ -12408,8 +12452,9 @@ class Component extends DCLogic {
     this.clampCam(); this.sizeGrid(); this.dirty = true;
   }
   zoomBy(k) {
-    this.camGround();
-    const to = Object.assign({}, this.cam, { dist: this.distBy(k) });
+    // (pressed while the view is on its way: from where it is going, else it stops halfway, half turned)
+    const now = this.cam; if (this.tw) this.cam = this.tw.to; this.camGround();
+    const to = Object.assign({}, this.cam, { dist: this.distBy(k) }); if (this.tw) this.cam = now;
     this.tweenTo(to, 380);
     setTimeout(() => this.sizeGrid(), 420);
   }
@@ -12487,10 +12532,13 @@ class Component extends DCLogic {
     }
     if (this.orbitOn) this.rf = null;
     if (this.rf && now - this.rf.t > 70 && this.siteBox) {
-      const ms = this.rf.ms, why = this.rf.why; this.rf = null;
+      let ms = this.rf.ms; const why = this.rf.why; this.rf = null;
       // (a card that opens or closes in Farm view leaves the place turned as it was)
       const to = this.rfTo(u, why); this.rfAt = this.rfHere(u); this.rfVm = u.vm;
+      if (Math.cos(to.yaw - this.cam.yaw) < 0.95) ms = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.max(ms, 900); // (a turn takes its time, so that one sees which way it goes)
       if (why === 'fit' || why === 'home' || !(this.flKeeps && this.flKeeps(u, to, why))) this.tweenTo(to, ms);
+      // (framed beside a card: without the card it is framed anew)
+      if (this.vdKeep && this.ovOn(u) && !this.gpS() && this.ovS().panel && !(u.psel || []).length) this.vdKeep();
       dirty = true;
     }
     if (!dirty || !this.W) { this.camTick(now); return; }
@@ -16329,7 +16377,7 @@ flGrounds() {
 const M = this.M(), m = {}; [['zone', M.zones], ['sec', M.sections]].forEach((k) => k[1].forEach((z) => { const b = this.rectOf(k[0], z.id); if (b && b.x1 > b.x0) m[k[0] + z.id] = [{ x0: b.x0, z0: b.z0, x1: b.x1, z1: b.z1 }]; }));
 this.pathDoc().forEach((p) => { if (p.auto) return; const h = this.pathWm(p) / 2; m['path' + p.id] = this.pathPts(p).slice(1).map((b, i) => { const a = this.pathPts(p)[i]; return { x0: Math.min(a.x, b.x) - h, x1: Math.max(a.x, b.x) + h, z0: Math.min(a.z, b.z) - h, z1: Math.max(a.z, b.z) + h }; }); }); return m;
 },
-flZoomK() { if (!this.cam || !this.siteBox) return 1; const f = this.fitOf, d = this.presetFor(this.ui()).dist; this.fitOf = f; return (this.tw ? this.tw.to : this.cam).dist / d; },
+flZoomK() { if (!this.cam || !this.siteBox) return 1; const f = this.fitOf, u = this.ui(), c = this.tw ? this.tw.to : this.cam, p = this.presetFor(u), d = (u.view === 'room' ? this.viewTurn(p, c.yaw, p.pitch) : p).dist; this.fitOf = f; return c.dist / d; },
 flBig() { const rm = this.flRm(); if (this.ui().view !== 'room' || !rm || !rm.gm || !this.camera) return 1; const m = rm.gm, I = this.insets(this.ui()), p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((k) => this.flS(this.wpos(rm, k[0] * m.W / 2, this.Y.YF, k[1] * m.L / 2).clone())), s = (k) => Math.max(...p.map((q) => q[k])) - Math.min(...p.map((q) => q[k])); return Math.max(s('x') / Math.max(1, this.W - I.l - I.r), s('y') / Math.max(1, this.H - I.t - I.b)); },
 flHintDim(e, draws) {
 const b = this.ovEl && this.ovEl.parentNode.querySelector('[data-hintbox]'); if (!b) return; const q = b.getBoundingClientRect(), m = draws ? 90 : 0;
@@ -19700,7 +19748,7 @@ function inPassage(p, pas) {
 const out = []; let cur = [p.pts[0]]; const flush = () => { const q = simplify(cur); if (q.length > 1) out.push({ pts: q, w: W }); };
 for (let i = 0; i < p.pts.length - 1; i++) {
 const a = p.pts[i], b = p.pts[i + 1], ax = Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? 'x' : 'z', cc = ax === 'x' ? 'z' : 'x', up = b[ax] > a[ax], lo = Math.min(a[ax], b[ax]), hi = Math.max(a[ax], b[ax]);
-pas.filter((t) => t.ax === ax && Math.abs(t.mid - a[cc]) < 0.03 && Math.min(t.s1, hi) - Math.max(t.s0, lo) > Math.min(1.5, (t.s1 - t.s0) * 0.5)).sort((s, t) => (up ? s.s0 - t.s0 : t.s0 - s.s0)).forEach((t) => {
+pas.filter((t) => t.ax === ax && Math.abs(t.mid - a[cc]) < 0.03 && Math.min(t.s1, hi) - Math.max(t.s0, lo) > (t.w < W - 0.04 ? 0.1 : Math.min(1.5, (t.s1 - t.s0) * 0.5))).sort((s, t) => (up ? s.s0 - t.s0 : t.s0 - s.s0)).forEach((t) => {
 const u0 = Math.max(t.s0, lo), u1 = Math.min(t.s1, hi), p0 = {}, p1 = {}; p0[cc] = p1[cc] = a[cc]; p0[ax] = up ? u0 : u1; p1[ax] = up ? u1 : u0;
 const c0 = Math.max(t.b0, t.s0), c1 = Math.min(t.b1, t.s1), all = u1 - u0 > (t.s1 - t.s0) * 0.4 && Math.min(u1, c1) - Math.max(u0, c0) > (c1 - c0) * 0.4, e0 = Object.assign({}, p0), e1 = Object.assign({}, p1); if (all) { e0[ax] = up ? Math.min(u0, c0) : Math.max(u1, c1); e1[ax] = up ? Math.max(u1, c1) : Math.min(u0, c0); } // (walked for a good part of where rooms stand on both sides, it is a hall from end to end)
 cur.push(p0); flush(); out.push({ pts: [e0, e1].map((q) => ({ x: R2(q.x), z: R2(q.z) })), w: Math.floor(t.w * 100 + 0.05) / 100, passage: true }); cur = [p1];
@@ -23181,9 +23229,9 @@ this.labels.forEach((L) => { L.vwWas = !!L.vis; });
 vwSigned(L) { return !!L.pen && !!this.IP && !!((this.IP.cell[L.roomId] || {})[L.pen.code] || {}).flag; },
 vwFar(c, x, y) { return this.inPoly(c, x, y) ? 0 : Math.min(...c.map((a, i) => { const b = c[(i + 1) % c.length], dx = b[0] - a[0], dy = b[1] - a[1], k = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * k - x, a[1] + dy * k - y); })); },
 vwSignNo(cands, rectOf, under, ctrl) {
-const got = ctrl.concat(cands.filter((L) => L.vis && L.kind === 'flag').map(rectOf)), at = [[0, 0]]; [8, 14, 20, 26, 32, 38].forEach((d) => [[0, d], [-d, 0], [d, 0], [0, -d], [-d, d], [d, d], [-d, -d], [d, -d]].forEach((q) => at.push(q))); at.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+const signs = cands.filter((L) => L.vis && L.kind === 'flag').map(rectOf), got = ctrl.concat(signs), at = [[0, 0]]; [8, 14, 20, 26, 32, 38].forEach((d) => [[0, d], [-d, 0], [d, 0], [0, -d], [-d, d], [d, d], [-d, -d], [d, -d]].forEach((q) => at.push(q))); at.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
 const mine = (L) => { const p = L.pen; if (!p || p.shape != null || !L.rm) return () => true; const S = (x, z) => { const s = this.wpos(L.rm, x, this.Y.YF, z).clone().project(this.camera); return [(s.x + 1) * this.W / 2, (1 - s.y) * this.H / 2]; }, box = (q) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((k) => S(q.x + k[0] * q.sx / 2, q.z + k[1] * q.sz / 2)), near = L.rm.pens.filter((q) => q !== p && Math.abs(q.x - p.x) < (q.sx + p.sx) / 2 + 4 && Math.abs(q.z - p.z) < (q.sz + p.sz) / 2 + 4).map(box), own = box(p); const his = p.lane == null ? [] : L.rm.pens.filter((q) => q.lane !== p.lane && Math.abs(q.x - p.x) < 12 && Math.abs(q.z - p.z) < 12).map(box); return (far) => { const d = this.vwFar(own, L.sx, L.sy); return !d || !(far ? his : near).some((q) => this.vwFar(q, L.sx, L.sy) < d); }; };
-cands.filter((L) => L.vis && L.kind === 'pen' && this.vwSigned(L)).forEach((L) => { const ox = L.sx, oy = L.sy, was = L.hot && L.aside, on = mine(L); if (was) { L.sx += was[0]; L.sy += was[1]; } else if (![true, false].some((own) => at.some((d) => { L.sx = ox + d[0]; L.sy = oy + d[1]; const q = rectOf(L); return !under(q) && !got.some((b) => q.l < b.r + 6 && q.r > b.l - 6 && q.t < b.b + 5 && q.b > b.t - 5) && on(!own); }))) { L.sx = ox; L.sy = oy; if (!L.hot) { L.vis = false; return; } } L.aside = [L.sx - ox, L.sy - oy]; got.push(rectOf(L)); });
+cands.filter((L) => L.vis && L.kind === 'pen' && this.vwSigned(L)).forEach((L) => { const ox = L.sx, oy = L.sy, was = L.hot && L.aside, on = mine(L); if (was) { L.sx += was[0]; L.sy += was[1]; } const q0 = rectOf(L), lies = was && signs.some((b) => q0.l < b.r - 2 && q0.r > b.l + 2 && q0.t < b.b - 2 && q0.b > b.t + 2); if (lies) { L.sx = ox; L.sy = oy; } if (was && !lies) { /* where it stood */ } else if (![true, false].some((own) => at.some((d) => { L.sx = ox + d[0]; L.sy = oy + d[1]; const q = rectOf(L); return !under(q) && !got.some((b) => q.l < b.r + 6 && q.r > b.l - 6 && q.t < b.b + 5 && q.b > b.t - 5) && on(!own); }))) { L.sx = ox; L.sy = oy; if (!L.hot) { L.vis = false; return; } } L.aside = [L.sx - ox, L.sy - oy]; got.push(rectOf(L)); });
 },
 vwSpaceNo(cands, rectOf, under, ctrl, u) {
 const hit = (q, l) => l.some((b) => q.l < b.r + 6 && q.r > b.l - 6 && q.t < b.b + 3 && q.b > b.t - 3), own = (k) => cands.filter((L) => L.vis && L.kind === k && L.roomId === u.roomId), sp = own('space').map(rectOf).filter((q) => !hit(q, ctrl)), on = (q) => hit(q, sp); if (!sp.length) return on;
@@ -23456,22 +23504,22 @@ rm.pens.concat(rm.spens || []).forEach((p) => {
 const c = cell[p.code]; o.setCur(p.code); if (!c || !c.kind) return;
 const k = pigKind(c), n = pigsIn(c), len = P.CLASSES[k.cls], tp = p.t && p.shape == null ? this.vwTpl(p) : null;
 const X = tp ? this.vwXf(p) : { pt: (x, z) => ({ x: (p.bx == null ? p.x : p.bx) + x / 100, z: (p.bz == null ? p.z : p.bz) + z / 100 }), dir: (x, z) => ({ x: x, z: z }) }, lay = tp ? tp.lay : { slots: [], feeds: [], drinks: [], soft: [], T0: 0 }, y = base + (lay.T0 || 0) / 100 + (lay.mats ? 0.045 : 0.004); // (mats, beds and slats laid on the floor lie a few centimetres higher)
-const slots = lay.slots.map((s) => { const sl = s.sl / 100, full = len * 1.075, k = sl > 1.5 ? Math.min(1, (sl - 0.12) / full) : 1, f = sl ? sl / 2 - 0.05 - len * k * 0.53 : 0; return { x: s.x / 100 + s.dx * f, z: s.z / 100 + s.dz * f, yaw: P.yawTo(s.dx, s.dz), k: k, slim: s.slim }; }), bk = o.bucket(), at = (q) => { const a = X.pt(q.x * 100, q.z * 100), d = X.dir(Math.cos(q.yaw), -Math.sin(q.yaw)); return { x: a.x, z: a.z, yaw: P.yawTo(d.x, d.z) }; };
+const slots = lay.slots.map((s) => { const sl = s.sl / 100, full = len * 1.075, k = sl > 1.5 ? Math.min(1, (sl - 0.12) / full) : 1, f = sl ? sl / 2 - 0.05 - len * k * 0.53 : 0; return { x: s.x / 100 + s.dx * f, z: s.z / 100 + s.dz * f, yaw: P.yawTo(s.dx, s.dz), k: k, slim: s.slim, open: sl > 0 && sl < len }; }), bk = o.bucket(), at = (q) => { const a = X.pt(q.x * 100, q.z * 100), d = X.dir(Math.cos(q.yaw), -Math.sin(q.yaw)); return { x: a.x, z: a.z, yaw: P.yawTo(d.x, d.z) }; };
 bk.dy = y - y0; rm.pkLen = Math.max(rm.pkLen, len);
 if (!k.group && slots.length >= n && (n === 1 || c.kind === 'litter')) slots.slice(0, n).map(at).forEach((s) => {
 if (c.kind === 'litter' && c.litter) { const h = lay.heat ? X.pt(lay.heat.x, lay.heat.z) : { x: s.x + 1, z: s.z }, rx = Math.sin(s.yaw), rz = Math.cos(s.yaw); P.litterAt(o.field, rng, { x: s.x, z: s.z, y: y, yaw: s.yaw, belly: (h.x - s.x) * rx + (h.z - s.z) * rz >= 0 ? 1 : -1, litter: c.litter, mode: c.mode, heat: lay.heat ? h : null }); }
 else { const r = rng(); P.sowAt(o.field, rng, { x: s.x, z: s.z, y: y, yaw: s.yaw, cls: k.cls, tuck: true, belly: rng() < 0.5 ? 1 : -1, pose: r < 0.24 ? 'stand' : r < 0.36 ? 'eat' : r < 0.8 || (p.sx < 0.9 || p.sz < 0.9) ? 'belly' : 'side' }); }
 });
 else {
-const G = this.pkFloor(tp, p, k.cls, rm), near = (l) => l.map((f) => ({ x: f.x / 100, z: f.z / 100, a: f.a })), use = k.cls === 'sow' || k.cls === 'gilt' ? slots : [], inn = P.inStalls(G, n, use, len);
-let full = false, list = use.map((s, i) => [rng(), i]).sort((a, b) => a[0] - b[0]).slice(0, inn).map((q) => Object.assign({ pose: use[q[1]].slim || rng() < 0.38 ? 'stand' : rng() < 0.3 ? 'eat' : rng() < 0.5 ? 'belly' : 'bellyB' }, use[q[1]]));
-if (use === slots) (lay.race || []).slice(0, Math.ceil((n - inn) / 15)).forEach((f) => { const r = 0.3 + 0.8 * len / 1.65; list.push({ x: f.x / 100 - f.dx * r, z: f.z / 100 - f.dz * r, yaw: P.yawTo(f.dx, f.dz), pose: 'eat', k: 1 }); });
-P.scatter(rng, P.hold(G, list, len), n - list.length, { cls: k.cls === 'grower' ? 'finisher' : k.cls, len: len, quick: n * rm.pens.length > 900, feeds: near(lay.feeds), drinks: near(lay.drinks), soft: lay.soft.map((r) => ({ x0: r.x0 / 100, x1: r.x1 / 100, z0: r.z0 / 100, z1: r.z1 / 100 })) }).forEach((q) => list.push(q));
+const G = this.pkFloor(tp, p, k.cls, rm), near = (l) => l.map((f) => ({ x: f.x / 100, z: f.z / 100, a: f.a })), use = k.cls === 'sow' || k.cls === 'gilt' || (k.cls === 'boar' && c.inStalls > 0) ? slots : [], inn = c.inStalls != null ? Math.max(0, Math.min(use.length, n, c.inStalls)) : P.inStalls(G, n, use, len); // (how many are in a stall is given with the pigs, or made up for the example)
+let full = false, list = use.map((s, i) => [rng(), i]).sort((a, b) => a[0] - b[0]).slice(0, inn).map((q) => Object.assign({ fix: true, pose: use[q[1]].slim || rng() < 0.38 ? 'stand' : rng() < 0.3 ? 'eat' : rng() < 0.5 ? 'belly' : 'bellyB' }, use[q[1]]));
+if (use === slots) (lay.race || []).slice(0, Math.ceil((n - inn) / 15)).forEach((f) => { const r = 0.3 + 0.8 * len / 1.65; list.push({ x: f.x / 100 - f.dx * r, z: f.z / 100 - f.dz * r, yaw: P.yawTo(f.dx, f.dz), pose: 'eat', k: 1, fix: true }); });
+const shut = use.filter((s) => s.open && !list.some((q) => q.x === s.x && q.z === s.z)).map((s) => ({ x: s.x, z: s.z, yaw: s.yaw, pose: 'stand', k: s.k })), loose = (g) => P.scatter(rng, g, n - list.length, { cls: k.cls === 'grower' ? 'finisher' : k.cls, len: len, quick: n * rm.pens.length > 900, feeds: near(lay.feeds), drinks: near(lay.drinks), soft: lay.soft.map((r) => ({ x0: r.x0 / 100, x1: r.x1 / 100, z0: r.z0 / 100, z1: r.z1 / 100 })) }), out = loose(P.hold(G, list.concat(shut), len)); (shut.length && out.length < n - list.length ? loose(P.hold(G, list, len)) : out).forEach((q) => { if (use.length && q.pose === 'eat') q.fix = true; list.push(q); }); 
 if (!list.length) list = [{ x: 0, z: 0, yaw: G.w >= G.l ? 0 : Math.PI / 2, pose: 'belly', k: Math.max(0.4, Math.min(1, Math.max(G.w, G.l) / (len * 1.1))) }];
-full = list.length < n; if (full) { const kept = ['line', k.cls, list.length, use.length].join(), most = G.packs[kept] || (G.packs[kept] = P.lineAll(P.makeRng(n), G, list.length, { cls: k.cls, len: len, slots: use }).pigs.length); if (c.flag) list = P.foremost(G, list, len, Math.min(n, c.flag.n || 1)); list = list.slice(0, Math.max(1, most)); } else if (c.flag) list = P.foremost(G, list, len, Math.min(n, c.flag.n || 1));
+full = list.length < n; if (full) { const kept = ['line', k.cls, list.length].join(), most = use.length ? list.length : G.packs[kept] || (G.packs[kept] = P.lineAll(P.makeRng(n), G, list.length, { cls: k.cls, len: len }).pigs.length); if (c.flag) list = P.foremost(G, list, len, Math.min(n, c.flag.n || 1)); list = list.slice(0, Math.max(1, most)); } else if (c.flag) list = P.foremost(G, list, len, Math.min(n, c.flag.n || 1));
 const up = (q) => y + (tp ? this.pkUp(tp, q.x, q.z) : 0);
-list.forEach((q) => { const a = at(q); o.field.add(k.cls + '-' + (p.mirror ? mir(q.pose) : q.pose), { x: a.x, y: up(q), z: a.z, yaw: a.yaw, s: (q.k || 1) * (1 + (q.k ? rng.n(-0.03, 0) : rng.n(-0.045, 0.045))), tone: 1 + rng.n(-0.05, 0.04) }); });
-if (k.group || n > 1) bk.pen = { p: p, G: G, at: at, up: up, slots: use, cls: k.cls, len: len, n: list.length };
+list.forEach((q) => { const a = at(q); o.field.add(k.cls + '-' + (p.mirror ? mir(q.pose) : q.pose), { x: a.x, y: up(q), z: a.z, yaw: a.yaw, s: (q.k || 1) * (1 + (q.k ? rng.n(-0.03, 0) : rng.n(-0.045, 0.045))), tone: 1 + rng.n(-0.05, 0.04), fix: !!q.fix }); });
+if (k.group || n > 1) bk.pen = { p: p, G: G, at: at, up: up, cls: k.cls, len: len, n: list.length, held: use.length ? list.filter((q) => q.fix) : null, shut: shut };
 }
 });
 return true;
@@ -23497,7 +23545,7 @@ this.labels.forEach((L) => { if (L.kind !== 'pen' || !L.vis || !L.pen || L.hvN |
 },
 pkFloor(tp, p, cls, rm) {
 const P = PIGS_MODULE, r = P.CLASSES[cls] * P.WIDE * 0.42; if (tp) { const m = tp.map; if (!tp.floors[cls]) { tp.floors[cls] = P.penFloor(m.w, m.l, m.st, m.blocked, r, m.up); }
-const F0 = tp.floors[cls], X = this.vwXf(p), a = X.dir(1, 0), b = X.dir(0, 1), v = new this.T.Vector3(-Math.sin(0.36), 0, -Math.cos(0.36)).transformDirection(rm.g.matrixWorld.clone().invert()), d = [v.x * a.x + v.z * a.z, v.x * b.x + v.z * b.z], key = cls + d.map((q) => Math.round(q * 20)).join();
+const F0 = tp.floors[cls], X = this.vwXf(p), a = X.dir(1, 0), b = X.dir(0, 1), yaw = this.rmLies(rm), v = new this.T.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).transformDirection(rm.g.matrixWorld.clone().invert()), d = [v.x * a.x + v.z * a.z, v.x * b.x + v.z * b.z], key = cls + d.map((q) => Math.round(q * 20)).join();
 if (!tp.floors[key]) { const h = new Uint8Array(m.nx * m.nz), at = (x, z) => { const i = Math.floor((x + m.w / 2) / m.st), j = Math.floor((z + m.l / 2) / m.st); if (i >= 0 && j >= 0 && i < m.nx && j < m.nz) h[i + m.nx * j] = 1; }; tp.lay.tall.forEach((q) => { const far = (q.h - 7) / 100 / 1.7; for (let x = q.x0 / 100; x <= q.x1 / 100 + m.st; x += m.st) for (let z = q.z0 / 100; z <= q.z1 / 100 + m.st; z += m.st) for (let t = 0; t <= far; t += m.st * 0.8) at(Math.min(x, q.x1 / 100) + d[0] * t, Math.min(z, q.z1 / 100) + d[1] * t); }); tp.floors[key] = Object.assign({}, F0, { hide: h, view: d }); }
 return tp.floors[key]; }
 const st = Math.max(0.06, Math.sqrt(p.sx * p.sz) / 180), nx = Math.max(1, Math.round(p.sx / st)), nz = Math.max(1, Math.round(p.sz / st)), b = new Uint8Array(nx * nz), L = p.pts || [], x0 = (p.bx == null ? p.x : p.bx) - p.sx / 2, z0 = (p.bz == null ? p.z : p.bz) - p.sz / 2;
@@ -23515,8 +23563,9 @@ const c = this.gpGroupCell(rid, code); return c ? c.who || this.gpWho(rid, code,
 },
 gpWho(rid, code, c) {
 const no = this.pkNo || (this.pkNo = new Map()), key = (c.no || rid + ':' + (c.was || code) + ':' + c.kind) + ':';
-const k = pigKind(c), n = pigsIn(c), h = this.hs(rid + (c.was || code)), rng = PIGS_MODULE.makeRng(h), bad = c.flag ? Math.min(n, c.flag.n || 1) : 0, sow = k.cls === 'sow' || k.cls === 'gilt'; c.who = []; const had = this.pkIds || (this.pkIds = new Set()), give = (a, h0, m, i) => { if (no.has(key + i)) return no.get(key + i); let k = h0 % m, id = String(a + k); for (let i = 0; i < 40 && had.has(id); i++) { k = (k + 7919) % m; id = String(a + k); } while (had.has(id)) id = String(this.pkTop = Math.max(this.pkTop || 0, a + m) + 1); had.add(id); no.set(key + i, id); return id; };
+const k = pigKind(c), n = pigsIn(c), h = this.hs(rid + (c.was || code)), rng = PIGS_MODULE.makeRng(h), bad = c.flag ? Math.min(n, c.flag.n || 1) : 0, sow = k.cls === 'sow' || k.cls === 'gilt', own = c.whoOwn || (c.whoOwn = Array.isArray(c.who) ? c.who : []); c.who = []; const had = this.pkIds || (this.pkIds = new Set()), give = (a, h0, m, i) => { if (no.has(key + i)) return no.get(key + i); let k = h0 % m, id = String(a + k); for (let i = 0; i < 40 && had.has(id); i++) { k = (k + 7919) % m; id = String(a + k); } while (had.has(id)) id = String(this.pkTop = Math.max(this.pkTop || 0, a + m) + 1); had.add(id); no.set(key + i, id); return id; };
 for (let i = 0; i < n; i++) { const id = i < bad || rng() < k.id ? (sow ? give(201000, h + i * 7919, 8999, i) : give(300000, h + i * 7919, 699999, i)) : ''; c.who.push({ i: i, id: id, st: i < bad ? (c.flag.lvl === 'urgent' ? 'urgent' : 'look') : '', why: i < bad ? c.flag.pig || c.flag.why : 'Fine', r: i < bad ? (c.flag.lvl === 'urgent' ? 0 : 1) : id ? 2 : 3 }); }
+if (own.length) own.slice(0, n).sort((a, b) => !!b.st - !!a.st).forEach((w, j) => { const m = c.who[j], st = w.st != null ? w.st : m.st, id = w.id != null ? String(w.id) : m.id; if (id) had.add(id); c.who[j] = { i: j, id: id, st: st, why: w.why || (st ? (m.st ? m.why : (c.flag && (c.flag.pig || c.flag.why)) || 'Needs a look') : 'Fine'), r: w.r != null ? w.r : st === 'urgent' ? 0 : st ? 1 : id ? 2 : 3 }; });
 return c.who;
 },
 gpMeshes(rm) { const out = []; if (rm.pg) rm.pg.traverse((o) => { if (o.isInstancedMesh && o.userData.items && o.userData.place) out.push(o); }); return out; },
@@ -23530,31 +23579,42 @@ const rm = this.pkRoom && this.rooms.find((r) => r.id === this.pkRoom), pg = rm 
 const g = this.gpS() || (this.gpA && this.gpA.g), off = new Set(); Object.keys(rm.penRec).forEach((c) => { if (this.vfOut(rm.id, c) || (g && g.roomId === rm.id && g.code === c)) rm.penRec[c].adds.forEach((a) => off.add(a[1])); });
 this.gpMeshes(rm).forEach((m) => m.userData.items.forEach((o, i) => m.userData.place(i, off.has(o) ? Object.assign({}, o, { s: 0 }) : o))); this.dirty = true;
 },
+gpYaw(rm, u) {
+const g = this.gpS(), c = this.tw ? this.tw.to : this.cam, I = this.insets(u), k = [u.plan ? 'plan' : 'deep', this.W, this.H, I.l, I.r].join(), Y = g.yaws || (g.yaws = {}), now = u.plan ? 'nowP' : 'nowD', p = rm.penRec[g.code].pen.p; if (this.turnAt && this.turnAt === this.rfHere(u)) return this.turnIs(u, c) ? c.yaw : this.rmYaw(rm, u); if (Y[k] != null) return Y[k];
+rm.g.updateMatrixWorld(true); const l = [[-1, -1], [1, 1], [-1, 1], [1, -1]].map((q) => this.wpos(rm, (p.bx == null ? p.x : p.bx) + q[0] * p.sx / 2, this.Y.YF, (p.bz == null ? p.z : p.bz) + q[1] * p.sz / 2).clone());
+return (Y[k] = Y[now] = this.yawFor(rm, new this.T.Box3().setFromPoints(l), l, !!u.plan, 1.12, I, Y[now] != null ? Y[now] : this.rmYaw(rm, u), 0.86));
+},
 gpLine(rm, code) {
-const rec = rm.penRec && rm.penRec[code], q = rec && rec.pen; if (!q) return null; const P = PIGS_MODULE, u = this.ui(), I = this.insets(Object.assign({}, u)), yaw = this.rmYaw(rm, u);
+const rec = rm.penRec && rm.penRec[code], q = rec && rec.pen; if (!q) return null; const P = PIGS_MODULE, u = this.ui(), I = this.insets(Object.assign({}, u)), yaw = this.gpYaw(rm, u);
 const wide = Math.max(0.5, ((this.W || 900) - I.l - I.r) / Math.max(200, (this.H || 800) - I.t - I.b)), v = new this.T.Vector3(); rm.g.updateMatrixWorld(true);
 const look = [[1, 0], [-1, 0], [0, 1], [0, -1]].map((d) => { const a = q.at({ x: 0, z: 0, yaw: P.yawTo(d[0], d[1]) }); v.set(Math.cos(a.yaw), 0, -Math.sin(a.yaw)).transformDirection(rm.g.matrixWorld); const right = v.x * Math.cos(yaw) - v.z * Math.sin(yaw), level = Math.abs(right) > 0.7; return { d: d, v: level ? (right > 0 ? 0 : 0.2) : 1.4, w: level ? 1 / wide : wide, m: level ? 1 : wide }; }).sort((a, b) => a.v - b.v);
-const R = P.lineAll(P.makeRng(this.hs(rm.id + code)), q.G, q.n, { cls: q.cls, len: q.len, slots: q.slots, look: look.map((l) => l.d.concat([l.w, l.m * (1 + l.v * 0.2)])) });
-const who = this.gpPeople(rm.id, code).filter((p) => p.i < rec.adds.length).slice().sort((a, b) => a.r - b.r || (a.id < b.id ? -1 : a.id > b.id ? 1 : a.i - b.i)); this.gpMat = rm.g.matrixWorld;
+const all = this.gpPeople(rm.id, code).filter((p) => p.i < rec.adds.length); this.gpMat = rm.g.matrixWorld;
+const here = q.held ? all.filter((p) => rec.adds[p.i][1].fix) : [], out = q.held ? all.filter((p) => !rec.adds[p.i][1].fix) : all, stay = (p) => { const a = rec.adds[p.i], o = a[1]; return { o: o, key: a[0], p: p, x: o.x, y: o.y, z: o.z, yaw: o.yaw, len: q.len * o.s, s: o.s, tone: o.tone, still: true, low: /-(belly|side)/.test(a[0]) }; };
+const read = (l) => { const st = q.len * 0.9; l.forEach((a) => { v.set(a.x, a.y, a.z).applyMatrix4(rm.g.matrixWorld); a.on = [a.p.st ? a.p.r - 9 : 0, Math.round((v.x * Math.sin(yaw) + v.z * Math.cos(yaw)) / st), v.x * Math.cos(yaw) - v.z * Math.sin(yaw)]; }); return l.sort((a, b) => a.on[0] - b.on[0] || a.on[1] - b.on[1] || a.on[2] - b.on[2]); };
+if (q.held && !out.length) return read(here.map(stay));
+const R = P.lineAll(P.makeRng(this.hs(rm.id + code)), q.held ? P.hold(q.G, q.held.concat(q.shut || []), q.len) : q.G, q.held ? out.length : q.n, { cls: q.cls, len: q.len, look: look.map((l) => l.d.concat([l.w, l.m * (1 + l.v * 0.2)])) });
+if (q.held ? R.tight == null || R.pigs.length < out.length : !R.pigs.length) return read(all.map(stay)); 
+const who = out.sort((a, b) => a.r - b.r || (a.id < b.id ? -1 : a.id > b.id ? 1 : a.i - b.i));
 const flat = (x, z) => { v.set(x, 0, z).transformDirection(rm.g.matrixWorld); return [v.x * Math.cos(yaw) - v.z * Math.sin(yaw), v.x * Math.sin(yaw) + v.z * Math.cos(yaw)]; };
-const spots = R.pigs.map((s) => Object.assign(q.at(s), { y: q.up(s), slot: s.slot, k: s.k || 1 })), h = spots[0] ? [Math.abs(Math.cos(spots[0].yaw)) > 0.7 ? 1 : 0, Math.abs(Math.cos(spots[0].yaw)) > 0.7 ? 0 : 1] : [1, 0], a0 = flat(h[0], h[1]), b0 = flat(h[1], h[0]), level = Math.abs(a0[0]) > 0.7;
+const spots = R.pigs.map((s) => Object.assign(q.at(s), { y: q.up(s), k: s.k || 1 })), h = spots[0] ? [Math.abs(Math.cos(spots[0].yaw)) > 0.7 ? 1 : 0, Math.abs(Math.cos(spots[0].yaw)) > 0.7 ? 0 : 1] : [1, 0], a0 = flat(h[0], h[1]), b0 = flat(h[1], h[0]), level = Math.abs(a0[0]) > 0.7;
 const sa = (level ? a0[0] : a0[1]) < 0 ? -1 : 1, sb = (level ? b0[1] : b0[0]) < 0 ? -1 : 1, st = q.len * 0.8; spots.forEach((s) => { s.al = (s.x * h[0] + s.z * h[1]) * sa; s.ac = (s.x * h[1] + s.z * h[0]) * sb; });
 const e0 = Math.min(...spots.map((s) => s.al)); spots.sort((a, b) => Math.round((a.al - e0) / st) - Math.round((b.al - e0) / st) || a.ac - b.ac);
-return who.slice(0, spots.length).map((p, i) => { const o = rec.adds[p.i], s = spots[i]; return { o: o[1], key: o[0], p: p, x: s.x, y: s.y, z: s.z, yaw: s.yaw, len: q.len * s.k, s: s.k < 1 ? s.k : o[1].s, tone: o[1].tone, free: !s.slot && R.tight < 0.4 }; });
+const line = who.slice(0, spots.length).map((p, i) => { const o = rec.adds[p.i], s = spots[i]; return { o: o[1], key: o[0], p: p, x: s.x, y: s.y, z: s.z, yaw: s.yaw, len: q.len * s.k, s: s.k < 1 ? s.k : o[1].s, tone: o[1].tone, free: R.tight < 0.4 }; });
+return q.held ? read(here.map(stay).concat(line)) : line;
 },
 gpDraw(rm, g) {
-const T = this.T, kit = this.pigKit, cls = rm.penRec[g.code].pen.cls, n = g.pigs.length, grp = new T.Group(), mk = (geo, mat, k) => { const m = new T.InstancedMesh(geo, mat, k); m.frustumCulled = false; m.raycast = () => {}; grp.add(m); return m; }, num = [0, 0, 0];
-g.pigs.forEach((q, i) => { const h = this.hs(g.code + i) % 7; q.v = q.free && n <= 220 ? (h === 2 ? 1 : h === 5 ? 2 : 0) : 0; q.j = num[q.v]++; }); kit.matOn.emissiveIntensity = kit.mat.emissiveIntensity;
-g.bodies = ['stand', 'look', 'lookB'].map((p, k) => { if (!num[k]) return null; const m = mk(kit.geo(cls + '-' + p, n > 220 ? 'lo' : 'hi'), kit.matOn, num[k]); m.receiveShadow = true; return m; }); g.shade = mk(kit.plane, kit.shadowMat, n); g.shade.renderOrder = 1;
+const T = this.T, kit = this.pigKit, cls = rm.penRec[g.code].pen.cls, n = g.pigs.length, up = ['stand', 'look', 'lookB'].map((p) => cls + '-' + p), L = [...new Set(up.concat(g.pigs.filter((q) => q.still).map((q) => q.key)))], grp = new T.Group(), mk = (geo, mat, k) => { const m = new T.InstancedMesh(geo, mat, k); m.frustumCulled = false; m.raycast = () => {}; grp.add(m); return m; }, num = L.map(() => 0);
+g.pigs.forEach((q, i) => { const h = this.hs(g.code + i) % 7; q.v = q.still ? L.indexOf(q.key) : q.free && n <= 220 ? (h === 2 ? 1 : h === 5 ? 2 : 0) : 0; q.j = num[q.v]++; }); kit.matOn.emissiveIntensity = kit.mat.emissiveIntensity;
+g.bodies = L.map((p, k) => { if (!num[k]) return null; const m = mk(kit.geo(p, n > 220 ? 'lo' : 'hi'), kit.matOn, num[k]); m.receiveShadow = true; return m; }); g.shade = mk(kit.plane, kit.shadowMat, n); g.shade.renderOrder = 1;
 const c = new T.Color(); g.pigs.forEach((q) => { c.setRGB(q.tone, q.tone * 0.992, q.tone * 0.985); g.bodies[q.v].setColorAt(q.j, c); });
 g.grp = grp; rm.pg.add(grp); this.gpHide(rm, g.code, true);
 },
 gpPose(g, k) {
 const T = this.T, m = this.gpM || (this.gpM = { m: new T.Matrix4(), q: new T.Quaternion(), p: new T.Vector3(), s: new T.Vector3(), y: new T.Vector3(0, 1, 0) }), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, up = Math.min(1, k / 0.3);
 g.pigs.forEach((q, i) => {
-const a = q.o; let d = (q.yaw - a.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; const low = /-(belly|side)/.test(q.key) ? 0.5 + 0.5 * up : 1;
-m.q.setFromAxisAngle(m.y, a.yaw + d * e); m.p.set(a.x + (q.x - a.x) * e, a.y + (q.y - a.y) * e, a.z + (q.z - a.z) * e); m.s.set(q.s, q.s * low, q.s); m.m.compose(m.p, m.q, m.s); g.bodies[q.v].setMatrixAt(q.j, m.m); if (i === g.mark) { const rm = this.rooms.find((r) => r.id === g.roomId), h = rm && rm.gpSelR; if (h) { h.position.copy(m.p); h.quaternion.copy(m.q); h.scale.copy(m.s); } }
-m.p.y += 0.012; m.s.set(q.len * 1.04, 1, q.len * 0.36); m.m.compose(m.p, m.q, m.s); g.shade.setMatrixAt(i, m.m);
+const a = q.o; let d = (q.yaw - a.yaw) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; const low = !q.still && /-(belly|side)/.test(q.key) ? 0.5 + 0.5 * up : 1;
+m.q.setFromAxisAngle(m.y, a.yaw + d * e); m.p.set(a.x + (q.x - a.x) * e, a.y + (q.y - a.y) * e, a.z + (q.z - a.z) * e); m.s.set(q.s, q.s * low, q.s); m.m.compose(m.p, m.q, m.s); g.bodies[q.v].setMatrixAt(q.j, m.m); if (i === (g.sel >= 0 ? g.sel : g.mark)) { const rm = this.rooms.find((r) => r.id === g.roomId), h = rm && rm.gpSelR; if (h) { h.position.copy(m.p); h.quaternion.copy(m.q); h.scale.copy(m.s); } }
+m.p.y += 0.012; m.s.set(q.len * 1.04, 1, q.len * (!q.low ? 0.36 : /-side/.test(q.key) ? 0.5 : 0.42)); m.m.compose(m.p, m.q, m.s); g.shade.setMatrixAt(i, m.m);
 });
 g.bodies.concat(g.shade).forEach((q) => { if (!q) return; q.instanceMatrix.needsUpdate = true; if (q.instanceColor) q.instanceColor.needsUpdate = true; }); this.dirty = true;
 },
@@ -23585,10 +23645,10 @@ if (g && g.roomId === rm.id) { O.gp = null; if (['gp', 'gppig'].indexOf(O.panel)
 gpFrame(rm, u) {
 const g = this.gpS(); if (!g || g.roomId !== rm.id || !g.pigs || !g.pigs.length || !rm.penRec) return null; const T = this.T, bx = new T.Box3(), pts = []; rm.g.updateMatrixWorld(true);
 g.pigs.forEach((q) => [-0.66, 0.66].forEach((s) => { const x = q.x + Math.cos(q.yaw) * q.len * s, z = q.z - Math.sin(q.yaw) * q.len * s; [0, q.len * 0.5].forEach((y) => { const w = this.wpos(rm, x, q.y + y, z).clone(); bx.expandByPoint(w); pts.push(w); }); }));
-const c = bx.getCenter(new T.Vector3()), m = Math.max(1.4, g.pigs[0].len * 1.7), fit = (b, l) => this.fitCam(b, this.rmYaw(rm, u), u.plan ? 1.5702 : 1.12, this.insets(u), l), add = (b, l, w) => { b.expandByPoint(w); l.push(w); };
+const c = bx.getCenter(new T.Vector3()), m = Math.max(1.4, g.pigs[0].len * 1.7), fit = (b, l) => this.fitCam(b, this.gpYaw(rm, u), u.plan ? 1.5702 : 1.12, this.insets(u), l), add = (b, l, w) => { b.expandByPoint(w); l.push(w); };
 const p = rm.penRec[g.code].pen.p, b2 = bx.clone(), l2 = pts.slice(); [[-1, -1], [1, 1], [-1, 1], [1, -1]].forEach((q) => add(b2, l2, this.wpos(rm, (p.bx == null ? p.x : p.bx) + q[0] * p.sx / 2, this.Y.YF, (p.bz == null ? p.z : p.bz) + q[1] * p.sz / 2).clone()));
 const all = fit(b2, l2); if (this.gpGap(g) * (this.H || 800) / (2 * all.dist * Math.tan(this.camera.fov * Math.PI / 360)) >= 58) return all;
-[[-m, 0], [m, 0], [0, -m], [0, m]].forEach((d) => add(bx, pts, new T.Vector3(c.x + d[0], bx.min.y, c.z + d[1]))); return fit(bx, pts);
+[[-m, 0], [m, 0], [0, -m], [0, m]].forEach((d) => add(bx, pts, new T.Vector3(c.x + d[0], bx.min.y, c.z + d[1]))); const own = fit(bx, pts); return own.dist < all.dist ? own : fit(b2, l2); 
 },
 gpHitAt(e) {
 const g = this.gpS(); if (!g || !g.pigs || !g.pigs.length || !e || (this.gpA && this.gpA.g === g)) return null; const rm = this.rooms.find((r) => r.id === g.roomId); if (!rm || !rm.pg) return null;
@@ -23602,7 +23662,7 @@ return best >= 0 || strict ? best : near;
 },
 gpLineMat(which) {
 const key = which === 'sel' ? 'gpMatS' : 'gpMatH'; if (this[key]) return this[key]; const T = this.T, m = this[key] = new T.MeshBasicMaterial({ color: which === 'sel' ? '#121815' : '#4B554F', side: T.BackSide }), w = m.userData.w = { value: 0.02 };
-m.onBeforeCompile = (s) => { s.uniforms.uW = w; s.vertexShader = 'uniform float uW;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uW;'); }; return m;
+m.onBeforeCompile = (s) => { s.uniforms.uW = w; s.vertexShader = 'uniform float uW;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uW;').replace('#include <project_vertex>', '#include <project_vertex>\n  { vec4 q = projectionMatrix * vec4(mvPosition.xyz + vec3(0., 0., 0.12), 1.); gl_Position.z = q.z / q.w * gl_Position.w; }'); }; return m; // (a little nearer than it is: round one that lies, its lower edge is under the floor)
 },
 gpRingAt(rm, which, pig) {
 const key = which === 'sel' ? 'gpSelR' : 'gpHovR', g = this.gpS(); let r = rm[key]; if (r) { if (r.parent) r.parent.remove(r); rm[key] = null; } this.dirty = true; if (!pig || !g || !g.bodies) return;
@@ -23641,10 +23701,16 @@ if (k === 'back' || k === 'close') { if (O.panel === 'gppig') return this.gpAct(
 return false;
 },
 gpToward(d) {
-const g = this.gpS(), rm = g && this.rooms.find((r) => r.id === g.roomId); if (!rm) return; if (g.sel < 0) { this.gpPick(g.mark >= 0 ? g.mark : 0); return; } const T = this.T, v = new T.Vector3(), at = (q) => { v.set(q.x, q.y, q.z).applyMatrix4(rm.g.matrixWorld).project(this.camera); return [v.x * this.W, -v.y * this.H]; }, a = at(g.pigs[g.sel]); let best = -1, bd = 1e9;
-g.pigs.forEach((q, k) => { if (k === g.sel) return; const b = at(q), x = b[0] - a[0], y = b[1] - a[1], on = x * d[0] + y * d[1], off = Math.abs(x * d[1]) + Math.abs(y * d[0]); if (on < 6 || off > on * 1.7) return; const w = on + off * 1.6; if (w < bd) { bd = w; best = k; } }); if (best >= 0) this.gpPick(best); else this.gpAct(d[0] + d[1] > 0 ? 'gpnext' : 'gpprev');
+const g = this.gpS(), rm = g && this.rooms.find((r) => r.id === g.roomId), n = g ? g.pigs.length : 0; if (!rm) return; if (g.sel < 0 || n < 2) { this.gpPick(g.mark >= 0 ? g.mark : 0); return; }
+const w = g.went && g.went.d === d.join() && g.went.at === g.sel ? g.went : (g.went = { d: d.join(), s: new Set() }); if (w.s.size >= n - 1) w.s.clear(); w.s.add(g.sel);
+const T = this.T, v = new T.Vector3(), at = (q) => { v.set(q.x, q.y, q.z).applyMatrix4(rm.g.matrixWorld).project(this.camera); return [v.x * this.W, -v.y * this.H]; }, a = at(g.pigs[g.sel]); let best = -1, bd = 1e9;
+g.pigs.forEach((q, k) => { if (w.s.has(k)) return; const b = at(q), x = b[0] - a[0], y = b[1] - a[1], on = x * d[0] + y * d[1], off = Math.abs(x * d[1]) + Math.abs(y * d[0]); if (on < 6 || off > on * 1.7) return; const m = on + off * 1.6; if (m < bd) { bd = m; best = k; } });
+if (best < 0) { best = g.sel; do best = (best + (d[0] + d[1] > 0 ? 1 : n - 1)) % n; while (w.s.has(best)); }
+this.gpPick(best); w.at = best;
 },
-gpFind(t) { const g = this.gpS(), q = String(t || '').replace(/\D/g, ''); if (!g || q.length < 3) return 0; const hit = g.people.map((p, k) => [p.id, k]).filter((x) => x[0] && (x[0].endsWith(q) || x[0].startsWith(q) || x[0].slice(-4).startsWith(q))); if (hit.length === 1) { let k = hit[0][1]; const n = g.pigs.length; if (k >= n) { const p = g.people[k]; let j = n - 1; while (j > 0 && g.people[j].st) j--; g.people[k] = g.people[j]; g.people[j] = g.pigs[j].p = p; k = j; } this.gpPick(k); } return hit.length; },
+gpFind(t) { const g = this.gpS(), q = String(t || '').replace(/\D/g, ''); if (!g || q.length < 3) return 0; const hit = g.people.map((p, k) => [p.id, k]).filter((x) => x[0] && (x[0].endsWith(q) || x[0].startsWith(q) || x[0].slice(-4).startsWith(q))); if (hit.length === 1) this.gpPickNo(hit[0][1]); return hit.length; },
+gpPickNo(k) { const g = this.gpS(), n = g.pigs.length; if (k < 0 || !n) return; if (k >= n) { const p = g.people[k]; let j = n - 1; while (j > 0 && g.people[j].st) j--; g.people[k] = g.people[j]; g.people[j] = g.pigs[j].p = p; k = j; } this.gpPick(k); },
+gpPickId(id) { this.gpPickNo(this.gpS().people.findIndex((p) => p.id === id)); },
 gpKeys(body) {
 if (this.renderer && !this.tipWh) { this.tipWh = true; this.renderer.domElement.addEventListener('wheel', () => this.tipHide(), { passive: true }); }
 body.addEventListener('input', (e) => { if (!(e.target && e.target.getAttribute && e.target.getAttribute('data-gpfind'))) return; const v = e.target.value, n = this.gpFind(v), m = body.querySelector('[data-gpfound]'); if (m) { m.textContent = v.replace(/\D/g, '').length < 3 || n === 1 ? '' : n ? n + ' have it' : 'Nothing found'; m.style.paddingTop = m.textContent ? '6px' : 0; } });
@@ -23657,11 +23723,12 @@ this.gpWide(); const rm = this.rooms.find((r) => r.id === g.roomId), cv = this.r
 const T = this.T, v = this.gpV || (this.gpV = new T.Vector3()), at = (x, y, z) => { v.set(x, y, z).applyMatrix4(rm.g.matrixWorld).project(this.camera); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, v.z < 1]; }, put = [], out = [];
 const fits = (a, w) => { const r = [a[0] - w / 2 - 2, a[1] - 10, a[0] + w / 2 + 2, a[1] + 10]; if (put.some((b) => r[0] < b[2] && r[2] > b[0] && r[1] < b[3] && r[3] > b[1])) return false; put.push(r); return true; };
 const cur = g.sel >= 0 ? g.sel : g.mark, some = g.pigs.filter((q) => q.p.id).length, bare = some > g.pigs.length / 2 && g.pigs.length <= 24 , L = g.pigs.map((q, k) => ({ q: q, k: k, id: q.p.id || (bare ? 'No ID' : ''), no: !q.p.id, st: q.p.st })).filter((t) => t.id || t.st), wide = (t, n) => ((t.id ? (t.no ? 5 : Math.min(n, t.id.length)) : 0) + (t.st ? 1 : 0)) * 6.7 + 10;
-const p0 = g.pigs[0], e0 = at(p0.x, p0.y, p0.z), e1 = at(p0.x + Math.cos(p0.yaw) * p0.len, p0.y, p0.z - Math.sin(p0.yaw) * p0.len), px = Math.hypot(e0[0] - e1[0], e0[1] - e1[1]), on = (q, d) => at(q.x + Math.cos(q.yaw) * d * q.len, q.y + q.len * 0.3, q.z - Math.sin(q.yaw) * d * q.len) ;
+const p0 = g.pigs[0], e0 = at(p0.x, p0.y, p0.z), e1 = at(p0.x + Math.cos(p0.yaw) * p0.len, p0.y, p0.z - Math.sin(p0.yaw) * p0.len), px = Math.hypot(e0[0] - e1[0], e0[1] - e1[1]), on = (q, d) => at(q.x + Math.cos(q.yaw) * d * q.len, q.y + q.len * (q.low ? 0.15 : 0.3), q.z - Math.sin(q.yaw) * d * q.len) ;
 const lay = (l, n, off) => { put.length = 0; const r = []; for (const t of l) { const a = on(t.q, off(t.k)); if (!fits(a, wide(t, n))) return null; r.push([t, a, n]); } return r; };
-let r = null; if (px > 36) for (const o of [[9, () => -0.12, 0.72], [4, () => -0.12, 0.86], [4, (k) => (k % 2 ? 0.02 : -0.3), 0.92], [4, (k) => (k % 2 ? 0.14 : -0.36), 0.92], [4, (k) => [-0.38, -0.08, 0.22][k % 3], 0.92]]) { if (o[0] * 6.7 + 11 > px * o[2] && L.length > 6) continue; r = lay(L, o[0], o[1]); if (r) break; }
-if (!r) { r = []; put.length = 0; L.filter((t) => t.st || t.k === cur || t.k === g.hov).sort((a, b) => (b.k === cur) - (a.k === cur)).forEach((t) => { const w9 = wide(t, 9), a = on(t.q, 0); const pin = px < w9 * 1.5; if (pin) a[1] -= 17; if (fits(a, wide(t, 9)) || t.k === cur || t.k === g.hov) r.push([t, a, 9, pin]); }); } // (small on the screen: over her back on a pin, as the signs in the room)
-r.forEach(([t, a, n, pin]) => { const on = t.k === cur, w = wide(t, n); out.push('<span style="position:absolute; left:0; top:0; ' + (on ? 'z-index:1; ' : '') + 'transform:translate(' + Math.round(a[0] - w / 2) + 'px,' + Math.round(a[1] - 9) + 'px); height:18px; padding:0 5px; border-radius:5px; box-sizing:border-box; white-space:nowrap; font:600 11px/18px \'Geist Mono\', ui-monospace, monospace; background:' + (on && !t.st ? '#121815' : t.st === 'urgent' ? '#B3261E' : t.st ? '#9a6a00' : '#fff') + '; color:' + (on || t.st ? '#fff' : t.no ? '#626C66' : '#121815') + '; box-shadow:' + (on && t.st ? '0 0 0 2px #fff, 0 0 0 4px #121815' : '0 1px 3px rgba(17,21,17,.18)') + ';">' + (t.st ? '!' : '') + OVH.esc(t.no ? t.id : (t.id || '').slice(-n)) + (pin ? '<i style="position:absolute; left:50%; top:18px; width:2px; height:9px; margin-left:-1px; background:' + (t.st === 'urgent' ? '#B3261E' : t.st ? '#9a6a00' : '#121815') + '"></i>' : '') + '</span>'); });
+const each = (n) => { let best = null, top = -1, L2 = L; for (let q = 0; q < 8; q++) { L2 = L2.slice().sort((a, b) => !!b.st - !!a.st); put.length = 0; const r = [], out = []; L2.forEach((t) => { const d = [-0.12, 0.12, -0.34, 0.32, -0.02].concat(t.st ? [0.5, -0.5, 0.7, -0.7] : []).find((d) => fits(on(t.q, d), wide(t, n))); if (d == null) out.push(t); else r.push([t, on(t.q, d), n]); }); const w = r.reduce((a, t) => a + (t[0].st ? 1000 : 1), 0); if (w > top) { top = w; best = r; } if (!out.length) break; L2 = out.concat(L2.filter((t) => out.indexOf(t) < 0)); } return best; };
+let r = null; if (g.pigs.some((q) => q.still)) { const len = p0.len * this.ppm(); if (len > 150) r = each(9); if ((!r || r.length < L.length) && len > 56) r = each(4); if (r && r.length < L.length * 0.8) r = null; if (r) L.forEach((t) => { if ((t.k === cur || t.k === g.hov || t.st) && !r.some((q) => q[0] === t)) r.push([t, on(t.q, -0.12), 4]); }); } else if (px > 36) for (const o of [[9, () => -0.12, 0.72], [4, () => -0.12, 0.86], [4, (k) => (k % 2 ? 0.02 : -0.3), 0.92], [4, (k) => (k % 2 ? 0.14 : -0.36), 0.92], [4, (k) => [-0.38, -0.08, 0.22][k % 3], 0.92]]) { if (o[0] * 6.7 + 11 > px * o[2] && L.length > 6) continue; r = lay(L, o[0], o[1]); if (r) break; }
+if (!r) { const F = L.filter((t) => t.st || t.k === cur || t.k === g.hov).sort((a, b) => (b.k === cur) - (a.k === cur)); let few = 1e9; for (const n of [9, 4]) { const l = []; let miss = 0; put.length = 0; F.forEach((t) => { const pin = px < wide(t, 9) * 1.5, ds = pin ? [].concat(...[17, 37, 57].map((h) => [0, 0.3, -0.3].map((d) => [d, h]))) : [0, 0.3, -0.3, 0.6, -0.6].map((d) => [d, 0]), p = (c) => { const a = on(t.q, c[0]); a[1] -= c[1]; return a; }; let c = ds.find((c) => fits(p(c), wide(t, n))); if (!c) { miss++; c = ds[0]; } l.push([t, p(c), n, c[1]]); }); if (miss < few) { few = miss; r = l; } if (!miss) break; } } // (small on the screen: over her back on a pin, as the signs in the room)
+r.forEach(([t, a, n, pin]) => { const on = t.k === cur, w = wide(t, n); out.push('<span style="position:absolute; left:0; top:0; ' + (on ? 'z-index:1; ' : '') + 'transform:translate(' + Math.round(a[0] - w / 2) + 'px,' + Math.round(a[1] - 9) + 'px); height:18px; padding:0 5px; border-radius:5px; box-sizing:border-box; white-space:nowrap; font:600 11px/18px \'Geist Mono\', ui-monospace, monospace; background:' + (on && !t.st ? '#121815' : t.st === 'urgent' ? '#B3261E' : t.st ? '#9a6a00' : '#fff') + '; color:' + (on || t.st ? '#fff' : t.no ? '#626C66' : '#121815') + '; box-shadow:' + (on && t.st ? '0 0 0 2px #fff, 0 0 0 4px #121815' : '0 1px 3px rgba(17,21,17,.18)') + ';">' + (t.st ? '!' : '') + OVH.esc(t.no ? t.id : (t.id || '').slice(-n)) + (pin ? '<i style="position:absolute; left:50%; top:18px; width:2px; height:' + (pin - 8) + 'px; margin-left:-1px; background:' + (t.st === 'urgent' ? '#B3261E' : t.st ? '#9a6a00' : '#121815') + '"></i>' : '') + '</span>'); });
 el.innerHTML = out.join('');
 },
 gpDot(st) { return st ? '<span style="display:inline-block; flex:none; width:8px; height:8px; border-radius:99px; background:' + (st === 'urgent' ? '#B3261E' : '#e8b33c') + '; margin-right:6px;"></span>' : ''; },
@@ -23873,21 +23940,24 @@ const O = this.ovS(); if (this.gpS()) this.gpClose(true); if (this.ui().bv) this
 Object.assign(O, { panel: 'lane', lane: { rid: rid, i: i, open: false }, hist: [], dev: '', devShow: '', ticks: [], pop: '', her: '' }); if ((this.ui().psel || []).length) { this.ovPsel = ''; this.setSel([]); }
 this.updateSel(this.put({ sel: { kind: 'lane', i: i, run: null }, pen: '', corner: null, lnm: null })); this.ovPaint(); this.vlShow(rid, this.vlPens(this.roomById(rid), i));
 },
-vlShow(rid, pens) {
+vlShow(rid, pens) { this.vdRest(() => this.vlShow1(rid, pens)); },
+vdRest(f) { if (this.rf || !this.camera) return; const now = this.cam, tw = this.tw; if (tw) this.viewLook(tw.to); f(tw ? tw.to : now); if (tw) { this.cam = now; this.applyCam(); } },
+vlShow1(rid, pens) {
 const rm = this.rooms.find((x) => x.id === rid); if (!rm || !this.camera || !rm.pens.length) return; const W = this.W, H = this.H, edge = W - this.insets(this.ui()).r + 10, v = new this.T.Vector3(), codes = pens && new Set(pens); let far = 0, whole = true;
 rm.pens.forEach((p) => { [-1, 1].forEach((s) => { v.set(p.x + s * p.sx / 2, this.Y.YF, p.z).applyMatrix4(rm.g.matrixWorld).project(this.camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, inn = v.z < 1 && x > 0 && x < W && y > 0 && y < H; if (!inn) whole = false; else if (!codes || codes.has(p.code)) far = Math.max(far, x); }); });
-if (far <= edge) return; if (whole) { this.reframe(500); this.vdKeep(); return; } const k = (far - edge) / this.ppm(), a = this.cam.yaw; this.tweenTo(Object.assign({}, this.cam, { tx: this.cam.tx + Math.cos(a) * k, tz: this.cam.tz - Math.sin(a) * k }), 400);
+if (far <= edge) return; if (whole) { this.reframe(500, 'card'); this.vdKeep(); return; } const k = (far - edge) / this.ppm(), a = this.cam.yaw, to = Object.assign({}, this.cam, { tx: this.cam.tx + Math.cos(a) * k, tz: this.cam.tz - Math.sin(a) * k }); setTimeout(() => this.tweenTo(to, 400), 0);
 },
-vkShow(ticked) {
-const u = this.ui(); if (u.view === 'room' && !ticked) { this.vlShow(u.roomId, null); return; } if (u.view !== 'farm' || !this.camera) return; const W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
+vkShow(ticked) { const u = this.ui(); if (u.view === 'room' && !ticked) this.vlShow(u.roomId, null); else if (u.view === 'farm') this.vdRest(() => this.vkShow1(ticked)); },
+vkShow1(ticked) {
+const u = this.ui(), W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
 if (!ticked) { const q = this.scopeFit(u).pts.map(at); go = q.every((s) => seen(s, W)) && q.some((s) => s.x > edge); }
 else if (u.vf) { const ps = []; this.rooms.forEach((rm) => { const c = this.vdCells(rm.id); if (this.inScope(rm.r, u)) rm.pens.concat(rm.spens || []).forEach((p) => { if (this.locationMatches(c[p.code], u.vf)) ps.push(at(this.wpos(rm, p.x, this.Y.YF, p.z))); }); }); go = ps.length > 0 && !ps.some((q) => seen(q, edge)); }
-if (go) { this.reframe(500); this.vdKeep(); }
+if (go) { this.reframe(500, 'card'); this.vdKeep(); }
 },
-vdKeep() { setTimeout(() => { this.vdMoved = this.camTo; }, 120); },
+vdKeep() { clearTimeout(this.vdT); this.vdT = setTimeout(() => { this.vdT = 0; if (!this.renderer) return; this.vdMoved = this.camTo; this.vdFit = this.fitOf; const O = this.ovS(); if (this.ovOn() && !O.panel && !O.selecting && !O.picking) this.vdHome(); }, 120); },
 vdHome() {
-const c = this.vdMoved, u = this.ui(); if (!c || this.gpS() || (u.psel || []).length) return; this.vdMoved = null; const same = (q) => !!q && Object.keys(c).every((k) => typeof c[k] !== 'number' || Math.abs(c[k] - q[k]) < 0.01);
-if (same(this.camTo) && (this.tw || same(this.cam))) setTimeout(() => this.reframe(500), 0);
+const c = this.vdMoved, u = this.ui(); if (!c || this.gpS() || (u.psel || []).length) return; this.vdMoved = null;
+const F = this.fitOf; this.fitOf = this.vdFit || F; const still = this.viewStill(this.tw ? this.tw.to : this.cam, c); this.fitOf = F; if (still) setTimeout(() => this.reframe(500, 'card'), 0);
 },
 vdEsc() {
 if (!this.ovOn() || (this.gpS && this.gpS())) return false;
@@ -24090,11 +24160,11 @@ const x = this.fdL && this.fdL.list[i]; if (!x) return; const O = this.ovS(); th
 if ((O.selecting || O.picking) && here && (x.k === 'pen' || x.k === 'pig' || x.k === 'lane')) { const all = x.k === 'lane' ? this.vlPens(this.roomById(x.rid), x.i) : [x.code], fresh = all.filter((c) => (O.picked || []).indexOf(c) < 0); if (fresh.length) this.vlToggle(fresh); this.ovPaint(); return; }
 if (O.selecting && x.k === 'room') { if (here) this.reframe(650); else this.goRoom(x.rid); this.ovPaint(); return; }
 this.ovPickEnd();
-if (this.gpS()) this.gpClose(true); this.vlDrop(); if (this.ui().bv) this.ovAct('close'); O.panel = this.tkLive() ? 'tk' : ''; O.hist = []; O.dev = ''; O.devShow = ''; O.ticks = []; O.pop = '';
+const near = !!this.gpS(); if (near) this.gpClose(true); this.vlDrop(); if (this.ui().bv) this.ovAct('close'); O.panel = this.tkLive() ? 'tk' : ''; O.hist = []; O.dev = ''; O.devShow = ''; O.ticks = []; O.pop = '';
 if ((this.ui().psel || []).length) this.setSel([]); this.ovPsel = '';
 if (x.k === 'zone') this.goScope(x.id, ''); else if (x.k === 'sec') this.goScope(x.zone, x.id); else if (here) { if (x.k === 'room') this.reframe(650); } else this.goRoom(x.rid);
-if (x.k === 'lane') this.vlPick(x.rid, x.i); if (x.k === 'dev') this.vdOpen(x.id);
-if (x.code) { this.viewPick(x.code, false); this.ovPaint(); const g = this.gpS(), k = x.pig && g && g.code === x.code ? g.pigs.findIndex((q) => q.p.id === x.pig) : -1; if (k >= 0) this.gpPick(k); }
+if (x.k === 'lane') this.vlPick(x.rid, x.i); if (x.k === 'dev') this.vdOpen(x.id); if (near && here && (x.k === 'lane' || x.k === 'dev')) { this.reframe(650); this.vdKeep(); } 
+if (x.code) { this.viewPick(x.code, false); this.ovPaint(); const g = this.gpS(); if (x.pig && g && g.code === x.code) this.gpPickId(x.pig); }
 this.ovPaint();
 }
 });
