@@ -6,7 +6,7 @@ This folder holds the working version of **Edit layout**, the part of the Sentri
 
 Open <https://xia16.github.io/Sentri-UI/wip/edit-layout/one/> in a desktop browser (Chrome, Edge or Safari). It is the console of this folder as it is on `main`, and no account is needed. The 3D view can take half a minute to appear the first time.
 
-The [design canvas](https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen) has the same console on the board "Try it: one screen", in an older state: the canvas shows round 34, this folder round 45.
+The [design canvas](https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen) has the same console on the board "Try it: one screen". Since 30 December 2026 it shows round 45, like this folder.
 
 ## Run it from this repository
 
