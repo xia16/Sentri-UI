@@ -126,6 +126,7 @@ Every rejected owner example is a fixture each gate must fail ([gate.md](briefs/
 | Command | Does |
 |---|---|
 | `npm test` | Every unit and guard test: `node --test ux/system/*.test.cjs tests/*.test.mjs` |
+| `node wip/edit-layout/flow/tools/tree.cjs check --round N --what "…"` | After a change to the Edit layout console: plays its walkthroughs and marks only the steps that look different. Look at those, keep them, then push ([how](../../wip/edit-layout/HANDOFF.md#the-tree-of-walkthroughs-before-every-push)); `npm test` fails until that is done |
 | `npm run atlas` | Rebuilds `atlas/atlas.json` from its sources (`atlas/SCHEMA.md`) |
 | `npm run check` | Checks the atlas sources without writing |
 | `npm run ux` | Serves the repo for the atlas and the prototypes (`http://localhost:4317/atlas/`) |
