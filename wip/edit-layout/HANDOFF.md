@@ -59,7 +59,7 @@ PW=... ROOT=$PWD/../one OUT=/tmp/shots node tools/r9_merge_probe.cjs         # d
 
 The scripts in `cases/walks/` check that one thing behaves. They do not say whether a person gets a whole job done, or whether two things that are the same look and work the same. For that somebody walks whole jobs from pictures only, as a worker, a breeder, an electrician, the manager would, and writes down at every step what they wanted and what happened. The tree of these walks is [notes/walk-tree.md](notes/walk-tree.md): who does what, which steps were found at once, which were not, and which jobs nobody ever walked. It lives in `flow/cases/ux/` (`tree.json`, one list of steps per walk, and in `seen/` what was on the screen after every step).
 
-The owner wants this as a gate (31 December 2026): nothing that changes the console is pushed before the tree was checked and what it marks was walked. In this folder:
+The owner wants this as a gate (31 December 2026): nothing that changes the console is pushed before the tree was checked and what it marks was walked. `tests/walk-tree.test.mjs` holds every pull request to it, as a part of `npm test` and so of `scripts/gate.mjs`. In this folder:
 
 ```
 export PW=<repo>/node_modules/playwright

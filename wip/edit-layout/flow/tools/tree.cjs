@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto'), os
 const HERE = path.join(__dirname, '..', '..'), UX = path.join(HERE, 'flow', 'cases', 'ux'), FILE = path.join(UX, 'tree.json'), ONE = process.env.ROOT || path.join(HERE, 'one');
 const load = () => JSON.parse(fs.readFileSync(FILE, 'utf8')), save = (T) => fs.writeFileSync(FILE, JSON.stringify(T, null, 1) + '\n');
 // the build: everything that is shown (one/), in one short number
-const build = () => { const h = crypto.createHash('sha1'), go = (d) => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).forEach((e) => { if (e.name[0] === '.') return; const f = path.join(d, e.name); if (e.isDirectory()) return go(f); h.update(path.relative(ONE, f).split(path.sep).join('/') + '\n'); h.update(fs.readFileSync(f)); }); go(ONE); return h.digest('hex').slice(0, 12); };
+const build = () => { const h = crypto.createHash('sha1'), go = (d) => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).forEach((e) => { if (e.name[0] === '.') return; const f = path.join(d, e.name); if (e.isDirectory()) return go(f); h.update(path.relative(ONE, f).split(path.sep).join('/') + '\n'); h.update(fs.readFileSync(f, 'latin1').replace(/\r\n/g, '\n'), 'latin1'); /* (a checkout on Windows may have other line ends: the same build) */ }); go(ONE); return h.digest('hex').slice(0, 12); };
 const jobs = (T) => T.people.flatMap((p) => p.jobs.map((j) => Object.assign(j, { _who: p })));
 const clean = (T) => { T.people.forEach((p) => p.jobs.forEach((j) => { delete j._who; })); return T; };
 const lines = (id) => fs.readFileSync(path.join(UX, id + '.txt'), 'utf8').split('\n').map((s) => s.trim());
