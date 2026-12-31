@@ -71,9 +71,9 @@ test('the pig a sign is about is one that is seen well and does not eat', () => 
     const c = body(f[0], q.len), hid = f.slice(1).some((p) => { const b = body(p, q.len); return c.slice(1, 5).filter((x) => b.slice(0, 6).some((y) => { const on = (x[0] - y[0]) * G.view[0] + (x[1] - y[1]) * G.view[1], off = (x[0] - y[0]) * -G.view[1] + (x[1] - y[1]) * G.view[0]; return on > 0 && on * 0.72 < (x[2] + y[2]) * 0.8 && Math.abs(off) < y[2] * 0.7; })).length > 2; });
     assert.ok(!hid || q.full > 0.6, q.id + ': the marked pig is behind another one'); });
 });
-test('lined up: every pig is there, side by side, all one way in rows, none on another', () => {
-  let bad = []; PENS.forEach((q) => {
-    const R = P.lineAll(P.makeRng(5), q.G, q.n, { cls: q.cls, len: q.len, slots: q.slots }); assert.equal(R.pigs.length, q.n, q.id); const free = R.pigs.filter((p) => !p.slot); if (faults(q, free, 0.84)) bad.push(q.id);
+test('lined up: every pig is there, side by side, all one way in rows, none on another (in a pen with stalls nobody lines up)', () => {
+  let bad = []; PENS.filter((q) => !q.slots.length).forEach((q) => {
+    const R = P.lineAll(P.makeRng(5), q.G, q.n, { cls: q.cls, len: q.len }); assert.equal(R.pigs.length, q.n, q.id); const free = R.pigs; if (faults(q, free, 0.84)) bad.push(q.id);
     const ways = new Set(free.map((p) => p.yaw.toFixed(2))); assert.ok(ways.size <= 2, q.id + ' looks ' + ways.size + ' ways');
   }); assert.ok(bad.length <= 2, 'not clean: ' + bad);
 });

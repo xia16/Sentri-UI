@@ -1,0 +1,504 @@
+{
+ "round": 47,
+ "build": "6dd45c3abda6",
+ "changes": [
+  {
+   "round": 47,
+   "date": "2026-12-31",
+   "what": "One card head and one look in both modes; one card for every sow; the list of what needs a look; cameras where they stand; which pens are to do",
+   "touched": [
+    "breeder_a",
+    "breeder_b",
+    "changer_a",
+    "changer_b",
+    "manager_a",
+    "manager_b",
+    "owner_a",
+    "small_a",
+    "small_b",
+    "technician_a",
+    "technician_b",
+    "worker_a",
+    "worker_b"
+   ],
+   "walked": [
+    "worker_a",
+    "worker_b",
+    "breeder_a",
+    "technician_a",
+    "technician_b",
+    "manager_a",
+    "manager_b",
+    "owner_a",
+    "changer_a",
+    "changer_b",
+    "small_a",
+    "small_b",
+    "breeder_b"
+   ]
+  },
+  {
+   "round": 47,
+   "date": "2026-12-31",
+   "what": "The list of what needs a look moves the farm aside; the tip of a chip opens under it; how many weaners have an ID",
+   "touched": [
+    "breeder_a",
+    "changer_a",
+    "changer_b",
+    "manager_b",
+    "small_a",
+    "technician_b",
+    "worker_a",
+    "worker_b"
+   ],
+   "walked": [
+    "breeder_a",
+    "worker_b",
+    "technician_b",
+    "manager_b",
+    "changer_a",
+    "changer_b",
+    "worker_a",
+    "small_a"
+   ]
+  },
+  {
+   "round": 47,
+   "date": "2026-12-31",
+   "what": "Farm view of a farm or zone without a room says Add the first room; the lamp card names the pens that are off; the view menu says Day at night",
+   "touched": [
+    "changer_a",
+    "changer_b"
+   ],
+   "walked": [
+    "changer_a"
+   ]
+  },
+  {
+   "round": 47,
+   "date": "2026-12-31",
+   "what": "Farm view of a farm or zone without a room says Add the first room; the lamp card names the pens that are off; the view menu says Day at night",
+   "touched": [],
+   "walked": []
+  },
+  {
+   "round": 47,
+   "date": "2026-12-31",
+   "what": "Rooms with a brown sign keep their name on the map as those with a red one do; a row of the list that names one pig opens that pig",
+   "touched": [
+    "worker_c"
+   ],
+   "walked": []
+  },
+  {
+   "round": 47,
+   "date": "2026-12-31",
+   "what": "Rooms with a brown sign keep their name on the map as those with a red one do; a row of the list that names one pig opens that pig",
+   "touched": [],
+   "walked": []
+  },
+  {
+   "round": 47,
+   "date": "2026-12-31",
+   "what": "The pen group in the lane card on one grid, Change for one pen, one value column in every card, the message as high as the bar",
+   "touched": [
+    "changer_a",
+    "manager_b",
+    "owner_a"
+   ],
+   "walked": [
+    "manager_b",
+    "owner_a",
+    "changer_a"
+   ]
+  }
+ ],
+ "people": [
+  {
+   "id": "worker",
+   "who": "Li, looks after the animals; first morning with the program",
+   "jobs": [
+    {
+     "id": "worker_a",
+     "job": "Morning round: every animal with something wrong, where she is and what it is, the bad ones first",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "worker_b",
+     "job": "The farrowing rooms: which sows have piglets, how many, and what is to do today",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "worker_c",
+     "job": "The evening round in the dark: Night, a heat lamp that is off, a sow that farrows",
+     "state": "walked",
+     "walked": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every picture"
+     }
+    },
+    {
+     "id": "worker_d",
+     "job": "A morning round on a larger farm: two wings, eighteen rooms",
+     "state": "walked",
+     "note": "The farm is cases/farms/two-wings.json; the walk puts it in with a line of its own (load).",
+     "walked": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every picture"
+     }
+    }
+   ]
+  },
+  {
+   "id": "breeder",
+   "who": "Wang, does breeding and the group pens",
+   "jobs": [
+    {
+     "id": "breeder_a",
+     "job": "Two sows are not well: find both, see what is to do, start a treatment",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "its changes, seen on other walks"
+     }
+    },
+    {
+     "id": "breeder_b",
+     "job": "The group pens one after the other: who is off feed or lame, without losing one's way",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "breeder_c",
+     "job": "Wean a batch: 50 sows out of a farrowing room, their pigs into a nursery",
+     "state": "never",
+     "note": "The card of Batch 32 says when and where to (Mon 16 Nov, Nursery 1). Nothing is due before, and Select and Move send nothing yet: to be walked when there is a move to do."
+    }
+   ]
+  },
+  {
+   "id": "technician",
+   "who": "Zhao, the electrician; comes twice a month",
+   "jobs": [
+    {
+     "id": "technician_a",
+     "job": "A feed line stands still and there is too much ammonia: where, and set the fan higher",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "technician_b",
+     "job": "Enter a new camera and a new sensor into the plan, and find both again",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "manager",
+   "who": "Chen, runs the farm; ten minutes before a visit",
+   "jobs": [
+    {
+     "id": "manager_a",
+     "job": "Where is room for 24 gilts and 48 sows, and which batch loses most",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "manager_b",
+     "job": "Show visitors the farm, and answer how big a room is",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, from the pictures",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "manager_c",
+     "job": "Come back after a week: what has changed since then",
+     "state": "never",
+     "note": "There is no such page: it is on this list so that it is not forgotten."
+    }
+   ]
+  },
+  {
+   "id": "owner",
+   "who": "Sun, builds a small farm next to the old one, from a drawing",
+   "jobs": [
+    {
+     "id": "owner_a",
+     "job": "A new zone with two rooms, their lanes, a door and a path",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, from the pictures",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "owner_b",
+     "job": "A pen of one's own: size, floor, feeder, drinkers, a low wall; and use it",
+     "state": "walked",
+     "walked": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every picture"
+     }
+    },
+    {
+     "id": "owner_c",
+     "job": "A whole barn from a hand-drawn plan: 40 m, twelve rooms, narrow corridors",
+     "state": "before",
+     "walked": {
+      "round": 34,
+      "date": "2026-12-27",
+      "by": "first-time users"
+     },
+     "note": "The one job nobody finishes in the time: 48 to 80%."
+    },
+    {
+     "id": "owner_d",
+     "job": "A second wing with rooms of three stages, joined to the old one by a corridor",
+     "state": "before",
+     "walked": {
+      "round": 34,
+      "date": "2026-12-27",
+      "by": "first-time users"
+     },
+     "note": "94% at round 34."
+    },
+    {
+     "id": "owner_e",
+     "job": "The first day: a farm with nothing in it yet",
+     "state": "walked",
+     "note": "Every walk so far began with the sample farm.",
+     "walked": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every picture"
+     }
+    }
+   ]
+  },
+  {
+   "id": "changer",
+   "who": "Ma, keeps the plan up to date; often interrupted",
+   "jobs": [
+    {
+     "id": "changer_a",
+     "job": "The changes of a month: a name, fewer pens, one more room, another door; one mistake put right",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, from the pictures",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "changer_b",
+     "job": "Mistakes on purpose, and everything as it was before",
+     "state": "walked",
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "its changes, seen on other walks"
+     }
+    },
+    {
+     "id": "changer_c",
+     "job": "A summer of rebuilding: a nursery becomes a farrowing room, stalls become group pens",
+     "state": "before",
+     "walked": {
+      "round": 34,
+      "date": "2026-12-27",
+      "by": "first-time users"
+     },
+     "note": "93% of it was done at round 34. No steps were written down then."
+    },
+    {
+     "id": "changer_d",
+     "job": "Take over the half-finished plan of somebody else and finish it",
+     "state": "before",
+     "walked": {
+      "round": 31,
+      "date": "2026-12-26",
+      "by": "first-time users"
+     },
+     "note": "97% at round 31. No steps were written down then."
+    }
+   ]
+  },
+  {
+   "id": "small",
+   "who": "Hu, an old laptop, and a tablet in the barn",
+   "jobs": [
+    {
+     "id": "small_a",
+     "job": "Small window (1280 × 720) with the chat open: a lame sow, her devices, a new room",
+     "state": "walked",
+     "window": [
+      1280,
+      720
+     ],
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    },
+    {
+     "id": "small_b",
+     "job": "Tablet, fingers only: farm, room, pen, pig, search, pick, move a room",
+     "state": "walked",
+     "window": [
+      1180,
+      820
+     ],
+     "fingers": true,
+     "walked": {
+      "round": 46,
+      "date": "2026-12-31",
+      "by": "a tester, pictures only"
+     },
+     "stands": {
+      "round": 47,
+      "date": "2026-12-31",
+      "by": "Claude, every marked picture",
+      "how": "the steps that had changed"
+     }
+    }
+   ]
+  },
+  {
+   "id": "devices",
+   "who": "The same jobs on other machines",
+   "jobs": [
+    {
+     "id": "dev_tablet",
+     "job": "A real tablet in the barn, with gloves and in the sun: farm, room, pen, pig",
+     "state": "device",
+     "note": "Fingers were walked in a browser window only."
+    },
+    {
+     "id": "dev_safari",
+     "job": "Safari and Firefox: open the farm, drag a lane, type a number",
+     "state": "device",
+     "note": "Every walk ran in Chromium."
+    },
+    {
+     "id": "dev_slow",
+     "job": "An office computer without a graphics card",
+     "state": "device"
+    },
+    {
+     "id": "dev_reader",
+     "job": "Keyboard only, and a screen reader: find a sow, read her card",
+     "state": "never",
+     "note": "Tab and the arrow keys are tested by scripts; nobody has done a whole job with them."
+    }
+   ]
+  }
+ ]
+}

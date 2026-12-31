@@ -2,7 +2,7 @@
 const { walk } = require(process.env.FLOW + '/tools/farmer.cjs');
 walk('vg59', async (U) => {
   const V = require(process.env.FLOW + '/tools/viewhands.cjs')(U), done = async (id) => { await U.press('Done', 1900); if ((await V.view()) !== 'room') await V.room(id); };
-  await U.farm(); await V.room('g3'); const a = await V.who('g3'); await V.pen('A2'); const t0 = await V.txt(), ids = () => U.peek(() => window.__l3.gpS().people.map((p) => p.id).join()), i0 = await ids(); await U.shot('g3_before'); await V.back('g3');
+  await U.farm(); await V.room('g3'); const a = await V.who('g3'); await V.pen('A2'); const t0 = await V.txt(), ids = () => U.peek(() => window.__l3.gpS().people.map((p) => p.id).sort().join()), i0 = await ids(); await U.shot('g3_before'); await V.back('g3');
   await U.edit(); await U.tag('A', 'lane', 1000); await U.tap('[data-fl="grp:0"]', 900); await U.tap('[data-fl="delrun:0"]', 900); await done('g3'); const b = await V.who('g3'); U.say(a, b); U.ok(b.A1 === a.A2 && b.A2 === a.A3 && !b.A3, 'pen A1 and its sows are gone, the others are who they were');
   await V.pen('A1'); await U.shot('g3_after'); U.ok((await V.txt()).replace('Pen A1', 'Pen A2') === t0 && (await ids()) === i0, 'the same 19 sows with the same IDs: ' + (await V.txt())); await V.back('g3');
   await V.up(); await U.shot('farm'); U.ok((await U.tags('room')).some((q) => q.room === 'g3' && /31 sows/.test(q.text)), 'the farm counts 31');

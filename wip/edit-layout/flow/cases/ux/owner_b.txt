@@ -1,0 +1,135 @@
+# ok | the small farm of the first job, with its room "Gilts" and 6 gilt pens | as in this person's first job
+click 1140 34
+wait 1500
+click 1257 103
+wait 2000
+click 348 103
+wait 1500
+click 163 851
+wait 1500
+click 232 851
+wait 1200
+drag 420 230 700 420
+wait 1500
+type East
+key Enter
+wait 800
+click 557 482
+wait 1500
+type Gilts
+key Enter
+wait 500
+click 340 438
+wait 1500
+click 1200 795
+wait 1500
+type 6
+key Enter
+wait 800
+click 1391 180
+wait 1200
+drag 574 184 574 290
+wait 1000
+click 1377 103
+wait 2500
+click 112 103
+wait 2500
+click 409 340
+wait 2500
+click 1257 103
+wait 2000
+# ok | make a pen that is not in the list | the lane, Change, Custom pen
+click 237 395
+wait 1500
+click 1356 244
+wait 1500
+click 1244 841
+wait 2000
+# ok | begin with the gilt pen, name it "Gilt pen Sun", 4 × 6 m | the name on top, the sizes under Exact sizes
+click 1242 256
+wait 2000
+click 1302 223
+type Gilt pen Sun
+key Enter
+wait 500
+click 1242 775
+wait 1200
+double 1322 830
+type 4
+key Enter
+wheel 1242 700 300
+wait 800
+double 1322 587
+type 6
+key Enter
+wheel 1242 500 -600
+wait 800
+# slow | slats over the back half | they were there already, 1.7 m deep: the number is under Exact sizes, and this part has a Save of its own
+click 1242 446
+wait 1000
+click 1242 526
+wait 800
+double 1322 581
+type 3
+key Enter
+wait 500
+click 1327 654
+wait 1000
+# ok | a trough for 8 along the front | the feeder that was there is "Near the front wall"; Trough with dividers, then 8 places
+click 1242 552
+wait 1000
+click 1252 278
+wait 1000
+click 1376 507
+wait 400
+click 1376 507
+wait 1200
+click 1327 707
+wait 1000
+# ok | two drinkers at the back | How many, then dragged to the wall
+click 1242 605
+wait 1000
+click 1376 459
+wait 1200
+drag 388 503 700 268
+wait 1200
+click 1327 603
+wait 1000
+# ok | a low wall for a lying corner | Add part, Wall dragged in, 60 cm high
+click 409 103
+wait 1200
+drag 1150 553 470 500
+wait 1200
+click 1242 321
+wait 1000
+double 1322 433
+type 60
+key Enter
+wait 600
+click 1327 845
+wait 1000
+# ok | save it, in the place of the gilt pens | 6 pens became 4, and the message says so
+click 1377 103
+wait 2500
+click 1242 409
+wait 2000
+# ok | make the room longer for all 6 | the wall dragged out, then 6 pens
+click 1391 180
+wait 800
+drag 1043 474 1270 474
+wait 1000
+click 233 414
+wait 1200
+double 1322 297
+type 6
+key Enter
+wait 1200
+# ok | save, and look at the pen with its pigs | Done, then 3D and nearer
+click 1377 103
+wait 3000
+click 114 853
+wait 2500
+click 266 853
+wait 800
+click 266 853
+wait 1500

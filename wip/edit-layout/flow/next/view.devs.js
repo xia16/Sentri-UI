@@ -25,8 +25,8 @@ function vdRead(d, cells, room) {
   // (what was set by hand on this device comes first: d.set)
   const set = d.set || {};
   if (d.kind === 'heat') {
-    const own = set.pens || {}, lv = (d.pens || []).map((c) => vdLamp(own, cells, c)).filter((x) => x > 0), on = lv.length, most = lv.find((x) => lv.filter((y) => y === x).length * 2 > on) || 0;
-    return Object.assign(R, { on: on, most: most, text: on + ' of ' + R.pens + ' on' });
+    const own = set.pens || {}, lv = (d.pens || []).map((c) => vdLamp(own, cells, c)).filter((x) => x > 0), on = lv.length, off = (d.pens || []).filter((c) => !(vdLamp(own, cells, c) > 0)), most = lv.find((x) => lv.filter((y) => y === x).length * 2 > on) || 0;
+    return Object.assign(R, { on: on, most: most, off: off, text: on + ' of ' + R.pens + ' on' });
   }
   if (d.kind === 'temp') { const t = step(21.2, 17, 0.1), hum = 56 + h % 9; return Object.assign(R, { t: t, hum: hum, text: t + ' °C, ' + hum + ' %' }); }
   if (d.kind === 'nh3') { const p = bad.ppm || step(5.2, 19, 0.1); return Object.assign(R, { ppm: p, high: p > 8, text: p + ' ppm' }); }
@@ -111,7 +111,7 @@ Object.assign(Component.prototype, {
   vdCells(rid) { return (this.IP && this.IP.cell[rid]) || {}; },
   vdIcon(kind) { const I = OVH.I; return { climate: I.chip, fan: I.fan, temp: I.temp, nh3: I.air, feeder: I.feeder, water: I.water, heat: I.lamp, camera: I.cam, floor: I.floor }[kind] || this.devPaths()[kind] || I.chip; },
   // where it is, in the words of Edit layout, and the code on its label
-  vdWhere(d) { const w = d.kind === 'camera' ? d.where.replace(/^Serves/, 'Watches') : d.where.replace(/^Serves the room · /, ''); return w.charAt(0).toLowerCase() + w.slice(1) + (d.code ? ' · ' + d.code : ''); },
+  vdWhere(d) { const w = d.kind === 'camera' ? d.where.replace(/^Serves/, 'Watches') : d.where.replace(/^Serves the room · /, ''); const t = w.charAt(0).toLowerCase() + w.slice(1); return (this.flEnter ? this.flEnter(t) : t) + (d.code ? ' · ' + d.code : ''); }, // (the room may lie turned on the screen: left and right are those of who comes in by the main door)
   // the lanes of some pens, by name
   vdLaneOf(r) { const D = this.Dv().room[r.id], nm = this.E.rowNames(r), by = {}; D.pens.concat(D.drawn || []).forEach((p) => { const i = p.end == null ? p.lane : r.lanes.length + p.end; by[p.code] = i == null ? '' : nm[i]; }); return (c) => by[c] || ''; },
   vdLanes(r, codes, short) { const of = this.vdLaneOf(r), on = new Set(codes.map(of)), all = this.E.rowNames(r).filter((x, i, a) => a.indexOf(x) === i).sort(this.E.byLetter), l = all.filter((x) => on.has(x)); return short ? vdShort(l, all) : vdPlaces(l); },
@@ -171,7 +171,7 @@ Object.assign(Component.prototype, {
     const air = d.kind === 'climate' && vdRead(this.vdAll(r.id).find((x) => x.kind === 'temp') || Object.assign({}, d, { kind: 'temp' }), {}, r.id);
     if (d.kind === 'climate') return page(H.sec('Now', '', 18) + '<div style="' + H.st({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }) + '">' + H.kpi('Set to', '22', '°C', '', 'Auto') + H.kpi('Room', String(air.t), '°C', '', 'in range') + '</div>' + gap + trend('temp', air.t) + gap + trend('hum', air.hum));
     if (d.kind === 'fan') { const q = this.vdFan(); return OVP2.fan(Object.assign({}, E, { name: d.name, where: this.vdWhere(d), fan: q.fan, fanMode: q.mode, fanSaved: q.saved, fanMine: q.mine })); }
-    if (d.kind === 'heat') return OVP2.lamps(Object.assign({}, E, { name: d.name, of: R.pens, on: R.on, most: R.most, where: this.vdWhere(d) }));
+    if (d.kind === 'heat') return OVP2.lamps(Object.assign({}, E, { name: d.name, of: R.pens, on: R.on, most: R.most, off: R.on && R.off.length < 9 ? this.penRanges(R.off) : '', where: this.vdWhere(d) }));
     const set = d.set || {};
     if (d.id === 'g2-floor') return OVP2.floor(Object.assign({}, E, { name: d.name, fmode: set.fmode || E.fmode, ranNow: !!set.ran, where: this.vdWhere(d), part: this.vdPart(r, d.pens) && n(R.pens) }));
     if (d.kind === 'floor') { const hand = set.fmode === 'manual', run = set.ran ? 'Running' : hand ? 'Idle' : 'Auto', btn = (l, a, o) => H.wbtn('', l, a, o); return page(first(H.seg(['Auto', 'Manual'], hand ? 1 : 0, 'fmode')) + big(run, set.ran ? '12 min' : 'ran at 10:00') +
@@ -194,12 +194,14 @@ Object.assign(Component.prototype, {
     r.vidStyle = r.vidStyle.replace(/right: 16px; bottom: [^;]+;/, 'right: ' + Math.round(b.right - a.right) + 'px; top: ' + Math.round(a.top - b.top) + 'px;').replace('width: 360px;', 'width: ' + Math.round(a.width) + 'px;').replace('z-index: 4;', 'z-index: 31;').replace(/animation: [^;]+;?/, '');
     const cams = this.vdAll(u.roomId).filter((d) => d.kind === 'camera'), go = (k) => () => { const n = cams.length, i = u.icam ? u.icam.i || 0 : 0; if (n) this.vdOpen(cams[(i + k + n) % n].id); }; r.camPrev = go(-1); r.camNext = go(1); r.closeCam = () => this.ovAct('devback');
   },
-  // where the room's cameras stand: over the end of what they watch, on the side of the nearer wall, looking along it
+  // where the picture of a camera is taken from: over the end of what it watches, on the side of the nearer wall, looking along it. On the map it is what Edit layout shows: a mark over the middle
+  // of the pens it watches (at), and these pens, lane by lane (areas). Nobody entered where it hangs, so no pole and no cone stand there
   vdSpots(rm, X0, Z0, W, L, YF) {
     return this.vdAll(rm.id).filter((d) => d.kind === 'camera').map((d) => {
       const ps = rm.pens.concat(rm.spens || []).filter((p) => d.pens.indexOf(p.code) >= 0), b = ps.length ? { x0: Math.min(...ps.map((p) => p.x - p.sx / 2)), x1: Math.max(...ps.map((p) => p.x + p.sx / 2)), z0: Math.min(...ps.map((p) => p.z - p.sz / 2)), z1: Math.max(...ps.map((p) => p.z + p.sz / 2)) } : { x0: X0, x1: X0 + W, z0: Z0 - L, z1: Z0 };
       const x = (b.x0 + b.x1) / 2, door = (b.z0 + b.z1) / 2 > Z0 - L / 2, z = door ? Math.min(Z0 - 0.4, b.z1 + 0.9) : Math.max(Z0 - L + 0.4, b.z0 - 0.9), reach = Math.min(14, Math.max(2.5, (b.z1 - b.z0) * 0.7 + 0.9));
-      return { key: 'cam:' + d.id, i: d.nth, kind: 'room', code: '', name: rm.r.name + ', ' + d.name.toLowerCase(), pos: [x, YF + 2.5, z], tgt: [x, YF + 0.2, z + (door ? -reach : reach)], fov: 78 };
+      const by = {}; ps.forEach((p) => { const q = by[p.lane] || (by[p.lane] = [1e9, -1e9, 1e9, -1e9]); q[0] = Math.min(q[0], p.x - p.sx / 2); q[1] = Math.max(q[1], p.x + p.sx / 2); q[2] = Math.min(q[2], p.z - p.sz / 2); q[3] = Math.max(q[3], p.z + p.sz / 2); });
+      return { at: [x, (b.z0 + b.z1) / 2], areas: Object.keys(by).map((k) => by[k]), key: 'cam:' + d.id, i: d.nth, kind: 'room', code: '', name: rm.r.name + ', ' + d.name.toLowerCase(), pos: [x, YF + 2.5, z], tgt: [x, YF + 0.2, z + (door ? -reach : reach)], fov: 78 };
     });
   },
   // ---------- one lane ----------
@@ -223,23 +225,29 @@ Object.assign(Component.prototype, {
     this.updateSel(this.put({ sel: { kind: 'lane', i: i, run: null }, pen: '', corner: null, lnm: null })); this.ovPaint(); this.vlShow(rid, this.vlPens(this.roomById(rid), i));
   },
   // the card must not lie on the pens it is about (null: any pen of the room): a room that is seen whole is framed beside it, and when one is near, the map moves over by what is covered
-  vlShow(rid, pens) {
+  // (judged where the view comes to rest when it is on its way: stopped halfway it stood half turned, and the pens it was going to came to lie under the card)
+  vlShow(rid, pens) { this.vdRest(() => this.vlShow1(rid, pens)); },
+  vdRest(f) { if (this.rf || !this.camera) return; const now = this.cam, tw = this.tw; if (tw) this.viewLook(tw.to); f(tw ? tw.to : now); if (tw) { this.cam = now; this.applyCam(); } },
+  vlShow1(rid, pens) {
     const rm = this.rooms.find((x) => x.id === rid); if (!rm || !this.camera || !rm.pens.length) return; const W = this.W, H = this.H, edge = W - this.insets(this.ui()).r + 10, v = new this.T.Vector3(), codes = pens && new Set(pens); let far = 0, whole = true;
     rm.pens.forEach((p) => { [-1, 1].forEach((s) => { v.set(p.x + s * p.sx / 2, this.Y.YF, p.z).applyMatrix4(rm.g.matrixWorld).project(this.camera); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H, inn = v.z < 1 && x > 0 && x < W && y > 0 && y < H; if (!inn) whole = false; else if (!codes || codes.has(p.code)) far = Math.max(far, x); }); });
-    if (far <= edge) return; if (whole) { this.reframe(500); this.vdKeep(); return; } const k = (far - edge) / this.ppm(), a = this.cam.yaw; this.tweenTo(Object.assign({}, this.cam, { tx: this.cam.tx + Math.cos(a) * k, tz: this.cam.tz - Math.sin(a) * k }), 400);
+    if (far <= edge) return; if (whole) { this.reframe(500, 'card'); this.vdKeep(); return; } const k = (far - edge) / this.ppm(), a = this.cam.yaw, to = Object.assign({}, this.cam, { tx: this.cam.tx + Math.cos(a) * k, tz: this.cam.tz - Math.sin(a) * k }); setTimeout(() => this.tweenTo(to, 400), 0);
   },
   // Pigs or Devices opens over the farm: the farm moves into what the card leaves free, and so does a room. A kind is ticked: when none of its pens is in sight (they lay under the card, or the map was moved) the whole farm is shown
-  vkShow(ticked) {
-    const u = this.ui(); if (u.view === 'room' && !ticked) { this.vlShow(u.roomId, null); return; } if (u.view !== 'farm' || !this.camera) return; const W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
+  vkShow(ticked) { const u = this.ui(); if (u.view === 'room' && !ticked) this.vlShow(u.roomId, null); else if (u.view === 'farm') this.vdRest(() => this.vkShow1(ticked)); },
+  vkShow1(ticked) {
+    const u = this.ui(), W = this.W, H = this.H, I = this.insets(u), v = new this.T.Vector3(), edge = W - I.r + 10, at = (p) => { v.copy(p).project(this.camera); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; }, seen = (q, r) => q.x > 0 && q.x < r && q.y > 0 && q.y < H; let go = false;
     if (!ticked) { const q = this.scopeFit(u).pts.map(at); go = q.every((s) => seen(s, W)) && q.some((s) => s.x > edge); }
     else if (u.vf) { const ps = []; this.rooms.forEach((rm) => { const c = this.vdCells(rm.id); if (this.inScope(rm.r, u)) rm.pens.concat(rm.spens || []).forEach((p) => { if (this.locationMatches(c[p.code], u.vf)) ps.push(at(this.wpos(rm, p.x, this.Y.YF, p.z))); }); }); go = ps.length > 0 && !ps.some((q) => seen(q, edge)); }
-    if (go) { this.reframe(500); this.vdKeep(); }
+    if (go) { this.reframe(500, 'card'); this.vdKeep(); }
   },
   // when the last card is gone the room comes back to the middle, unless someone moved the map by hand since it made room
-  vdKeep() { setTimeout(() => { this.vdMoved = this.camTo; }, 120); },
+  // (a card that was closed again before that, by a double click: at once back)
+  vdKeep() { clearTimeout(this.vdT); this.vdT = setTimeout(() => { this.vdT = 0; if (!this.renderer) return; this.vdMoved = this.camTo; this.vdFit = this.fitOf; const O = this.ovS(); if (this.ovOn() && !O.panel && !O.selecting && !O.picking) this.vdHome(); }, 120); },
   vdHome() {
-    const c = this.vdMoved, u = this.ui(); if (!c || this.gpS() || (u.psel || []).length) return; this.vdMoved = null; const same = (q) => !!q && Object.keys(c).every((k) => typeof c[k] !== 'number' || Math.abs(c[k] - q[k]) < 0.01);
-    if (same(this.camTo) && (this.tw || same(this.cam))) setTimeout(() => this.reframe(500), 0);
+    const c = this.vdMoved, u = this.ui(); if (!c || this.gpS() || (u.psel || []).length) return; this.vdMoved = null;
+    // (only turned, or seen from above, is not moved)
+    const F = this.fitOf; this.fitOf = this.vdFit || F; const still = this.viewStill(this.tw ? this.tw.to : this.cam, c); this.fitOf = F; if (still) setTimeout(() => this.reframe(500, 'card'), 0);
   },
   // Esc arrives twice, at the overlay and at the map: what the overlay has open closes first, and the map stays where it is
   vdEsc() {
@@ -297,7 +305,7 @@ Object.assign(Component.prototype, {
       const sub = [part ? this.penRanges(s.pens) : '', shared ? 'No reading for this lane, shared with ' + vdPlaces(s.others.sort(this.E.byLetter)) : '', shared && !R.stopped ? 'Whole line: ' + R.text : ''].filter(Boolean);
       return '<button type="button"' + H.A('vldev:' + d.id) + ' style="' + line + (i ? '' : ' border-top: 0;') + '"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;"><span>' + H.esc(d.name) + '</span>' + sub.map(quiet).join('') + '</span>' + (shared && !R.stopped ? '' : '<span style="font-weight: 600; white-space: nowrap;' + (hot ? ' color: ' + hot + ';' : '') + '">' + H.esc(R.text) + (R.high ? ', high' : '') + '</span>') + H.icon(H.I.chev, 15) + '</button>';
     }).join('');
-    return '<div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px;"><span style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 18px; font-weight: 600; letter-spacing: -.01em;">' + H.esc(this.vlName(r, L.i)) + '</span><span style="font-size: 12.5px; color: ' + K.muted + ';">' + (sp ? 'Space, no pens' : bare ? 'Spaces, no pens' : pens.length + (pens.length === 1 ? ' pen' : ' pens')) + '</span></span><button type="button"' + H.A('close') + ' aria-label="Close the ' + (sp ? 'space' : 'lane') + '" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; background: transparent; color: ' + K.muted + '; cursor: pointer;">' + H.icon('m18 6-12 12M6 6l12 12', 16) + '</button></div>' + (bare ? '' :
+    return H.head(this.vlName(r, L.i), sp ? 'Space, no pens' : bare ? 'Spaces, no pens' : pens.length + (pens.length === 1 ? ' pen' : ' pens'), '') + '<div style="height: 12px;"></div>' + (bare ? '' :
       this.tkBox('<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px;">' + (pigs.length ? pigs.map((p) => '<span style="font-size: 22px; line-height: 26px; font-weight: 600;">' + p[0].toLocaleString('en-GB') + '</span><span style="font-size: 13px; color: ' + K.muted + '; margin-right: 8px;">' + p[1] + '</span>').join('') : '<span style="font-size: 13.5px;">No pigs here</span>') + '</div>' + look) +
       '<div style="height: 12px;"></div>' + this.tkBox((devs.length ? '<div style="font-size: 12.5px; color: ' + K.muted + ';">Today</div>' + rows : '') + (no.length ? '<div style="' + (devs.length ? 'border-top: 1px solid #EEF0EA; padding-top: 10px; margin-top: 4px;' : '') + '">' + quiet('No ' + no.join(' or ') + ' line on this lane') + '</div>' : '')));
   }

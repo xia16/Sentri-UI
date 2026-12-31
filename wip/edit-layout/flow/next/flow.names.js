@@ -266,5 +266,5 @@ Object.assign(Component.prototype, {
     [0, 18, -18, 32, -32, 46, -46, 60, -60, 74, -74, 90, -90, 110, -110].forEach((s) => [0, 14, 26, 30, 38, 52, -14, -26, -38, -52, -66].forEach((t) => { if (s || t) out.push([a[0] / la * s + n[0] / ln * t, a[1] / la * s + n[1] / ln * t, Math.abs(s) + Math.abs(t) + (-t > wall ? 150 : 0)]); }));
     return out.sort((x, y) => x[2] - y[2]);
   },
-  nmRev(rooms, taken, ways) { return rooms.map((r) => r.id + r.L.text + Math.round(r.x) + ',' + Math.round(r.y) + (r.pin ? '*' : '') + (r.low ? '-' : '')).join() + '|' + taken.map((t) => Math.round(t.l) + ',' + Math.round(t.t) + ',' + Math.round(t.r)).join() + '|' + ways.length; }
+  nmRev(rooms, taken, ways) { return rooms.map((r) => r.id + r.L.text + Math.round(r.x) + ',' + Math.round(r.y) + (r.pin ? '*' : '') + (r.low ? '-' : '')).join() + '|' + taken.map((t) => [t.l, t.t, t.r, t.b].map(Math.round).join()).join() + '|' + ways.length; }
 });

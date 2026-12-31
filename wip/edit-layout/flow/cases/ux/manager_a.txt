@@ -1,0 +1,52 @@
+# ok | open the farm map | found at once
+click 1141 33
+wait 1500
+# slow | which rooms have free places | only pigs are counted, on the map, in the Pigs card and in the menu of a room; places stand in Edit layout
+click 804 102
+wait 1500
+click 1391 183
+wait 800
+click 654 403
+wait 1500
+# ok | the farrowing rooms | their names say which are empty
+click 521 102
+wait 1500
+click 521 102
+wait 1500
+click 1005 348
+wait 1500
+click 797 380
+wait 1500
+# ok | pick the empty pens of Farrowing Room 1 | Select, then the letters of the lanes
+click 1365 102
+wait 1200
+click 591 449
+wait 600
+click 591 513
+wait 1200
+# stuck | keep these pens for the sows of next week | "No pigs to act on": pens without pigs cannot be kept for a group
+click 1275 851
+wait 800
+click 1360 851
+wait 800
+# slow | find a batch on the map | Search knows rooms, pens, pigs and codes, no batches
+click 1173 102
+wait 1200
+type batch
+wait 1200
+click 1391 183
+wait 800
+# stuck | compare the batches on the first page | "Batches" there does nothing; each one says a little when pointed at
+click 530 33
+wait 1500
+wheel 1190 600 600
+wait 800
+click 1255 770
+wait 1500
+# ok | see the new gilts in quarantine | 24, four in a pen
+click 1141 33
+wait 1800
+click 1340 342
+wait 1800
+click 786 480
+wait 1800

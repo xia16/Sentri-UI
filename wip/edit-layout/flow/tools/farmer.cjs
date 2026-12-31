@@ -16,6 +16,8 @@ async function hands(tag, o) {
   const wait = async (ms) => { await page.waitForTimeout(ms); if (ms >= 100) await pics(); if (au && ms >= 150) await au.after(); };
   const U = { page: page, A: A, errs: S.errs, clicks: 0, keys: 0, drags: 0, log: [], fails: [], wait: wait, close: S.close };
   if (AUDIT) au = U.au = require('./audit.cjs').hook(U, tag);
+  // (LOOKS=<file>: how every button, field, title and card is drawn is written down after each action, for tools/consist.cjs)
+  if (process.env.LOOKS) { const X = require('./seen.js'), had = new Set(), rows = []; let busy = false; au = { after: async () => { if (busy) return; busy = true; const q = await A.evaluate(X.seen, { looks: true }).catch(() => null); busy = false; if (!q || !q.looks) return; const last = U.log[U.log.length - 1] || ''; q.looks.forEach((l) => { const k = JSON.stringify([q.at, last, l]); if (!had.has(k)) { had.add(k); rows.push(Object.assign({ at: q.at, after: last }, l)); } }); fs.writeFileSync(process.env.LOOKS, JSON.stringify(rows)); } }; }
   // the console is drawn at 1440 x 900 and scaled to the window: page = frame corner + inside x scale
   const fr = async () => { const b = await (await A.frameElement()).boundingBox(), w = await A.evaluate(() => innerWidth); return { x: b.x, y: b.y, k: b.width / w }; };
   U.cost = () => ({ clicks: U.clicks, keys: U.keys, drags: U.drags });

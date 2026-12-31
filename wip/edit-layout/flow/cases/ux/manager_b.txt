@@ -1,0 +1,81 @@
+# ok | show the whole farm | found at once
+click 1141 33
+wait 1500
+# slow | turn it | dragging slides it; turning is in the menu with the three dots
+drag 800 650 1100 650
+wait 1000
+click 712 853
+wait 1500
+click 778 851
+wait 800
+click 565 750
+wait 1500
+click 565 750
+wait 1200
+# slow | close the menu | the click on the map landed on the Isolation Zone and opened it
+click 900 250
+wait 800
+# ok | look from straight above, zoom, and fit it again | Plan, +, − and Fit
+click 572 853
+wait 1800
+click 674 853
+click 674 853
+wait 1200
+click 636 853
+click 636 853
+wait 1200
+click 712 853
+wait 1500
+# ok | show a gestation room and one of its group pens | two clicks on the map
+click 521 102
+wait 2000
+click 826 612
+wait 2000
+click 522 853
+wait 1500
+click 1218 398
+wait 2000
+# ok | show a sow with her piglets | back up, then Farrowing
+click 521 102
+wait 1500
+click 521 102
+wait 2000
+click 1370 418
+wait 2000
+click 918 416
+wait 2000
+click 780 530
+wait 2000
+# ok | show the nursery and end on the whole farm | back up and down again
+wheel 750 500 500
+wait 1200
+click 521 102
+wait 1500
+click 521 102
+wait 1500
+click 521 102
+wait 2000
+click 1275 440
+wait 2000
+click 905 415
+wait 2000
+click 521 102
+wait 1500
+click 521 102
+wait 1500
+click 521 102
+wait 2000
+# slow | how big is that room, and how much room has a pig | said only in Edit layout, one pen at a time, with the visitors watching
+click 853 423
+wait 2000
+click 640 103
+wait 800
+click 1257 103
+wait 2500
+click 920 500
+wait 2000
+click 390 500
+wait 2000
+# ok | leave without changing anything | Done
+click 1377 103
+wait 2000

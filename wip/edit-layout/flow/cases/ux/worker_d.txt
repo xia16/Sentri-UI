@@ -1,0 +1,30 @@
+# ok | a farm of two wings and eighteen rooms, in the morning | Farm view
+click 1141 33
+wait 1500
+load cases/farms/two-wings.json
+wait 1000
+# ok | every animal with something wrong | the number beside the name
+click 660 103
+wait 1500
+# ok | the first pen on the list | a click on its row
+click 1240 268
+wait 3000
+# ok | back to the list, and the fifth of it | Back
+click 520 103
+wait 2500
+click 1240 502
+wait 3000
+# ok | the last one on the list, a weaner | Back, then its row; it opens the pig itself
+click 520 103
+wait 2500
+click 1240 796
+wait 3000
+# ok | done: the whole farm again | Back until the name of the farm stands there
+click 520 103
+wait 2500
+click 520 103
+wait 2000
+click 520 103
+wait 2500
+click 520 103
+wait 2500

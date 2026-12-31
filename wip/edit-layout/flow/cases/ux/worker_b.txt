@@ -1,0 +1,50 @@
+# ok | open Farrowing Room 4 and a sow in it | her card says what is due
+click 1143 34
+wait 2500
+click 1140 497
+wait 3000
+click 655 608
+wait 2500
+# ok | go to Farrowing Room 2 | by its name on the map
+click 520 102
+wait 2000
+click 780 185
+wait 3000
+# slow | which of them have something to do today | the Pigs card knows kinds only; the signs on the map show two
+click 810 102
+wait 2500
+click 1390 183
+wait 800
+# ok | sow A7: her piglets and her tasks | twelve piglets, one check to do
+click 904 505
+wait 2500
+# stuck | tick off her check | her task shows the whole batch, and nothing there records it
+click 1259 433
+wait 2500
+click 742 527
+wait 2500
+# ok | look at her log | what was done, by whom
+click 1335 753
+wait 3000
+# slow | write a note for her | behind Select and three clicks on an arrow: a message, nothing is sent
+click 1137 183
+wait 1500
+click 1365 102
+wait 2500
+click 943 850
+wait 700
+click 943 850
+wait 700
+click 943 850
+wait 700
+click 943 850
+wait 1500
+click 1040 850
+wait 1500
+# ok | back to the whole farm | Back, one level at a time
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 520 102
+wait 3000

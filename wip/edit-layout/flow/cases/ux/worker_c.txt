@@ -1,0 +1,31 @@
+# ok | the evening round in the dark | the three dots, then Night
+click 1141 33
+wait 1500
+click 785 853
+wait 1000
+click 565 785
+wait 2500
+# ok | the farrowing room, where a sow may start | by its name on the map
+click 1014 460
+wait 3000
+# ok | are the heat lamps on | Devices, then Heat lamps: 50 of 52, and which two are off
+click 981 102
+wait 1500
+click 1263 808
+wait 1500
+# ok | a sow with her piglets, close by | a click on her
+click 1391 183
+wait 1500
+click 1002 446
+wait 3000
+# ok | back to the farm, and daylight again | Back, then Day in the same place
+click 520 103
+wait 2000
+click 520 103
+wait 2000
+click 520 103
+wait 2000
+click 785 853
+wait 1000
+click 565 785
+wait 2500

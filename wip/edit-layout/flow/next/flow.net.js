@@ -49,12 +49,12 @@ const farmNet = (() => {
     for (let i = q.length - 2; i > 0; i--) { const a = q[i - 1], b = q[i], c = q[i + 1]; if (Math.abs((b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x)) < 1e-4) q.splice(i, 1); }
     return q;
   }
-  // a way cut where it enters and leaves a passage: the part inside is as wide as the passage
+  // a way cut where it enters and leaves a passage: the part inside is as wide as the passage (one that goes in for a step or two only stays as it is, unless the passage is too narrow for it: to a door 1.4 m into a gap of 80 cm it lay 1.2 m wide, on both walls)
   function inPassage(p, pas) {
     const out = []; let cur = [p.pts[0]]; const flush = () => { const q = simplify(cur); if (q.length > 1) out.push({ pts: q, w: W }); };
     for (let i = 0; i < p.pts.length - 1; i++) {
       const a = p.pts[i], b = p.pts[i + 1], ax = Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? 'x' : 'z', cc = ax === 'x' ? 'z' : 'x', up = b[ax] > a[ax], lo = Math.min(a[ax], b[ax]), hi = Math.max(a[ax], b[ax]);
-      pas.filter((t) => t.ax === ax && Math.abs(t.mid - a[cc]) < 0.03 && Math.min(t.s1, hi) - Math.max(t.s0, lo) > Math.min(1.5, (t.s1 - t.s0) * 0.5)).sort((s, t) => (up ? s.s0 - t.s0 : t.s0 - s.s0)).forEach((t) => {
+      pas.filter((t) => t.ax === ax && Math.abs(t.mid - a[cc]) < 0.03 && Math.min(t.s1, hi) - Math.max(t.s0, lo) > (t.w < W - 0.04 ? 0.1 : Math.min(1.5, (t.s1 - t.s0) * 0.5))).sort((s, t) => (up ? s.s0 - t.s0 : t.s0 - s.s0)).forEach((t) => {
         const u0 = Math.max(t.s0, lo), u1 = Math.min(t.s1, hi), p0 = {}, p1 = {}; p0[cc] = p1[cc] = a[cc]; p0[ax] = up ? u0 : u1; p1[ax] = up ? u1 : u0;
         const c0 = Math.max(t.b0, t.s0), c1 = Math.min(t.b1, t.s1), all = u1 - u0 > (t.s1 - t.s0) * 0.4 && Math.min(u1, c1) - Math.max(u0, c0) > (c1 - c0) * 0.4, e0 = Object.assign({}, p0), e1 = Object.assign({}, p1); if (all) { e0[ax] = up ? Math.min(u0, c0) : Math.max(u1, c1); e1[ax] = up ? Math.max(u1, c1) : Math.min(u0, c0); } // (walked for a good part of where rooms stand on both sides, it is a hall from end to end)
         cur.push(p0); flush(); out.push({ pts: [e0, e1].map((q) => ({ x: R2(q.x), z: R2(q.z) })), w: Math.floor(t.w * 100 + 0.05) / 100, passage: true }); cur = [p1];

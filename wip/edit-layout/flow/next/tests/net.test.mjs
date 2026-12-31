@@ -183,3 +183,9 @@ test('a corridor drawn along one row: the row across the passage has its own cor
   const net = farmNet(f), over = net.filter((p) => p.pts.slice(1).some((b, i) => { const a = p.pts[i]; return Math.abs(a.x - b.x) < 0.02 && Math.abs(a.z - b.z) > 1; }));
   assert.ok(over.length <= 1, JSON.stringify(net)); f.doors.filter((d) => d.z < 15).forEach((d) => assert.ok(reached(net.concat(f.have), d), d.id + JSON.stringify(net)));
 });
+test('a door anywhere along a gap narrower than a way: the way in is as narrow as the gap from its mouth on, however short the step (a door 1.4 m in got a way on both walls)', () => {
+  const on = (net, rooms) => net.flatMap((p) => p.pts.slice(1).flatMap((b, i) => { const a = p.pts[i], v = Math.abs(a.x - b.x) < 0.01, w = p.w / 2, x0 = Math.min(a.x, b.x) - (v ? w : 0), x1 = Math.max(a.x, b.x) + (v ? w : 0), z0 = Math.min(a.z, b.z) - (v ? 0 : w), z1 = Math.max(a.z, b.z) + (v ? 0 : w); return rooms.filter((r) => Math.min(x1, r.x1) - Math.max(x0, r.x0) > 0.06 && Math.min(z1, r.z1) - Math.max(z0, r.z0) > 0.06).map((r) => r.id + ' ' + p.w); }));
+  for (const gap of [0.7, 0.8, 1]) for (let z = -3.9; z < 4.5; z += 0.1) {
+    const f = { rooms: [{ id: 'long', x0: -5, x1: 3.5, z0: -12, z1: 12.5 }, { id: 'short', x0: 3.5 + gap, x1: 11.8, z0: -4.5, z1: 5 }], doors: [{ id: 'l', room: 'long', x: -0.75, z: -12.05, nx: 0, nz: -1 }, { id: 's', room: 'short', x: 3.45 + gap, z, nx: -1, nz: 0 }], roads: [] }, net = farmNet(f); good(f, net); assert.deepEqual(on(net, f.rooms), [], 'gap ' + gap + ', door at ' + z.toFixed(1) + ' ' + JSON.stringify(net));
+  }
+});

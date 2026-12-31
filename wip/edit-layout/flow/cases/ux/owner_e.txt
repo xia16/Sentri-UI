@@ -1,0 +1,35 @@
+# ok | empty the farm: a farm with nothing in it yet | each zone from its card, with its rooms
+click 1141 33
+wait 1500
+click 1257 103
+wait 2500
+click 130 437
+wait 2500
+click 229 103
+wait 1500
+click 1205 632
+wait 2500
+click 520 632
+wait 2500
+click 229 103
+wait 1500
+click 1183 433
+wait 2500
+# ok | save it, and look at a farm with nothing in it | Done
+click 1377 103
+wait 3000
+# ok | the first room | "Add the first room", in the middle of the grass; it opens Edit layout
+click 748 472
+wait 4000
+type Farrowing 1
+key Enter
+wait 1000
+# ok | its first lane | "Add the first lane of pens"
+click 318 433
+wait 2000
+# ok | crates along it | "Farrowing crate" in the list, open at Farrowing because of the name
+click 1231 430
+wait 2500
+# ok | save, and see the room without pigs | Done
+click 1377 103
+wait 3000

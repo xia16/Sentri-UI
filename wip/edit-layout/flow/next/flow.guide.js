@@ -21,7 +21,7 @@ function guideText(s) {
     return s.rooms ? D('Drag a room to move it, click it to open it') : C(s.zones ? 'Click a zone to open it' : 'Click the button to add the first room');
   }
   if (s.at === 'room') {
-    if (s.pick === 'list') return C(s.list === 'dev' ? 'Click the device to add' : s.shut ? 'Click what the pens are for, then a pen type' : s.list === 'swap' ? 'Click the pen type to put in their place' : s.none ? 'Click a pen type, or drag it onto the lane' : 'Click a pen type, or drag it onto a plus');
+    if (s.pick === 'list') return C(s.list === 'dev' ? 'Click the device to add' : s.shut ? 'Click what the pens are for, then a pen type' : s.list === 'swap' ? 'Click the pen type to put in ' + (s.single ? 'its' : 'their') + ' place' : s.none ? 'Click a pen type, or drag it onto the lane' : 'Click a pen type, or drag it onto a plus');
     if (s.pick === 'copy') return D(s.many ? 'Drag the copies to where they go' : 'Drag the copy to where it goes');
     if (s.pick === 'across') return C(s.two ? 'Click to put it between ' + s.two[0] + ' and ' + s.two[1] : 'Click between two other pens to put it there');
     if (s.over === 'wall') return D(s.pick === 'shape' ? 'Drag the wall to move it' : 'Drag the wall to make the room bigger or smaller');
@@ -83,7 +83,9 @@ Object.assign(Component.prototype, {
     const b = guideBox(this.W || 950, w || 0, left, right, card, this.ovS && this.ovS().pop === 'view', bare);
     return { box: b, css: 'left:' + b.l + 'px; right:' + (b.r == null ? 'auto' : b.r + 'px') + '; bottom:' + b.b + 'px;' + (b.hide ? ' visibility:hidden;' : ''), html: b.wrap ? html.replace(/white-space: ?nowrap/, 'white-space:normal').replace(/(<button\b[^>]*? style=")/g, '$1flex:none; ') : html }; // (the words give way, not the buttons)
   },
-  gdLine(k, t) { return '<span style="display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600">' + this.gdIco(k) + '<span>' + t + '</span></span>'; },
+  gdLine(k, t) { return '<span style="display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600">' + this.gdIco(k) + '<span>' + this.gdTap(t) + '</span></span>'; },
+  // (with a finger one taps: said to who touched the screen last, and before the first touch on a screen that knows no pointer)
+  gdTap(t) { return this.gdTouch ? String(t).replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap') : t; },
   // how far the card at the right reaches in from the edge of the map, with the space round it; 0: there is none. Read from the card itself: they are not all as wide
   gdCard() { const st = this.labelsEl && this.labelsEl.parentNode, m = st && st.getBoundingClientRect(); let x = 0; if (m) st.querySelectorAll('[data-panel],[data-pcard] > div,[data-edcard],[data-zone="edcol"],[data-zone="panel"]').forEach((e) => { const b = e.getBoundingClientRect(); if (b.width > 0 && b.left > m.left + 100) x = Math.max(x, Math.round(m.right - b.left) + 12); }); return x; },
   // the farm's own message (a room deleted, a path put right): the same box in the same place. A card or a list at the right, and the bar for what is picked, keep their space
@@ -93,8 +95,8 @@ Object.assign(Component.prototype, {
     const q = this.gdSpot('<div style="' + this.gdToastBox(u) + ' font-size:14px; font-weight:500; white-space:nowrap"><span>' + esc(t.text) + '</span>' + (t.keep ? b('Keep editing') : t.info ? '' : b('Undo')) + '</div>', 312, right || 312, !!right).box;
     return !edit && (O.selecting || O.picking || (O.panel === 'pen' && (O.ticks || []).length)) ? { l: 12, r: right || 12, b: GD_LOW + 60 + 12, wrap: q.wrap } : q;
   },
-  // (the bar of Farm view is 52 high, that of Edit layout 56)
-  gdToastBox(u) { const t = u.toast || {}, e = u.vm === 'edit' ? 6 : 4; return GD_BOX.replace('56px', 44 + 2 * e + 'px') + ' display:flex; align-items:center; gap:10px; padding:' + e + 'px ' + (t.keep || !t.info ? e : 18) + 'px ' + e + 'px 18px;'; },
+  // (as high as the bar beside it, 56 in both modes)
+  gdToastBox(u) { const t = u.toast || {}; return GD_BOX + ' display:flex; align-items:center; gap:10px; padding:6px ' + (t.keep || !t.info ? 6 : 18) + 'px 6px 18px;'; },
   gdToastCss(b) { return 'position: absolute; left: ' + b.l + 'px; right: ' + (b.r == null ? 'auto' : b.r + 'px') + '; bottom: ' + b.b + 'px; display: flex; justify-content: center; pointer-events: none; z-index: ' + (this.ui().vm === 'edit' ? 31 : 6); }, // (in Edit layout over the marks of the map, which stand in a layer at 30)
   gdStand() {
     const c = this.gdLw[4] ? 0 : this.gdCard(), q = this.gdSpot(this.gdLw[0], this.gdLw[1], c || this.gdLw[2], !!c || this.gdLw[3], this.gdLw[4]), b = q.box, sig = q.css + q.html, el = this.gdEl; if (sig === this.gdSig) return; const was = this.gdSig0; this.gdSig0 = this.gdSig; this.gdSig = sig;
@@ -112,7 +114,7 @@ Object.assign(Component.prototype, {
       if (F.ed) return this.gdPen ? this.gdPen(F) : null;
       if (F.msg || F.choice || F.np) return null;
       // (a list is open at the right: what a click in it does. shut: every stage of it is closed, no pen type is to be seen)
-      if ((F.pick && F.sel) || (F.add === 'dev' && !F.addDev)) return { at: 'room', pick: 'list', list: F.pick ? (F.pick.swap != null ? 'swap' : 'pens') : 'dev', none: !!F.pick && !(this.flLane(this.flGeom(), F.pick.lane) || { runs: [] }).runs.length, shut: !!F.pick && !!this.flEl && !this.flEl.querySelector('[data-pre]') };
+      if ((F.pick && F.sel) || (F.add === 'dev' && !F.addDev)) return { at: 'room', pick: 'list', list: F.pick ? (F.pick.swap != null ? 'swap' : 'pens') : 'dev', single: !!F.pick && F.pick.swap != null && (F.pick.one != null || ((((this.flLane(this.flGeom(), F.pick.lane) || { runs: [] }).runs[F.pick.swap]) || {}).n === 1)), none: !!F.pick && !(this.flLane(this.flGeom(), F.pick.lane) || { runs: [] }).runs.length, shut: !!F.pick && !!this.flEl && !this.flEl.querySelector('[data-pre]') };
       if (F.add || F.pick) return null;
       if (F.pk && F.pk.dup) return this.flRoom().at ? { at: 'room', pick: 'copy', many: F.pk.dup > 1 } : null; if (F.xw) return { at: 'room', pick: 'across', two: (this.flXwPens() || {}).codes };
       let dev = ''; if (tag === 'device') { const q = [...this.labels.values()].find((x) => x.el === this.gdTagEl); if (q && F.pk && F.pk.k === 'dev' && F.pk.id === q.devId && F.dvDots) tag = ''; /* (a click leaves the pointer on the mark, and what comes next are its dots) */ else if (q && this.devServes(q.devKind) === 'pens') tag = 'devicelane'; if (q) dev = this.flDevName(q.devKind).toLowerCase(); }
@@ -149,6 +151,7 @@ Object.assign(Component.prototype, {
       this.labelsEl.addEventListener('pointerout', (e) => { set(''); const n = e.relatedTarget; if (this.FL && this.FL.dvOver && !(n && n.closest && n.closest('[data-k]'))) { this.FL.dvOver = ''; if (this.flowOn()) this.flBump(); } });
       document.addEventListener('pointerover', (e) => { const t = e.pointerType !== 'touch' && e.target.closest && e.target.closest('[data-pull],[data-gap],[data-edpull],[data-ph],[data-pm],[data-pw],[data-py]'), n = t && t.hasAttribute('data-ph') ? +t.getAttribute('data-ph') : -1, a = t && t.hasAttribute('data-py') ? 'yard' : t && t.hasAttribute('data-pw') ? 'pathw' : t && t.hasAttribute('data-pm') ? 'pathbend' : n >= 0 ? (n === 0 || n === ((this.pathDoc().find((p) => p.id === this.pathSel) || { pts: [] }).pts.length - 1) ? 'pathend' : 'pathbend') : t ? t.getAttribute('data-pull') || (t.hasAttribute('data-gap') ? 'walk' : (t.getAttribute('data-edpull') || '').replace(/^(box|len)$/, 'size').replace(/^(box|len):.*/, 'size')) : '', k = a.split(':')[0]; this.gdDotEl = t; if (k !== (this.gdDot || '')) { this.gdDot = k; this.dirty = true; } }, true);
       // (while something is dragged the line has said what it had to: it comes back when it is let go)
+      this.gdTouch = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches; document.addEventListener('pointerdown', (e) => { this.gdTouch = e.pointerType === 'touch'; }, true);
       let p0 = null; const held = (v) => { if (!!this.gdHeld !== v) { this.gdHeld = v; this.dirty = true; } };
       document.addEventListener('pointerdown', (e) => { p0 = [e.clientX, e.clientY]; this.gdDown = true; }, true); document.addEventListener('pointermove', (e) => { if (!e.buttons) { this.gdDown = false; const t = this.gdDotEl, by = !!t && t.isConnected && /^(deep|wide)$/.test(this.gdDot) && this.flowOn() ? this.flSpaceOn(e, t) : null; /* (beside a dot on a small space it is the space that moves) */ if (by) t.style.cursor = this.flSpaceCur(by); else if (this.gdBy && t) t.style.cursor = ''; if (!!by !== !!this.gdBy) { this.gdBy = !!by; this.dirty = true; } } if (p0 && e.buttons && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) held(true); else if (!e.buttons) held(false); }, true);
       const up = () => { p0 = null; this.gdDown = false; this.dirty = true; held(false); }; document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
