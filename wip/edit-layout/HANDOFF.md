@@ -109,7 +109,7 @@ When a round lands and the owner agrees, bring this folder to `main` with a pull
 ## Open owner calls
 
 - **Round 47 (31 December): whole jobs, walked like a real tester, and the tree that keeps them.** Not on the canvas yet. What was found, what was repaired and seven questions for the owner: `notes/walkthroughs-round47-2026-12-31.md`; the tree: `notes/walk-tree.md`.
-- **Round 46 (30 December): loose pigs stay loose in Farm view, and rooms and pens turn to fit the screen.** Not on the canvas yet. Log: `next/BUILD_LOG.md`.
+- **Round 46 (30 December): loose pigs stay loose in Farm view, and rooms and pens turn to fit the screen.** Not on the canvas yet. Note: `notes/farm-view-round46-2026-12-30.md`.
 - **Rounds 36 to 45 (28 and 29 December): the developers' second report, and four passes of 50 testers with their repairs.** On the canvas since 30 December. What was found, what is open and where to go on: `notes/edit-layout-rounds36-45-2026-12-29.md`.
 - **Round 35 (28 December): each step in a room shows only the marks it needs.** On the canvas since 30 December. Before and after, how it was tested and what is open: `notes/edit-layout-round35-2026-12-28.md`.
 - **Round 34 (27 December): what two developers found in round 29, repaired.** On the canvas since 28 December. What was done, how it was tested and what is open: `notes/edit-layout-round34-2026-12-27.md`.
