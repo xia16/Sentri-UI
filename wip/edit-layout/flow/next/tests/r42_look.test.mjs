@@ -18,6 +18,8 @@ test('F13: the number of a pen with a warning stands beside the sign, also under
   const run = () => f.vwSignNo([sign, no, two], box, () => false, []), off = () => { const a = box(no), b = box(sign); return a.l >= b.r || a.r <= b.l || a.t >= b.b || a.b <= b.t; };
   run(); assert.ok(off(), 'beside the sign'); assert.deepEqual([two.sx, two.sy], [160, 100], 'a pen without a warning stays');
   const at = [no.sx, no.sy]; no.sx = 100; no.sy = 104; no.hot = true; no.w = 34; run(); assert.deepEqual([no.sx, no.sy], at, 'it does not move away from the pointer');
+  // the pen is opened, the view comes nearer: the sign lies somewhere else beside the pen's middle now
+  no.sx = 100; no.sy = 104; sign.sx = at[0] + 3; sign.sy = at[1] - 2; run(); assert.ok(off(), 'the sign came to lie where the number stood: it steps aside again');
 });
 test('the second click on a spot does nothing in Farm view, one elsewhere or while pens are picked counts', () => {
   const O = {}, U = {}, f = make(['vwTwice'], { vOn: () => true, ovOn: () => true, ovS: () => O, ui: () => U }), e = (x) => ({ detail: 1, screenX: x, screenY: 0 });

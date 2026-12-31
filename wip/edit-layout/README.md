@@ -6,7 +6,7 @@ This folder holds the working version of **Edit layout**, the part of the Sentri
 
 Open <https://xia16.github.io/Sentri-UI/wip/edit-layout/one/> in a desktop browser (Chrome, Edge or Safari). It is the console of this folder as it is on `main`, and no account is needed. The 3D view can take half a minute to appear the first time.
 
-The [design canvas](https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen) has the same console on the board "Try it: one screen". Since 30 December 2026 it shows round 45, like this folder.
+The [design canvas](https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen) has the same console on the board "Try it: one screen". Since 30 December 2026 it shows round 45; this folder is two rounds further: round 46 (Farm view: loose pigs, and rooms and pens that turn to fit the screen) and round 47 (one card for every sow, a list of what needs a look, one design in both modes, and every card of Edit layout on one grid).
 
 ## Run it from this repository
 

@@ -23,7 +23,7 @@ test('the message of the farm: the same place as a line, clear of a card and of 
 });
 test('the message of the farm is as high as the bar beside it', () => {
   const box = (vm, toast) => new Component().gdToastBox({ vm: vm, toast: toast });
-  assert.match(box('edit', {}), /min-height:56px;.*padding:6px 6px 6px 18px/); assert.match(box('view', { info: true, keep: true }), /min-height:52px;.*padding:4px 4px 4px 18px/); assert.match(box('view', { info: true }), /padding:4px 18px 4px 18px/);
+  assert.match(box('edit', {}), /min-height:56px;.*padding:6px 6px 6px 18px/); assert.match(box('view', { info: true, keep: true }), /min-height:56px;.*padding:6px 6px 6px 18px/); assert.match(box('view', { info: true }), /padding:6px 18px 6px 18px/);
 });
 test('what scrolls in a card of Edit layout has the one rule: its scrollbar lies in the margin, never one along the bottom', () => {
   const page = src('ActLayout3JS.dc.html'), css = page.slice(0, page.indexOf('</style>')), rule = /\.flsb\{([^}]*)\}/.exec(css)[1];

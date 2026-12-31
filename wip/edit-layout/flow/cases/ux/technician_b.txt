@@ -1,0 +1,70 @@
+# ok | start changing the layout | Edit layout is in the bar
+click 1141 33
+wait 2500
+click 1257 103
+wait 3000
+# ok | put a camera over lane A of Nursery 1 | Add device, Camera, then a click on the lane
+click 1187 544
+wait 3000
+click 679 103
+wait 2000
+click 1163 821
+wait 2000
+click 591 401
+wait 2500
+# ok | write its code CAM-77 | typed on the card of the camera
+click 1300 243
+type CAM-77
+key Enter
+wait 2000
+# slow | go on to the Sick room | Back goes to the zone, the farm was expected
+click 115 103
+wait 3000
+click 800 851
+wait 1500
+click 548 476
+wait 3000
+# ok | put a temperature sensor on a wall, code TS-31 | Add device, the sensor, a click on the wall
+click 690 103
+wait 1500
+click 1223 394
+wait 2500
+click 803 463
+wait 2500
+click 1300 243
+type TS-31
+key Enter
+wait 1500
+# ok | save | Done, and the message says what changed
+click 1377 103
+wait 3500
+# ok | find the sensor again by its code | Search finds it and opens its page
+click 1173 103
+wait 1500
+type TS-31
+wait 2000
+click 1258 260
+wait 3000
+# ok | which wall is "right wall" | the right wall as you enter, whichever way the room is turned
+click 1136 203
+wait 1500
+# ok | find the camera again in Nursery 1 | among the devices of the room
+click 1391 183
+wait 1000
+click 113 103
+wait 2000
+click 113 103
+wait 3000
+click 1114 563
+wait 3000
+click 445 103
+wait 2000
+click 1258 530
+wait 3000
+# ok | is the camera where it was put | at the same place in both, watching the same pens
+click 1259 103
+wait 3000
+click 656 394
+wait 2000
+click 1377 103
+wait 3000

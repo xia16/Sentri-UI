@@ -12,7 +12,8 @@ async function farm() {
   V.has = (q) => V.find(q).length > 0;
   V.top = async () => { for (let i = 0; i < 6 && V.has('up'); i++) await V.act('up'); };
   V.room = async (id) => { await V.top(); await V.act('room:' + id); };
-  V.at = (c) => { const rm = P.rooms.find((r) => r.id === P.ui().roomId), q = P.penByCode(rm, c), w = new P.T.Vector3(q.x + q.sx * 0.2, P.Y.YF, q.z).applyMatrix4(rm.g.matrixWorld).project(P.camera), b = P.renderer.domElement.getBoundingClientRect(); return [b.left + (w.x + 1) / 2 * b.width, b.top + (1 - w.y) / 2 * b.height]; };
+  // (a spot in the pen on the side away from its number: in a row that runs across the screen the number of the next one reaches over)
+  V.at = (c) => { const rm = P.rooms.find((r) => r.id === P.ui().roomId), q = P.penByCode(rm, c), w = new P.T.Vector3(q.x + q.sx * (q.lx > q.x ? -0.2 : 0.2), P.Y.YF, q.z).applyMatrix4(rm.g.matrixWorld).project(P.camera), b = P.renderer.domElement.getBoundingClientRect(); return [b.left + (w.x + 1) / 2 * b.width, b.top + (1 - w.y) / 2 * b.height]; };
   V.pen = async (c) => { const p = V.at(c); await H.map(p[0], p[1]); await H.tick(900); };
   V.esc = async () => { await H.key('Escape'); await H.tick(900); };
   V.txt = () => { const p = P.ovBody.querySelector('[data-zone="panel"]'); return p ? p.textContent.replace(/\s+/g, ' ').trim() : ''; };

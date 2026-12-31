@@ -47,6 +47,10 @@ test('pigs: the whole number, the last digits, some digits; a boar by his ID', (
   // the gilts of a pen: the numbers they have when the pen is opened
   const who = A.gpPeople('q1', 'A1').filter((p) => p.id); assert.equal(who.length, 4); who.forEach((p) => assert.deepEqual(f(p.id).l, [p.id + ' | Gilt \u00b7 A1 \u00b7 Quarantine 1']));
 });
+test('pigs: by what is the matter with them, one in a stall and one of a group', () => {
+  const B = app(M0, { g2: { B14: { kind: 'sow', tag: '204239', flag: { lvl: 'urgent', why: 'Lame, day 2', n: 1 } }, B15: { kind: 'sow', tag: '201604' } }, g3: { A2: { kind: 'sows', n: 6, flag: { lvl: 'urgent', why: 'Lame', n: 1 } } } }), l = B.fdItems(), g = (q) => V.find(l, q, {}).list.map((x) => x.name + ' | ' + x.sub), who = B.gpPeople('g3', 'A2').find((p) => p.st);
+  assert.deepEqual(g('lame'), ['204239 | Lame, day 2 \u00b7 B14 \u00b7 Gestation 2', who.id + ' | Lame \u00b7 A2 \u00b7 Gestation 3']); assert.deepEqual(g('lame g3').length, 1); assert.deepEqual(g('day 2').filter((x) => /^204239/.test(x)), [], 'the day is no name for her');
+});
 test('devices: by kind and by code', () => {
   assert.deepEqual(f('FD-11872').r.map((x) => x.id), ['g2-feed']); ['11872', 'fd 11872', 'fd11872', '872'].forEach((q) => assert.equal(f(q).r[0].id, 'g2-feed', q)); assert.ok(f('feeder', G2).r.slice(0, 5).every((x) => x.rid === 'g2' && x.k === 'dev')); assert.equal(f('nh3 g2').r[0].id, 'g2-nh3'); assert.deepEqual(f('camera 2 g2').r.map((x) => x.id), ['g2-cam2']); assert.deepEqual(f('gestation 2 camera 1').r.map((x) => x.id), ['g2-cam']); assert.ok(f('camera 2').r.every((x) => x.name === 'Camera 2')); assert.deepEqual(f('temperature n1').r.map((x) => x.id), ['n1-temp']); assert.equal(f('zone 1 g2').l[0], 'Gestation 2 | Room \u00b7 Gestation'); assert.ok(f('cameras').n > 8);
 });

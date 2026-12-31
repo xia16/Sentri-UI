@@ -16,6 +16,7 @@ exports.open = async (tag, o) => {
   page.on('console', (m) => { if (m.type() === 'error' && !/attribute d|GL Driver/.test(m.text())) { errs.push(m.text().slice(0, 240)); console.log('[console]', m.text().slice(0, 240)); } });
   page.on('pageerror', (e) => { errs.push(e.message); if (errs.length < 4) console.log('[pageerror]', String(e.stack || e.message).replace(/\n\s*/g, ' | ').slice(0, 900)); });
   if (process.env.DAY) await page.addInitScript(() => { window.__l3jsNight = false; });
+  if (process.env.DICE) await page.addInitScript(() => { let a = 47; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }); // (the same dice every time: what is added gets the same id, and so the same readings)
   if (process.env.DBG) await page.addInitScript(() => { window.__dbg = true; }); // (View can be looked into as well: window.__l3)
   // (first in the page, so that what the page itself says about its scrollbars goes over it)
   if (SB) await page.addInitScript((w) => { document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.setAttribute('data-test-scrollbars', '1'); s.textContent = '::-webkit-scrollbar{width:' + w + 'px;height:' + w + 'px;background:#fafafa}::-webkit-scrollbar-thumb{background:#c1c1c1;border-radius:8px;border:3px solid #fafafa}'; (document.head || document.documentElement).prepend(s); }); }, SB);

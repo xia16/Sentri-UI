@@ -1,0 +1,61 @@
+# ok | open the farm map beside the chat | found at once
+click 978 27
+wait 1500
+# ok | find the lame ones | the Pigs card knows kinds only; Search finds them by "lame"
+click 705 82
+wait 1500
+click 1177 146
+wait 800
+click 1003 82
+wait 800
+type lame
+wait 1200
+# ok | open Gestation 2 and the sow with the red sign | B14, lame
+click 1177 146
+wait 600
+click 660 342
+wait 2500
+click 725 360
+wait 2500
+# ok | what is to be done for her | Treatment, day 2 of 5, Due, on top of her card
+click 1017 195
+wait 1500
+click 1132 614
+wait 1500
+# slow | the devices of her room | with her card closed, Back goes up to the section
+click 1177 146
+wait 600
+click 776 82
+wait 1500
+# ok | read the whole card and open the stopped feed line | the card scrolls
+wheel 1070 500 600
+wait 1000
+click 1149 420
+wait 1500
+# slow | change the plan with the chat still open | the chat closes by itself; its button brings it back
+click 1177 153
+wait 500
+click 481 82
+wait 1800
+click 481 82
+wait 2000
+click 1070 82
+wait 2500
+click 1170 27
+wait 2500
+# ok | add a room beside Nursery 1, with a lane of pens | Add room, a click where it goes, Add lane
+click 760 82
+wait 1500
+hover 1022 455
+wait 1000
+click 1022 455
+wait 2500
+click 710 338
+wait 2500
+click 1055 326
+wait 2500
+# wrong | save, and look at the new room | 151 weaners live in a room that was built a minute ago: question 3 for the owner
+click 1165 82
+wait 3000
+click 684 82
+wait 1500

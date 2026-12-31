@@ -12,5 +12,5 @@ walk('tA34', async (U) => { await U.farm(); await U.edit(); if (process.env.SMAL
   await U.press('3D', 900).catch(() => 0); for (let i = 0; i < 4 && (await K.see(U)).view === 'room'; i++) await U.key('Escape', 900);
  }
  // the pen behind a new space
- await U.tag('Nursery 2', 'room', 2200); let p = await scr('B7'); await K.held(U, p, 150); await K.held(U, p, 150); await U.press('Put a space here', 1500); await U.key('Enter', 900); p = await scr('B7'); await K.held(U, p, 150, 1200); const s = await K.see(U); await U.shot('space'); U.ok(s.sel && s.sel.run === 2, 'the pen behind the space: ' + JSON.stringify(s.sel) + ' of ' + K.str(K.lane(s, 'B')));
+ await U.tag('Nursery 2', 'room', 2200); let p = await scr('B7'); await K.held(U, p, 150); await K.held(U, p, 150); await U.tap('[data-fl^="swap"]', 900); await U.press('A space', 1500); await U.key('Enter', 900); p = await scr('B7'); await K.held(U, p, 150, 1200); const s = await K.see(U); await U.shot('space'); U.ok(s.sel && s.sel.run === 2, 'the pen behind the space: ' + JSON.stringify(s.sel) + ' of ' + K.str(K.lane(s, 'B')));
 });

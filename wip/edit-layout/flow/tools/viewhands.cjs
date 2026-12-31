@@ -13,6 +13,8 @@ module.exports = (U) => {
   V.pen = async (c, ms) => { const p = await V.penPt(c); await U.at(p.x, p.y, ms || 1500); };
   // the whole room again, whatever is open
   V.back = async (id) => { for (let i = 0; i < 4 && (i === 0 || (await V.txt())); i++) await U.key('Escape', 800); if ((await V.view()) !== 'room') await V.room(id); else await U.press('Fit to the screen', 1300); };
+  // the view turned by hand to the way the farm lies (a room opens turned the way it comes out largest)
+  V.asFarm = async () => { await g(() => { const f = window.__l3, d = 0.36 - (f.tw ? f.tw.to : f.cam).yaw; if (Math.cos(d) < 0.9999) f.viewSpin(Math.atan2(Math.sin(d), Math.cos(d))); }); await U.wait(900); };
   // the tips of the signs on a pig's card, by their place
   V.tips = async () => { const n = await g(() => [...document.querySelectorAll('[data-zone="panel"] [data-tip^="tag-"]')].map((e) => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })), out = []; for (const q of n) { await U.hover(await V.scr(q), 500); out.push(await g(() => { const e = window.__l3.ovTipEl; return e && e.style.display !== 'none' ? e.innerText.replace(/\s+/g, ' ') : ''; })); } return out; };
   // who lives in a pen, from the page's own list: its number and its pigs

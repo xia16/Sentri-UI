@@ -1,0 +1,39 @@
+# ok | open the farm map | found at once
+click 1141 33
+wait 2500
+# ok | which feed line is broken | Devices says Feed line, 1 stopped; its list names Feed line 3 in Gestation 2
+click 913 103
+wait 2000
+click 1160 590
+wait 2500
+# ok | which pens get no feed | the page of the line names the pens and the feed that was missed
+click 1258 321
+wait 3000
+click 1357 705
+wait 2500
+# ok | where the ammonia is high, and how high | the tile and the page of the sensor say it
+click 1136 190
+wait 1500
+click 1258 420
+wait 2500
+# ok | set the fan higher | the bar is dragged, Apply says it is applied
+click 1136 183
+wait 1500
+click 1258 290
+wait 2500
+drag 1166 318 1166 272
+wait 1000
+click 1258 485
+wait 1500
+# ok | look at the cameras of the room | the picture, and the next camera with one arrow
+click 1136 183
+wait 1500
+click 1357 420
+wait 2500
+click 1379 386
+wait 3000
+# slow | back up to the farm | the first step up lands on the section, whose card still lists feed lines
+click 1136 199
+wait 1500
+click 520 103
+wait 3000

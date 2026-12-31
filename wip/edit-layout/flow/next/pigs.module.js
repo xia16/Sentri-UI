@@ -441,26 +441,19 @@ export function hold(G, pigs, len) {
   pigs.forEach((p) => setPig({ x: p.x, z: p.z, yaw: p.yaw, pose: p.pose || 'stand' }, len / 1.65 * (p.k || 1)).c.forEach(([x, z, r]) => { const a = r + R; for (let j = Math.max(0, Math.floor((z - a + G.l / 2) / G.st)); j <= Math.min(G.nz - 1, Math.floor((z + a + G.l / 2) / G.st)); j++) for (let i = Math.max(0, Math.floor((x - a + G.w / 2) / G.st)); i <= Math.min(G.nx - 1, Math.floor((x + a + G.w / 2) / G.st)); i++) { const q = i + G.nx * j; if (d[q] > 0) d[q] = Math.max(0, Math.min(d[q], Math.hypot((i + 0.5) * G.st - G.w / 2 - x, (j + 0.5) * G.st - G.l / 2 - z) - r)); } }));
   return Object.assign({}, G, { d: d });
 }
-// everyone in her place for a look: in the stalls of the pen when it has one for each, else in rows on the floor, else (a small pen full of things)
-// one by one along the walls, square to them. slots: [{ x, z, yaw }]. Gives { pigs: [{ x, z, yaw, row, slot }], box }: n pigs, or as many as stand without going through one another
+// everyone in her place for a look: in rows on the floor, else (a small pen full of things) one by one along the walls, square to them. In a pen with
+// stalls only the rows count (gpLine): one by one is no order there. Gives { pigs: [{ x, z, yaw, row }], box } (tight: only when they stand in rows): n pigs, or as many as stand without going through one another
 export function lineAll(rng, G, n, o) {
-  const L = o.len, W = L * WIDE, k = L / 1.65, slots = o.slots || [], S = (q) => ({ x: q.x, z: q.z, yaw: q.yaw, k: q.k || 1, row: 0, slot: true });
+  const L = o.len, W = L * WIDE, k = L / 1.65;
   const box = (l) => { const e = [1e9, 1e9, -1e9, -1e9]; l.forEach((q) => [-1, 1].forEach((s) => { const x = q.x + Math.cos(q.yaw) * L * 0.5 * s, z = q.z - Math.sin(q.yaw) * L * 0.5 * s; e[0] = Math.min(e[0], x - W * 0.6); e[1] = Math.min(e[1], z - W * 0.6); e[2] = Math.max(e[2], x + W * 0.6); e[3] = Math.max(e[3], z + W * 0.6); })); return { x0: e[0], z0: e[1], x1: e[2], z1: e[3] }; };
-  // (a long bank of stalls is a thin strip on the screen: then rows on the floor, when they come out clearly larger)
-  const big = (b) => Math.max((b.x1 - b.x0) / (o.wide || 1.15), b.z1 - b.z0);
-  if (slots.length >= n) { const l = near(slots, n).map(S), b = box(l); const F = n > 16 && big(b) > L * 7 ? lineUp(G, n, { len: L, look: o.look, wide: o.wide }) : null; return F && big(F.box) < big(b) * 0.72 ? F : { pigs: l, box: b }; }
-  const few = slots.length < n * 0.6; let R = null; for (const f of few ? [1, 0.94] : []) { R = lineUp(G, n, { len: L * f, look: o.look, wide: o.wide }); if (R) return R; }
-  const inn = slots.map(S), rest = n - inn.length; // (some in the stalls, the others behind them)
-  if (inn.length) { G = hold(G, inn, L); R = lineUp(G, rest, { len: L, look: o.look, wide: o.wide }) || lineUp(G, rest, { len: L * 0.94, look: o.look, wide: o.wide }); if (R) { const l = inn.concat(R.pigs.map((q) => Object.assign(q, { row: q.row + 1 }))); return { pigs: l, box: box(l) }; } }
+  for (const f of [1, 0.94]) { const R = lineUp(G, n, { len: L * f, look: o.look, wide: o.wide }); if (R) return R; }
   // one by one: every free spot, square to the walls, the next one as close to the others as it goes
   const H = herd(L * 1.02), st = Math.max(0.08, Math.sqrt(G.w * G.l) / 50), soft = [1, 0.92]; const l = [];
-  for (const m of soft) for (const yaw of [Math.PI / 2, 0]) for (let z = -G.l / 2 + st / 2; z < G.l / 2; z += st) for (let x = -G.w / 2 + st / 2; x < G.w / 2 && l.length < rest; x += st) { const p = setPig({ pose: 'stand', x: x, z: z, yaw: yaw }, k); if (freeOf(G, H, p, m, m * 0.94)) { H.add(p); l.push({ x: x, z: z, yaw: yaw, row: 1 }); } }
+  for (const m of soft) for (const yaw of [Math.PI / 2, 0]) for (let z = -G.l / 2 + st / 2; z < G.l / 2; z += st) for (let x = -G.w / 2 + st / 2; x < G.w / 2 && l.length < n; x += st) { const p = setPig({ pose: 'stand', x: x, z: z, yaw: yaw }, k); if (freeOf(G, H, p, m, m * 0.94)) { H.add(p); l.push({ x: x, z: z, yaw: yaw, row: 1 }); } }
   // (they do not all stand in line: as they lie in the pen, when more of them fit that way)
-  if (l.length < rest) { const S = scatter(rng, G, rest, o); if (S.length > l.length) l.splice(0, l.length, ...S.map((q) => ({ x: q.x, z: q.z, yaw: q.yaw, row: 2, k: q.k }))); }
-  const all = inn.concat(l); return { pigs: all, box: box(all) };
+  if (l.length < n) { const S = scatter(rng, G, n, o); if (S.length > l.length) l.splice(0, l.length, ...S.map((q) => ({ x: q.x, z: q.z, yaw: q.yaw, row: 2, k: q.k }))); }
+  return { pigs: l, box: box(l) };
 }
-// n stalls that lie together, from the front
-function near(slots, n) { if (slots.length === n) return slots; const c = slots.reduce((a, q) => [a[0] + q.x / slots.length, a[1] + q.z / slots.length], [0, 0]); return slots.map((q, i) => ({ q: q, i: i, d: Math.hypot(q.x - c[0], q.z - c[1]) })).sort((a, b) => a.d - b.d).slice(0, n).sort((a, b) => a.i - b.i).map((a) => a.q); }
 // how many of n sows are in the stalls of their pen when they live in it: most, and more when there is little floor
 export function inStalls(G, n, slots, len) { return Math.min(slots.length, n, Math.max(Math.round(n * 0.65), n - Math.floor(G.area / (len * len * WIDE * 2.8)))); }
 

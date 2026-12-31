@@ -60,6 +60,6 @@ test('what is set by hand on a device is what its tile says', () => {
   assert.equal(V.read({ id: 'd', kind: 'heat', pens, set: { pens: { B1: 50 } } }, cells, 'r').most, 0, 'one at 75 %, one at 50 %: no speed holds for most'); assert.equal(V.read({ id: 'd', kind: 'heat', pens }, cells, 'r').most, 75);
 });
 test('the search in a group pen waits while the number can still be another sow', () => {
-  const got = [], find = (ids, t) => { got.length = 0; V.C.gpFind.call({ gpS: () => ({ pigs: ids.map((id) => ({ p: { id: id } })), people: ids.map((id) => ({ id: id })) }), gpPick: (k) => got.push(ids[k]) }, t); return got.join(); }, ids = ['201430', '204308', '208269'];
+  const got = [], find = (ids, t) => { got.length = 0; V.C.gpFind.call({ gpS: () => ({ pigs: ids.map((id) => ({ p: { id: id } })), people: ids.map((id) => ({ id: id })) }), gpPickNo: V.C.gpPickNo, gpPick: (k) => got.push(ids[k]) }, t); return got.join(); }, ids = ['201430', '204308', '208269'];
   assert.equal(find(ids, '430'), '', '201430 or the one whose tag says 4308'); assert.equal(find(ids, '4308'), '204308'); assert.equal(find(ids, '1430'), '201430'); assert.equal(find(ids, '826'), '208269'); assert.equal(find(ids, '208269'), '208269');
 });
