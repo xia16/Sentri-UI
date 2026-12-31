@@ -1,0 +1,84 @@
+# ok | open the farm plan | found at once
+click 1152 33
+wait 1500
+click 1268 103
+wait 2000
+# ok | Nursery 2 is now called Weaners North | Room details, the name typed over the old one
+click 1295 570
+wait 2000
+click 250 103
+wait 800
+double 1320 243
+wait 300
+type Weaners North
+key Enter
+wait 1000
+# ok | the last lane of Gestation 1 | the lane opens its card
+click 115 103
+wait 1500
+click 337 347
+wait 2000
+click 593 724
+wait 1500
+# wrong | take 5 pens off its end | three boars lived there; nothing said so: question 2 for the owner
+click 1266 297
+wait 400
+click 1266 297
+wait 400
+click 1266 297
+wait 400
+click 1266 297
+wait 400
+click 1266 297
+wait 1000
+# ok | look at the first page of the console and come back | everything is as it was left
+click 122 33
+wait 1500
+click 1152 33
+wait 1800
+click 1268 103
+wait 2000
+# ok | it was the wrong lane: put it right, keep the new name | one Undo
+click 1258 103
+wait 1500
+# ok | 5 pens off lane D instead | a number typed on the card of the lane
+click 337 347
+wait 2000
+click 517 699
+wait 1500
+double 1321 297
+type 45
+key Enter
+wait 1500
+# slow | one more room like Farrowing Room 4, beside it | the copy went to the end of the row, past both nurseries
+click 115 103
+wait 1500
+click 1046 483
+wait 2000
+click 250 103
+wait 800
+click 1167 585
+wait 2000
+click 1242 455
+wait 2500
+# slow | drag it next to Room 4 | Nursery 1 is in the way: the nurseries have to be moved first
+click 115 103
+wait 1800
+drag 1126 400 1250 430
+wait 2000
+drag 1305 552 960 517
+wait 2000
+# ok | the door of the Sick room to another wall | dragged there
+click 456 446
+wait 2000
+drag 442 664 815 450
+wait 2000
+# wrong | save, and look at the new room as it is every day | 42 sows live in a room that was built a minute ago: question 3 for the owner
+click 1376 103
+wait 2500
+click 113 103
+wait 2000
+click 113 103
+wait 2000
+click 1000 531
+wait 2500

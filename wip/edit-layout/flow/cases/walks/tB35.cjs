@@ -5,7 +5,7 @@ walk('tB35', async (U) => {
   const { V, see } = require('../view_see.cjs')(U), esc = async () => { await U.key('Escape', 1400); };
   await U.farm(); await V.room('fr2'); await V.pen('A7'); await U.press('Batch 32', 1300); await U.tap('[data-a="task:post"]', 1300);
   await V.pen('B8'); let s = await see('her card'); U.ok(/^Pen B8/.test(s.bar) && /B8/.test(s.card), 'B8 over the task');
-  await esc(); s = await see('Esc'); await U.shot('1task'); U.ok(/^Post-farrowing/.test(s.card) && /^Farrowing Room 2 Pigs 50/.test(s.bar) && !s.pick && s.batch === '32/post', 'the task is back, for the whole room, and no pen is picked');
+  await esc(); s = await see('Esc'); await U.shot('1task'); U.ok(/^Post-farrowing/.test(s.card) && /^Farrowing Room 2 (! \d+ )?Pigs 50/.test(s.bar) && !s.pick && s.batch === '32/post', 'the task is back, for the whole room, and no pen is picked');
   await V.pen('B8'); s = await see('B8 again'); U.ok(/B8/.test(s.card) && /^Pen B8/.test(s.bar), 'a click on the same pen opens her again');
   await esc(); await esc(); s = await see('batch'); U.ok(/^Batch 32/.test(s.card) && !s.pick, 'then the batch');
   await esc(); s = await see('first sow'); await U.shot('2first'); U.ok(/203976/.test(s.card) && /A7/.test(s.card) && /^Pen A7/.test(s.bar) && /^pen A7/.test(s.chip) && s.pick === 'A7' && !s.batch, 'then the sow one came from: the card, the bar and the chat say A7');

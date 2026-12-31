@@ -1,0 +1,51 @@
+# ok | find sow 203976 | Search opens her
+click 1141 33
+wait 1500
+click 1173 103
+wait 800
+type 203976
+wait 800
+click 1258 250
+wait 2500
+# ok | read her card | what a chip says opens under it: her number stays to be read
+hover 700 300
+wait 800
+# ok | what was written down for her | the note opens under the mouse
+click 1170 279
+wait 800
+# slow | what has to be done | her task opens the page of the whole batch
+click 1259 433
+wait 1500
+click 1136 193
+wait 1500
+# ok | find the one ending in 5040 | Search opens her in her group pen
+click 1173 103
+wait 800
+type 5040
+wait 800
+click 1258 250
+wait 2500
+hover 700 300
+wait 800
+# ok | do what is due for her | "Look at it again, Due" begins a note for her alone: a message, nothing is sent
+click 1258 430
+wait 1500
+# stuck | start a treatment for her alone | with Select the whole pen of 20 sows is picked: question 12 for the owner
+click 1377 103
+wait 1500
+# ok | start a treatment for 203976 | Select, then Treatment: a message, nothing is sent
+click 1361 851
+wait 600
+click 1173 103
+wait 600
+type 203976
+wait 800
+click 1258 250
+wait 2500
+click 1377 103
+wait 1500
+click 748 851
+wait 1500
+# ok | back to the farm | Back, one level at a time
+click 520 103
+wait 1500

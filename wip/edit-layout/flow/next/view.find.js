@@ -36,8 +36,8 @@ function fdFit(it, T) {
     if (num && it.num && by.length > 2 && it.gen.some((a) => fdWord(by, a) < 2)) { if (t !== it.num) return null; own++; hit = 1; continue; }
     // (lane B 14: the word is there for the pen, as long as its number is too)
     if (it.num && /^(lane|row)s?$/.test(t)) { lane = 1; continue; }
-    // (one letter is not yet the code of a room: they all begin with that of their zone)
-    it.own.forEach((a, i) => { if (one && i === it.cd) return; const m = fdWord(t, a); if (m < b) { b = m; w = i; } }); (it.ids || []).forEach((a) => { const m = fdId(t, a); if (m < b) { b = m; w = -1; } });
+    // (one letter is not yet the code of a room: they all begin with that of their zone. And one or two do not say yet what is the matter with a pig: room g is not slow to get up)
+    it.own.forEach((a, i) => { if ((one && i === it.cd) || (it.pig && t.length < 3)) return; const m = fdWord(t, a); if (m < b) { b = m; w = i; } }); (it.ids || []).forEach((a) => { const m = fdId(t, a); if (m < b) { b = m; w = -1; } });
     // (its bare number: alone, or beside the number of its room, as in Gestation 2 14)
     if (b > 2 && it.num === t && (T.length === 1 || (j ? /\d$/.test(p) : T.slice(1).some((x) => dig.test(x))))) { b = 2; hit = 1; }
     if (b <= 2) { own++; if (!b) hit = 1; s = Math.max(s, b); if (w >= 0) used.add(w); continue; }
@@ -86,9 +86,9 @@ Object.assign(Component.prototype, {
       (dv.spaces || []).forEach((q) => later.lane.push(Object.assign({ k: 'lane', o: 3, sub: where + (this.rowSpace(r, q.lane) ? '' : ' \u00b7 ' + this.vlName(r, q.lane)), at: at, far: far, gen: ['space'], i: q.lane }, named(q.name), { name: q.name }, me)));
       const cells = this.vdCells(r.id); dv.pens.concat(dv.drawn || []).forEach((p) => {
         const key = fdBare(p.code), c = cells[p.code]; later.pen.push(Object.assign({ k: 'pen', o: 4, name: 'Pen ' + p.code, sub: where, own: [key], num: (/\d+$/.exec(key) || [''])[0], at: at, far: far, gen: ['pen'].concat(noun(p.type)), code: p.code }, me)); if (!c || !c.kind) return;
-        const w = pigKind(c), pig = (id) => { if (id) later.pig.push(Object.assign({ k: 'pig', o: 5, name: String(id), sub: cap(w.one) + ' \u00b7 ' + p.code + ' \u00b7 ' + where, own: [], ids: [fdBare(id)], at: at.concat(key), far: far, gen: [w.one, 'pig'], code: p.code, pig: String(id) }, me)); };
+        const w = pigKind(c), pig = (id, why) => { if (id) later.pig.push(Object.assign({ k: 'pig', o: 5, name: String(id), sub: (why ? cap(why) : cap(w.one)) + ' \u00b7 ' + p.code + ' \u00b7 ' + where, own: why ? fdWords(why).filter((x) => x.length > 2 && plain(x) && !/^(day|the|pen|few|two|sows?|pigs?)$/.test(x)) : [] /* (lame, cough: what is the matter with her is a way to find her) */, ids: [fdBare(id)], at: at.concat(key), far: far, gen: [w.one, 'pig'], code: p.code, pig: String(id) }, me)); };
         // (the very pigs that stand up when the pen is opened, and the number her card has)
-        if (this.gpGroupCell(r.id, p.code)) this.gpPeople(r.id, p.code).forEach((q) => pig(q.id)); else pig(c.tag || String(200000 + (this.hs(r.id + (c.was || p.code)) % 9999)));
+        if (this.gpGroupCell(r.id, p.code)) this.gpPeople(r.id, p.code).forEach((q) => pig(q.id, q.st ? q.why : '')); else pig(c.tag || String(200000 + (this.hs(r.id + (c.was || p.code)) % 9999)), c.flag ? c.flag.pig || c.flag.why : '');
       });
       const more = { temp: ['temperature', 'sensor'], nh3: ['nh3', 'sensor'], feeder: ['feeder'], water: ['drinkers'], climate: ['controller'], fan: ['ventilation'] };
       this.vdAll(r.id).forEach((d) => { const n = d.name, no = (/ (\d+)$/.exec(n) || [])[1] || ''; later.dev.push(Object.assign({ k: 'dev', o: 6, name: n, sub: where + ' \u00b7 ' + this.vdWhere(d), own: fdWords(n).filter((w) => !/^\d/.test(w)).concat(more[d.kind] || []), ids: d.code ? [fdBare(d.code)] : [], nth: no, at: at, far: far, gen: ['device'], id: d.id }, me)); });
@@ -203,5 +203,36 @@ Object.assign(Component.prototype, {
     if (x.k === 'lane') this.vlPick(x.rid, x.i); if (x.k === 'dev') this.vdOpen(x.id); if (near && here && (x.k === 'lane' || x.k === 'dev')) { this.reframe(650); this.vdKeep(); } /* (the view stood on the pen that was open) */
     if (x.code) { this.viewPick(x.code, false); this.ovPaint(); const g = this.gpS(); if (x.pig && g && g.code === x.code) this.gpPickId(x.pig); }
     this.ovPaint();
+  }
+});
+// ---------- what needs a look: the count beside the name of the place, and the list it opens. The same red count stands on the rooms of the map; the list has every pen with a sign on it, the urgent ones first
+Object.assign(Component.prototype, {
+  lkAll(rooms) {
+    const out = [], by = new Intl.Collator('en', { numeric: true }); if (!this.IP) return out;
+    rooms.forEach((r) => { const cells = this.IP.cell[r.id] || {}; Object.keys(cells).filter((c) => cells[c] && cells[c].kind && cells[c].flag).sort(by.compare).forEach((c) => {
+      // (who it is: her number, or how many of a group)
+      const q = cells[c], f = q.flag, many = !!this.gpGroupCell(r.id, c), bad = many ? this.gpPeople(r.id, c).filter((x) => x.st) : [], id = !many ? this.ovPigData(r.id, c).tag : bad.length === 1 ? bad[0].id || '' : ''; const n = many ? bad.length || f.n || 1 : 1;
+      out.push({ rid: r.id, room: r.name, code: c, lvl: f.lvl, why: String(f.pig || f.why).replace(/^\d+ (sows?|gilts?|pigs?|weaners?|piglets?) /, ''), id: id, who: many && bad.length === 1 ? id : '', n: n, word: pigKind(q) }); }); });
+    return out.sort((a, b) => (b.lvl === 'urgent') - (a.lvl === 'urgent'));
+  },
+  lkChip(P, on) {
+    const l = this.lkAll(P.rooms), K = OVH.K, red = l.filter((x) => x.lvl === 'urgent').length, n = red || l.length; if (!n) return ''; const say = [red ? red + ' urgent' : '', l.length - red ? l.length - red + ' to watch' : ''].filter(Boolean).join(', ');
+    return '<button type="button"' + OVH.A('look') + ' aria-pressed="' + !!on + '" aria-label="Needs a look: ' + say + '" title="Needs a look: ' + say + '" style="' + OVH.st({ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: '44px', minWidth: '44px', padding: '0 8px', flexShrink: 0, border: 0, borderRadius: '12px', background: on ? K.press : 'transparent', boxShadow: on ? 'inset 0 0 0 1.5px ' + K.ink : 'none', cursor: 'pointer', fontFamily: 'inherit' }) + '"><span style="' + OVH.st({ padding: '0 7px', borderRadius: '6px', background: red ? '#B3261E' : '#A35F00', color: '#FFFFFF', fontSize: '13px', lineHeight: '22px', fontWeight: 700 }) + '">! ' + n + '</span></button>';
+  },
+  lkKey(u) { return [u.view, u.zoneId, u.secId, u.roomId].join('/'); },
+  lkHtml(u) {
+    const H = OVH, K = H.K, O = this.ovS(), P = this.ovPlace(u); let L = O.lk; if (!L || L.at !== this.lkKey(u)) L = O.lk = { at: this.lkKey(u), rooms: P.rooms.map((r) => r.id), name: P.r ? P.r.name : P.name, one: !!P.r, last: '' };
+    const l = this.lkAll(L.rooms.map((id) => this.roomById(id)).filter(Boolean)); this.lkL = l; const red = l.filter((x) => x.lvl === 'urgent').length, one = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    const row = (x, i) => { const on = L.last === x.rid + ' ' + x.code, bad = x.lvl === 'urgent'; return '<button type="button"' + H.A('lkgo:' + i) + ' style="' + H.st({ width: '100%', display: 'flex', alignItems: 'center', gap: '10px', minHeight: '56px', padding: '8px 10px', boxSizing: 'border-box', border: 0, borderRadius: '10px', background: on ? K.press : 'transparent', font: 'inherit', color: K.ink, cursor: 'pointer', textAlign: 'left' }) + '"><span aria-hidden="true" style="flex: none; width: 20px; height: 20px; border-radius: 6px; background: ' + (bad ? '#B3261E' : '#A35F00') + '; color: #fff; font-size: 13px; line-height: 20px; font-weight: 700; text-align: center;">!</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;">' + H.t(one(x.why), { fontWeight: 600, whiteSpace: 'normal', overflowWrap: 'anywhere' }) + '<span style="font-size: 13px; line-height: 18px; color: ' + K.muted + '; overflow-wrap: anywhere;">' + H.esc([L.one ? '' : x.room, x.code, x.id || (x.n > 1 ? x.n + ' ' + x.word.many : '')].filter(Boolean).join(' \u00b7 ')) + '</span></span>' + H.icon(H.I.chev, 15, { color: K.muted }) + '</button>'; };
+    const part = (t, a, b, mt) => (b > a ? H.sec(t, H.t(String(b - a), { fontSize: '13px', color: K.muted }), mt) + H.card(l.slice(a, b).map((x, i) => row(x, a + i)).join(''), { pad: '6px' }) : '');
+    return H.head('Needs a look', L.name, '') + (l.length ? part('Urgent', 0, red, 16) + part('Watch', red, l.length, red ? 20 : 16) : H.sec('Nothing to look at', '', 16));
+  },
+  // the clicks. true: done here
+  lkAct(k, v) {
+    const O = this.ovS(), u = this.ui(); if (k === 'look') { if (O.panel === 'look') { this.ovAct('close'); return true; } if (O.selecting || O.picking || O.showing) this.ovPickEnd(); if (this.gpS()) this.gpClose(true); if (u.bv) this.closeBatch(); this.setSel([]); this.ovPsel = ''; O.lk = null; this.ovSet({ panel: 'look', hist: [], pop: '' }); this.vkShow(); /* (the farm moves out from under the list, as with Pigs and Devices) */ return true; }
+    if (k !== 'lkgo') return false; const x = this.lkL && this.lkL[+v], L = O.lk; if (!x || !L) return true;
+    // (the list lies under the card it opens: Back is the list again, as long as it was, with this row marked)
+    if (!(u.view === 'room' && u.roomId === x.rid)) { O.panel = ''; O.hist = []; this.goRoom(x.rid); } L.last = x.rid + ' ' + x.code; L.at = this.lkKey(this.ui()); O.lk = L; O.panel = 'look'; O.hist = []; this.viewPick(x.code, false); this.ovPaint();
+    { const g = x.who && this.gpS(); if (g && g.code === x.code) this.gpPickId(x.who); } return true; // (a row that names one pig of a pen opens that one, as Search does)
   }
 });

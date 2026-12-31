@@ -1,0 +1,72 @@
+# ok | look at the farm first | found at once
+click 1152 33
+wait 1500
+click 1268 103
+wait 2000
+# ok | a room is dragged by accident, and taken back | the message has Undo
+drag 752 411 720 700
+wait 2000
+key Escape
+wait 800
+click 1065 851
+wait 2000
+# wrong | a lane is deleted | 12 sows lived in it; nothing said so: question 2 for the owner
+click 337 347
+wait 2000
+click 517 699
+wait 1500
+click 1325 684
+wait 1500
+# ok | leave for the first page in the middle of it, and come back | the plan is as it was left
+click 122 33
+wait 1500
+click 1152 33
+wait 1800
+click 1268 103
+wait 2000
+# ok | get the lane back | Undo in the bar still works
+click 1258 103
+wait 2000
+# slow | make a pen kind much too large | the room grew to 183 m and a zone moved; the message says so
+click 337 347
+wait 2000
+click 593 724
+wait 1500
+click 1173 405
+wait 2000
+click 1384 643
+wait 1200
+double 1321 698
+type 30
+key Enter
+wait 1500
+click 1376 103
+wait 2500
+# ok | take that back | Undo in the message
+click 861 851
+wait 2000
+key Escape
+wait 800
+# ok | Esc in the middle of Add lane | the marks go, nothing was added
+click 478 103
+wait 1200
+key Escape
+wait 1000
+# slow | leave while a name is half typed | the half name is the name of the room now; Undo takes it back
+click 230 103
+wait 1000
+double 1320 243
+type Gest
+click 122 33
+wait 1500
+click 1152 33
+wait 1800
+click 1268 103
+wait 2000
+click 1258 103
+wait 2000
+# ok | save, and look whether all is as before | rooms, names and numbers are
+click 1376 103
+wait 2500
+click 580 375
+wait 2500

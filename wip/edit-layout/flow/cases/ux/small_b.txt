@@ -1,0 +1,61 @@
+# ok | open the farm map | found at once
+tap 944 69
+wait 2500
+# ok | into a room and to a pen | two taps
+tap 605 392
+wait 2500
+tap 556 480
+wait 2500
+# ok | back up to the farm | the arrow, one level at a time
+tap 426 125
+wait 2000
+tap 426 125
+wait 2000
+tap 426 125
+wait 2500
+# ok | zoom with two fingers, slide with one | both do what a map does
+pinch 780 430 2.5
+wait 2000
+swipe 780 430 600 350
+wait 2000
+# ok | find a sow by her number | Search opens her
+tap 962 125
+wait 1500
+type 2042
+wait 1200
+tap 1030 374
+wait 2500
+# ok | pick three pens and act on them | Select, three taps, Treatment: a message, nothing is sent
+tap 1140 191
+wait 2000
+tap 1118 125
+wait 1500
+tap 686 408
+wait 800
+tap 723 408
+wait 800
+tap 553 468
+wait 1500
+tap 614 739
+wait 2000
+# slow | open the plan of the farm | Plan only looks from above; it is Edit layout that changes it
+tap 426 125
+wait 1800
+tap 426 125
+wait 1800
+tap 468 740
+wait 2500
+tap 1035 125
+wait 3000
+# ok | open a room there, go back and move it a little | a tap opens it, a finger drags it
+tap 1068 550
+wait 2500
+tap 94 125
+wait 2500
+swipe 1068 550 1100 585
+wait 2000
+# ok | take that back and leave | Undo, Done
+tap 1031 125
+wait 2000
+tap 1128 125
+wait 3000

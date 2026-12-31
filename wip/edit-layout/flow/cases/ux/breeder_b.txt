@@ -1,0 +1,62 @@
+# ok | open Gestation 3 and its first pen | the title says where one is
+click 1141 33
+wait 1500
+click 848 428
+wait 2500
+click 804 448
+wait 2500
+hover 600 850
+wait 500
+# ok | open two sows that are off feed | "2 need a look" on the card of the pen, then her on the map
+click 1258 286
+wait 2000
+click 624 541
+wait 2000
+click 1154 181
+wait 1500
+# slow | go to the next pen without going back | a click a little outside it closed the pen; the second one hit
+click 1200 640
+wait 2500
+hover 600 850
+wait 500
+click 804 448
+wait 2500
+click 1140 590
+wait 2500
+hover 600 850
+wait 500
+# ok | open the lame one | from the card of the pen
+click 1380 286
+wait 2500
+# slow | go on to pen A3 | her card lies over most of the next pen: a click on the part beside it
+click 1085 330
+wait 2500
+hover 600 850
+wait 500
+# slow | turn the map by hand | dragging slides it; turning is in the menu with the three dots
+drag 900 700 700 650
+wait 1500
+click 750 853
+wait 1000
+click 565 750
+wait 1500
+# ok | zoom, and get the view back | the wheel, then Fit
+wheel 800 500 400
+wait 1200
+click 712 853
+wait 1500
+# ok | back to the room and on to the Sick room | by its name on the map
+click 520 103
+wait 2500
+click 548 531
+wait 2500
+# ok | open pen C1 | the red sign stands over the sow
+click 1085 418
+wait 2500
+hover 600 853
+wait 500
+# ok | come back to Gestation 3 | the same view as at the start
+click 520 103
+wait 2500
+click 1355 338
+wait 2500

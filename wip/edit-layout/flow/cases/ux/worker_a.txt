@@ -1,0 +1,133 @@
+# ok | open the farm map | found at once
+click 1143 34
+wait 2500
+# ok | a list of every animal with something wrong | the red number beside the name of the farm opens it, the worst first
+click 618 102
+wait 1500
+click 702 102
+wait 1500
+click 793 102
+wait 1500
+click 1390 183
+wait 800
+# slow | the worst room first: Sick room, 3 | the names on the map had moved, the first click opened the zone
+click 685 516
+wait 2500
+click 805 502
+wait 3000
+# ok | the three sows there, one after the other | a click on her, Back, the next
+click 847 322
+wait 2500
+click 834 797
+wait 2500
+click 520 102
+wait 2000
+click 1150 370
+wait 2500
+# ok | Gestation 2, its red ones first | by its name on the map; five signs, each opens a sow
+click 520 102
+wait 2000
+click 815 178
+wait 3000
+click 826 429
+wait 2500
+click 520 102
+wait 2000
+click 867 423
+wait 2500
+click 520 102
+wait 2000
+click 679 509
+wait 2500
+click 520 102
+wait 2000
+click 949 466
+wait 2500
+click 520 102
+wait 2000
+click 1216 482
+wait 2500
+# ok | Gestation 3 | one lame, two off feed; the card of the pen names them
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 1245 447
+wait 3000
+click 989 537
+wait 2500
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 724 445
+wait 2500
+click 1258 286
+wait 2500
+click 625 541
+wait 2000
+# ok | Gestation 1 | one, slow to get up
+click 1150 181
+wait 1000
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 787 380
+wait 3000
+click 842 331
+wait 2500
+# ok | the farrowing rooms | two in Farrowing Room 2
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 1012 467
+wait 3000
+click 833 476
+wait 2500
+click 520 102
+wait 2000
+click 1013 441
+wait 2500
+# ok | the nurseries | one pen in each
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 1231 553
+wait 3000
+click 895 537
+wait 2500
+click 520 102
+wait 2000
+click 1190 576
+wait 3000
+click 971 411
+wait 2500
+# ok | quarantine | nothing there
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 1346 343
+wait 3000
+# stuck | is the list complete | the health page of the first page counts 6 lame ones and opens no list of them
+click 520 102
+wait 2000
+click 520 102
+wait 2000
+click 530 34
+wait 1500
+click 1189 319
+wait 2500
+click 1021 576
+wait 3000

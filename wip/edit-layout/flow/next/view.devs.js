@@ -25,8 +25,8 @@ function vdRead(d, cells, room) {
   // (what was set by hand on this device comes first: d.set)
   const set = d.set || {};
   if (d.kind === 'heat') {
-    const own = set.pens || {}, lv = (d.pens || []).map((c) => vdLamp(own, cells, c)).filter((x) => x > 0), on = lv.length, most = lv.find((x) => lv.filter((y) => y === x).length * 2 > on) || 0;
-    return Object.assign(R, { on: on, most: most, text: on + ' of ' + R.pens + ' on' });
+    const own = set.pens || {}, lv = (d.pens || []).map((c) => vdLamp(own, cells, c)).filter((x) => x > 0), on = lv.length, off = (d.pens || []).filter((c) => !(vdLamp(own, cells, c) > 0)), most = lv.find((x) => lv.filter((y) => y === x).length * 2 > on) || 0;
+    return Object.assign(R, { on: on, most: most, off: off, text: on + ' of ' + R.pens + ' on' });
   }
   if (d.kind === 'temp') { const t = step(21.2, 17, 0.1), hum = 56 + h % 9; return Object.assign(R, { t: t, hum: hum, text: t + ' °C, ' + hum + ' %' }); }
   if (d.kind === 'nh3') { const p = bad.ppm || step(5.2, 19, 0.1); return Object.assign(R, { ppm: p, high: p > 8, text: p + ' ppm' }); }
@@ -111,7 +111,7 @@ Object.assign(Component.prototype, {
   vdCells(rid) { return (this.IP && this.IP.cell[rid]) || {}; },
   vdIcon(kind) { const I = OVH.I; return { climate: I.chip, fan: I.fan, temp: I.temp, nh3: I.air, feeder: I.feeder, water: I.water, heat: I.lamp, camera: I.cam, floor: I.floor }[kind] || this.devPaths()[kind] || I.chip; },
   // where it is, in the words of Edit layout, and the code on its label
-  vdWhere(d) { const w = d.kind === 'camera' ? d.where.replace(/^Serves/, 'Watches') : d.where.replace(/^Serves the room · /, ''); return w.charAt(0).toLowerCase() + w.slice(1) + (d.code ? ' · ' + d.code : ''); },
+  vdWhere(d) { const w = d.kind === 'camera' ? d.where.replace(/^Serves/, 'Watches') : d.where.replace(/^Serves the room · /, ''); const t = w.charAt(0).toLowerCase() + w.slice(1); return (this.flEnter ? this.flEnter(t) : t) + (d.code ? ' · ' + d.code : ''); }, // (the room may lie turned on the screen: left and right are those of who comes in by the main door)
   // the lanes of some pens, by name
   vdLaneOf(r) { const D = this.Dv().room[r.id], nm = this.E.rowNames(r), by = {}; D.pens.concat(D.drawn || []).forEach((p) => { const i = p.end == null ? p.lane : r.lanes.length + p.end; by[p.code] = i == null ? '' : nm[i]; }); return (c) => by[c] || ''; },
   vdLanes(r, codes, short) { const of = this.vdLaneOf(r), on = new Set(codes.map(of)), all = this.E.rowNames(r).filter((x, i, a) => a.indexOf(x) === i).sort(this.E.byLetter), l = all.filter((x) => on.has(x)); return short ? vdShort(l, all) : vdPlaces(l); },
@@ -171,7 +171,7 @@ Object.assign(Component.prototype, {
     const air = d.kind === 'climate' && vdRead(this.vdAll(r.id).find((x) => x.kind === 'temp') || Object.assign({}, d, { kind: 'temp' }), {}, r.id);
     if (d.kind === 'climate') return page(H.sec('Now', '', 18) + '<div style="' + H.st({ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }) + '">' + H.kpi('Set to', '22', '°C', '', 'Auto') + H.kpi('Room', String(air.t), '°C', '', 'in range') + '</div>' + gap + trend('temp', air.t) + gap + trend('hum', air.hum));
     if (d.kind === 'fan') { const q = this.vdFan(); return OVP2.fan(Object.assign({}, E, { name: d.name, where: this.vdWhere(d), fan: q.fan, fanMode: q.mode, fanSaved: q.saved, fanMine: q.mine })); }
-    if (d.kind === 'heat') return OVP2.lamps(Object.assign({}, E, { name: d.name, of: R.pens, on: R.on, most: R.most, where: this.vdWhere(d) }));
+    if (d.kind === 'heat') return OVP2.lamps(Object.assign({}, E, { name: d.name, of: R.pens, on: R.on, most: R.most, off: R.on && R.off.length < 9 ? this.penRanges(R.off) : '', where: this.vdWhere(d) }));
     const set = d.set || {};
     if (d.id === 'g2-floor') return OVP2.floor(Object.assign({}, E, { name: d.name, fmode: set.fmode || E.fmode, ranNow: !!set.ran, where: this.vdWhere(d), part: this.vdPart(r, d.pens) && n(R.pens) }));
     if (d.kind === 'floor') { const hand = set.fmode === 'manual', run = set.ran ? 'Running' : hand ? 'Idle' : 'Auto', btn = (l, a, o) => H.wbtn('', l, a, o); return page(first(H.seg(['Auto', 'Manual'], hand ? 1 : 0, 'fmode')) + big(run, set.ran ? '12 min' : 'ran at 10:00') +
@@ -194,12 +194,14 @@ Object.assign(Component.prototype, {
     r.vidStyle = r.vidStyle.replace(/right: 16px; bottom: [^;]+;/, 'right: ' + Math.round(b.right - a.right) + 'px; top: ' + Math.round(a.top - b.top) + 'px;').replace('width: 360px;', 'width: ' + Math.round(a.width) + 'px;').replace('z-index: 4;', 'z-index: 31;').replace(/animation: [^;]+;?/, '');
     const cams = this.vdAll(u.roomId).filter((d) => d.kind === 'camera'), go = (k) => () => { const n = cams.length, i = u.icam ? u.icam.i || 0 : 0; if (n) this.vdOpen(cams[(i + k + n) % n].id); }; r.camPrev = go(-1); r.camNext = go(1); r.closeCam = () => this.ovAct('devback');
   },
-  // where the room's cameras stand: over the end of what they watch, on the side of the nearer wall, looking along it
+  // where the picture of a camera is taken from: over the end of what it watches, on the side of the nearer wall, looking along it. On the map it is what Edit layout shows: a mark over the middle
+  // of the pens it watches (at), and these pens, lane by lane (areas). Nobody entered where it hangs, so no pole and no cone stand there
   vdSpots(rm, X0, Z0, W, L, YF) {
     return this.vdAll(rm.id).filter((d) => d.kind === 'camera').map((d) => {
       const ps = rm.pens.concat(rm.spens || []).filter((p) => d.pens.indexOf(p.code) >= 0), b = ps.length ? { x0: Math.min(...ps.map((p) => p.x - p.sx / 2)), x1: Math.max(...ps.map((p) => p.x + p.sx / 2)), z0: Math.min(...ps.map((p) => p.z - p.sz / 2)), z1: Math.max(...ps.map((p) => p.z + p.sz / 2)) } : { x0: X0, x1: X0 + W, z0: Z0 - L, z1: Z0 };
       const x = (b.x0 + b.x1) / 2, door = (b.z0 + b.z1) / 2 > Z0 - L / 2, z = door ? Math.min(Z0 - 0.4, b.z1 + 0.9) : Math.max(Z0 - L + 0.4, b.z0 - 0.9), reach = Math.min(14, Math.max(2.5, (b.z1 - b.z0) * 0.7 + 0.9));
-      return { key: 'cam:' + d.id, i: d.nth, kind: 'room', code: '', name: rm.r.name + ', ' + d.name.toLowerCase(), pos: [x, YF + 2.5, z], tgt: [x, YF + 0.2, z + (door ? -reach : reach)], fov: 78 };
+      const by = {}; ps.forEach((p) => { const q = by[p.lane] || (by[p.lane] = [1e9, -1e9, 1e9, -1e9]); q[0] = Math.min(q[0], p.x - p.sx / 2); q[1] = Math.max(q[1], p.x + p.sx / 2); q[2] = Math.min(q[2], p.z - p.sz / 2); q[3] = Math.max(q[3], p.z + p.sz / 2); });
+      return { at: [x, (b.z0 + b.z1) / 2], areas: Object.keys(by).map((k) => by[k]), key: 'cam:' + d.id, i: d.nth, kind: 'room', code: '', name: rm.r.name + ', ' + d.name.toLowerCase(), pos: [x, YF + 2.5, z], tgt: [x, YF + 0.2, z + (door ? -reach : reach)], fov: 78 };
     });
   },
   // ---------- one lane ----------
@@ -303,7 +305,7 @@ Object.assign(Component.prototype, {
       const sub = [part ? this.penRanges(s.pens) : '', shared ? 'No reading for this lane, shared with ' + vdPlaces(s.others.sort(this.E.byLetter)) : '', shared && !R.stopped ? 'Whole line: ' + R.text : ''].filter(Boolean);
       return '<button type="button"' + H.A('vldev:' + d.id) + ' style="' + line + (i ? '' : ' border-top: 0;') + '"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;"><span>' + H.esc(d.name) + '</span>' + sub.map(quiet).join('') + '</span>' + (shared && !R.stopped ? '' : '<span style="font-weight: 600; white-space: nowrap;' + (hot ? ' color: ' + hot + ';' : '') + '">' + H.esc(R.text) + (R.high ? ', high' : '') + '</span>') + H.icon(H.I.chev, 15) + '</button>';
     }).join('');
-    return '<div style="display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px;"><span style="flex: 1; display: flex; flex-direction: column;"><span style="font-size: 18px; font-weight: 600; letter-spacing: -.01em;">' + H.esc(this.vlName(r, L.i)) + '</span><span style="font-size: 12.5px; color: ' + K.muted + ';">' + (sp ? 'Space, no pens' : bare ? 'Spaces, no pens' : pens.length + (pens.length === 1 ? ' pen' : ' pens')) + '</span></span><button type="button"' + H.A('close') + ' aria-label="Close the ' + (sp ? 'space' : 'lane') + '" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; background: transparent; color: ' + K.muted + '; cursor: pointer;">' + H.icon('m18 6-12 12M6 6l12 12', 16) + '</button></div>' + (bare ? '' :
+    return H.head(this.vlName(r, L.i), sp ? 'Space, no pens' : bare ? 'Spaces, no pens' : pens.length + (pens.length === 1 ? ' pen' : ' pens'), '') + '<div style="height: 12px;"></div>' + (bare ? '' :
       this.tkBox('<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px;">' + (pigs.length ? pigs.map((p) => '<span style="font-size: 22px; line-height: 26px; font-weight: 600;">' + p[0].toLocaleString('en-GB') + '</span><span style="font-size: 13px; color: ' + K.muted + '; margin-right: 8px;">' + p[1] + '</span>').join('') : '<span style="font-size: 13.5px;">No pigs here</span>') + '</div>' + look) +
       '<div style="height: 12px;"></div>' + this.tkBox((devs.length ? '<div style="font-size: 12.5px; color: ' + K.muted + ';">Today</div>' + rows : '') + (no.length ? '<div style="' + (devs.length ? 'border-top: 1px solid #EEF0EA; padding-top: 10px; margin-top: 4px;' : '') + '">' + quiet('No ' + no.join(' or ') + ' line on this lane') + '</div>' : '')));
   }

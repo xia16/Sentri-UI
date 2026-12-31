@@ -4,7 +4,7 @@ This is unfinished work, shared with the developers (their start page is [README
 
 ## Where it lives
 
-- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Rounds 35 to 45 (28 and 29 December) are version `1798598790-aec1`, published on 30 December 2026 at the owner's request; this folder is one round further (round 46, not on the canvas yet). The version before it, with rounds 30 to 34, is `1798528862-da02`. The live version id can be newer than that without a change to the design, because the canvas app updates its own files after a publish. Earlier versions, to go back to: rounds 10 to 29 `1798186365-f743` (25 December), round 9 `1797609785-d8b6`.
+- **Canvas:** https://claude.ai/artifact/3d1Q4z2YMnFwmFBXtaCeMm#artboard-OneScreen (artifact "Sentri AI-first desktop", slug `15394c53-c767-4178-a99f-287167e3eb10`, public). Rounds 35 to 45 (28 and 29 December) are version `1798598790-aec1`, published on 30 December 2026 at the owner's request; this folder is two rounds further (rounds 46 and 47, not on the canvas yet). The version before it, with rounds 30 to 34, is `1798528862-da02`. The live version id can be newer than that without a change to the design, because the canvas app updates its own files after a publish. Earlier versions, to go back to: rounds 10 to 29 `1798186365-f743` (25 December), round 9 `1797609785-d8b6`.
 - **Page "Try it: one screen"** (board `OneScreen.dc.html`): Home › Farm view › Edit layout in the top bar.
 - **This folder** has the same layout as the scratch folder it came from, so every tool runs unchanged:
   - `flow/next/` holds the working source.
@@ -42,7 +42,7 @@ node tools/lean.cjs next/ActLayout3JS.dc.html ../one/ActLayout3JS.dc.html   # a 
 Keep it quick. The owner wants fast rounds and is the reviewer.
 
 ```
-cd next && node --test tests/*.test.mjs                 # all pass at round 46, 973 tests
+cd next && node --test tests/*.test.mjs                 # all pass at round 47, 974 tests
 ```
 
 Browser checks need Playwright. Set `PW` to its folder (`<repo>/node_modules/playwright`, after `npm i` and `npx playwright install chromium`):
@@ -54,6 +54,27 @@ PW=... ROOT=$PWD/../one OUT=/tmp/shots node tools/r9_merge_probe.cjs         # d
 ```
 
 `DAY=1` forces the day look. Without it you get the darker look the owner sees. Look at the screenshots, not only the counts.
+
+### The tree of walkthroughs, before every push
+
+The scripts in `cases/walks/` check that one thing behaves. They do not say whether a person gets a whole job done, or whether two things that are the same look and work the same. For that somebody walks whole jobs from pictures only, as a worker, a breeder, an electrician, the manager would, and writes down at every step what they wanted and what happened. The tree of these walks is [notes/walk-tree.md](notes/walk-tree.md): who does what, which steps were found at once, which were not, and which jobs nobody ever walked. It lives in `flow/cases/ux/` (`tree.json`, one list of steps per walk, and in `seen/` what was on the screen after every step).
+
+The owner wants this as a gate (31 December 2026): nothing that changes the console is pushed before the tree was checked and what it marks was walked. In this folder:
+
+```
+export PW=<repo>/node_modules/playwright
+node flow/tools/tree.cjs check --round 48 --what "what was changed"   # plays every walk on one/, marks only the steps that look different since
+node flow/tools/tree.cjs pictures --marked 1 /tmp/w                   # the pictures of these steps: look at every one, as the person of that walk
+node flow/tools/tree.cjs keep --marked 1 --by "who looked"            # what is on the screen now is the new measure (keep worker_a …: a whole walk that was done anew)
+node flow/tools/tree.cjs show                                         # writes notes/walk-tree.md
+node flow/tools/tree.cjs gate                                         # no browser: OK, or what is still open
+```
+
+A walk that looks the same stands, nobody walks it again. A colour or a corner does not touch a walk; a word, a name on the map that moved, a button that is gone or a picture that looks different does. A change that shows on many steps, another top bar for instance, is marked where it can be seen once, not on every one of them. (The first check of round 47 had marked 391 of 421 steps because of one number in the bar; it marks 83 now, and 13 of 491 for the three small repairs that followed.) When a walk cannot go on because a flow has changed, write its steps anew from the marked one on: the tool finds a button that only moved by its name, and writes its new place into the walk when it is kept; it does not find one that is called something else. A job that nobody walked does not stop a push, it stays on the tree as never walked.
+
+A walk can start on another farm: the line `load cases/farms/two-wings.json` puts it in. With every round, walk one job the tree calls never walked: three of them gave five more faults after seven testers had been through round 47.
+
+While walking, look at design as well: the same act has the same button at the same place, the same kind of text has the same size and grey. `LOOKS=<file>` in front of a walk script writes down how every button, field and title is drawn, and `node flow/tools/consist.cjs <file> …` lists the ways the same kind of thing is drawn.
 
 ## Publish
 
@@ -87,6 +108,8 @@ When a round lands and the owner agrees, bring this folder to `main` with a pull
 
 ## Open owner calls
 
+- **Round 47 (31 December): whole jobs, walked like a real tester, and the tree that keeps them.** Not on the canvas yet. What was found, what was repaired and seven questions for the owner: `notes/walkthroughs-round47-2026-12-31.md`; the tree: `notes/walk-tree.md`.
+- **Round 46 (30 December): loose pigs stay loose in Farm view, and rooms and pens turn to fit the screen.** Not on the canvas yet. Log: `next/BUILD_LOG.md`.
 - **Rounds 36 to 45 (28 and 29 December): the developers' second report, and four passes of 50 testers with their repairs.** On the canvas since 30 December. What was found, what is open and where to go on: `notes/edit-layout-rounds36-45-2026-12-29.md`.
 - **Round 35 (28 December): each step in a room shows only the marks it needs.** On the canvas since 30 December. Before and after, how it was tested and what is open: `notes/edit-layout-round35-2026-12-28.md`.
 - **Round 34 (27 December): what two developers found in round 29, repaired.** On the canvas since 28 December. What was done, how it was tested and what is open: `notes/edit-layout-round34-2026-12-27.md`.

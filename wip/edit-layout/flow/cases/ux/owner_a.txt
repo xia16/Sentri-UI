@@ -1,0 +1,100 @@
+# ok | open the plan of the farm | Farm view, then Edit layout
+click 1140 34
+wait 1500
+click 1257 103
+wait 2000
+# ok | a new zone "East" on free ground | Add zone, dragged as large as it shall be, the name typed
+click 348 103
+wait 1500
+click 163 851
+wait 1500
+click 232 851
+wait 1200
+drag 420 230 700 420
+wait 1500
+type East
+key Enter
+wait 800
+# ok | its first room, "Gilts" | the button in the empty zone
+click 557 482
+wait 1500
+type Gilts
+key Enter
+wait 500
+# ok | a lane of 6 pens for gilts | the pen type, then the number of pens
+click 340 438
+wait 1500
+click 1200 795
+wait 1500
+type 6
+key Enter
+wait 800
+# ok | make the room as long as its pens | a wall is dragged
+click 1391 180
+wait 1200
+drag 574 184 574 290
+wait 1000
+# ok | a second room, "Sows", beside it | Add room, dragged
+click 114 103
+wait 1500
+click 342 103
+wait 1500
+drag 640 420 757 567
+wait 1500
+type Sows
+key Enter
+wait 500
+# slow | a lane of 10 stalls | the list has another order than in the first room: the wrong pen was clicked, Change put it right
+click 575 401
+wait 1500
+click 1204 344
+wait 1500
+click 1356 244
+wait 1200
+click 1242 433
+wait 1500
+double 1322 297
+type 10
+key Enter
+wait 800
+# ok | a second lane, and the walkway between them | Duplicate, then dragged to the wall
+click 1159 733
+wait 1500
+drag 604 641 702 641
+wait 1000
+# ok | the door in the middle of the short wall | dragged along the wall
+drag 624 737 580 737
+wait 1000
+# ok | a path between the two doors | Add path, a click on each door
+click 114 103
+wait 800
+click 114 103
+wait 1500
+click 565 103
+wait 1000
+click 369 330
+wait 500
+click 482 330
+wait 1500
+# ok | save, and look at both rooms as they are every day | Done, then a click on each
+click 1377 103
+wait 2500
+click 358 265
+wait 2500
+click 112 103
+wait 2000
+click 699 530
+wait 2500
+click 114 853
+wait 2500
+# ok | the sows of the second lane look at the wall: turn them round | Turn the pens around, on the card of the lane
+click 164 853
+wait 1500
+click 1257 103
+wait 2000
+click 320 672
+wait 1200
+click 1185 582
+wait 1500
+click 1377 103
+wait 2500
