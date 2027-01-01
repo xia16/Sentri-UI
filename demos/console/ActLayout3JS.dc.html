@@ -1156,7 +1156,7 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["tasks","task:rx09","pigsow","piggilt","pigsub","pigbatch","locroom","locpen","locgroup","locfilter","saved","view","batchlist","viewbatch","viewbatchtask","actionsmenu","pigwaiting","devicesetup","devicefeeder","devicepens","addpens","typepicker","newtypeinline","ungroupsel","viewroom","picked","addmenu","typemanager","device","devicenew","viewpen","viewcam","editfromview","doneask","endrow","sickview","doors","movezone","night","intronight","introroom","introgest","introlist","introcam","intropen","zone","section","room","lane","pentype","place","select","newsection","confirm","draw","drawn","drawing","roomsize","roomedit","repeat","shape","fit","removed","intro","start","draft","pens","ready","sickroom","grouped","dup","plan","edit","mixed","grouptype","farm-acres","farm-groupgest","farm-weaner","farm-sketch","bxlist","bxbatch","bxtask","bxfilter","bxdates","bxdone","bxcompare","bxher","pgprofile","pgflagged","pgperf","pglog","pgpen","lcroom","lctrend","lcsiblings","eqtiles","eqfan","eqpick","flauto","flpinned","flmanual","flshow","lcview","lcselect","lcticks","lcpigs","eqfeed","eqcam"],"default":"saved"},"$preview":{"width":1360,"height":830}}'>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["tasks","task:rx09","pigsow","piggilt","pigsub","pigbatch","locroom","locpen","locgroup","locfilter","saved","view","batchlist","viewbatch","viewbatchtask","actionsmenu","pigwaiting","devicesetup","devicefeeder","devicepens","addpens","typepicker","newtypeinline","ungroupsel","viewroom","picked","addmenu","typemanager","device","devicenew","viewpen","viewcam","editfromview","doneask","endrow","sickview","doors","movezone","night","intronight","introroom","introgest","introlist","introcam","intropen","zone","section","room","lane","rows","rowsfeed","pentype","place","select","newsection","confirm","draw","drawn","drawing","roomsize","roomedit","repeat","shape","fit","removed","intro","start","draft","pens","ready","sickroom","grouped","dup","plan","edit","mixed","grouptype","farm-acres","farm-groupgest","farm-weaner","farm-sketch","bxlist","bxbatch","bxtask","bxfilter","bxdates","bxdone","bxcompare","bxher","pgprofile","pgflagged","pgperf","pglog","pgpen","lcroom","lctrend","lcsiblings","eqtiles","eqfan","eqpick","flauto","flpinned","flmanual","flshow","lcview","lcselect","lcticks","lcpigs","eqfeed","eqcam"],"default":"saved"},"$preview":{"width":1360,"height":830}}'>
 // <inlined>
 const LAYOUT_ENGINE = (function () {
 // Layout engine: the farm as a plain document (JSON, centimetres) and every rule that turns it into geometry.
@@ -1289,6 +1289,21 @@ function aisleOf(room) {
   if (typeof a === 'number') return { wall: a, between: a };
   return { wall: a.wall != null ? a.wall : AISLE, between: a.between != null ? a.between : AISLE };
 }
+// a lane's name: the letter its pens are numbered with. A lane may be given its own (rowNames keeps them unique);
+// the others take the letters by place, skipping any letter a named lane already holds
+function rowNames(room) {
+  const rows = (room.lanes || []).concat(room.ends || []);
+  const named = new Set(rows.filter((x) => x && x.name).map((x) => x.name)), used = new Set();
+  return rows.map((x, i) => {
+    if (x && x.name) return x.name;
+    let k = i, t = letter(k);
+    while (named.has(t) || used.has(t)) t = letter(++k);
+    used.add(t);
+    return t;
+  });
+}
+// the corridor in front of lane j, between it and lane j - 1: its own width, or the room's
+const gapOf = (room, al, j) => { const g = ((room.lanes || [])[j] || {}).gap; return num(g) ? Math.max(0, g) : al.between; };
 const quarter = (room) => (((Math.round((room.rot || 0) / 90)) % 4) + 4) % 4;
 const WALLS = { south: 0, east: 1, north: 2, west: 3 };
 const wallOfRot = (rot) => ['south', 'east', 'north', 'west'][(((Math.round(rot / 90)) % 4) + 4) % 4];
@@ -1386,8 +1401,9 @@ function penRanges(codes) {
     return out.join(', ');
   }).join(', ');
 }
-// a pens device's line on the floor: it starts in the cross aisle by the door, runs up the aisles beside the lanes it serves,
-// and sends a short stub to each pen's edge. It stays in the aisles, so it never crosses a pen. Segments are [u1, v1, u2, v2] in cm.
+// a pens device's line on the floor: it starts in the cross aisle by the door, runs up the aisles the pens face (their troughs' side),
+// and sends a short drop to each pen's trough. It stays in the aisles, so it never crosses a pen. Segments are [u1, v1, u2, v2] in cm.
+// A pen turned on its own gets its drop from the aisle behind its lane: the line branches there.
 function routeOf(codes, pens, cps) {
   const S = codes.map((c) => pens.find((p) => p.code === c)).filter((p) => p && p.shape == null);
   if (!S.length || !cps || !cps.length) return null;
@@ -1395,12 +1411,13 @@ function routeOf(codes, pens, cps) {
   const U0 = Math.min(...us), U1 = Math.max(...us), V0 = Math.min(...vs), V1 = Math.max(...vs);
   const lanes = {};
   pens.filter((p) => p.end == null && p.shape == null && p.lane != null).forEach((p) => {
-    const L = lanes[p.lane] || (lanes[p.lane] = { i: p.lane, uc: p.u, half: 0, vmin: Infinity, vmax: -Infinity, first: null, last: null });
-    L.half = Math.max(L.half, p.su / 2 + 7); L.vmin = Math.min(L.vmin, p.v - p.sv / 2); L.vmax = Math.max(L.vmax, p.v + p.sv / 2);
+    const L = lanes[p.lane] || (lanes[p.lane] = { i: p.lane, lo: Infinity, hi: -Infinity, face: 0, first: null, last: null });
+    L.lo = Math.min(L.lo, p.u - p.su / 2 - 7); L.hi = Math.max(L.hi, p.u + p.su / 2 + 7);
+    L.face += p.front ? p.front[0] : 1;
     if (!L.first || p.j < L.first.j) L.first = p;
     if (!L.last || p.j > L.last.j) L.last = p;
   });
-  const LS = Object.values(lanes).sort((a, b) => a.uc - b.uc);
+  const LS = Object.values(lanes).sort((x, y) => x.lo - y.lo);
   const all = pens.filter((p) => p.shape == null);
   const doorLow = LS.length ? LS.every((L) => !L.last || L.first.v <= L.last.v) : true;
   const near = doorLow ? Math.min(...all.map((p) => p.v - p.sv / 2)) : Math.max(...all.map((p) => p.v + p.sv / 2));
@@ -1408,49 +1425,40 @@ function routeOf(codes, pens, cps) {
   // the aisles: left of the first lane, between lanes, right of the last; one is there only if it is 40 cm or more
   const n = LS.length, aisles = [];
   for (let k = 0; k <= n; k++) {
-    const lo = k === 0 ? U0 : LS[k - 1].uc + LS[k - 1].half, hi = k === n ? U1 : LS[k].uc - LS[k].half;
+    const lo = k === 0 ? U0 : LS[k - 1].hi, hi = k === n ? U1 : LS[k].lo;
     aisles.push(hi - lo >= 40 ? (lo + hi) / 2 : null);
   }
   const segs = [], use = {}, beside = {};
   const mark = (k, v) => { (beside[k] = beside[k] || []).push(v); };
   const take = (k, v) => { use[k] = use[k] == null ? v : (Math.abs(v - vf) > Math.abs(use[k] - vf) ? v : use[k]); };
-  // lane pens: each lane is served from one aisle beside it; two neighbouring lanes share the aisle between them
-  const servedLanes = [...new Set(S.filter((p) => p.end == null).map((p) => p.lane))].map((i) => LS.findIndex((L) => L.i === i)).filter((x) => x >= 0).sort((a, b) => a - b);
-  const side = {};
-  servedLanes.forEach((pos, q) => {
-    const left = pos, right = pos + 1;
-    let k;
-    if (use[left] != null || side[pos - 1] === left) k = left;
-    else if (servedLanes[q + 1] === pos + 1 && aisles[right] != null) k = right;
-    else k = aisles[right] != null ? right : (aisles[left] != null ? left : null);
-    if (k == null) return;
-    side[pos] = k;
-    use[k] = use[k] == null ? vf : use[k];
-  });
+  // lane pens: from the aisle each pen's trough faces (aisle pos is left of lane pos, pos + 1 right of it)
   S.filter((p) => p.end == null).forEach((p) => {
-    const pos = LS.findIndex((L) => L.i === p.lane), k = side[pos];
-    if (k == null) return;
-    const ua = aisles[k], L = LS[pos], edge = k === pos ? L.uc - L.half + 4 : L.uc + L.half - 4;
+    const pos = LS.findIndex((L) => L.i === p.lane);
+    if (pos < 0) return;
+    const pf = p.front && p.front[0] < 0 ? -1 : 1;
+    let k = pf > 0 ? pos + 1 : pos, reach = true;
+    // no corridor in front of the troughs: the line keeps to the corridor behind, with no drop (a drop there would meet the pen's back)
+    if (aisles[k] == null) { k = pf > 0 ? pos : pos + 1; reach = false; }
+    if (aisles[k] == null) return;
     take(k, p.v); mark(k, p.v);
-    segs.push([ua, p.v, edge, p.v]);
+    if (reach) segs.push([aisles[k], p.v, p.u + pf * (p.su / 2 - 4), p.v]);
   });
-  // row pens (across the room): from the nearest aisle, along the gap in front of the row, then in
-  const laneMid = LS.length ? (Math.min(...LS.map((L) => L.vmin)) + Math.max(...LS.map((L) => L.vmax))) / 2 : (V0 + V1) / 2;
+  // row pens (across the room): from the nearest aisle, along the gap in front of the row's troughs, then in
   S.filter((p) => p.end != null).forEach((p) => {
     let k = null;
-    aisles.forEach((a, i) => { if (a != null && (k == null || Math.abs(a - p.u) < Math.abs(aisles[k] - p.u))) k = i; });
+    aisles.forEach((x, i) => { if (x != null && (k == null || Math.abs(x - p.u) < Math.abs(aisles[k] - p.u))) k = i; });
     if (k == null) return;
-    const toward = p.v > laneMid ? -1 : 1, edge = p.v + toward * (p.sv / 2 - 4), gap = p.v + toward * (p.sv / 2 + 8);
+    const toward = p.front && p.front[1] < 0 ? -1 : 1, edge = p.v + toward * (p.sv / 2 - 4), gap = p.v + toward * (p.sv / 2 + 8);
     take(k, gap); mark(k, gap);
     if (Math.abs(aisles[k] - p.u) > 1) segs.push([aisles[k], gap, p.u, gap]);
     segs.push([p.u, gap, p.u, edge]);
   });
-  const ks = Object.keys(use).map(Number).sort((a, b) => a - b);
+  const ks = Object.keys(use).map(Number).sort((x, y) => x - y);
   if (!ks.length) return null;
   ks.forEach((k) => { if (Math.abs(use[k] - vf) > 1) segs.unshift([aisles[k], vf, aisles[k], use[k]]); });
   if (ks.length > 1) segs.unshift([aisles[ks[0]], vf, aisles[ks[ks.length - 1]], vf]);
-  // the device stands in its aisle beside the middle of the pens it serves
-  const k0 = ks.find((k) => beside[k]) != null ? ks.find((k) => beside[k]) : ks[0], nv = beside[k0] || [vf];
+  // the device stands in the aisle that serves the most of its pens, beside their middle
+  const k0 = ks.slice().sort((x, y) => (beside[y] || []).length - (beside[x] || []).length)[0], nv = beside[k0] || [vf];
   return { segs: segs.map((g) => g.map((x) => Math.round(x))), u: Math.round(aisles[k0]), v: Math.round((Math.min(...nv) + Math.max(...nv)) / 2) };
 }
 function devicesOf(room, cps, pens) {
@@ -1490,38 +1498,47 @@ function orientOf(main, aLeft, L) {
 }
 
 // the room's frame: u across from the left wall as you walk in, v away from the door wall. Lanes run along v.
-function roomGeom(room, tm) {
+function roomGeom(room, tm, hits) {
+  if (!hits && Array.isArray(room.pillars) && room.pillars.length) {
+    let g = roomGeom(room, tm, {});
+    for (let k = 0; k < 3; k++) { const h = pillarHits(room, g), g2 = roomGeom(room, tm, h); const same = g2.dL === g.dL; g = g2; if (same) break; }
+    return g;
+  }
+  hits = hits || {};
   const al = aisleOf(room);
   const lanesIn = room.lanes || [];
   const endsIn = room.ends || [];
   const n = lanesIn.length;
+  const names = rowNames(room);
   const tyOf = (u) => tm[u.type] || { id: u.type, name: '?', uses: ['Gestation'], perPen: { Gestation: 1 }, w: 100, l: 100 };
   // the lanes: how deep each is and what its runs are, before anyone knows which side is A
-  const dims = lanesIn.map((l) => {
-    let dm = 0, len = 0, nn = 0;
+  // a lane's pens in order from the door: each its own width, a cross alley before any pen that has one, and past any pillar on the lane's line
+  const runsOf = (l, block) => {
+    let dm = 0, c = 0, nn = 0;
+    const over = (l && l.pens) || {}, B = (block || []).slice().sort((a, b) => a[0] - b[0]);
     const runs = l.runs.map((u, kk) => {
       const t = tyOf(u);
       dm = Math.max(dm, t.l);
-      const o = { k: kk, type: u.type, w: t.w, d: t.l, h: heightOf(t.uses[0]), n: u.n, off: len, i0: nn };
-      len += u.n * t.w + (kk < l.runs.length - 1 ? GAP : 0);
+      const ws = [], offs = [], off = c;
+      for (let j = 0; j < u.n; j++) {
+        const ov = over[nn + j + 1] || {}, w = num(ov.w) && ov.w > 0 ? ov.w : t.w;
+        if (num(ov.gap) && ov.gap > 0) c += ov.gap;
+        for (let q = 0; q < B.length; q++) if (B[q][0] < c + w && B[q][1] > c) c = B[q][1];
+        offs.push(c - off); ws.push(w); c += w;
+      }
+      const o = { k: kk, type: u.type, w: t.w, d: t.l, h: heightOf(t.uses[0]), n: u.n, off: off, i0: nn, ws: ws, offs: offs, span: c - off };
+      if (kk < l.runs.length - 1) c += GAP;
       nn += u.n;
       return o;
     });
-    return { dm: dm, len: len, nn: nn, runs: runs };
-  });
+    return { dm: dm, len: c, nn: nn, runs: runs };
+  };
+  const dims = lanesIn.map((l, i) => runsOf(l, hits[i]));
   // end rows: a row of pens across the room, at the far end or by the main door.
   // A pen's w runs along the row (its frontage), its l is how deep it stands.
   const edims = endsIn.map((e, k) => {
-    let len = 0, depth = 0, nn = 0;
-    const runs = e.runs.map((u, kk) => {
-      const t = tyOf(u);
-      depth = Math.max(depth, t.l);
-      const o = { k: kk, type: u.type, w: t.w, d: t.l, h: heightOf(t.uses[0]), n: u.n, off: len, i0: nn };
-      len += u.n * t.w + (kk < e.runs.length - 1 ? GAP : 0);
-      nn += u.n;
-      return o;
-    });
-    return { k: k, at: e.at === 'door' ? 'door' : 'far', runs: runs, len: len, depth: depth, n: nn };
+    const R = runsOf(e);
+    return { k: k, at: e.at === 'door' ? 'door' : 'far', runs: R.runs, len: R.len, depth: R.dm, n: R.nn };
   });
   const maxLen = Math.max(0, ...dims.map((d) => d.len));
   const doorRows = edims.filter((e) => e.at === 'door'), farRows = edims.filter((e) => e.at === 'far');
@@ -1536,7 +1553,7 @@ function roomGeom(room, tm) {
     if (rev) order.reverse();
     const lanes = new Array(n);
     let cx = al.wall + shift;
-    order.forEach((i, k) => { const d = dims[i]; lanes[i] = { i: i, x0: cx, x1: cx + d.dm, runs: d.runs, len: d.len, n: d.nn }; cx += d.dm + (k < n - 1 ? al.between : al.wall); });
+    order.forEach((i, k) => { const d = dims[i]; lanes[i] = { i: i, name: names[i], gap: i > 0 ? gapOf(room, al, i) : null, x0: cx, x1: cx + d.dm, runs: d.runs, len: d.len, n: d.nn }; cx += d.dm + (k < n - 1 ? gapOf(room, al, Math.max(i, order[k + 1])) : al.wall); });
     return { lanes: lanes, W: n ? cx : 900 };
   };
   const wl = standAt(room.aLeft === false, 0).W;
@@ -1563,7 +1580,7 @@ function roomGeom(room, tm) {
     const cand = [];
     if (al.wall > 0) { cand.push(al.wall / 2); cand.push(W - al.wall / 2); }
     const byX = st.lanes.slice().sort((a, b) => a.x0 - b.x0);
-    for (let k = 0; k + 1 < byX.length; k++) cand.push((byX[k].x1 + byX[k + 1].x0) / 2);
+    for (let k = 0; k + 1 < byX.length; k++) if (byX[k + 1].x0 - byX[k].x1 >= 80) cand.push((byX[k].x1 + byX[k + 1].x0) / 2);
     if (cand.length) autoU = cand.reduce((b, c) => (Math.abs(c - W / 2) < Math.abs(b - W / 2) ? c : b), cand[0]);
   }
   const doors = readDoors(room, cps, Math.min(Math.max(autoU, 110), W - 110));
@@ -1571,10 +1588,19 @@ function roomGeom(room, tm) {
   const o = orientOf(main, room.aLeft, dL);
   if (o.rev !== (room.aLeft === false)) { st = stand(o.rev); }
   // each end row is centred across the room; it is counted from the side lane A is on
-  const ends = edims.map((e) => ({ i: n + e.k, k: e.k, at: e.at, v0: e.v0, depth: e.depth, len: e.len, n: e.n, runs: e.runs, u0: (dW - e.len) / 2 }));
+  const ends = edims.map((e) => ({ i: n + e.k, k: e.k, name: names[n + e.k], at: e.at, v0: e.v0, depth: e.depth, len: e.len, n: e.n, runs: e.runs, u0: (dW - e.len) / 2 }));
   const ow = W + 2 * TW, ol = L + 2 * TW;
   const odd = quarter(room) % 2 === 1;
-  return { W: W, L: L, dW: dW, dL: dL, ou: ou, ov: ov, TW: TW, FRONT: FRONT, BACK: BACK, v0: v0, aisle: al, lanes: st.lanes, ends: ends, doors: doors, doorX: main.side === 'front' ? main.u : W / 2, vflip: o.vflip, rev: o.rev, entry: main.side, ow: ow, ol: ol, fw: odd ? ol : ow, fl: odd ? ow : ol };
+  return { pillars: (room.pillars || []).map((p, i) => ({ i: i, u: p.u, v: p.v, s: p.s || PILLAR })), W: W, L: L, dW: dW, dL: dL, ou: ou, ov: ov, TW: TW, FRONT: FRONT, BACK: BACK, v0: v0, aisle: al, lanes: st.lanes, ends: ends, doors: doors, doorX: main.side === 'front' ? main.u : W / 2, vflip: o.vflip, rev: o.rev, entry: main.side, ow: ow, ol: ol, fw: odd ? ol : ow, fl: odd ? ow : ol };
+}
+const PILLAR = 40; // a pillar's side, cm
+function pillarHits(room, g) {
+  const out = {};
+  (room.pillars || []).forEach((p) => {
+    const s = p.s || PILLAR, pv = g.vflip ? g.dL - p.v : p.v;
+    g.lanes.forEach((ln) => { if (p.u + s / 2 > ln.x0 && p.u - s / 2 < ln.x1) (out[ln.i] = out[ln.i] || []).push([pv - s / 2 - g.v0, pv + s / 2 - g.v0]); });
+  });
+  return out;
 }
 function cornersOf(room, gm) { return room.outline && room.outline.length ? room.outline : [[0, 0], [gm.W, 0], [gm.W, gm.L], [0, gm.L]]; }
 const typesMap = (doc) => { const m = {}; doc.types.forEach((t) => { m[t.id] = t; }); return m; };
@@ -1643,22 +1669,34 @@ function derive(doc, opts) {
     const pens = [];
     // pens are counted from the main door: when that is at the far end, the lanes are laid out from there
     const vf = (v) => (gm.vflip ? gm.dL - v : v);
-    gm.lanes.forEach((ln) => ln.runs.forEach((ru) => {
-      for (let j = 0; j < ru.n; j++) {
-        const jj = ru.i0 + j;
-        pens.push({ code: letter(ln.i) + (jj + 1), lane: ln.i, run: ru.k, j: jj, jr: j, type: ru.type, u: (ln.x0 + ln.x1) / 2, v: vf(gm.v0 + ru.off + j * ru.w + ru.w / 2), su: ru.d - 14, sv: ru.w - Math.min(10, ru.w * 0.16), h: ru.h, bad: false, outside: false, overlap: false });
-      }
-    }));
+    // a lane is as deep as its deepest pen; shallower pens line up at the lane's front (the trough side), so no pen reaches into a corridor
+    // a lane's fronts face the wider corridor beside it (two lanes back to back face away from each other); flip turns them
+    const byX = gm.lanes.slice().sort((a, b) => a.x0 - b.x0);
+    const along = gm.vflip ? -1 : 1;
+    gm.lanes.forEach((ln) => {
+      const L = r.lanes[ln.i] || {}, k = byX.indexOf(ln), left = k > 0 ? ln.x0 - byX[k - 1].x1 : ln.x0, right = k < byX.length - 1 ? byX[k + 1].x0 - ln.x1 : gm.dW - ln.x1;
+      let f = right > left + 1 ? 1 : left > right + 1 ? -1 : ((ln.x0 + ln.x1) / 2 <= gm.dW / 2 ? 1 : -1);
+      if (L.flip) f = -f;
+      ln.runs.forEach((ru) => {
+        for (let j = 0; j < ru.n; j++) {
+          const jj = ru.i0 + j, ov = (L.pens || {})[jj + 1] || {}, w = ru.ws ? ru.ws[j] : ru.w, off = ru.offs ? ru.offs[j] : j * ru.w, pf = ov.flip ? -f : f;
+          pens.push({ code: ln.name + (jj + 1), lane: ln.i, run: ru.k, j: jj, jr: j, type: ru.type, u: f > 0 ? ln.x1 - ru.d / 2 : ln.x0 + ru.d / 2, v: vf(gm.v0 + ru.off + off + w / 2), su: ru.d - 14, sv: w - Math.min(10, w * 0.16), w: w, front: [pf, 0], along: [0, along], mirror: L.pattern === 'mirror-pairs' && jj % 2 === 1, h: ru.h, bad: false, outside: false, overlap: false });
+        }
+      });
+    });
     // end rows: pens side by side across the room, counted from the side lane A is on, lettered after the lanes
-    gm.ends.forEach((e) => e.runs.forEach((ru) => {
+    // an end row faces into the room, towards the lanes; flip turns it to face its wall
+    gm.ends.forEach((e) => { const E = (r.ends || [])[e.k] || {}; let fv = e.at === 'door' ? 1 : -1; if (E.flip) fv = -fv; const fl = fv; fv *= along; e.runs.forEach((ru) => {
       for (let j = 0; j < ru.n; j++) {
-        const jj = ru.i0 + j, ul = e.u0 + ru.off + j * ru.w + ru.w / 2;
-        pens.push({ code: letter(e.i) + (jj + 1), lane: e.i, end: e.k, run: ru.k, j: jj, jr: j, type: ru.type, u: gm.rev ? gm.dW - ul : ul, v: vf(e.v0 + ru.d / 2), su: ru.w - Math.min(10, ru.w * 0.16), sv: ru.d - 14, h: ru.h, bad: false, outside: false, overlap: false });
+        const jj = ru.i0 + j, ov = (E.pens || {})[jj + 1] || {}, w = ru.ws ? ru.ws[j] : ru.w, ul = e.u0 + ru.off + (ru.offs ? ru.offs[j] : j * ru.w) + w / 2;
+        pens.push({ code: e.name + (jj + 1), lane: e.i, end: e.k, run: ru.k, j: jj, jr: j, type: ru.type, w: w, front: [0, ov.flip ? -fv : fv], along: [gm.rev ? -1 : 1, 0], mirror: E.pattern === 'mirror-pairs' && jj % 2 === 1, u: gm.rev ? gm.dW - ul : ul, v: vf(fl > 0 ? e.v0 + e.depth - ru.d / 2 : e.v0 + ru.d / 2), su: w - Math.min(10, w * 0.16), sv: ru.d - 14, h: ru.h, bad: false, outside: false, overlap: false });
       }
-    }));
+    }); });
     // pens drawn by hand: any shape. Drawn at the far end of one lane they carry on that lane's numbers
     const drawn = [];
+    const taken = new Set(gm.lanes.concat(gm.ends).map((x) => x.name));
     let free = gm.lanes.length + gm.ends.length;
+    const freeName = () => { while (taken.has(letter(free))) free++; const t = letter(free); taken.add(t); free++; return t; };
     const seen = {};
     (r.pens || []).forEach((s, k) => {
       const t = tm[s.type] || { uses: ['Gestation'], perPen: { Gestation: 1 } };
@@ -1667,7 +1705,7 @@ function derive(doc, opts) {
       const hits = gm.lanes.filter((ln) => bu1 > ln.x0 + 20 && bu0 < ln.x1 - 20 && bvn < gm.v0 + ln.len + 80 && bvn > gm.v0 + ln.len - 40);
       const lane = hits.length === 1 ? hits[0].i : null;
       let pc;
-      if (lane != null) { seen[lane] = (seen[lane] || 0) + 1; pc = letter(lane) + (gm.lanes[lane].n + seen[lane]); } else { pc = letter(free) + '1'; free++; }
+      if (lane != null) { seen[lane] = (seen[lane] || 0) + 1; pc = gm.lanes[lane].name + (gm.lanes[lane].n + seen[lane]); } else { pc = freeName() + '1'; }
       let cu = 0, cv = 0;
       s.polygon.forEach((p) => { cu += p[0]; cv += p[1]; });
       drawn.push({ code: pc, shape: k, type: s.type, polygon: s.polygon, lane: lane, u: cu / s.polygon.length, v: cv / s.polygon.length, su: Math.max(50, bu1 - bu0), sv: Math.max(50, Math.max(...vs) - bv0), area: Math.abs(polyArea(s.polygon)) / 10000, h: heightOf(t.uses[0]), bad: false, outside: false, overlap: false });
@@ -1794,7 +1832,7 @@ function normRuns(d, runs, what) {
 const endAt = (at) => { if (at == null || at === 'far' || at === 'door') return at || 'far'; fail("a row goes at 'far' or 'door', not '" + at + "'"); };
 function normEnds(d, ends) {
   if (!Array.isArray(ends)) fail('ends must be a list');
-  return ends.map((e, i) => ({ at: endAt(e.at), runs: normRuns(d, e.runs || (e.type ? [{ type: e.type, n: e.n }] : null), 'Row ' + letter(i)) }));
+  return ends.map((e, i) => { const o = { at: endAt(e.at), runs: normRuns(d, e.runs || (e.type ? [{ type: e.type, n: e.n }] : null), 'Row ' + letter(i)) }; if (e.name) o.name = nameVal(e.name); rowLook(e, o); return o; });
 }
 function normLanes(d, lanes) {
   if (!Array.isArray(lanes)) fail('lanes must be a list');
@@ -1809,9 +1847,33 @@ function normLanes(d, lanes) {
       const last = out[out.length - 1];
       if (last && last.type === t.id) last.n += u.n; else out.push({ type: t.id, n: u.n });
     });
-    return { runs: out };
+    const o = { runs: out };
+    if (l && !Array.isArray(l) && l.gap != null) o.gap = gapVal(l.gap);
+    if (l && !Array.isArray(l) && l.name) o.name = nameVal(l.name);
+    if (l && !Array.isArray(l)) rowLook(l, o);
+    return o;
   });
 }
+// how a row's pens stand: fronts turned (flip), every other pen mirrored (pattern), single pens that differ (pens), what the corridor in front is for (gapKind)
+const PATTERNS = ['same', 'mirror-pairs'], GAP_KINDS = ['feed', 'dung', 'handling'];
+function rowLook(l, o) {
+  if (l.flip) o.flip = true;
+  if (l.pattern && l.pattern !== 'same') { if (PATTERNS.indexOf(l.pattern) < 0) fail("A lane's pattern is 'same' or 'mirror-pairs', not '" + l.pattern + "'"); o.pattern = l.pattern; }
+  if (l.gapKind) { if (GAP_KINDS.indexOf(l.gapKind) < 0) fail("A corridor is a feed, dung or handling alley, not '" + l.gapKind + "'"); o.gapKind = l.gapKind; }
+  if (l.pens && typeof l.pens === 'object') { const p = {}; Object.keys(l.pens).forEach((k) => { const v = penLook(l.pens[k]); if (v) p[k] = v; }); if (Object.keys(p).length) o.pens = p; }
+}
+function penLook(v) {
+  if (!v) return null;
+  const o = {};
+  if (v.flip) o.flip = true;
+  if (v.w != null) { if (!num(v.w) || v.w < 20 || v.w > 3000) fail("A pen's width is 20 to 3000 cm, not '" + v.w + "'"); o.w = round(v.w); }
+  if (v.gap != null && v.gap !== 0) { if (!num(v.gap) || v.gap < 0 || v.gap > 3000) fail("A cross alley is 0 to 3000 cm wide, not '" + v.gap + "'"); o.gap = round(v.gap); }
+  return Object.keys(o).length ? o : null;
+}
+// a corridor is a width in cm, 0 for back to back
+function gapVal(g) { if (!num(g) || g < 0 || g > 3000) fail("A corridor is a width from 0 (back to back) to 3000 cm, not '" + g + "'"); return round(g); }
+// a lane's name numbers its pens (C1, C2…): one to three letters
+function nameVal(t) { const s = String(t == null ? '' : t).trim().toUpperCase(); if (!/^[A-Z]{1,3}$/.test(s)) fail("A lane's name is one to three letters, like C, not '" + t + "'"); return s; }
 function normPoly(poly, what) {
   if (!Array.isArray(poly) || poly.length < 3 || !poly.every((p) => Array.isArray(p) && num(p[0]) && num(p[1]))) fail(what + ' needs at least 3 corners as [across, along] in cm');
   return poly.map((p) => [round(p[0] * 10) / 10, round(p[1] * 10) / 10]);
@@ -1966,6 +2028,7 @@ const OPS = {
     if (o.lanes) r.lanes = normLanes(d, o.lanes);
     if (o.ends) r.ends = normEnds(d, o.ends);
     if (o.outline) r.outline = normPoly(o.outline, 'outline');
+    else if (o.size && num(o.size.w) && num(o.size.l)) { const W = round(o.size.w), L = round(o.size.l); r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; }
     if (o.pens) r.pens = o.pens.map((p) => ({ type: typeRef(d, p.type).id, polygon: normPoly(p.polygon, 'A drawn pen') }));
     if (o.door) {
       if (o.door.wall != null) { if (!(o.door.wall in WALLS)) fail("door.wall must be north, east, south or west, not '" + o.door.wall + "'"); r.rot = WALLS[o.door.wall] * 90; } else if (num(o.rot)) r.rot = (((Math.round(o.rot / 90)) % 4) + 4) % 4 * 90;
@@ -1998,32 +2061,163 @@ const OPS = {
     ctx.rebuild.add(r.id);
     ctx.changes.push(r.name + ' now has ' + r.lanes.length + (r.lanes.length === 1 ? ' lane' : ' lanes'));
   },
+  // a lane at a place: behind lane 'after' (back to back unless a corridor is given) or before lane 'before'; at the end otherwise.
+  // Lanes are lettered by place, so the lanes after it move on a letter; a lane with its own name keeps it
+  add_lane(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    r.lanes = r.lanes || [];
+    const runs = normRuns(d, o.runs || (o.type != null ? [{ type: o.type, n: o.n }] : null), 'The new lane');
+    const before = rowNames(r);
+    let at = r.lanes.length;
+    if (o.after != null) at = laneIndex(r, o.after) + 1; else if (o.before != null) at = laneIndex(r, o.before);
+    const ln = { runs: runs };
+    if (o.gap != null) ln.gap = gapVal(o.gap); else if (o.after != null) ln.gap = 0;
+    if (o.name) { const nm = nameVal(o.name); if (before.indexOf(nm) >= 0) fail('Lane ' + nm + ' is already in ' + r.name); ln.name = nm; }
+    r.lanes.splice(at, 0, ln);
+    const after = rowNames(r);
+    ctx.rebuild.add(r.id);
+    const where = o.after != null ? ' behind lane ' + before[at - 1] : o.before != null ? ' in front of lane ' + before[at] : '';
+    ctx.changes.push('Lane ' + after[at] + ' added' + where + renameNote(before, after, at, 1));
+  },
+  // one lane (or end row) by its index or name: its name, and the corridor in front of it (null: the room's)
+  set_lane(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    const i = rowIndex(r, o.lane), rows = (r.lanes || []).concat(r.ends || []), row = rows[i], names = rowNames(r), was = names[i];
+    const said = [];
+    if (o.name !== undefined) {
+      if (o.name === null || o.name === '') { delete row.name; } else {
+        const nm = nameVal(o.name);
+        if (names.some((x, k) => x === nm && k !== i)) fail('Lane ' + nm + ' is already in ' + r.name + '. Give this one another name');
+        row.name = nm;
+      }
+      const now = rowNames(r);
+      // pens keep their devices: a feed line or camera that served C3 serves the same pen under its new name
+      if (now[i] !== was) {
+        (r.devices || []).forEach((x) => {
+          const mv = (c) => { const m = /^([A-Z]+)(\d+)$/.exec(String(c)); if (!m) return c; const k = names.indexOf(m[1]); return k >= 0 && now[k] !== m[1] ? now[k] + m[2] : c; };
+          if (Array.isArray(x.pens)) x.pens = x.pens.map(mv);
+          if (x.pen) x.pen = mv(x.pen);
+        });
+        said.push((i < (r.lanes || []).length ? 'Lane ' : 'Row ') + was + ' is now ' + now[i] + ' · pens ' + now[i] + '1, ' + now[i] + '2…' + renameNote(names, now, i, 0));
+      }
+    }
+    if (o.gap !== undefined) {
+      if (i >= (r.lanes || []).length) fail('A row at the end of the room has no corridor of its own');
+      if (i === 0) fail('Lane ' + was + ' is the first lane: its side of the room is the wall aisle');
+      if (o.gap === null) delete row.gap; else row.gap = gapVal(o.gap);
+      const g = gapOf(r, aisleOf(r), i);
+      said.push(g === 0 ? 'Lanes ' + names[i - 1] + ' and ' + names[i] + ' back to back' : g + ' cm corridor between lanes ' + names[i - 1] + ' and ' + names[i]);
+    }
+    if (o.flip !== undefined) {
+      if (o.flip) row.flip = true; else delete row.flip;
+      said.push((i < (r.lanes || []).length ? 'Lane ' : 'Row ') + names[i] + (o.flip ? ' faces the other way' : ' faces its usual way'));
+    }
+    if (o.pattern !== undefined) {
+      if (!o.pattern || o.pattern === 'same') delete row.pattern; else { if (PATTERNS.indexOf(o.pattern) < 0) fail("A lane's pattern is 'same' or 'mirror-pairs', not '" + o.pattern + "'"); row.pattern = o.pattern; }
+      said.push((i < (r.lanes || []).length ? 'Lane ' : 'Row ') + names[i] + (row.pattern ? ': pens in mirrored pairs' : ': every pen the same way'));
+    }
+    if (o.gapKind !== undefined) {
+      if (i >= (r.lanes || []).length || i === 0) fail('Only a corridor between two lanes has a kind');
+      if (!o.gapKind) delete row.gapKind; else { if (GAP_KINDS.indexOf(o.gapKind) < 0) fail("A corridor is a feed, dung or handling alley, not '" + o.gapKind + "'"); row.gapKind = o.gapKind; }
+      said.push('The corridor between lanes ' + names[i - 1] + ' and ' + names[i] + (row.gapKind ? ' is a ' + row.gapKind + ' alley' : ' has no kind'));
+    }
+    if (!said.length) fail('set_lane needs a name, gap, flip, pattern or gapKind');
+    ctx.rebuild.add(r.id);
+    said.forEach((x) => ctx.changes.push(x));
+  },
+  // one pen that differs from the others in its row: turned the other way, or another width (round a pillar, by a door). null clears
+  set_pen(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), m = /^([A-Za-z]+)(\d+)$/.exec(String(o.pen || '').trim());
+    if (!m) fail("A pen is its lane's name and number, like C5, not '" + o.pen + "'");
+    const i = rowIndex(r, m[1]), row = ((r.lanes || []).concat(r.ends || []))[i], k = +m[2], total = row.runs.reduce((a, u) => a + u.n, 0);
+    if (k < 1 || k > total) fail('Pen ' + o.pen + ' not found in ' + r.name);
+    const cur = Object.assign({}, (row.pens || {})[k]);
+    if (o.flip !== undefined) { if (o.flip) cur.flip = true; else delete cur.flip; }
+    if (o.w !== undefined) { if (o.w === null) delete cur.w; else cur.w = penLook({ w: o.w }).w; }
+    if (o.gap !== undefined) { if (!o.gap) delete cur.gap; else cur.gap = penLook({ gap: o.gap }).gap; }
+    // another pen type for this one pen: its run splits round it (12 stalls, a boar pen, 12 stalls)
+    let typed = '';
+    if (o.type != null) {
+      const t = typeRef(d, o.type), out = [];
+      let a = 0;
+      row.runs.forEach((u) => { const b = a + u.n; if (k > a && k <= b && u.type !== t.id) { const n1 = k - a - 1, n2 = b - k; if (n1) out.push({ type: u.type, n: n1 }); out.push({ type: t.id, n: 1 }); if (n2) out.push({ type: u.type, n: n2 }); } else out.push({ type: u.type, n: u.n }); a = b; });
+      row.runs = normRuns(d, out, 'The row');
+      typed = ' is a ' + t.name.toLowerCase();
+    }
+    row.pens = row.pens || {};
+    if (Object.keys(cur).length) row.pens[k] = cur; else delete row.pens[k];
+    if (!Object.keys(row.pens).length) delete row.pens;
+    ctx.rebuild.add(r.id);
+    const nm = rowNames(r)[i] + k;
+    if (typed) { ctx.changes.push('Pen ' + nm + typed); return; }
+    if (cur.gap && o.gap !== undefined) { ctx.changes.push(cur.gap + ' cm cross alley before pen ' + nm); return; }
+    if (o.gap !== undefined && !o.w && o.flip === undefined) { ctx.changes.push('No cross alley before pen ' + nm); return; }
+    ctx.changes.push('Pen ' + nm + (cur.w ? ' is ' + cur.w + ' cm wide' : '') + (cur.flip ? (cur.w ? ' and' : '') + ' faces the other way' : '') + (!cur.w && !cur.flip ? ' is like the rest of its row' : ''));
+  },
+  // a pillar (a post or column) in the room, at u, v in cm. Lane pens on its line move along past it
+  add_pillar(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    if (!num(o.u) || !num(o.v)) fail('A pillar needs u and v in cm');
+    const sz = o.size == null ? PILLAR : o.size;
+    if (!num(sz) || sz < 10 || sz > 300) fail("A pillar is 10 to 300 cm across, not '" + o.size + "'");
+    r.pillars = r.pillars || [];
+    r.pillars.push(sz === PILLAR ? { u: round(o.u), v: round(o.v) } : { u: round(o.u), v: round(o.v), s: round(sz) });
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Pillar added to ' + r.name);
+  },
+  set_pillar(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room), p = (r.pillars || [])[o.pillar];
+    if (!p) fail('Pillar not found in ' + r.name);
+    if (num(o.u)) p.u = round(o.u);
+    if (num(o.v)) p.v = round(o.v);
+    if (o.size != null) { if (!num(o.size) || o.size < 10 || o.size > 300) fail("A pillar is 10 to 300 cm across, not '" + o.size + "'"); if (round(o.size) === PILLAR) delete p.s; else p.s = round(o.size); }
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Pillar ' + (o.size != null ? 'is ' + (p.s || PILLAR) + ' cm across' : 'moved'));
+  },
+  remove_pillar(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    if (!(r.pillars || [])[o.pillar]) fail('Pillar not found in ' + r.name);
+    r.pillars.splice(o.pillar, 1);
+    if (!r.pillars.length) delete r.pillars;
+    ctx.rebuild.add(r.id);
+    ctx.changes.push('Pillar removed');
+  },
+  // the room's size, in cm: its walls become that rectangle and stay put when lanes come or go. w: null lets the room fit its pens again
+  set_room_size(ctx, o) {
+    const d = ctx.d, r = roomRef(d, o.room);
+    if (o.w === null) { keepOrigin(d, r, () => { delete r.outline; }); ctx.rebuild.add(r.id); ctx.changes.push(r.name + ' fits its pens'); return; }
+    if (!num(o.w) || !num(o.l) || o.w < 100 || o.l < 100 || o.w > 30000 || o.l > 30000) fail('A room size is w and l in cm, from 100 to 30000');
+    const W = round(o.w), L = round(o.l);
+    keepOrigin(d, r, () => { r.outline = [[0, 0], [W, 0], [W, L], [0, L]]; });
+    ctx.rebuild.add(r.id);
+    ctx.changes.push(r.name + ' is ' + (W / 100) + ' × ' + (L / 100) + ' m');
+  },
   add_end_row(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
     const e = { at: endAt(o.at), runs: normRuns(d, o.runs || (o.type != null ? [{ type: o.type, n: o.n }] : null), 'The row') };
     r.ends = r.ends || [];
     r.ends.push(e);
     ctx.rebuild.add(r.id);
-    ctx.changes.push('Row ' + letter((r.lanes || []).length + r.ends.length - 1) + ' added to ' + r.name);
+    ctx.changes.push('Row ' + nameAt(r, (r.lanes || []).length + r.ends.length - 1) + ' added to ' + r.name);
   },
   set_end_row(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
     const k = o.end;
-    if (!(r.ends || [])[k]) fail('Row ' + (k == null ? '' : "'" + (typeof k === 'number' ? letter((r.lanes || []).length + k) : k) + "' ") + 'not found in ' + r.name);
-    if (o.runs) r.ends[k].runs = normRuns(d, o.runs, 'Row ' + letter((r.lanes || []).length + k));
+    if (!(r.ends || [])[k]) fail('Row ' + (k == null ? '' : "'" + (typeof k === 'number' ? nameAt(r, (r.lanes || []).length + k) : k) + "' ") + 'not found in ' + r.name);
+    if (o.runs) r.ends[k].runs = normRuns(d, o.runs, 'Row ' + nameAt(r, (r.lanes || []).length + k));
     if (o.at != null) r.ends[k].at = endAt(o.at);
     ctx.rebuild.add(r.id);
-    ctx.changes.push('Row ' + letter((r.lanes || []).length + k) + ' of ' + r.name + ' changed');
+    ctx.changes.push('Row ' + nameAt(r, (r.lanes || []).length + k) + ' of ' + r.name + ' changed');
   },
   remove_end_row(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
     const k = o.end;
     if (!(r.ends || [])[k]) fail('Row not found in ' + r.name);
+    const L0 = (r.lanes || []).length, before = rowNames(r);
     r.ends.splice(k, 1);
     if (!r.ends.length) delete r.ends;
     ctx.rebuild.add(r.id);
-    const L0 = (r.lanes || []).length;
-    ctx.changes.push('Row ' + letter(L0 + k) + ' removed' + ((r.ends || []).length > k ? ' · ' + letter(L0 + k + 1) + (r.ends.length > k + 1 ? '–' + letter(L0 + r.ends.length) : '') + ' ' + (r.ends.length > k + 1 ? 'are' : 'is') + ' now ' + letter(L0 + k) + (r.ends.length > k + 1 ? '–' + letter(L0 + r.ends.length - 1) : '') : ''));
+    ctx.changes.push('Row ' + before[L0 + k] + ' removed' + renameNote(before, rowNames(r), L0 + k, -1));
   },
   add_device(ctx, o) {
     const d = ctx.d, r = roomRef(d, o.room);
@@ -2297,7 +2491,7 @@ const OPS = {
         l.runs[p.run].n -= 1;
         if (l.runs[p.run].n <= 0) { l.runs.splice(p.run, 1); mergeRuns(l); }
         if (!l.runs.length) { if (p.end != null) OPS.remove_end_row(ctx, { room: r.id, end: p.end }); else removeLane(ctx, r, p.lane); ctx.rebuild.add(r.id); return; }
-        ctx.changes.push('Pen ' + o.pen + ' removed' + shiftNote(letter(p.lane), p.j + 2, total, 1));
+        ctx.changes.push('Pen ' + o.pen + ' removed' + shiftNote(rowNames(r)[p.lane], p.j + 2, total, 1));
       }
       ctx.rebuild.add(r.id);
       return;
@@ -2312,18 +2506,19 @@ const OPS = {
     if (o.end != null && o.lane == null) { OPS.remove_end_row(ctx, o); return; }
     if (o.lane != null) {
       const r = roomRef(d, o.room);
-      if (!r.lanes[o.lane]) fail('Lane ' + letter(o.lane) + ' not found in ' + r.name);
+      if (typeof o.lane !== 'number') o = Object.assign({}, o, { lane: laneIndex(r, o.lane) });
+      if (!r.lanes[o.lane]) fail('Lane ' + nameAt(r, o.lane) + ' not found in ' + r.name);
       if (o.run != null) {
         const l = r.lanes[o.lane];
-        if (!l.runs[o.run]) fail('Run ' + (o.run + 1) + ' not found in lane ' + letter(o.lane));
+        if (!l.runs[o.run]) fail('Run ' + (o.run + 1) + ' not found in lane ' + nameAt(r, o.lane));
         if (l.runs.length < 2) fail('A lane keeps at least one run. Remove the lane instead');
         const run = l.runs[o.run], total = l.runs.reduce((a, u) => a + u.n, 0);
         let from = 0; for (let j = 0; j <= o.run; j++) from += l.runs[j].n;
         const t = typeRef(d, run.type), I = typeInfo(t);
         l.runs.splice(o.run, 1);
         mergeRuns(l);
-        let text = run.n + ' ' + (run.n === 1 ? I.s1 : I.s2) + ' removed from lane ' + letter(o.lane);
-        if (total > from) text += shiftNote(letter(o.lane), from + 1, total, run.n);
+        let text = run.n + ' ' + (run.n === 1 ? I.s1 : I.s2) + ' removed from lane ' + nameAt(r, o.lane);
+        if (total > from) text += shiftNote(nameAt(r, o.lane), from + 1, total, run.n);
         ctx.changes.push(text);
       } else removeLane(ctx, r, o.lane);
       ctx.rebuild.add(r.id);
@@ -2389,14 +2584,32 @@ function shiftNote(Lt, firstOld, lastOld, by) {
   return ' · ' + Lt + firstOld + '–' + Lt + lastOld + ' are now ' + Lt + (firstOld - by) + '–' + Lt + (lastOld - by);
 }
 function removeLane(ctx, r, i) {
-  const old = r.lanes.length;
+  const before = rowNames(r);
   r.lanes.splice(i, 1);
-  let text = 'Lane ' + letter(i) + ' removed';
-  const moved = old - 1 - i;
-  if (moved === 1) text += ' · ' + letter(i + 1) + ' is now ' + letter(i);
-  else if (moved > 1) text += ' · ' + letter(i + 1) + '–' + letter(old - 1) + ' are now ' + letter(i) + '–' + letter(old - 2);
-  ctx.changes.push(text);
+  ctx.changes.push('Lane ' + before[i] + ' removed' + renameNote(before, rowNames(r), i, -1));
 }
+// which lanes took another letter: before[] and after[] are rowNames; a row at index k >= from moved by 'by' places
+function renameNote(before, after, from, by) {
+  const was = [], now = [];
+  for (let k = from; k < before.length; k++) {
+    const j = k + by;
+    if (by === 0 && k === from) continue;
+    if (j >= 0 && j < after.length && after[j] !== before[k]) { was.push(before[k]); now.push(after[j]); }
+  }
+  if (!was.length) return '';
+  if (was.length === 1) return ' · ' + was[0] + ' is now ' + now[0];
+  return ' · ' + was[0] + '–' + was[was.length - 1] + ' are now ' + now[0] + '–' + now[now.length - 1];
+}
+// a lane by its index or its name
+function rowIndex(r, ref) {
+  const rows = (r.lanes || []).concat(r.ends || []);
+  if (typeof ref === 'number') { if (!rows[ref]) fail('Lane ' + (ref + 1) + ' not found in ' + r.name); return ref; }
+  const k = rowNames(r).indexOf(String(ref == null ? '' : ref).trim().toUpperCase());
+  if (k < 0) fail("Lane '" + ref + "' not found in " + r.name);
+  return k;
+}
+const nameAt = (r, i) => rowNames(r)[i] || letter(i);
+function laneIndex(r, ref) { const k = rowIndex(r, ref); if (k >= (r.lanes || []).length) fail('Lane ' + rowNames(r)[k] + ' is a row at the end of the room'); return k; }
 
 // applyOps(doc, ops) -> { doc, changes, problems, rebuild, moved, gone, made }
 // Each op is checked before it changes anything; one that cannot apply is skipped and reported in plain words.
@@ -2416,7 +2629,8 @@ function applyOps(doc, ops, opts) {
 
 const ENGINE_OPS = Object.keys(OPS);
 
-return { USES, typical, typicalPer, spaceOf, areaPer, nouns, heightOf, kit, emptyDoc, usualDoc, typeInfo, suggestCode, polyArea, inPoly, segDist, foldsBack, outlineIssue, polysOverlap, wallOfRot, DOOR_W, DEVICE_KINDS, penRanges, routeOf, roomGeom, cornersOf, typesMap, EMPTY_SECTION, EMPTY_ZONE, derive, origin, applyOps, ENGINE_OPS };
+
+return { USES, typical, typicalPer, spaceOf, areaPer, nouns, heightOf, kit, emptyDoc, usualDoc, typeInfo, suggestCode, polyArea, inPoly, segDist, foldsBack, outlineIssue, polysOverlap, wallOfRot, DOOR_W, DEVICE_KINDS, penRanges, routeOf, roomGeom, cornersOf, typesMap, EMPTY_SECTION, EMPTY_ZONE, derive, origin, applyOps, ENGINE_OPS, rowNames };
 })();
 const PIGS_MODULE = (function () {
 // pigs.module.js: believable low-poly pigs for the Sentri 3D barn view.
@@ -3396,6 +3610,13 @@ class Component extends DCLogic {
   kit() { return this.E ? this.E.kit() : []; }
   fmt(n) { return Number(n).toLocaleString('en-US'); }
   letter(i) { return String.fromCharCode(65 + i); }
+  // a lane's name in room r (its own, or its letter by place); past the last row, the name the next row would get
+  ltr(r, i) {
+    if (!r || !this.E || !this.E.rowNames) return this.letter(i);
+    const n = this.E.rowNames(r);
+    if (i < n.length) return n[i];
+    return this.E.rowNames(Object.assign({}, r, { ends: (r.ends || []).concat(Array.from({ length: i - n.length + 1 }, () => ({ runs: [] }))) }))[i];
+  }
   clone(o) { return JSON.parse(JSON.stringify(o)); }
   mm(v) { return Math.round(v * 100); }
 
@@ -3514,7 +3735,8 @@ class Component extends DCLogic {
     return {
       W: g.W * k, L: g.L * k, dW: g.dW * k, dL: g.dL * k, ou: g.ou * k, ov: g.ov * k, TW: g.TW * k, FRONT: g.FRONT * k, doorX: g.doorX * k, vflip: g.vflip, rev: g.rev, entry: g.entry, doors: g.doors.map((x) => Object.assign({}, x, { offset: x.offset * k, len: x.len * k, u: x.u * k, v: x.v * k })), aisle: { wall: g.aisle.wall * k, between: g.aisle.between * k }, ow: g.ow * k, ol: g.ol * k, fw: g.fw * k, fl: g.fl * k,
       V0: g.v0 * k,
-      lanes: g.lanes.map((l) => ({ i: l.i, x0: l.x0 * k, x1: l.x1 * k, len: l.len * k, n: l.n, runs: l.runs.map((u) => ({ k: u.k, type: u.type, w: u.w * k, d: u.d * k, h: u.h * k, n: u.n, off: u.off * k, i0: u.i0 })) })),
+      lanes: g.lanes.map((l) => ({ i: l.i, name: l.name, gap: l.gap, x0: l.x0 * k, x1: l.x1 * k, len: l.len * k, n: l.n, runs: l.runs.map((u) => ({ k: u.k, type: u.type, w: u.w * k, d: u.d * k, h: u.h * k, n: u.n, off: u.off * k, i0: u.i0, span: (u.span != null ? u.span : u.n * u.w) * k })) })),
+      pillars: (g.pillars || []).map((p) => ({ i: p.i, u: p.u * k, v: p.v * k, s: p.s * k })),
       ends: g.ends.map((e) => ({ i: e.i, k: e.k, at: e.at, v0: e.v0 * k, depth: e.depth * k, len: e.len * k, n: e.n, u0: e.u0 * k, runs: e.runs.map((u) => ({ k: u.k, type: u.type, w: u.w * k, d: u.d * k, h: u.h * k, n: u.n, off: u.off * k, i0: u.i0 })) }))
     };
   }
@@ -3617,7 +3839,7 @@ class Component extends DCLogic {
   snapshot() { const m = this.M(); return { zones: this.clone(m.zones), sections: this.clone(m.sections), rooms: this.clone(m.rooms), types: this.clone(m.types) }; }
   // ---------- states ----------
   eff(start) {
-    const alias = { pigsow: 'saved', piggilt: 'saved', pigsub: 'saved', pigbatch: 'saved', locroom: 'saved', locpen: 'saved', locgroup: 'saved', locfilter: 'saved', addmenu: 'room', typemanager: 'room', device: 'room', devicenew: 'room', devicefeeder: 'room', devicepens: 'room', devicesetup: 'room', picked: 'saved', view: 'saved', viewroom: 'saved', viewpen: 'saved', viewcam: 'saved', editfromview: 'saved', doneask: 'saved', viewbatch: 'saved', viewbatchtask: 'saved', batchlist: 'saved', actionsmenu: 'saved', pigwaiting: 'saved', addpens: 'lane', typepicker: 'lane', newtypeinline: 'lane', ungroupsel: 'saved', draw: 'sickview', drawn: 'sickview', drawing: 'sickview', intronight: 'intro', introroom: 'intro', introgest: 'intro', introlist: 'intro', introcam: 'intro', intropen: 'intro', night: 'saved', farm: 'saved', record: 'saved', empty: 'intro', structure: 'draft', filling: 'draft', pentypes: 'pens', complete: 'ready', sick: 'sickroom', roomnew: 'pentype', paint: 'pentype', canvas: 'section', top: 'plan', mixed: 'lane', grouptype: 'pentype' };
+    const alias = { pigsow: 'saved', piggilt: 'saved', pigsub: 'saved', pigbatch: 'saved', locroom: 'saved', locpen: 'saved', locgroup: 'saved', locfilter: 'saved', addmenu: 'room', typemanager: 'room', device: 'room', devicenew: 'room', devicefeeder: 'room', devicepens: 'room', devicesetup: 'room', picked: 'saved', view: 'saved', viewroom: 'saved', viewpen: 'saved', viewcam: 'saved', editfromview: 'saved', doneask: 'saved', viewbatch: 'saved', viewbatchtask: 'saved', batchlist: 'saved', actionsmenu: 'saved', pigwaiting: 'saved', addpens: 'lane', typepicker: 'lane', newtypeinline: 'lane', ungroupsel: 'saved', draw: 'sickview', drawn: 'sickview', drawing: 'sickview', intronight: 'intro', introroom: 'intro', introgest: 'intro', introlist: 'intro', introcam: 'intro', intropen: 'intro', night: 'saved', farm: 'saved', record: 'saved', empty: 'intro', structure: 'draft', filling: 'draft', pentypes: 'pens', complete: 'ready', sick: 'sickroom', roomnew: 'pentype', paint: 'pentype', canvas: 'section', top: 'plan', mixed: 'lane', rows: 'lane', rowsfeed: 'lane', grouptype: 'pentype' };
     const ok = ['doors', 'movezone', 'saved', 'zone', 'section', 'room', 'lane', 'pentype', 'place', 'select', 'newsection', 'confirm', 'sickview', 'endrow', 'shape', 'fit', 'removed', 'roomsize', 'roomedit', 'repeat', 'intro', 'start', 'draft', 'pens', 'ready', 'sickroom', 'grouped', 'dup', 'plan', 'edit'];
     return ok.indexOf(start) >= 0 ? start : (alias[start] || 'saved');
   }
@@ -3661,7 +3883,7 @@ class Component extends DCLogic {
     // the farm view: a saved farm opens in View; the editor is the other mode
     const vw = { pigsow: { view: 'room', roomId: 'g2', ip: 'B14', psel: ['B14'] }, piggilt: { view: 'room', roomId: 'q1', ip: 'A1', psel: ['A1'], locPig: 0 }, pigsub: { view: 'room', roomId: 'fr2', ip: 'A3', psel: ['A3'], pigPage: 'performance' }, pigbatch: { view: 'room', roomId: 'fr2', bv: { id: '32', task: '' }, ip: 'A7', psel: ['A7'] }, locroom: { view: 'room', roomId: 'g2' }, locpen: { view: 'room', roomId: 'fr2', ip: 'A3', psel: ['A3'] }, locgroup: { view: 'room', roomId: 'n1', ip: 'B7', psel: ['B7'] }, locfilter: { view: 'room', roomId: 'g2', vf: { kind: 'flag', id: 'urgent' } }, viewroom: { view: 'room', roomId: 'g2' }, viewpen: { view: 'room', roomId: 'fr2', ip: 'A3', psel: ['A3'] }, viewcam: { view: 'room', roomId: 'fr2', icam: { kind: 'room', i: 0 } }, doneask: { view: 'room', roomId: 'g2' }, viewbatch: { view: 'room', roomId: 'fr2', bv: { id: '32', task: '' } }, viewbatchtask: { view: 'room', roomId: 'g1', bv: { id: '34', task: 'breed' } }, batchlist: { bl: true }, actionsmenu: { view: 'room', roomId: 'g2', psel: ['B15', 'B20', 'D40'], moreOpen: 'act' }, pigwaiting: { view: 'room', roomId: 'fr2', ip: 'A3', psel: ['A3'] } }[start] || {};
     // the side displays: the bar's Add menu, the pen type manager, a device, the pens picked
-    const sd = { addmenu: { moreOpen: 'add' }, ungroupsel: { zoneId: 'z1', secId: 's-far', selKind: 'room', selIds: ['fr1', 'fr2', 'fr3', 'fr4'] }, typemanager: { ptList: true }, device: { sel: { kind: 'device', id: 'g2-nh3' } }, devicefeeder: { sel: { kind: 'device', id: 'g2-feed' } }, devicepens: { sel: { kind: 'device', id: 'g2-cam' }, dp: 'g2-cam' }, devicesetup: { sel: { kind: 'device', id: 'g2-clim' }, dvE: { id: 'g2-clim', isNew: true, code: '', model: '' } }, devicenew: { devT: { kind: 'nh3' } }, picked: { view: 'room', roomId: 'g2', psel: ['B15', 'B20', 'D40'], moreOpen: 'sel' } }[start] || {};
+    const sd = { addmenu: { moreOpen: 'add' }, ungroupsel: { zoneId: 'z1', secId: 's-far', selKind: 'room', selIds: ['fr1', 'fr2', 'fr3', 'fr4'] }, typemanager: { ptList: true }, device: { sel: { kind: 'device', id: 'g2-nh3' } }, devicefeeder: { sel: { kind: 'device', id: 'g2-feed' } }, rowsfeed: { sel: { kind: 'device', id: 'g2-feed' } }, devicepens: { sel: { kind: 'device', id: 'g2-cam' }, dp: 'g2-cam' }, devicesetup: { sel: { kind: 'device', id: 'g2-clim' }, dvE: { id: 'g2-clim', isNew: true, code: '', model: '' } }, devicenew: { devT: { kind: 'nh3' } }, picked: { view: 'room', roomId: 'g2', psel: ['B15', 'B20', 'D40'], moreOpen: 'sel' } }[start] || {};
     const vm = e === 'saved' && start !== 'editfromview' && start !== 'doneask' && start !== 'ungroupsel' ? 'view' : 'edit';
     if (start === 'device' || start === 'devicenew' || start === 'devicefeeder' || start === 'devicepens' || start === 'devicesetup') { sd.view = 'room'; sd.roomId = 'g2'; }
     return Object.assign(base, o, ir, vw, sd, { vm: vm });
@@ -3824,7 +4046,12 @@ class Component extends DCLogic {
     this.mat = {
       pad: std('#F9F9F6'),
       wall: std('#FFFFFF'),
+      // a pillar: concrete, a shade darker than the walls so it reads on the white floor
+      pillar: std('#8E958B'),
       pen: new T.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.85, metalness: 0 }),
+      // a pen's front (its trough) and its drinker: quiet grey, and water blue
+      trough: new T.MeshStandardMaterial({ color: '#6F7A72', roughness: 0.7, metalness: 0.15 }),
+      drinker: new T.MeshStandardMaterial({ color: '#3F7FB3', roughness: 0.5, metalness: 0.1 }),
       arrow: new T.MeshBasicMaterial({ color: '#8A938D', transparent: true, opacity: 1 }),
       arrow2: new T.MeshBasicMaterial({ color: '#B7BEB8', transparent: true, opacity: 1 }),
       sill: new T.MeshBasicMaterial({ color: '#69746C' }),
@@ -3932,6 +4159,14 @@ class Component extends DCLogic {
     // the one-line Add pens: the lane's last type, one pen; the picker open; a new type being made inside it
     if (start === 'addpens' || start === 'typepicker' || start === 'newtypeinline') { d.arT = { type: 'group', n: '1' }; d.sel = { kind: 'lane', i: 2, run: 1 }; }
     if (start === 'typepicker' || start === 'newtypeinline') d.moreOpen = 'tp';
+    // the rows round (17 Dec): one pen that differs, a cross alley, a pillar; the feeder's line on the trough side
+    if (start === 'rows' || start === 'rowsfeed') {
+      this.op([{ op: 'set_pen', room: 'g2', pen: 'C6', type: 'boar' }, { op: 'set_pen', room: 'g2', pen: 'C3', flip: true }, { op: 'set_pen', room: 'g2', pen: 'C2', w: 90 }, { op: 'set_pen', room: 'g2', pen: 'C9', gap: 120 }]);
+      const P = this.E.derive(this.M()).room.g2.pens, b20 = P.find((p) => p.code === 'B20'), b21 = P.find((p) => p.code === 'B21');
+      if (b20 && b21) this.op({ op: 'add_pillar', room: 'g2', u: Math.round(b20.u), v: Math.round((b20.v + b21.v) / 20) * 10 });
+      this.base = this.snapshot(); this.histReset();
+      if (start === 'rows') d.sel = { kind: 'lane', i: 2, run: 0 };
+    }
     if (start === 'newtypeinline') d.ptForm = { id: null, inl: true, kind: 'group', step: 'who', name: 'Group pen 2', uses: ['Gilts', 'Boars'], per: '2', perOne: '', pers: { Gilts: '2', Boars: '2' }, touched: {}, w: '300', l: '500', perT: false, col: 7, nameT: false, sizeT: false };
     if (e === 'shape') {
       const nr = this.newRoomBeside('sick', [this.ln('gest', 14), this.ln('gest', 6)], 'g2');
@@ -4678,7 +4913,7 @@ class Component extends DCLogic {
     });
     // pens come from the engine: lane pens as rectangles, drawn pens as shapes (centimetres there, metres here)
     const dr = this.Dv().room[r.id], K = 0.01;
-    const pens = dr.pens.map((p) => ({ code: p.code, lane: p.lane, end: p.end, run: p.run, j: p.j, jr: p.jr, t: p.type, x: X0 + p.u * K, z: Z0 - p.v * K, sx: p.su * K, sz: p.sv * K, h: p.h * K, out: p.bad }));
+    const pens = dr.pens.map((p) => ({ code: p.code, lane: p.lane, end: p.end, run: p.run, j: p.j, jr: p.jr, t: p.type, x: X0 + p.u * K, z: Z0 - p.v * K, sx: p.su * K, sz: p.sv * K, h: p.h * K, out: p.bad, front: p.front, along: p.along, mirror: !!p.mirror }));
     const outN = dr.outside, overN = dr.overlaps;
     const im = new T.InstancedMesh(this.unitBox, this.mat.pen, Math.max(1, pens.length));
     im.count = pens.length;
@@ -4686,6 +4921,25 @@ class Component extends DCLogic {
     const mtx = new T.Matrix4(), q = new T.Quaternion(), pos = new T.Vector3(), sc = new T.Vector3();
     pens.forEach((p, i) => { pos.set(p.x, Y.YF, p.z); sc.set(p.sx, p.h, p.sz); mtx.compose(pos, q, sc); im.setMatrixAt(i, mtx); im.setColorAt(i, new T.Color('#FFFFFF')); });
     g.add(im);
+    // the marks are for Edit, where pens are blocks; View lays pens flat as tiles and hides them
+    const marks = [];
+    { const fr = pens.filter((p) => p.front);
+      if (fr.length) {
+        const tm = new T.InstancedMesh(this.unitBox, this.mat.trough, fr.length), dm = new T.InstancedMesh(this.unitBox, this.mat.drinker, fr.length);
+        fr.forEach((p, i) => {
+          // the room's v runs against world z: a front [fu, fv] points to world (fu, -fv)
+          const fx = p.front[0], fz = -p.front[1], ax = p.along[0], az = -p.along[1], s = p.mirror ? -1 : 1;
+          const depth = fx ? p.sx : p.sz, wide = fx ? p.sz : p.sx, t = Math.min(0.22, Math.max(0.08, depth * 0.1)), top = Y.YF + p.h + 0.005;
+          pos.set(p.x + fx * (depth / 2 - t / 2 - 0.03), top, p.z + fz * (depth / 2 - t / 2 - 0.03));
+          sc.set(fx ? t : wide * 0.86, 0.03, fx ? wide * 0.86 : t); mtx.compose(pos, q, sc); tm.setMatrixAt(i, mtx);
+          const ds = Math.min(0.14, wide * 0.22), side = wide / 2 - ds / 2 - 0.05, inn = depth / 2 - t - ds / 2 - 0.06;
+          pos.set(p.x + fx * inn + s * ax * side, top, p.z + fz * inn + s * az * side);
+          sc.set(ds, 0.04, ds); mtx.compose(pos, q, sc); dm.setMatrixAt(i, mtx);
+        });
+        tm.userData.marks = true; dm.userData.marks = true;
+        tm.visible = dm.visible = this.ui().vm !== 'view';
+        g.add(tm); g.add(dm); marks.push(tm, dm);
+      } }
     const redMat = new T.LineBasicMaterial({ color: '#C2412D' });
     pens.forEach((p) => {
       if (!p.out) return;
@@ -4727,6 +4981,8 @@ class Component extends DCLogic {
       line.computeLineDistances();
       g.add(line);
     }
+    // pillars stand as tall as the walls; a tap on one picks it in Edit
+    const pils = (gm.pillars || []).map((p) => { const m = new T.Mesh(this.unitBox, this.mat.pillar); m.scale.set(p.s, Y.WH, p.s); m.position.set(X0 + p.u, 0, Z0 - p.v); m.castShadow = true; m.receiveShadow = true; m.userData.pillar = p.i; g.add(m); return m; });
     const hit = new T.Mesh(this.unitBox, this.mat.hit);
     hit.scale.set(W + 2 * TW, Y.WH + 0.2, L + 2 * TW + 4);
     hit.position.set(0, Y.YS, 2);
@@ -4739,7 +4995,7 @@ class Component extends DCLogic {
     const selG = new T.Group();
     g.add(selG);
 
-    const rm = { id: r.id, r: r, g: g, walls: walls, wallMeshes: wallMeshes, doorHits: doorHits, sills: sills, DR: DR, floorMat: floorMat, edgeMat: edgeMat, im: im, hit: hit, pens: pens, spens: spens, spMeshes: spMeshes, outN: outN, overN: overN, ring: ring, selG: selG, gm: gm, dim: prev ? prev.dim : 0, fd: prev ? prev.fd || 0 : this.fadeOf(r, this.ui()), cut: prev ? prev.cut : 0, hov: prev ? prev.hov : 0, vt: prev ? prev.vt || 0 : 0, X0: X0, Z0: Z0 };
+    const rm = { id: r.id, r: r, g: g, walls: walls, wallMeshes: wallMeshes, doorHits: doorHits, sills: sills, DR: DR, floorMat: floorMat, edgeMat: edgeMat, im: im, marks: marks, pils: pils, hit: hit, pens: pens, spens: spens, spMeshes: spMeshes, outN: outN, overN: overN, ring: ring, selG: selG, gm: gm, dim: prev ? prev.dim : 0, fd: prev ? prev.fd || 0 : this.fadeOf(r, this.ui()), cut: prev ? prev.cut : 0, hov: prev ? prev.hov : 0, vt: prev ? prev.vt || 0 : 0, X0: X0, Z0: Z0 };
     this.rooms.push(rm);
     if (rm.vt) this.penMats(rm);
     this.buildGlow(rm, gm, poly, X0, Z0, TW);
@@ -4760,12 +5016,12 @@ class Component extends DCLogic {
     pens.concat(spens).forEach((p) => this.label('pen:' + r.id + ':' + p.code, 'pen', p.code, p.x, Y.YF + p.h, p.z, Object.assign({ pen: p }, loc)));
     gm.lanes.forEach((ln) => {
       const cx = X0 + (ln.x0 + ln.x1) / 2;
-      this.label('lane:' + r.id + ':' + ln.i, 'lane', this.letter(ln.i), cx, Y.YF + 0.02, Z0 - (gm.vflip ? gm.dL - (gm.V0 - gm.FRONT * 0.5) : (gm.V0 - gm.FRONT * 0.5)), Object.assign({ lane: ln.i }, loc));
+      this.label('lane:' + r.id + ':' + ln.i, 'lane', this.ltr(r, ln.i), cx, Y.YF + 0.02, Z0 - (gm.vflip ? gm.dL - (gm.V0 - gm.FRONT * 0.5) : (gm.V0 - gm.FRONT * 0.5)), Object.assign({ lane: ln.i }, loc));
     });
     // an end row has its letter at the side its pens are counted from
     gm.ends.forEach((e) => {
       const eu = gm.rev ? Math.min(gm.dW - 0.45, gm.dW - e.u0 + 0.9) : Math.max(0.45, e.u0 - 0.9), cv = e.v0 + e.depth / 2;
-      this.label('lane:' + r.id + ':' + e.i, 'lane', this.letter(e.i), X0 + eu, Y.YF + 0.02, Z0 - (gm.vflip ? gm.dL - cv : cv), Object.assign({ lane: e.i, isEnd: true }, loc));
+      this.label('lane:' + r.id + ':' + e.i, 'lane', this.ltr(r, e.i), X0 + eu, Y.YF + 0.02, Z0 - (gm.vflip ? gm.dL - cv : cv), Object.assign({ lane: e.i, isEnd: true }, loc));
     });
     // wall corner handles, and a + in the middle of each wall
     const cps = this.cornersOf(r, gm);
@@ -4960,7 +5216,7 @@ class Component extends DCLogic {
     Object.assign(L, opts);
     if (opts && opts.rm) L.local.set(x, y, z); else L.pos.set(x, y, z);
     const aria = (t) => L.el.setAttribute('aria-label', t);
-    if (kind === 'plus') aria('Add a pen at the end of lane ' + this.letter(L.lane));
+    if (kind === 'plus') aria('Add a pen at the end of lane ' + this.ltr(this.roomById(L.roomId), L.lane));
     else if (kind === 'corner') aria('Wall corner ' + (L.corner + 1));
     else if (kind === 'mid') { aria('Add a corner on this wall'); if (L.text !== text) { L.text = text; L.el.textContent = text; L.w = 0; } }
     else if (kind === 'device') { aria(text + ' (preview, not ready yet)'); L.el.setAttribute('title', text + ' · preview'); if (L.text !== text) { L.text = text; L.el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="' + (this.devPaths()[L.devKind] || '') + '"></path></svg>'; L.w = 0; } }
@@ -5084,7 +5340,7 @@ class Component extends DCLogic {
       else if (k === 'lane') want = roomView && L.roomId === u.roomId;
       else if (k === 'nopens') want = !roomView;
       else if (k === 'gm') want = L.gmKind === 'room' ? (!roomView && gmIds.indexOf(L.roomId) >= 0) : (roomView && L.roomId === u.roomId && u.doorQ);
-      else if (k === 'ghost') want = L.key === 'pdrag' ? !!this.pdrag : !!this.ghostOn;
+      else if (k === 'ghost') want = L.key === 'pdrag' ? !!this.pdrag : L.key === 'edgh' ? !!(this.edGh && this.edGh.visible) : L.key === 'pilsel' ? !!(roomView && u.sel && u.sel.kind === 'pillar' && u.vm !== 'view') : !!this.ghostOn;
       else if (k === 'ground') want = u.mode === 'start' && !this.M().rooms.length && !this.M().zones.length && !u.tool;
       else if (k === 'odev') want = roomView && L.roomId === u.roomId; /* ovDev */
       else if (k === 'flag') want = roomView && !!this.IP && L.roomId === u.roomId && this.pk > 0.3 && !(this.gpIs && L.pen && this.gpIs(L.roomId, L.pen.code));
@@ -5128,6 +5384,8 @@ class Component extends DCLogic {
       if (L.kind === 'sec') return { l: L.sx, t: L.sy - L.h, r: L.sx + L.w, b: L.sy };
       if (L.kind === 'zone') return { l: L.sx, t: L.sy - L.h * 0.35, r: L.sx + L.w, b: L.sy + L.h * 0.65 };
       if (L.kind === 'flag') return { l: L.sx - L.w / 2, t: L.sy - L.h - 7, r: L.sx + L.w / 2, b: L.sy - 7 };
+      // a name that sits just above its point (a pillar is small: the name must not cover it)
+      if (L.lift) return { l: L.sx - L.w / 2, t: L.sy - L.h - L.lift, r: L.sx + L.w / 2, b: L.sy - L.lift };
       return { l: L.sx - L.w / 2, t: L.sy - L.h / 2, r: L.sx + L.w / 2, b: L.sy + L.h / 2 };
     };
     const hits = (a) => placed.some((b) => a.l < b.r + 6 && a.r > b.l - 6 && a.t < b.b + 3 && a.b > b.t - 3);
@@ -5210,7 +5468,7 @@ class Component extends DCLogic {
   // the box (in the room's own metres) round a lane or an end row, or one run of it
   rowBox(rm, ln, ru) {
     const gm = rm.gm;
-    const a = ru ? ru.off : 0, b = ru ? ru.off + ru.n * ru.w : ln.len;
+    const a = ru ? ru.off : 0, b = ru ? ru.off + (ru.span != null ? ru.span : ru.n * ru.w) : ln.len;
     let xa, xb, va, vb;
     if (ln.at) {
       const u0 = ln.u0 + a, u1 = ln.u0 + b;
@@ -5236,8 +5494,11 @@ class Component extends DCLogic {
     const rows = gm.lanes.concat(gm.ends);
     if (u.sel && u.sel.kind === 'lane') {
       const ln = rows[u.sel.i];
-      if (ln && !(u.pen && ln.n === 1)) { const b = this.rowBox(rm, ln, ln.runs.length > 1 ? ln.runs[u.sel.run] : null); ring(b[0], b[1], b[2], b[3], 0.08); }
+      if (ln && !(u.pen && ln.n === 1) && !(u.sel.pn && ln.runs.length > 1 && ln.runs[u.sel.run] && ln.runs[u.sel.run].n === 1)) { const b = this.rowBox(rm, ln, ln.runs.length > 1 ? ln.runs[u.sel.run] : null); ring(b[0], b[1], b[2], b[3], 0.08, u.sel.pn ? this.mat.hring : null); }
+      const pp = u.sel.pn ? rm.pens.find((p) => p.lane === u.sel.i && p.j === u.sel.pn - 1) : null;
+      if (pp) ring(pp.x - pp.sx / 2 - 0.12, pp.x + pp.sx / 2 + 0.12, pp.z - pp.sz / 2 - 0.12, pp.z + pp.sz / 2 + 0.12, 0.07);
     }
+    if (u.sel && u.sel.kind === 'pillar') { const p = (gm.pillars || [])[u.sel.i]; if (p) { const x = rm.X0 + p.u, z = rm.Z0 - p.v, a = p.s / 2 + 0.14; ring(x - a, x + a, z - a, z + a, 0.07); rm.g.updateMatrixWorld(true); const wp = rm.g.localToWorld(new T.Vector3(x, this.Y.YF + this.Y.WH, z)); this.label('pilsel', 'ghost', 'Pillar', wp.x, wp.y, wp.z, {}); const L = this.labels.get('pilsel'); if (L) L.lift = 24; } }
     const hh = this.hoverChip;
     if (hh && hh.k === 'lane' && !(u.sel && u.sel.kind === 'lane' && u.sel.i === hh.id)) {
       const ln = rows[hh.id];
@@ -5656,7 +5917,7 @@ class Component extends DCLogic {
   // a task in the bar gives way first; then a fresh name; then the level
   cancelTask() {
     const u = this.ui();
-    if (u.tool === 'lane' || u.tool === 'row') { this.edHideGhost(); this.put({ tool: '' }); return true; }
+    if (u.tool === 'lane' || u.tool === 'row' || u.tool === 'pillar') { this.edHideGhost(); this.put({ tool: '', mvP: null }); return true; }
     if (u.tool === 'zone' || u.tool === 'sec') { this.setTool(''); return true; }
     if (u.cm) { this.put({ cm: null }); return true; }
     if (u.vt) { this.put({ vt: null }); return true; }
@@ -5810,8 +6071,8 @@ class Component extends DCLogic {
   rowsOf(r) { return r.lanes.concat(r.ends || []); }
   rowAt(r, i) { return this.rowsOf(r)[i] || null; }
   isEndRow(r, i) { return i >= r.lanes.length; }
-  rowWord(r, i) { return (this.isEndRow(r, i) ? 'row ' : 'lane ') + this.letter(i); }
-  rowName(r, i) { return (this.isEndRow(r, i) ? 'Row ' : 'Lane ') + this.letter(i); }
+  rowWord(r, i) { return (this.isEndRow(r, i) ? 'row ' : 'lane ') + this.ltr(r, i); }
+  rowName(r, i) { return (this.isEndRow(r, i) ? 'Row ' : 'Lane ') + this.ltr(r, i); }
   setRows(roomId, rows) {
     const r = this.roomById(roomId), nl = r.lanes.length;
     this.op({ op: 'set_lanes', room: roomId, lanes: rows.slice(0, nl) });
@@ -5822,7 +6083,7 @@ class Component extends DCLogic {
     const u = this.ui();
     const row = r ? this.rowAt(r, i) : null;
     const keep = u.sel && u.sel.kind === 'lane' && u.sel.i === i ? u.sel.run : 0;
-    const n = this.put({ sel: { kind: 'lane', i: i, run: row ? Math.min(keep || 0, row.runs.length - 1) : 0 }, pen: '', corner: null });
+    const n = this.put({ sel: { kind: 'lane', i: i, run: row ? Math.min(keep || 0, row.runs.length - 1) : 0 }, pen: '', corner: null, lnm: null });
     this.updateSel(n);
   }
   pickRun(roomId, i, k) {
@@ -5832,8 +6093,8 @@ class Component extends DCLogic {
   pickPen(rm, p) {
     let sel;
     if (p.shape != null) sel = { kind: 'shape', i: p.shape };
-    else sel = { kind: 'lane', i: p.lane, run: p.run };
-    // pens are not a level of their own: a pen in a lane picks its lane and its run; only a drawn pen (from an import) is picked by itself
+    else sel = { kind: 'lane', i: p.lane, run: p.run, pn: p.j + 1 };
+    // a pen in a lane picks its lane and its run, and the pen (pn, its number in the lane) for what one pen can do on its own; a drawn pen is picked by itself
     const n = this.put({ sel: sel, pen: p.shape != null ? p.code : '', corner: null });
     this.updateSel(n);
   }
@@ -5855,7 +6116,7 @@ class Component extends DCLogic {
     l.runs[kk].n += 1;
     this.setRows(roomId, rows);
     this.sync([roomId]);
-    this.grow = { roomId: roomId, code: this.letter(i) + (this.runStart(l, kk) + l.runs[kk].n), t0: performance.now() };
+    this.grow = { roomId: roomId, code: this.ltr(r, i) + (this.runStart(l, kk) + l.runs[kk].n), t0: performance.now() };
     const n = this.touch({ sel: { kind: 'lane', i: i, run: kk }, pen: '' });
     this.updateSel(n);
     this.ensureInView();
@@ -5876,7 +6137,7 @@ class Component extends DCLogic {
     const n = this.touch({ sel: { kind: 'lane', i: i, run: kk }, pen: '' });
     this.updateSel(n);
     this.ensureInView();
-    this.showToast('Pen ' + this.letter(i) + q + ' removed' + this.shiftNote(this.letter(i), q + 1, total, 1));
+    this.showToast('Pen ' + this.ltr(r, i) + q + ' removed' + this.shiftNote(this.ltr(r, i), q + 1, total, 1));
   }
   setRunN(roomId, i, k, v) {
     const r = this.roomById(roomId), row = r ? this.rowAt(r, i) : null;
@@ -5928,7 +6189,7 @@ class Component extends DCLogic {
   }
   // the far side of the aisle in one press: a copy of this lane, lettered next
   copyLane(roomId, i) {
-    this.say('Copy lane ' + this.letter(i));
+    this.say('Copy lane ' + this.ltr(this.roomById(roomId), i));
     const r = this.roomById(roomId);
     if (!r || !r.lanes[i] || this.isEndRow(r, i)) return;
     const lanes = this.clone(r.lanes);
@@ -5937,6 +6198,111 @@ class Component extends DCLogic {
     this.sync([roomId]);
     this.updateSel(this.touch({ sel: { kind: 'lane', i: lanes.length - 1, run: 0 }, pen: '', corner: null }));
     this.reframe(700);
+  }
+  // a lane right behind this one, back to back, with the same pens; the lanes after it move on a letter
+  addLaneBehind(roomId, i) {
+    const r = this.roomById(roomId);
+    if (!r || !r.lanes[i] || this.isEndRow(r, i)) return;
+    this.say('Add a lane behind lane ' + this.ltr(r, i));
+    const res = this.op({ op: 'add_lane', room: roomId, after: i, runs: this.clone(r.lanes[i].runs) });
+    this.sync([roomId]);
+    this.updateSel(this.touch({ sel: { kind: 'lane', i: i + 1, run: 0 }, pen: '', corner: null, lnm: null }));
+    this.reframe(700);
+    if (res && res.changes && res.changes[0]) this.showToast(res.changes[0]);
+  }
+  // which way a lane's pens face across the room: -1 towards the lane on its left (or the wall), 1 the other way
+  frontOf(r, i) {
+    const d = this.Dv().room[r.id], row = this.rowAt(r, i) || {}, ps = d ? d.pens.filter((p) => p.lane === i) : [];
+    const p = ps.find((x) => !((row.pens || {})[x.j + 1] || {}).flip) || ps[0];
+    return p && p.front ? (p.front[0] || p.front[1] || 1) : 1;
+  }
+  setLaneLook(roomId, i, o) {
+    const r = this.roomById(roomId);
+    if (!r || !this.rowAt(r, i)) return;
+    this.say(o.pattern ? 'Change the pattern of ' + this.rowWord(r, i) : 'Turn ' + this.rowWord(r, i));
+    const res = this.op(Object.assign({ op: 'set_lane', room: roomId, lane: i }, o));
+    this.sync([roomId]);
+    this.updateSel(this.touch({}));
+    if (res && res.changes && res.changes[0]) this.showToast(res.changes[0]);
+  }
+  setGapKind(roomId, j, kind) {
+    const r = this.roomById(roomId);
+    if (!r || !r.lanes[j]) return;
+    this.say('Name the corridor');
+    this.op({ op: 'set_lane', room: roomId, lane: j, gapKind: kind || null });
+    this.sync([roomId]);
+    this.updateSel(this.touch({}));
+  }
+  // a pillar under the pointer: its middle on 10 cm, in the room's own frame (cm), and the box the ghost draws (m)
+  pilSlot(rm, lp) {
+    const r = this.roomById(rm.id), u = this.ui(), p0 = u.mvP != null && r && r.pillars ? r.pillars[u.mvP] : null, sz = (p0 && p0.s ? p0.s : 40) / 100;
+    const uu = Math.round((lp.x - rm.X0) * 10) / 10, vv = Math.round((rm.Z0 - lp.z) * 10) / 10, x = rm.X0 + uu, z = rm.Z0 - vv;
+    return { u: Math.round(uu * 100), v: Math.round(vv * 100), x0: x - sz / 2, x1: x + sz / 2, z0: z - sz / 2, z1: z + sz / 2 };
+  }
+  placePillar(roomId, uu, vv, mv) {
+    const r = this.roomById(roomId);
+    if (!r) return;
+    this.say(mv != null ? 'Move the pillar' : 'Add a pillar');
+    const res = this.op(mv != null ? { op: 'set_pillar', room: roomId, pillar: mv, u: uu, v: vv } : { op: 'add_pillar', room: roomId, u: uu, v: vv });
+    if (!res || res.problems.length) return;
+    this.sync([roomId]);
+    this.pickPillar(roomId, mv != null ? mv : r.pillars.length - 1);
+  }
+  pickPillar(roomId, i) { this.hideGhost && this.hideGhost(); this.updateSel(this.put({ sel: { kind: 'pillar', i: i }, pen: '', corner: null, ed: null, arT: null, moreOpen: false })); }
+  setPillarSize(roomId, i, v) {
+    this.say('Change the pillar size', 'pls:' + roomId + i);
+    this.op({ op: 'set_pillar', room: roomId, pillar: i, size: v });
+    this.sync([roomId]);
+    this.updateSel(this.ui());
+  }
+  removePillar(roomId, i) {
+    this.say('Remove the pillar');
+    const res = this.op({ op: 'remove_pillar', room: roomId, pillar: i });
+    this.sync([roomId]);
+    this.updateSel(this.put({ sel: null }));
+    if (res && res.changes[0]) this.showToast(res.changes[0]);
+  }
+  // which run pen number n (from 1) of a lane is in
+  runOfPen(l, n) { if (!l) return -1; let a = 0; for (let k = 0; k < l.runs.length; k++) { a += l.runs[k].n; if (n <= a) return k; } return -1; }
+  // one pen that differs: turned, another width, a cross alley before it, another type
+  setPen(roomId, i, n, o) {
+    const r = this.roomById(roomId);
+    if (!r || !this.rowAt(r, i)) return;
+    const code = this.ltr(r, i) + n;
+    this.say(o.type ? 'Change pen ' + code : o.w !== undefined ? 'Change the width of pen ' + code : o.gap !== undefined ? 'Change the cross alley before pen ' + code : 'Turn pen ' + code, o.w !== undefined ? 'pw:' + roomId + code : o.gap !== undefined ? 'pg:' + roomId + code : '');
+    const res = this.op(Object.assign({ op: 'set_pen', room: roomId, pen: code }, o));
+    this.sync([roomId]);
+    const k = this.runOfPen(this.rowAt(r, i), n);
+    this.updateSel(this.touch({ sel: { kind: 'lane', i: i, run: Math.max(0, k), pn: n }, pen: '' }));
+    if (o.type || o.flip !== undefined) this.reframe && this.ensureInView && this.ensureInView();
+    if (res && res.changes && res.changes[0] && (o.type || o.flip !== undefined)) this.showToast(res.changes[0]);
+  }
+  // the corridor in front of lane j (between it and lane j - 1), in cm
+  gapCm(r, j) { const g = this.E.roomGeom(r, this.tmap()).lanes; return g[j] && g[j].gap != null ? Math.round(g[j].gap) : 0; }
+  setGap(roomId, j, cm) {
+    const r = this.roomById(roomId);
+    if (!r || !r.lanes[j] || j < 1) return;
+    const v = Math.max(0, Math.min(3000, Math.round(cm)));
+    if (v === this.gapCm(r, j)) return;
+    this.say('Change the corridor', 'gap:' + roomId + ':' + j);
+    this.op({ op: 'set_lane', room: roomId, lane: j, gap: v });
+    this.sync([roomId]);
+    this.updateSel(this.touch({}));
+  }
+  // the name field: what is typed shows at once; it becomes the lane's name as soon as it is a free name of one to three letters
+  typeLaneName(roomId, i, text) {
+    const r = this.roomById(roomId);
+    if (!r || !this.rowAt(r, i)) return;
+    const v = String(text || '').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase(), names = this.E.rowNames(r);
+    this.put({ lnm: { roomId: roomId, i: i, v: v } });
+    if (!/^[A-Z]{1,3}$/.test(v) || v === names[i] || names.some((x, k) => x === v && k !== i)) { this.touch({}); return; }
+    this.say('Rename ' + this.rowWord(r, i), 'lname:' + roomId + ':' + i);
+    // a name that is the letter it would have by place is no name of its own
+    const byPlace = this.E.rowNames(Object.assign({}, r, { lanes: r.lanes.map((l, k) => (k === i ? Object.assign({}, l, { name: undefined }) : l)), ends: (r.ends || []).map((e, k) => (r.lanes.length + k === i ? Object.assign({}, e, { name: undefined }) : e)) }))[i];
+    const res = this.op({ op: 'set_lane', room: roomId, lane: i, name: v === byPlace ? null : v });
+    this.sync([roomId]);
+    this.updateSel(this.touch({}));
+    if (res && res.changes && res.changes[0]) this.showToast(res.changes[0]);
   }
   removeLane(roomId, i) {
     const r = this.roomById(roomId);
@@ -5968,7 +6334,7 @@ class Component extends DCLogic {
       const sz = this.roomSizeOf(r);
       const side = r.aLeft === false ? 'R' : 'L';
       const dd = this.Dv().room[r.id];
-      return { kind: 'room', id: id, title: r.name, name: r.name, rect: sz.rect, areaText: this.fmt(Math.round(sz.area)) + ' m²', w: f1(sz.w), l: f1(sz.l), w0: f1(sz.w), l0: f1(sz.l), side: side, side0: side, sideNear: !!dd && (dd.entry === 'left' || dd.entry === 'right'), hasLanes: r.lanes.length > 0 };
+      return { kind: 'room', id: id, out0: JSON.stringify(r.outline || null), title: r.name, name: r.name, rect: sz.rect, areaText: this.fmt(Math.round(sz.area)) + ' m²', w: f1(sz.w), l: f1(sz.l), w0: f1(sz.w), l0: f1(sz.l), side: side, side0: side, sideNear: !!dd && (dd.entry === 'left' || dd.entry === 'right'), hasLanes: r.lanes.length > 0 };
     }
     if (kind === 'sec') {
       const s = this.secById(id);
@@ -5996,8 +6362,22 @@ class Component extends DCLogic {
     this.pf = 'ed';
   }
   setEd(p) { const u = this.ui(); if (u.ed) this.put({ ed: Object.assign({}, u.ed, p) }); }
+  // the size typed for a room is its size at once: it never waits for Save, so adding a lane next cannot lose it
+  liveSize() {
+    const e = this.ui().ed;
+    if (!e || e.kind !== 'room' || e.rect === false) return;
+    const ok = (t) => { const v = parseFloat(String(t).replace(',', '.')); return isFinite(v) && v >= 2 && v <= 300; };
+    clearTimeout(this.szT);
+    if (!ok(e.w) || !ok(e.l) || (e.w === e.w0 && e.l === e.l0)) return;
+    // a short wait, so 3 on the way to 30 is not drawn; it lands even if the form has closed by then
+    const id = e.id, w = e.w, l = e.l;
+    this.szT = setTimeout(() => { if (this.alive === false || !this.roomById(id)) return; this.put({ sz: { w: w, l: l } }); this.applySize(true, id); this.checkpoint && this.checkpoint(); }, 350);
+  }
   cancelEd() {
     const e = this.ui().ed;
+    // Cancel takes back a size typed in the form
+    clearTimeout(this.szT);
+    if (e && e.kind === 'room') { const r = this.roomById(e.id); if (r && JSON.stringify(r.outline || null) !== e.out0) { this.say('Change the size of ' + r.name, 'size:' + r.id); this.op({ op: 'set_outline', room: r.id, outline: JSON.parse(e.out0) }); this.sync([r.id]); this.updateSel(this.touch({})); } }
     if (e && e.photoNew && e.photoUrl) { try { URL.revokeObjectURL(e.photoUrl); } catch (err) { /* ignore */ } }
     this.put({ ed: null });
   }
@@ -6123,7 +6503,7 @@ class Component extends DCLogic {
       const rows = this.clone(this.rowsOf(r));
       rows[i].runs.splice(k, 1);
       this.setRows(roomId, rows);
-      text = gone.n + ' ' + (gone.n === 1 ? t.s1 : t.s2) + ' removed from row ' + this.letter(i);
+      text = gone.n + ' ' + (gone.n === 1 ? t.s1 : t.s2) + ' removed from row ' + this.ltr(r, i);
     } else text = this.op({ op: 'remove', room: roomId, lane: i, run: k }).changes[0];
     this.sync([roomId]);
     const n = this.touch({ sel: { kind: 'lane', i: i, run: Math.min(k, this.rowAt(r, i).runs.length - 1) }, pen: '' });
@@ -6137,6 +6517,7 @@ class Component extends DCLogic {
     const r = this.roomById(u.roomId);
     if (!r) return;
     let target = null;
+    if (u.sel && u.sel.kind === 'lane' && u.sel.pn) { this.setPen(u.roomId, u.sel.i, u.sel.pn, { type: typeId }); return; }
     if (u.sel && u.sel.kind === 'lane') { const l = this.rowAt(r, u.sel.i); target = l ? (l.runs[u.sel.run != null ? u.sel.run : 0] || l.runs[0]) : null; if (l && l.runs.length > 1) this.lastOther = typeId; }
     else if (u.sel && u.sel.kind === 'shape') target = (r.pens || [])[u.sel.i];
     if (!target) { this.touch({ nextType: typeId }); return; }
@@ -7629,6 +8010,7 @@ class Component extends DCLogic {
     const vt = rm.vt || 0, e = vt * vt * (3 - 2 * vt), gap = 0.1 * e;
     rm.pens.forEach((p, i) => { pos.set(p.x, this.Y.YF, p.z); sc.set(Math.max(0.05, p.sx - gap), p.h + (0.045 - p.h) * e, Math.max(0.05, p.sz - gap)); mtx.compose(pos, q, sc); rm.im.setMatrixAt(i, mtx); });
     rm.im.instanceMatrix.needsUpdate = true;
+    (rm.marks || []).forEach((m) => { m.visible = e < 0.05 && this.ui().vm !== 'view'; });
     (rm.spens || []).forEach((sp) => { sp.mesh.scale.y = Math.max(0.001, (sp.h + (0.045 - sp.h) * e) / sp.h); });
     this.dirty = true;
   }
@@ -7941,7 +8323,7 @@ class Component extends DCLogic {
       if (u.view === 'room') {
         const rm = this.rooms.find((x) => x.id === u.roomId);
         if (rm && this.IP && rm.pigHits) {
-          const h = this.ray.intersectObjects(rm.pigHits.concat(rm.wallMeshes), false)[0];
+          const h = this.ray.intersectObjects(rm.pigHits.concat(rm.wallMeshes, rm.pils || []), false)[0];
           if (h) {
             if (h.object === rm.pigHit && h.instanceId != null) return { rm: rm, pen: rm.pens[h.instanceId] };
             if (h.object.userData.spen) return { rm: rm, pen: h.object.userData.spen };
@@ -7949,8 +8331,9 @@ class Component extends DCLogic {
             return { rm: rm, wall: true };
           }
         } else if (rm) {
-          const h = this.ray.intersectObjects([rm.im].concat(rm.spMeshes, rm.wallMeshes, rm.doorHits || []), false)[0];
+          const h = this.ray.intersectObjects([rm.im].concat(rm.spMeshes, rm.wallMeshes, rm.doorHits || [], rm.pils || []), false)[0];
           if (h) {
+            if (h.object.userData.pillar != null) return { rm: rm, pillar: h.object.userData.pillar };
             if (h.object.userData.door != null) return { rm: rm, door: h.object.userData.door };
             if (h.object === rm.im && h.instanceId != null) return { rm: rm, pen: rm.pens[h.instanceId] };
             if (h.object.userData.spen) return { rm: rm, pen: h.object.userData.spen };
@@ -7994,7 +8377,7 @@ class Component extends DCLogic {
       if (e.button === 2 || (e.button === 0 && e.altKey)) d0.kind = 'orbit';
       else if (e.button === 0) {
         if (inRoom && u.addDoor) d0.kind = 'adddoor';
-        else if (inRoom && (u.tool === 'lane' || u.tool === 'row')) d0.kind = 'edplace';
+        else if (inRoom && (u.tool === 'lane' || u.tool === 'row' || u.tool === 'pillar')) d0.kind = 'edplace';
         else if (inRoom && u.devT && u.devT.kind) d0.kind = 'adddevice';
         else if (farm && (u.tool === 'room' || u.tool === 'zone' || u.tool === 'sec')) d0.kind = 'place';
         else if (farm && force && force.patch) { d0.kind = 'patch'; d0.pk = force.patch; d0.pid = force.id; d0.g0 = ground(e); d0.label = true; }
@@ -8038,7 +8421,7 @@ class Component extends DCLogic {
       }
       if (e.target !== c) return;
       if (u.view === 'room' && u.addDoor) { this.doorGhostAt(e); c.style.cursor = 'crosshair'; return; }
-      if (u.view === 'room' && (u.tool === 'lane' || u.tool === 'row')) { this.edRoomGhost(e); c.style.cursor = 'crosshair'; return; }
+      if (u.view === 'room' && (u.tool === 'lane' || u.tool === 'row' || u.tool === 'pillar')) { this.edRoomGhost(e); c.style.cursor = 'crosshair'; return; }
       if (u.view === 'room' && u.devT && u.devT.kind) { c.style.cursor = this.edCursor(u.devT.kind); return; }
       if (u.view === 'farm' && (u.tool === 'room' || u.tool === 'zone' || u.tool === 'sec')) { placeGhost(e); c.style.cursor = 'crosshair'; return; }
       const hit = pick(e);
@@ -8048,7 +8431,7 @@ class Component extends DCLogic {
       else if (hit && hit.pen) hv = { k: 'pen', id: hit.pen.code, nochip: hit.pen.shape == null };
       else if (u.view === 'farm' && u.mode !== 'intro') { const g = ground(e), p = g ? patchAt(g) : null; if (p) hv = { k: p.kind, id: p.id }; }
       this.setHover(hv);
-      c.style.cursor = hit && hit.door != null ? 'grab' : ((hit && (hit.roomId || hit.pen || hit.cam)) || hv ? 'pointer' : 'grab');
+      c.style.cursor = hit && hit.door != null ? 'grab' : ((hit && (hit.roomId || hit.pen || hit.cam || hit.pillar != null)) || hv ? 'pointer' : 'grab');
     };
     h.up = (e) => {
       if (this.cd) { this.cd = null; return; }
@@ -8104,7 +8487,8 @@ class Component extends DCLogic {
         return;
       }
       if (u.dp) { if (hit && hit.pen && hit.rm && hit.rm.id === u.roomId && hit.pen.shape == null) this.toggleDevPen(hit.pen.code); return; }
-      if (hit && hit.pen) this.pickPen(hit.rm, hit.pen);
+      if (hit && hit.pillar != null) this.pickPillar(hit.rm.id, hit.pillar);
+      else if (hit && hit.pen) this.pickPen(hit.rm, hit.pen);
       else if (hit && hit.roomId) this.goRoom(hit.roomId);
       else if (u.view === 'room') {
         const rm = this.rooms.find((x) => x.id === u.roomId), g = ground(e);
@@ -8638,6 +9022,8 @@ class Component extends DCLogic {
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
     this.last = now;
     let dirty = this.dirty || !!window.__alwaysDirty;
+    // pen fronts and drinkers show while editing only
+    { const ed = this.state ? this.ui().vm !== 'view' : true; if (ed !== this.marksEd && this.rooms) { this.marksEd = ed; this.rooms.forEach((rm) => (rm.marks || []).forEach((m) => { m.visible = ed && !((rm.vt || 0) > 0.05); })); dirty = true; } }
     let shadowDirty = dirty;
     this.dirty = false;
     if (this.tw) {
@@ -8830,26 +9216,28 @@ class Component extends DCLogic {
     return { rect: false, set: true, w: g.W / 100, l: g.L / 100, area: area };
   }
   // the size typed in the two fields becomes the walls: a rectangle. Pens that no longer fit are flagged by the engine.
-  applySize() {
-    const u = this.ui(), s = u.sz, r = this.roomById(u.roomId);
+  applySize(live, id) {
+    const u = this.ui(), s = u.sz, r = this.roomById(id || u.roomId);
     if (!s || !r) return;
     const cur = this.roomSizeOf(r);
     const num = (t, d) => { const v = parseFloat(String(t).replace(',', '.')); return isFinite(v) ? v : d; };
     const w = Math.max(2, Math.min(200, num(s.w != null ? s.w : '', cur.w))), l = Math.max(2, Math.min(300, num(s.l != null ? s.l : '', cur.l)));
     this.put({ sz: null });
-    if (Math.abs(w - cur.w) < 0.05 && Math.abs(l - cur.l) < 0.05) return;
+    // a room that fits its pens gets the size typed even when it is the size it has now: from then on it stays
+    if (cur.set && Math.abs(w - cur.w) < 0.05 && Math.abs(l - cur.l) < 0.05) return;
     this.say('Change the size of ' + r.name, 'size:' + r.id);
     const W = Math.round(w * 100), L = Math.round(l * 100);
-    this.op({ op: 'set_outline', room: r.id, outline: [[0, 0], [W, 0], [W, L], [0, L]] });
+    this.op({ op: 'set_room_size', room: r.id, w: W, l: L });
     this.sync([r.id]);
     this.updateSel(this.touch({}));
-    this.reframe(600);
+    if (!live) this.reframe(600);
   }
 
   // ---------- which pen type: the run or the drawn pen that is picked, and the list of types ----------
   typeTarget() {
     const u = this.ui(), r = this.roomById(u.roomId);
     if (!r || !u.sel) return null;
+    if (u.sel.kind === 'lane' && u.sel.pn) { const l = this.rowAt(r, u.sel.i), k = this.runOfPen(l, u.sel.pn); return l && k >= 0 ? { type: l.runs[k].type, what: 'Pen ' + this.ltr(r, u.sel.i) + u.sel.pn } : null; }
     if (u.sel.kind === 'lane') {
       const l = this.rowAt(r, u.sel.i), ru = l ? (l.runs[u.sel.run != null ? u.sel.run : 0] || l.runs[0]) : null;
       return ru ? { type: ru.type, what: this.rowName(r, u.sel.i) + (l.runs.length > 1 ? ', the ' + this.typeOf(ru.type).s2 : '') } : null;
@@ -9455,7 +9843,7 @@ class Component extends DCLogic {
     if (!this.ovBody) return;
     const u = this.ui();
     if (!this.ovOn(u) && u.ready && !u.err && u.mode === 'intro') { const html = this.ovViewHtml(this.ovS(), u, true); if (html !== this.ovLast) { this.ovBody.innerHTML = html; this.ovLast = html; } return; }
-    if (!this.ovOn(u) && this.ovEdOn(u)) { const O = this.ovS(), H = OVH; if (!(u.tool === 'zone' || u.tool === 'sec' || u.tool === 'room' || (u.nn && u.nn.gat)) && this.ghostOn) this.hideGhost(); if (u.nn && u.nn.gat) this.syncGhost(); const mapTask = this.edMapTask(u); if (mapTask !== !!this.edRT) { this.edRT = mapTask; if (mapTask) { this.edPlanWas = !!u.plan; setTimeout(() => { if (!this.ui().plan) this.put({ plan: true }); this.reframe(550); }, 0); } else { const back = !!this.edPlanWas; setTimeout(() => { if (!!this.ui().plan !== back) this.put({ plan: back }); this.reframe(550); }, 0); } } if (!(u.tool === 'lane' || u.tool === 'row')) this.edHideGhost(); const placing = u.view === 'room' && (u.tool === 'lane' || u.tool === 'row' || u.addDoor || (u.devT && u.devT.kind)); if (this.labelsEl) this.labelsEl.classList.toggle('edplacing', !!placing); const html = (placing ? '<style>.edplacing, .edplacing * { pointer-events: none !important; }</style>' : '') + (() => { const pane = this.edHtml(u); return this.edTopBar(u) + this.ovViewCtl(O, u, true) + pane; })(); this.edSwap(html); this.ovEdFit(); return; }
+    if (!this.ovOn(u) && this.ovEdOn(u)) { const O = this.ovS(), H = OVH; if (!(u.tool === 'zone' || u.tool === 'sec' || u.tool === 'room' || (u.nn && u.nn.gat)) && this.ghostOn) this.hideGhost(); if (u.nn && u.nn.gat) this.syncGhost(); const mapTask = this.edMapTask(u); if (mapTask !== !!this.edRT) { this.edRT = mapTask; if (mapTask) { this.edPlanWas = !!u.plan; setTimeout(() => { if (!this.ui().plan) this.put({ plan: true }); this.reframe(550); }, 0); } else { const back = !!this.edPlanWas; setTimeout(() => { if (!!this.ui().plan !== back) this.put({ plan: back }); this.reframe(550); }, 0); } } if (!(u.tool === 'lane' || u.tool === 'row')) this.edHideGhost(); const placing = u.view === 'room' && (u.tool === 'lane' || u.tool === 'row' || u.tool === 'pillar' || u.addDoor || (u.devT && u.devT.kind)); if (this.labelsEl) this.labelsEl.classList.toggle('edplacing', !!placing); const html = (placing ? '<style>.edplacing, .edplacing * { pointer-events: none !important; }</style>' : '') + (() => { const pane = this.edHtml(u); return this.edTopBar(u) + this.ovViewCtl(O, u, true) + pane; })(); this.edSwap(html); this.ovEdFit(); return; }
     if (!this.ovOn(u)) { if (this.ovLast !== '') { this.ovBody.innerHTML = ''; this.ovLast = ''; this.ovTipHide(); } return; }
     const O = this.ovS(), st0 = this.props.start || 'saved';
     if (this.ovStarted !== st0) { this.ovStarted = st0; this.ovStart(st0); }
@@ -9514,8 +9902,9 @@ class Component extends DCLogic {
       if (sp.draw && ps.length && this.mat.devLineOn) {
         const rows = {}; ps.forEach((p) => { const r = String(p.code).charAt(0); (rows[r] = rows[r] || []).push(p); });
         const bar = (x, z, sx, sz) => { const m = new this.T.Mesh(this.unitBox, this.mat.devLineOn); m.scale.set(sx, 0.012, sz); m.position.set(x, this.Y.YF + 0.012, z); m.renderOrder = 3; rm.g.add(m); this.ovDevMs.push(m); };
-        Object.keys(rows).forEach((r) => { const q = rows[r], sx = q[0].sx, xe = q[0].x + sx / 2 + 0.35, z0 = Math.min(...q.map((p) => p.z)), z1 = Math.max(...q.map((p) => p.z));
-          bar(xe, (z0 + z1) / 2 + 0.3, 0.07, z1 - z0 + 0.67); q.forEach((p) => bar(p.x + sx / 2 + 0.175, p.z, 0.35, 0.05)); });
+        Object.keys(rows).forEach((r) => { const q = rows[r], sx = q[0].sx, f = q[0].front && q[0].front[0] < 0 ? -1 : 1, xe = q[0].x + f * (sx / 2 + 0.35), z0 = Math.min(...q.map((p) => p.z)), z1 = Math.max(...q.map((p) => p.z));
+          // the line runs in the aisle the troughs face
+          bar(xe, (z0 + z1) / 2 + 0.3, 0.07, z1 - z0 + 0.67); q.forEach((p) => bar(p.x + f * (sx / 2 + 0.175), p.z, 0.35, 0.05)); });
       }
     }
     this.syncDevLines(); this.dirty = true;
@@ -9678,6 +10067,7 @@ class Component extends DCLogic {
     if (u.tool === 'room') return g((P && P.taskTitle) || 'Place a room', 'A green box', 'the ground', 'room');
     if (u.tool === 'lane') return g('Place a lane', 'A green box', 'inside the room', 'lane');
     if (u.tool === 'row') return g('Place a row', 'A green box', 'by the door or at the far end', 'row');
+    if (u.tool === 'pillar') return [u.mvP != null ? 'Move the pillar' : 'Place a pillar', 'A green square follows your pointer. Click where the pillar stands. Pens in its way move along past it.'];
     if (u.addDoor) return g('Place a door', 'A green box', 'a wall', 'door');
     if (u.devT && u.devT.kind) {
       const kd = this.devKinds().find((x) => x.id === u.devT.kind), sv = this.devServes(u.devT.kind), nm = kd ? kd.name.toLowerCase() : 'device';
@@ -9696,7 +10086,8 @@ class Component extends DCLogic {
     rm.g.updateMatrixWorld(true);
     return { rm: rm, lp: rm.g.worldToLocal(p.clone()) };
   }
-  edLanes(rm) { const by = {}; (rm.pens || []).forEach((p) => { const m = /^([A-Z]+)(\d+)$/.exec(p.code || ''); if (!m) return; (by[m[1]] = by[m[1]] || []).push(p); }); return Object.keys(by).sort().map((k) => ({ k: k, ps: by[k].slice().sort((a, b) => parseInt(a.code.replace(/\D/g, ''), 10) - parseInt(b.code.replace(/\D/g, ''), 10)) })); }
+  // the lanes' pens in lane order (a lane's name may be any letters, so order by place, not by name)
+  edLanes(rm) { const by = {}; (rm.pens || []).forEach((p) => { if (p.lane == null || p.end != null || p.shape != null) return; (by[p.lane] = by[p.lane] || []).push(p); }); return Object.keys(by).map(Number).sort((a, b) => a - b).map((k) => ({ k: k, ps: by[k].slice().sort((a, b) => a.j - b.j) })); }
   edBox(ps) { let b = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 }; ps.forEach((p) => { b = { x0: Math.min(b.x0, p.x - p.sx / 2), x1: Math.max(b.x1, p.x + p.sx / 2), z0: Math.min(b.z0, p.z - p.sz / 2), z1: Math.max(b.z1, p.z + p.sz / 2) }; }); return b; }
   // where a new lane or row would go, in the room's frame
   edSlot(rm, kind, lp) {
@@ -9726,17 +10117,24 @@ class Component extends DCLogic {
   edRoomGhost(e) {
     const u = this.ui(), h = this.edRoomPick(e), T = this.T;
     if (!h) return;
-    const s = this.edSlot(h.rm, u.tool, h.lp), rm = h.rm;
+    const rm = h.rm, s = u.tool === 'pillar' ? this.pilSlot(rm, h.lp) : this.edSlot(h.rm, u.tool, h.lp);
     if (!this.edGh) { const g = new T.Group(), mf = this.mat.ghost.clone(), ml = this.mat.ghostLine.clone(); mf.depthTest = false; ml.depthTest = false; mf.opacity = Math.max(mf.opacity || 0.5, 0.55); const a1 = new T.Mesh(this.unitBox, mf), a2 = new T.LineSegments(this.unitEdges, ml); a1.renderOrder = 9; a2.renderOrder = 10; g.add(a1); g.add(a2); this.scene.add(g); this.edGh = g; }
     const c = rm.g.localToWorld(new T.Vector3((s.x0 + s.x1) / 2, this.Y.YF + 0.15, (s.z0 + s.z1) / 2));
-    this.edGh.position.copy(c); this.edGh.rotation.y = rm.g.rotation.y; this.edGh.scale.set(Math.abs(s.x1 - s.x0), 0.3, Math.abs(s.z1 - s.z0));
+    let gx = Math.abs(s.x1 - s.x0), gz = Math.abs(s.z1 - s.z0);
+    if (u.tool === 'pillar') { const W2 = this.renderer.domElement.clientWidth, a = c.clone().project(this.camera), b = c.clone().add(new T.Vector3(1, 0, 0)).project(this.camera), ppm = Math.hypot((b.x - a.x) * W2 / 2, (b.y - a.y) * this.renderer.domElement.clientHeight / 2), m = ppm > 0 ? 24 / ppm : 0; gx = Math.max(gx, m); gz = Math.max(gz, m); }
+    this.edGh.position.copy(c); this.edGh.rotation.y = rm.g.rotation.y; this.edGh.scale.set(gx, 0.3, gz);
+    // a pillar ghost is dark: green on green pens does not show
+    { const mf = this.edGh.children[0] && this.edGh.children[0].material; if (mf && mf.color) { if (!mf.userData.c0) mf.userData.c0 = mf.color.getHex(); mf.color.setHex(u.tool === 'pillar' ? 0x3E4540 : mf.userData.c0); } }
     this.edGh.visible = true; this.dirty = true;
-    this.label('edgh', 'ghost', u.tool === 'lane' ? 'New lane' : s.at === 'door' ? 'Row by the door' : 'Row at the far end', c.x, c.y + 0.9, c.z, {});
+    this.label('edgh', 'ghost', u.tool === 'pillar' ? 'Pillar' : u.tool === 'lane' ? 'New lane' : s.at === 'door' ? 'Row by the door' : 'Row at the far end', c.x, c.y + (u.tool === 'pillar' ? 0 : 0.9), c.z, {});
+    { const L = this.labels.get('edgh'); if (L) L.lift = u.tool === 'pillar' ? 22 : 0; }
   }
   edRoomDrop(e) {
     const u = this.ui(), h = this.edRoomPick(e);
     if (!h) return;
-    const s = this.edSlot(h.rm, u.tool, h.lp), k = u.tool;
+    const k = u.tool;
+    if (k === 'pillar') { const p = this.pilSlot(h.rm, h.lp), mv = u.mvP; this.edHideGhost(); this.put({ tool: '', mvP: null }); this.placePillar(h.rm.id, p.u, p.v, mv); return; }
+    const s = this.edSlot(h.rm, u.tool, h.lp);
     this.edHideGhost();
     this.put({ tool: '' });
     if (k === 'lane') { this.addLane(h.rm.id); return; }
@@ -10114,7 +10512,7 @@ class Component extends DCLogic {
     const done = (this.ovVals && this.ovVals.showMode === false) ? '' : this.ovBarSep() + this.ovBtn(H.icon(H.I.check, 18) + H.esc((this.ovVals && this.ovVals.modeLabel) || 'Done'), 'vw:modeToggle', false, { background: K.ink, color: '#FFFFFF', fontWeight: 600, padding: '0 16px' });
     return this.ovTopCard(this.ovWhere(PL) + (mid ? this.ovBarSep() + mid : '') + '<span style="flex: 1;"></span>' + this.edUndoHtml() + done);
   }
-  edMapTask(u) { return !!(u.tool === 'room' || u.tool === 'zone' || u.tool === 'sec' || u.tool === 'lane' || u.tool === 'row' || u.addDoor || u.reshape || (u.devT && u.devT.kind) || u.dp); }
+  edMapTask(u) { return !!(u.tool === 'room' || u.tool === 'zone' || u.tool === 'sec' || u.tool === 'lane' || u.tool === 'row' || u.tool === 'pillar' || u.addDoor || u.reshape || (u.devT && u.devT.kind) || u.dp); }
   edDevGroups() {
     return [
       ['Climate', [['climate', 'Runs the fans and heat for the room'], ['fan', 'Moves air through the room'], ['temp', 'Reads temperature and humidity where it hangs'], ['nh3', 'Reads ammonia where it hangs']]],
@@ -10176,7 +10574,7 @@ class Component extends DCLogic {
       let title = P.taskTitle || '', sub = P.taskSub || '', act = P.cancelLabel || 'Cancel', fn = P.cancel, ico = '';
       const gd = this.edGuide(u, P); if (gd) { title = gd[0]; sub = gd[1]; }
       if (u.tool === 'zone' || u.tool === 'sec') { act = 'Cancel'; fn = () => this.setTool(''); ico = u.tool === 'zone' ? 'M4 4h16v16H4z' : 'M4 4h16v16H4zM4 12h16'; }
-      else if (u.tool === 'lane' || u.tool === 'row') { act = 'Cancel'; fn = () => { this.edHideGhost(); this.put({ tool: '' }); }; ico = u.tool === 'lane' ? 'M7 4v16M12 4v16M17 4v16' : 'M4 7h16M4 12h16M4 17h16'; }
+      else if (u.tool === 'lane' || u.tool === 'row' || u.tool === 'pillar') { act = 'Cancel'; fn = () => { this.edHideGhost(); this.put({ tool: '', mvP: null }); }; ico = u.tool === 'lane' ? 'M7 4v16M12 4v16M17 4v16' : u.tool === 'pillar' ? 'M9 3h6v18H9z' : 'M4 7h16M4 12h16M4 17h16'; }
       else if (u.tool === 'room') { ico = 'M4 10 12 4l8 6v10H4V10Z'; }
       else if (u.devT && u.devT.kind) { act = 'Cancel'; fn = () => this.put({ devT: null }); ico = (this.devPaths && this.devPaths()[u.devT.kind]) || ''; }
       else if (u.dp) { act = 'Done'; }
@@ -10281,6 +10679,22 @@ class Component extends DCLogic {
       if (dd.length) h += '<div style="margin-top: 10px;">' + box(dd.map((a, i) => row(a, i))) + '</div>';
       return panel(h);
     }
+    if (P.pilSet) {
+      const q = P.pilSet;
+      h = hdr(q.title, q.sub, { back: q.back, close: q.close, closeLabel: 'Close' });
+      h += sec('Size', 'cm') + box(['<div style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 8px 8px 12px;"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 14.5px; line-height: 19px; font-weight: 500;">Across</span><span style="font-size: 12.5px; color: ' + K.muted + ';">Pens in its way move along past it</span></span>' + stepper('pil-s', q.less, q.size, q.onS, null, q.more, 'Pillar size, cm').replace('width: 38px;', 'width: 52px;') + '</div>']);
+      h += '<div style="margin-top: 10px;">' + box([row({ name: 'Move', sub: 'Click its new place on the map', ico: 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', fn: q.move }, 0), row({ name: 'Remove pillar', ico: ic.trash || I.x, red: true, fn: q.remove }, 1)]) + '</div>';
+      return panel(h);
+    }
+    if (P.penSet) {
+      const q = P.penSet, step = (id, less, n, onN, more, lab) => stepper(id, less, n, onN, null, more, lab).replace('width: 38px;', 'width: 52px;');
+      const line = (name, sub, tail) => '<div style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 8px 8px 12px;"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 14.5px; line-height: 19px; font-weight: 500;">' + esc(name) + '</span><span style="font-size: 12.5px; color: ' + K.muted + ';">' + esc(sub) + '</span></span>' + tail + '</div>';
+      h = hdr(q.title, q.sub, { back: q.back, close: q.close, closeLabel: 'Close' });
+      h += box([row({ name: q.typeName, sub: 'Pen type', sw: q.sw, fn: q.pickType, chev: true, aria: 'Change the type of ' + q.title.toLowerCase() }, 0), row({ name: 'Turn this pen', sub: q.turned ? 'It faces the other way from its lane' : 'It faces the same way as its lane', ico: 'M4 12a8 8 0 0 1 14-5.3 M18 3v4h-4 M20 12a8 8 0 0 1-14 5.3 M6 21v-4h4', on: q.turned, pressed: q.turned, fn: q.turn }, 1)]);
+      h += sec('Size', 'cm') + box([line('Width', q.wSub, step('pen-w', q.wLess, q.w, q.onW, q.wMore, 'Width of ' + q.title.toLowerCase() + ', cm'))].concat(q.canGap ? ['<div style="border-top: 1px solid ' + K.line + ';">' + line('Cross alley before it', q.gSub, step('pen-g', q.gLess, q.gap, q.onG, q.gMore, 'Cross alley before ' + q.title.toLowerCase() + ', cm')) + '</div>'] : []));
+      if (q.remove) h += '<div style="margin-top: 10px;">' + box([row({ name: 'Remove pen', ico: ic.trash || I.x, red: true, fn: q.remove, aria: q.removeLabel }, 0)]) + '</div>';
+      return panel(h);
+    }
     h = hdr(P.title || '', P.hasKindLine ? P.kind : '', { edit: P.hasEdit ? P.edit : null, editLabel: P.editTitle || 'Edit', close: closer, closeLabel: P.closeLabel });
     if (P.bNote && P.note && !P.hasRows) h += note(P.note);
     if (P.hasRows) {
@@ -10301,10 +10715,23 @@ class Component extends DCLogic {
       flush();
     }
     if (P.hasHead && P.headTitle && P.headTitle !== P.title) h += note(P.headTitle + (P.headSub ? ' · ' + P.headSub : ''));
+    if (P.laneSet && P.laneSet.naming) h += field('lane-name', P.laneSet.nameLabel, P.laneSet.name, P.laneSet.onName, P.laneSet.onKey, { mt: 4, max: 3, mono: true, af: true, hint: P.laneSet.nameHint, warn: P.laneSet.nameWarn });
+    const besideHtml = () => {
+      const ls = P.laneSet;
+      if (ls && ls.gaps.length) {
+        h += sec('Beside it', 'cm');
+        const kinds = [['', 'Corridor'], ['feed', 'Feed alley'], ['dung', 'Dung alley'], ['handling', 'Handling alley']];
+        h += box(ls.gaps.map((g, i) => '<div style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 8px 8px 12px; border-top: ' + (i ? '1px solid ' + K.line : '0') + ';"><span style="position: relative; flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 2px;"><span style="font-size: 14.5px; line-height: 19px; font-weight: 500;">' + esc(g.label) + '</span><span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: ' + K.muted + ';">' + esc(g.sub) + (g.canKind ? sv(I.down || 'm6 9 6 6 6-6', 13) : '') + '</span>' +
+          (g.canKind ? '<select' + IN('gk-' + g.j, g.onKind, null) + ' aria-label="' + esc(g.kindLabel) + '" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px;">' + kinds.map((o) => '<option value="' + o[0] + '"' + (g.kind === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' : '') + '</span>' + stepper('gap-' + g.j, g.less, g.n, g.onN, null, g.more, g.nLabel).replace('width: 38px;', 'width: 52px;') + '</div>'));
+      }
+    };
+    const lookHtml = () => { const L = P.laneLook; if (!L) return; h += sec('Pens face') + seg(L.faces) + note(L.tight, true) + sec('Pattern') + seg(L.pattern); };
+    if (!P.hasRuns) { besideHtml(); lookHtml(); }
     if (P.hasRuns) {
       h += sec('Pens', 'from the door');
       h += box((P.runs || []).map((r, i) => '<div style="display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 8px 8px 12px; border-top: ' + (i ? '1px solid ' + K.line : '0') + ';"><button type="button"' + A(r.pick) + ' aria-label="' + esc(r.pickLabel || 'Change type') + '" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0; font: inherit; text-align: left; cursor: pointer; color: ' + K.ink + ';"><span style="' + r.sw + '"></span><span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-size: 14.5px; line-height: 19px; font-weight: 500;">' + esc(r.name) + '</span><span style="font-size: 12.5px; color: ' + K.muted + '; white-space: nowrap;">' + esc(r.range) + '</span></span></button>' + stepper('run-' + i, r.less, r.n, r.onN, null, r.more, r.nLabel || 'How many') + (r.canX ? iconBtn(X, r.remove, r.removeLabel || 'Remove') : '') + '</div>'));
     }
+    if (P.hasRuns) { besideHtml(); lookHtml(); }
     if (P.hasInside && (P.inside || []).length) {
       h += sec(P.insideLabel || 'Inside');
       h += box(P.inside.map((c, i) => row({ name: c.name, fact: c.fact, ico: c.hasIco ? c.ico : '', sw: c.hasSw ? c.sw : '', fn: c.pick, chev: true, aria: c.aria }, i)));
@@ -10567,6 +10994,10 @@ class Component extends DCLogic {
         const warnRows = [];
         if (outN) warnRows.push(warn(outN === 1 ? '1 pen is outside the wall' : outN + ' pens are outside the wall'));
         if (overN) warnRows.push(warn(overN === 1 ? '1 pen overlaps another' : overN + ' pens overlap another'));
+        P.pilSet = null;
+        if (u.sel && u.sel.kind === 'pillar' && (rcur.pillars || [])[u.sel.i]) { const i = u.sel.i, pl = rcur.pillars[i], sz = pl.s || 40, setS = (v) => this.setPillarSize(rcur.id, i, Math.max(10, Math.min(300, v)));
+          P.pilSet = { title: 'Pillar', sub: rcur.name, back: () => this.goUp(true), close: () => this.goUp(true), size: String(sz), less: () => setS(sz - 5), more: () => setS(sz + 5), onS: (ev) => { const v = parseInt(String(ev.target.value).replace(/\D/g, ''), 10); if (v >= 10) setS(v); },
+            move: () => { this.edStartPlace('pillar'); this.put({ mvP: i }); }, remove: () => this.removePillar(rcur.id, i) }; }
         if (lvl === 'pen') {
           const cp = rmCur ? this.penByCode(rmCur, u.pen) : null;
           const t = cp ? this.typeOf(cp.t) : null;
@@ -10589,13 +11020,51 @@ class Component extends DCLogic {
           back(rcur.name, () => this.goUp(true));
           setTitle(rName);
           P.aria = rName;
-          P.kind = (isEnd ? 'Row · ' : 'Lane · ') + this.code(rcur) + '-' + this.letter(li); P.kindIcoK = isEnd ? 'end' : 'lane';
+          P.kind = (isEnd ? 'Row · ' : 'Lane · ') + this.code(rcur) + '-' + this.ltr(rcur, li); P.kindIcoK = isEnd ? 'end' : 'lane';
           const lanePlaces = lane.runs.reduce((a, ru) => a + ru.n * this.typeOf(ru.type).per, 0);
-          const Lt = this.letter(li);
+          const Lt = this.ltr(rcur, li);
           const rangeOf = (k) => { const a = this.runStart(lane, k) + 1, b = a + lane.runs[k].n - 1; return a === b ? Lt + a : Lt + a + '–' + Lt + b; };
           const nP = this.laneN(lane);
           P.rows = [fact([this.fmt(nP) + (nP === 1 ? ' pen' : ' pens'), this.fmt(lanePlaces) + ' places', lane.runs.length > 1 ? lane.runs.length + ' runs' : (isEnd ? (lane.at === 'door' ? 'by the door' : 'far end') : '')].filter(Boolean).join(' · '))];
           P.hasRows = true;
+          // its name, and how far it stands from the lanes beside it (a corridor, or back to back)
+          { const nd = u.lnm && u.lnm.roomId === rcur.id && u.lnm.i === li ? u.lnm : null, names = this.E.rowNames(rcur);
+            const want = nd ? String(nd.v).trim().toUpperCase() : Lt, clash = nd ? names.findIndex((x, k) => x === want && k !== li) : -1;
+            // the pencil opens the name; Enter or Back closes it
+            const bad = !!nd && want !== Lt && (!/^[A-Z]{1,3}$/.test(want) || clash >= 0);
+            P.hasEdit = true; P.editTitle = 'Rename ' + this.rowWord(rcur, li); P.edit = () => this.put({ lnm: nd ? null : { roomId: rcur.id, i: li, v: Lt } });
+            P.laneSet = { naming: !!nd, name: nd ? nd.v : Lt, nameLabel: 'Name', onName: (ev) => this.typeLaneName(rcur.id, li, ev.target.value), onKey: (ev) => { if (ev.key === 'Enter' || ev.key === 'Escape') this.put({ lnm: null }); },
+              nameHint: !nd ? '' : !/^[A-Z]{1,3}$/.test(want) ? 'One to three letters' : clash >= 0 ? this.rowName(rcur, clash) + ' has that name' : '',
+              nameWarn: bad, gaps: [] };
+            if (!isEnd) [li, li + 1].forEach((j) => { if (j < 1 || j >= rcur.lanes.length) return;
+              const g = this.gapCm(rcur, j), other = j === li ? li - 1 : li + 1, on = this.ltr(rcur, other);
+              const gk = (rcur.lanes[j] || {}).gapKind || '';
+              P.laneSet.gaps.push({ j: j, label: 'To lane ' + on, sub: g === 0 ? 'Back to back' : ({ feed: 'Feed alley', dung: 'Dung alley', handling: 'Handling alley' })[gk] || 'Corridor', kind: gk, canKind: g > 0,
+                onKind: (ev) => this.setGapKind(rcur.id, j, ev.target.value), kindLabel: 'What the corridor to lane ' + on + ' is for', n: String(g),
+                less: () => this.setGap(rcur.id, j, Math.max(0, g - 10)), more: () => this.setGap(rcur.id, j, g + 10),
+                onN: (ev) => { const v = parseInt(String(ev.target.value).replace(/\D/g, ''), 10); if (v >= 0) this.setGap(rcur.id, j, v); }, nLabel: 'Corridor to lane ' + on + ', cm' }); }); }
+          // which way its pens face, and whether every other pen is mirrored
+          { const rowObj = this.rowAt(rcur, li), f = this.frontOf(rcur, li), names = this.E.rowNames(rcur);
+            let opts, tight = '';
+            if (isEnd) opts = [['Into the room', -1], ['To the wall', 1]].map((o) => ({ label: o[0], on: (rowObj.flip ? 1 : -1) === o[1], pick: () => this.setLaneLook(rcur.id, li, { flip: o[1] === 1 }) }));
+            else { const gm = this.E.roomGeom(rcur, this.tmap()), byX = gm.lanes.slice().sort((a, b) => a.x0 - b.x0), k = byX.findIndex((x) => x.i === li);
+              const lft = k > 0 ? 'Lane ' + names[byX[k - 1].i] : 'The wall', rgt = k < byX.length - 1 ? 'Lane ' + names[byX[k + 1].i] : 'The wall';
+              opts = [[lft, -1], [rgt, 1]].map((o) => ({ label: o[0], on: f === o[1], pick: () => { if (f !== o[1]) this.setLaneLook(rcur.id, li, { flip: !rowObj.flip }); } }));
+              // the troughs need a corridor in front of them for the feed line: say so when there is none
+              const me = byX[k], room = f > 0 ? (k < byX.length - 1 ? byX[k + 1].x0 - me.x1 : gm.dW - me.x1) : (k > 0 ? me.x0 - byX[k - 1].x1 : me.x0);
+              tight = room < 40 ? 'No corridor in front of the troughs: a feed line cannot reach them' : ''; }
+            P.laneLook = { faces: opts, tight: tight, pattern: [['Same way', 'same'], ['Mirrored pairs', 'mirror-pairs']].map((o) => ({ label: o[0], on: (rowObj.pattern || 'same') === o[1], pick: () => this.setLaneLook(rcur.id, li, { pattern: o[1] }) })) }; }
+          // one pen picked: what that pen alone can do
+          P.penSet = null;
+          if (u.sel.pn) { const n = u.sel.pn, k = this.runOfPen(lane, n);
+            if (k >= 0) { const ty = lane.runs[k].type, t = this.typeOf(ty), ov = (lane.pens || {})[n] || {}, dd = this.Dv().room[rcur.id], pd = dd ? dd.pens.find((p) => p.lane === li && p.j === n - 1) : null, code = Lt + n;
+              const w = pd ? Math.round(pd.w) : t.w, g = ov.gap || 0, setW = (v) => this.setPen(rcur.id, li, n, { w: v === t.w ? null : v }), setG = (v) => this.setPen(rcur.id, li, n, { gap: v > 0 ? v : null });
+              P.penSet = { title: 'Pen ' + code, sub: rName, back: () => this.pickLane(rcur.id, li), close: () => this.goUp(true),
+                typeName: t.name, sw: sw(ty, 12), pickType: () => this.openChangeType(),
+                turned: !!ov.flip, turn: () => this.setPen(rcur.id, li, n, { flip: !ov.flip }),
+                w: String(w), wSub: ov.w ? 'Its own width' : 'As its type', wLess: () => setW(Math.max(20, w - 5)), wMore: () => setW(w + 5), onW: (ev) => { const v = parseInt(String(ev.target.value).replace(/\D/g, ''), 10); if (v >= 20) setW(v); },
+                canGap: n > 1, gap: String(g), gSub: g ? 'Across the lane, before ' + code : 'None', gLess: () => setG(Math.max(0, g - 10)), gMore: () => setG(g + 10), onG: (ev) => { const v = parseInt(String(ev.target.value).replace(/\D/g, ''), 10); if (v >= 0) setG(v); },
+                remove: this.laneN(lane) > 1 ? () => this.removePenByCode(rcur.id, code) : null, removeLabel: 'Remove pen ' + code }; } }
           // the runs editor, at the bottom
           P.hasRuns = true; P.runsLabel = rName + ', from the door';
           P.runsTitle = rName; P.runsSub = (isEnd ? (lane.at === 'door' ? 'across the room, by the door' : 'across the room, at the far end') : 'from the door') + ' · ' + this.fmt(nP) + (nP === 1 ? ' pen' : ' pens') + ' · ' + this.fmt(lanePlaces) + ' places';
@@ -10624,7 +11093,7 @@ class Component extends DCLogic {
             };
           });
           setAdd([{ id: 'pens', word: 'pens', label: 'Pens', icon: lvIco.pen, run: () => this.addRun(rcur.id, li) }]);
-          P.actions = withDanger((isEnd ? [] : [aRow('copylane', 'Copy lane', ic.copy, () => this.copyLane(rcur.id, li), { aria: 'Copy lane ' + Lt })]),
+          P.actions = withDanger((isEnd ? [] : [aRow('behind', 'Add a lane behind', ic.plus, () => this.addLaneBehind(rcur.id, li), { aria: 'Add a lane behind lane ' + Lt }), aRow('copylane', 'Copy lane', ic.copy, () => this.copyLane(rcur.id, li), { aria: 'Copy lane ' + Lt })]),
             [aRow('dellane', isEnd ? 'Remove row' : 'Remove lane', ic.trash, () => this.removeLane(rcur.id, li), { danger: true, aria: 'Remove ' + this.rowWord(rcur, li) })]);
         } else {
           // the room
@@ -10656,6 +11125,7 @@ class Component extends DCLogic {
             { id: 'lane', word: 'lane', label: 'Lane', hint: 'Pens running away from the door', icon: addIcons.lane, run: () => this.addLane(rcur.id) },
             { id: 'row', word: 'row', label: 'Row', hint: 'Pens side by side across the room', icon: addIcons.row, run: () => this.edStartPlace('row') },
             { id: 'door', word: 'door', label: 'Door', hint: 'Another way in or out', icon: ic.door, run: () => this.startAddDoor() },
+            { id: 'pillar', word: 'pillar', label: 'Pillar', hint: 'A post or column the pens go round', icon: 'M9 3h6v18H9z', run: () => this.edStartPlace('pillar') },
             { id: 'device', word: 'device', label: 'Device', hint: 'A sensor, feeder or lamp. Not ready yet', icon: addIcons.device, run: () => this.openDevice() }
           ]);
           void empty;
@@ -10921,7 +11391,7 @@ class Component extends DCLogic {
       const ed = {
         name: e.name, onName: (ev) => set({ name: ev.target.value }), onKey: (ev) => { if (ev.key === 'Enter') this.saveEdit(); },
         isRoom: e.kind === 'room', isSec: e.kind === 'sec', rect: e.rect !== false, irregular: e.rect === false, areaText: e.areaText || '', w: e.w, l: e.l,
-        onW: (ev) => set({ w: ev.target.value }), onL: (ev) => set({ l: ev.target.value }),
+        onW: (ev) => { set({ w: ev.target.value }); this.liveSize(); }, onL: (ev) => { set({ l: ev.target.value }); this.liveSize(); },
         hasSide: !!e.hasLanes, sideLabel: e.sideNear ? 'Lane A is' : 'Lane A is on the', sides: (e.sideNear ? [['Nearest the door', 'L'], ['Farthest from it', 'R']] : [['Left', 'L'], ['Right', 'R']]).map((o) => ({ label: o[0], on: e.side === o[1], style: segBtn(e.side === o[1]), pick: () => set({ side: o[1] }) })),
         code: e.code || '', onCode: (ev) => set({ code: String(ev.target.value || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase() }),
         hasPhoto: !!e.photoUrl, noPhoto: !e.photoUrl, photoUrl: e.photoUrl || '',
@@ -10936,7 +11406,7 @@ class Component extends DCLogic {
       const t = this.typeOf(a.type), n = Math.max(0, parseInt(a.n, 10) || 0);
       const setA = (p) => this.put({ arT: Object.assign({}, this.ui().arT, p) });
       const li0 = isRow ? rcur.lanes.length + (rcur.ends || []).length : u.sel.i;
-      const Lt = this.letter(li0);
+      const Lt = this.ltr(rcur, li0);
       const from = isRow ? 1 : this.laneN(this.rowAt(rcur, li0)) + 1;
       const tpOpen = u.moreOpen === 'tp', fInl = !!f && !!f.inl;
       const segCss = (on) => 'height: 38px; padding: 0 12px; border: 0; border-radius: 9px; font: inherit; font-size: 13.5px; font-weight: ' + (on ? '600' : '500') + '; white-space: nowrap; cursor: pointer; color: #121815; background: ' + (on ? '#FFFFFF' : 'transparent') + '; box-shadow: ' + (on ? '0 1px 2px rgba(18, 24, 21, 0.10)' : 'none');
